@@ -426,21 +426,25 @@
             </div>
 <!-- Ziyaretçi Sayaç -->
 <div id="counter" style="text-align:center; margin-top:20px; font-weight:bold;">
-  Ziyaretçi Sayısı: <span id="visitCount">755</span>
+  Ziyaretçi Sayısı: <span id="visitCount">0</span>
 </div>
 
 <script>
-  // LocalStorage ile sayaç
   let startValue = 755; // başlangıç değeri
-  if (localStorage.getItem("visitCount")) {
+
+  // Eğer daha önce sayaç yoksa 755'ten başlat
+  if (!localStorage.getItem("visitCount")) {
+    localStorage.setItem("visitCount", startValue);
+  } else {
+    // varsa +1 artır
     let count = parseInt(localStorage.getItem("visitCount")) + 1;
     localStorage.setItem("visitCount", count);
-    document.getElementById("visitCount").textContent = count;
-  } else {
-    localStorage.setItem("visitCount", startValue);
-    document.getElementById("visitCount").textContent = startValue;
   }
+
+  // Güncel değeri ekrana yaz
+  document.getElementById("visitCount").textContent = localStorage.getItem("visitCount");
 </script>
+
 
 
 <!-- FOOTER -->
