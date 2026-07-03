@@ -424,29 +424,22 @@
                     300x250
                 </div>
             </div>
-<!-- ===================== ZİYARETÇİ SAYACI ===================== -->
-<div class="bg-gradient-to-r from-red-700 to-red-800 py-8 my-8 shadow-xl">
-<div class="max-w-7xl mx-auto px-6 text-center">
-<div class="flex justify-center items-center gap-3 mb-3">
-<i class="fas fa-users text-4xl text-white"></i>
-<h2 class="text-white text-3xl font-bold">Canlı Ziyaretçi</h2>
-</div>
-<div class="text-6xl font-bold text-white" id="visitCount">750</div>
-<p class="text-white/80 text-sm mt-2">Şu ana kadar sitemizi ziyaret eden kişi sayısı</p>
-</div>
-</div>
-<!-- ===================== ZİYARETÇİ SAYACI SON ===================== -->
 <script>
-// Başlangıç değeri 750
-let count = localStorage.getItem("visitorCount") ? parseInt(localStorage.getItem("visitorCount")) : 749;
+// localStorage'dan sayacı al, yoksa 749 başla (ilk ziyaret 750 olur)
+let count = 749;
 
-// Her ziyarette bir artır
+if (localStorage.getItem("visitorCount")) {
+  count = parseInt(localStorage.getItem("visitorCount"));
+} else {
+  // İlk kez geliyorsa, 749 kaydet ki ilk gösterim 750 olsun
+  localStorage.setItem("visitorCount", "749");
+}
+
+// Sayacı bir artır
 count++;
-
-// Güncellenen sayıyı kaydet
 localStorage.setItem("visitorCount", count);
 
-// Ekranda göster
+// Ekrana yaz
 document.getElementById("visitCount").textContent = count;
 </script>
 
