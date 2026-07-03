@@ -424,7 +424,38 @@
                     300x250
                 </div>
             </div>
-          
+<!-- ===================== ZİYARETÇİ SAYACI ===================== -->
+<div class="bg-gradient-to-r from-red-700 to-red-800 py-8 my-8 shadow-xl">
+    <div class="max-w-7xl mx-auto px-6 text-center">
+        <div class="flex justify-center items-center gap-3 mb-3">
+            <i class="fas fa-users text-4xl text-white"></i>
+            <h2 class="text-white text-3xl font-bold">Canlı Ziyaretçi</h2>
+        </div>
+
+        <div class="text-6xl font-bold text-white" id="visitCount">755</div>
+
+        <p class="text-white/80 text-sm mt-2">
+            Sitemizi ziyaret eden toplam kişi sayısı
+        </p>
+    </div>
+</div>
+<!-- ===================== ZİYARETÇİ SAYACI SON ===================== -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    fetch("https://api.countapi.xyz/hit/eserkon2026/ziyaret")
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById("visitCount").textContent = 755 + data.value;
+        })
+        .catch(error => {
+            console.error("Sayaç Hatası:", error);
+            document.getElementById("visitCount").textContent = "755";
+        });
+
+});
+</script>
 <!-- FOOTER -->
 <footer class="site-footer">
   <div class="footer-left">
