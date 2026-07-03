@@ -426,30 +426,34 @@
             </div>
 <!-- ===================== ZİYARETÇİ SAYACI ===================== -->
 <div class="bg-gradient-to-r from-red-700 to-red-800 py-8 my-8 shadow-xl">
-    <div class="max-w-7xl mx-auto px-6 text-center">
-        <div class="flex justify-center items-center gap-3 mb-3">
-            <i class="fas fa-users text-4xl text-white"></i>
-            <h2 class="text-white text-3xl font-bold">Canlı Ziyaretçi</h2>
-        </div>
-        <div class="text-6xl font-bold text-white" id="visitCount">0</div>
-        <p class="text-white/80 text-sm mt-2">Şu anda sitemizi ziyaret eden kişi sayısı</p>
-    </div>
+<div class="max-w-7xl mx-auto px-6 text-center">
+<div class="flex justify-center items-center gap-3 mb-3">
+<i class="fas fa-users text-4xl text-white"></i>
+<h2 class="text-white text-3xl font-bold">Canlı Ziyaretçi</h2>
+</div>
+<div class="text-6xl font-bold text-white" id="visitCount">0</div>
+<p class="text-white/80 text-sm mt-2">Şu ana kadar sitemizi ziyaret eden kişi sayısı</p>
+</div>
 </div>
 <!-- ===================== ZİYARETÇİ SAYACI SON ===================== -->
-
 <script>
-// Temiz Ziyaretçi Sayacı - Sadece gerçek ziyaretlerde artar
-let count = 124;   // İstediğin başlangıç sayısı (buradan değiştirebilirsin)
+// Ziyaretçi sayacını localStorage ile sakla
+let count = localStorage.getItem("visitorCount");
 
-fetch("https://api.countapi.xyz/hit/eserkon2026/ziyaret")
-    .then(res => res.json())
-    .then(data => {
-        count = 124 + data.value;   // API ile artış
-        document.getElementById("visitCount").textContent = count;
-    })
-    .catch(() => {
-        document.getElementById("visitCount").textContent = count;
-    });
+if (count) {
+    count = parseInt(count);
+} else {
+    count = 0; // İlk ziyarette 0'dan başla
+}
+
+// Sayacı bir artır
+count++;
+
+// Yeni değeri kaydet
+localStorage.setItem("visitorCount", count);
+
+// Ekranda göster
+document.getElementById("visitCount").textContent = count;
 </script>
 
 <!-- FOOTER -->
