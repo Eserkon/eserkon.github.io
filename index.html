@@ -424,7 +424,23 @@
                     300x250
                 </div>
             </div>
-          
+<!-- Ziyaretçi Sayaç -->
+<div id="counter" style="text-align:center; margin-top:20px; font-weight:bold;">
+  Ziyaretçi Sayısı: <span id="visitCount">0</span>
+</div>
+
+<script>
+  // LocalStorage ile basit sayaç
+  if (localStorage.getItem("visitCount")) {
+    let count = parseInt(localStorage.getItem("visitCount")) + 1;
+    localStorage.setItem("visitCount", count);
+    document.getElementById("visitCount").textContent = count;
+  } else {
+    localStorage.setItem("visitCount", 1);
+    document.getElementById("visitCount").textContent = 1;
+  }
+</script>
+
 <!-- FOOTER -->
 <footer class="site-footer">
   <div class="footer-left">
