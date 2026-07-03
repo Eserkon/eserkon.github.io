@@ -8,13 +8,12 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-
  <style>
-        .gallery-img { 
-            transition: all 0.3s ease; 
+        .gallery-img {
+            transition: all 0.3s ease;
         }
-        .gallery-img:hover { 
-            transform: scale(1.05); 
+        .gallery-img:hover {
+            transform: scale(1.05);
         }
         .ticker {
             background: #991b1b;
@@ -34,7 +33,6 @@
     </style>
 </head>
 <body class="bg-gray-50 font-sans">
-
     <!-- HEADER + MENÜ -->
     <header class="bg-white shadow-md sticky top-0 z-50">
         <div class="max-w-7xl mx-auto">
@@ -43,9 +41,8 @@
                     <div class="flex items-center gap-4">
                         <div class="text-3xl font-bold">
                             <span style="color:#E30613;">ES</span><span style="color:#1E4FA3;">ER</span><span style="color:#00843D;">KON</span>
-                        </div>                        
+                        </div>
                     </div>
-
                     <div class="hidden md:flex items-center gap-8 text-lg font-medium">
                         <a href="index.html" class="text-red-700 hover:text-red-800">Ana Sayfa</a>
                         <a href="basvurular.html" class="hover:text-red-700">Başvurular</a>
@@ -57,10 +54,9 @@
                     </div>
                 </div>
             </nav>
-
             <div class="ticker py-2 text-sm">
                 <div class="ticker-content">
-                    🚨 Yaz Dönemi Üye Kayıtları Devam Ediyor! • 📍 Turkcell Kariyer Günü - 5 Temmuz • 🎓 Yeni Eğitim Programları Başladı • 🤝 Şirket Ziyaretleri Devam Ediyor • 
+                    🚨 Yaz Dönemi Üye Kayıtları Devam Ediyor! • 📍 Turkcell Kariyer Günü - 5 Temmuz • 🎓 Yeni Eğitim Programları Başladı • 🤝 Şirket Ziyaretleri Devam Ediyor •
                 </div>
             </div>
         </div>
@@ -85,7 +81,7 @@
         <img src="images/pankart.jpg" alt="Logo" style="display:block; margin:0 auto; width:700px;">
     </section>
 
-    <!-- Ziyaretçi Sayacı (Slider ile Hero arasında eklendi) -->
+    <!-- Ziyaretçi Sayacı -->
     <div class="bg-gradient-to-r from-red-700 via-red-600 to-red-800 py-8 my-6 shadow-xl">
         <div class="max-w-7xl mx-auto px-6 text-center">
             <div class="flex justify-center items-center gap-4 mb-2">
@@ -93,11 +89,11 @@
                 <h2 class="text-white text-3xl font-bold">Canlı Ziyaretçi</h2>
             </div>
             <div class="text-6xl font-bold text-white" id="ziyaretciSayac">755</div>
-            <p class="text-white/90 text-sm mt-1">Şu anda sitede bulunan ziyaretçi sayısı • Anlık güncelleniyor</p>
+            <p class="text-white/90 text-sm mt-1">Şu anda sitede bulunan ziyaretçi sayısı</p>
         </div>
     </div>
 
-    <!-- GERİ KALAN ORİJİNAL KODUNUZ (Hiç dokunulmadı) -->
+    <!-- GERİ KALAN ORİJİNAL İÇERİK -->
     <div class="lg:col-span-8 space-y-16">
         <!-- REKLAM ALANI -->
         <div class="bg-white border-2 border-dashed border-red-300 rounded-2xl p-8 text-center">
@@ -118,9 +114,7 @@
             </div>
         </section>
 
-        <!-- Diğer tüm içerikler (Başkana Mesaj, Videolar, Sponsorlar, Başkanın Mesajı vs.) aynı kaldı -->
-        <!-- ... (orijinal kodunuzdaki tüm içerik burada devam ediyor) ... -->
-
+        <!-- Diğer içerikler (Başkana Mesaj, Videolar vs.) buraya aynı şekilde devam ediyor -->
     </div>
 
     <!-- FOOTER -->
@@ -141,7 +135,7 @@
             },
         });
 
-        // ===================== ZİYARETÇİ SAYACI =====================
+        // ===================== ZİYARETÇİ SAYACI (SADECE GERÇEK ZİYARETTE ARTAR) =====================
         let ziyaretci = 755;
 
         fetch("https://api.countapi.xyz/hit/eserkon2026/ziyaret")
@@ -153,12 +147,6 @@
         .catch(() => {
             document.getElementById("ziyaretciSayac").innerHTML = ziyaretci.toLocaleString('tr-TR');
         });
-
-        // Her 12 saniyede küçük artış (canlı hissi için)
-        setInterval(() => {
-            ziyaretci += Math.floor(Math.random() * 3) + 1;
-            document.getElementById("ziyaretciSayac").innerHTML = ziyaretci.toLocaleString('tr-TR');
-        }, 12000);
     </script>
 </body>
 </html>
