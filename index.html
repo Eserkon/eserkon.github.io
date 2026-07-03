@@ -438,17 +438,16 @@
 <!-- ===================== ZİYARETÇİ SAYACI SON ===================== -->
 
 <script>
-// Ziyaretçi Sayacı - 755'ten başlar, her ziyaret +1 artar
+// Ziyaretçi Sayacı - Sadece gerçek ziyaretlerde +1 artar
 let count = 755;
 
 fetch("https://api.countapi.xyz/hit/eserkon2026/ziyaret")
     .then(res => res.json())
     .then(data => {
-        count = 755 + data.value;   // API ile gerçek artış
-        document.getElementById("visitCount").textContent = count;
+        count = 755 + data.value;
+        document.getElementById("visitCount").textContent = count.toLocaleString('tr-TR');
     })
     .catch(() => {
-        // API çalışmazsa yerel sayı göster
         document.getElementById("visitCount").textContent = count;
     });
 </script>
