@@ -432,18 +432,22 @@
 <script>
   let startValue = 755; // başlangıç değeri
 
-  // Eğer daha önce sayaç yoksa 755'ten başlat
+  // Eğer daha önce sayaç yoksa tam 755'ten başlat
   if (!localStorage.getItem("visitCount")) {
     localStorage.setItem("visitCount", startValue);
-  } else {
-    // varsa +1 artır
-    let count = parseInt(localStorage.getItem("visitCount")) + 1;
-    localStorage.setItem("visitCount", count);
   }
 
-  // Güncel değeri ekrana yaz
-  document.getElementById("visitCount").textContent = localStorage.getItem("visitCount");
+  // Güncel değeri oku
+  let count = parseInt(localStorage.getItem("visitCount"));
+
+  // Sayacı ekrana yaz
+  document.getElementById("visitCount").textContent = count;
+
+  // Sonraki ziyaretlerde +1 artır
+  count++;
+  localStorage.setItem("visitCount", count);
 </script>
+
 
 
 
