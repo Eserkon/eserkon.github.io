@@ -25,29 +25,29 @@
       border: 1px solid rgba(255,255,255,0.04);
     }
     
-    /* Gerçek kalp atışı animasyonu: Sadece merkezden büyüme/küçülme */
+    /* Kalp atışı: Her eleman kendi merkezinden büyüyecek */
     @keyframes heartbeat {
       0%   { transform: scale(1); }
-      50%  { transform: scale(1.02); } /* Sadece %2 büyüme, çok daha estetik */
+      50%  { transform: scale(1.03); }
       100% { transform: scale(1); }
     }
 
-    /* Tüm öğeler için ortak animasyon ayarı */
+    /* display: inline-block sayesinde transform artık çalışacaktır */
     .pulsing {
       animation: heartbeat 1.2s ease-in-out infinite;
-      /* Merkezden büyümesini sağlar, sağa sola kaymayı engeller */
       transform-origin: center;
-      display: block; 
+      display: inline-block; 
+      vertical-align: middle;
     }
 
     .header { text-align: center; margin-bottom: 30px; }
     
-    /* Header içindeki yazıların titrememesi için kapsayıcıya değil, sadece logoya animasyon veriyoruz */
     .main-logo {
       width: 120px; height: 120px;
       border-radius: 20px;
       object-fit: cover;
       margin: 0 auto 15px auto;
+      display: block; /* Logo zaten bloktu, sorun yok */
     }
 
     .org-title {
@@ -55,7 +55,6 @@
       font-weight: 900;
       color: #fff;
       margin: 0;
-      text-shadow: 0 0 15px rgba(255,255,255,0.3);
     }
     .sub-title {
       font-size: 18px;
@@ -70,7 +69,6 @@
       gap: 14px;
     }
     
-    /* Kutuya animasyon vermiyoruz, kutunun içindeki içeriği pulsing yapıyoruz */
     .link-box {
       display: flex;
       align-items: center;
@@ -102,12 +100,11 @@
     </div>
 
     <div class="grid">
-      <!-- Aşağıdaki her öğe için class kısmına 'pulsing' ekledim -->
       <div class="link-box">
         <div class="badge"><img src="images/eses.png" alt="WhatsApp" class="pulsing"></div>
         <div class="meta pulsing">
           <span class="muted">WhatsApp</span>
-          <a href="https://wa.me/905435871765" target="_blank">+90 543 587 17 65</a>
+          <a href="https://wa.me/905435871765">+90 543 587 17 65</a>
         </div>
       </div>
 
@@ -115,7 +112,7 @@
         <div class="badge"><img src="images/eses.png" alt="Telegram" class="pulsing"></div>
         <div class="meta pulsing">
           <span class="muted">Telegram</span>
-          <a href="https://t.me/eserkon" target="_blank">@eserkon</a>
+          <a href="https://t.me/eserkon">@eserkon</a>
         </div>
       </div>
 
@@ -131,10 +128,10 @@
         <div class="badge"><img src="images/eses.png" alt="Web" class="pulsing"></div>
         <div class="meta pulsing">
           <span class="muted">Web Sitesi</span>
-          <a href="https://www.eserkon.com.tr" target="_blank">www.eserkon.com.tr</a>
+          <a href="https://www.eserkon.com.tr">www.eserkon.com.tr</a>
         </div>
       </div>
-
+      
       <div class="link-box">
         <div class="badge"><img src="images/eses.png" alt="Telefon" class="pulsing"></div>
         <div class="meta pulsing">
