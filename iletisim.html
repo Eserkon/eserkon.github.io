@@ -25,27 +25,28 @@
       border: 1px solid rgba(255,255,255,0.04);
     }
     
-    /* Sürekli, hızlı ve duraksız kalp atışı tanımı */
+    /* Gerçek kalp atışı animasyonu: Sadece merkezden büyüme/küçülme */
     @keyframes heartbeat {
       0%   { transform: scale(1); }
-      25%  { transform: scale(1.04); }
-      50%  { transform: scale(1); }
-      75%  { transform: scale(1.02); }
+      50%  { transform: scale(1.02); } /* Sadece %2 büyüme, çok daha estetik */
       100% { transform: scale(1); }
     }
 
-    /* Animasyonu uygulamak için sınıf */
+    /* Tüm öğeler için ortak animasyon ayarı */
     .pulsing {
       animation: heartbeat 1.2s ease-in-out infinite;
+      /* Merkezden büyümesini sağlar, sağa sola kaymayı engeller */
+      transform-origin: center;
+      display: block; 
     }
 
     .header { text-align: center; margin-bottom: 30px; }
-
+    
+    /* Header içindeki yazıların titrememesi için kapsayıcıya değil, sadece logoya animasyon veriyoruz */
     .main-logo {
       width: 120px; height: 120px;
       border-radius: 20px;
       object-fit: cover;
-      display: block;
       margin: 0 auto 15px auto;
     }
 
@@ -68,6 +69,8 @@
       grid-template-columns: repeat(2, 1fr);
       gap: 14px;
     }
+    
+    /* Kutuya animasyon vermiyoruz, kutunun içindeki içeriği pulsing yapıyoruz */
     .link-box {
       display: flex;
       align-items: center;
@@ -77,6 +80,7 @@
       background: rgba(255,255,255,0.03);
       border: 1px solid rgba(255,255,255,0.06);
     }
+    
     .badge {
       width: 52px; height: 52px;
       display: flex; align-items: center; justify-content: center;
@@ -91,74 +95,73 @@
 </head>
 <body>
   <main class="card">
-    <!-- Üst kısım komple pulsine sınıfı ile animasyonlu -->
-    <div class="header pulsing">
-      <img src="images/eses.png" alt="ESERKON Logo" class="main-logo">
-      <h1 class="org-title">ESERKON</h1>
-      <div class="sub-title">Kurucu & Başkan Şahin UYMAZ</div>
+    <div class="header">
+      <img src="images/eses.png" alt="ESERKON Logo" class="main-logo pulsing">
+      <h1 class="org-title pulsing">ESERKON</h1>
+      <div class="sub-title pulsing">Kurucu & Başkan Şahin UYMAZ</div>
     </div>
 
     <div class="grid">
-      <!-- Her kutuyu pulsing sınıfı ile animasyona dahil ettik -->
-      <div class="link-box pulsing">
-        <div class="badge"><img src="images/eses.png" alt="WhatsApp"></div>
-        <div class="meta">
+      <!-- Aşağıdaki her öğe için class kısmına 'pulsing' ekledim -->
+      <div class="link-box">
+        <div class="badge"><img src="images/eses.png" alt="WhatsApp" class="pulsing"></div>
+        <div class="meta pulsing">
           <span class="muted">WhatsApp</span>
           <a href="https://wa.me/905435871765" target="_blank">+90 543 587 17 65</a>
         </div>
       </div>
 
-      <div class="link-box pulsing">
-        <div class="badge"><img src="images/eses.png" alt="Telegram"></div>
-        <div class="meta">
+      <div class="link-box">
+        <div class="badge"><img src="images/eses.png" alt="Telegram" class="pulsing"></div>
+        <div class="meta pulsing">
           <span class="muted">Telegram</span>
           <a href="https://t.me/eserkon" target="_blank">@eserkon</a>
         </div>
       </div>
 
-      <div class="link-box pulsing">
-        <div class="badge"><img src="images/eses.png" alt="E-Mail"></div>
-        <div class="meta">
+      <div class="link-box">
+        <div class="badge"><img src="images/eses.png" alt="E-Mail" class="pulsing"></div>
+        <div class="meta pulsing">
           <span class="muted">E-Mail</span>
           <a href="mailto:gonulselkisi@gmail.com">gonulselkisi@gmail.com</a>
         </div>
       </div>
 
-      <div class="link-box pulsing">
-        <div class="badge"><img src="images/eses.png" alt="Web"></div>
-        <div class="meta">
+      <div class="link-box">
+        <div class="badge"><img src="images/eses.png" alt="Web" class="pulsing"></div>
+        <div class="meta pulsing">
           <span class="muted">Web Sitesi</span>
           <a href="https://www.eserkon.com.tr" target="_blank">www.eserkon.com.tr</a>
         </div>
       </div>
 
-      <div class="link-box pulsing">
-        <div class="badge"><img src="images/eses.png" alt="Telefon"></div>
-        <div class="meta">
+      <div class="link-box">
+        <div class="badge"><img src="images/eses.png" alt="Telefon" class="pulsing"></div>
+        <div class="meta pulsing">
           <span class="muted">Telefon</span>
           <a href="tel:+905435871765">+90 543 587 17 65</a>
         </div>
       </div>
 
-      <div class="link-box pulsing">
-        <div class="badge"><img src="images/eses.png" alt="Adres"></div>
-        <div class="meta">
+      <div class="link-box">
+        <div class="badge"><img src="images/eses.png" alt="Adres" class="pulsing"></div>
+        <div class="meta pulsing">
           <span class="muted">Merkez Adres</span>
           <span>ESKİŞEHİR</span>
         </div>
       </div>
 
-      <div class="link-box pulsing">
-        <div class="badge"><img src="images/eses.png" alt="Şubeler"></div>
-        <div class="meta">
+      <div class="link-box">
+        <div class="badge"><img src="images/eses.png" alt="Şubeler" class="pulsing"></div>
+        <div class="meta pulsing">
           <span class="muted">Şubelerimiz</span>
           <span>ERZURUM / KONYA</span>
         </div>
       </div>
 
-      <div class="link-box pulsing">
-        <div class="badge"><img src="images/eses.png" alt="Yaşam Merkez"></div>
-        <div class="meta">
+      <div class="link-box">
+        <div class="badge"><img src="images/eses.png" alt="Yaşam Merkez" class="pulsing"></div>
+        <div class="meta pulsing">
           <span class="muted">Yaşam Merkez Telefon</span>
           <a href="tel:+905425871765">+90 543 587 17 65</a>
         </div>
