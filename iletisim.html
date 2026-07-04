@@ -25,21 +25,33 @@
       border: 1px solid rgba(255,255,255,0.04);
     }
     
-    /* Logo ve başlıklar için güncellenmiş animasyon */
+    /* Üst Bilgi Grubu */
     .header { 
       text-align: center; 
       margin-bottom: 30px; 
+      /* İsteğe bağlı: Sadece üst grup metinleri de hafifçe nefes alsın */
       animation: heartbeat 2s ease-in-out infinite;
     }
 
+    /* ------------------------------------------------------- */
+    /* YENİ ORTAK STİL: Tüm logoların kalp atışı sınıfı */
+    /* ------------------------------------------------------- */
+    .kalpli-logo {
+      /* Orijinal özelliklerini koruyoruz */
+      object-fit: cover;
+      display: block;
+      /* Animasyonu buraya ekliyoruz */
+      animation: heartbeat 2s ease-in-out infinite;
+    }
+
+    /* Ana Logo Özelleştirmesi (önceki gibi) */
     .main-logo {
       width: 120px; height: 120px;
       border-radius: 20px;
-      object-fit: cover;
-      display: block;
       margin: 0 auto 15px auto;
     }
 
+    /* Genel Başlık Stilleri */
     .org-title {
       font-size: 26px;
       font-weight: 900;
@@ -47,7 +59,6 @@
       margin: 0;
       text-shadow: 0 0 15px rgba(255,255,255,0.3);
     }
-
     .sub-title {
       font-size: 18px;
       font-weight: 500;
@@ -55,7 +66,7 @@
       margin: 5px 0 0 0;
     }
 
-    /* 2 saniyelik akıcı kalp atışı animasyonu */
+    /* 2 saniyelik senkronize kalp atışı animasyonu */
     @keyframes heartbeat {
       0%   { transform: scale(1); }
       10%  { transform: scale(1.03); }
@@ -65,6 +76,7 @@
       100% { transform: scale(1); }
     }
 
+    /* Grid düzeni */
     .grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -79,13 +91,22 @@
       background: rgba(255,255,255,0.03);
       border: 1px solid rgba(255,255,255,0.06);
     }
+    
+    /* Küçük simgelerin kutusu */
     .badge {
       width: 52px; height: 52px;
       display: flex; align-items: center; justify-content: center;
+      /* Logoların kalp atarken kutudan taşmaması için */
+      overflow: hidden; 
+      border-radius: 12px; /* İsteğe bağlı: simgelere hafif köşe */
     }
+    
+    /* Küçük simge img etiketi */
     .badge img {
-      width: 52px; height: 52px; object-fit: contain;
+      width: 100%; height: 100%;
+      object-fit: contain;
     }
+
     .meta { font-size: 15px; color: #fff; }
     .muted { font-size: 13px; color: #b0c0e0; display: block; margin-bottom: 4px; }
     .link-box a { color: #fff; text-decoration: none; }
@@ -94,70 +115,80 @@
 <body>
   <main class="card">
     <div class="header">
-      <img src="images/eses.png" alt="ESERKON Logo" class="main-logo">
+      <!-- Ana Logo: Hem .main-logo hem de YENİ .kalpli-logo sınıfına sahip -->
+      <img src="images/eses.png" alt="ESERKON Logo" class="main-logo kalpli-logo">
       <h1 class="org-title">ESERKON</h1>
       <div class="sub-title">Kurucu & Başkan Şahin UYMAZ</div>
     </div>
 
     <div class="grid">
+      <!-- 1. WhatsApp -->
       <div class="link-box">
-        <div class="badge"><img src="images/eses.png" alt="WhatsApp"></div>
+        <!-- Simge: YENİ .kalpli-logo sınıfına sahip -->
+        <div class="badge"><img src="images/eses.png" alt="WhatsApp" class="kalpli-logo"></div>
         <div class="meta">
           <span class="muted">WhatsApp</span>
           <a href="https://wa.me/905435871765" target="_blank">+90 543 587 17 65</a>
         </div>
       </div>
 
+      <!-- 2. Telegram -->
       <div class="link-box">
-        <div class="badge"><img src="images/eses.png" alt="Telegram"></div>
+        <div class="badge"><img src="images/eses.png" alt="Telegram" class="kalpli-logo"></div>
         <div class="meta">
           <span class="muted">Telegram</span>
           <a href="https://t.me/eserkon" target="_blank">@eserkon</a>
         </div>
       </div>
 
+      <!-- 3. E-Mail -->
       <div class="link-box">
-        <div class="badge"><img src="images/eses.png" alt="E-Mail"></div>
+        <div class="badge"><img src="images/eses.png" alt="E-Mail" class="kalpli-logo"></div>
         <div class="meta">
           <span class="muted">E-Mail</span>
           <a href="mailto:gonulselkisi@gmail.com">gonulselkisi@gmail.com</a>
         </div>
       </div>
 
+      <!-- 4. Web Sitesi -->
       <div class="link-box">
-        <div class="badge"><img src="images/eses.png" alt="Web"></div>
+        <div class="badge"><img src="images/eses.png" alt="Web" class="kalpli-logo"></div>
         <div class="meta">
           <span class="muted">Web Sitesi</span>
           <a href="https://www.eserkon.com.tr" target="_blank">www.eserkon.com.tr</a>
         </div>
       </div>
 
+      <!-- 5. Telefon -->
       <div class="link-box">
-        <div class="badge"><img src="images/eses.png" alt="Telefon"></div>
+        <div class="badge"><img src="images/eses.png" alt="Telefon" class="kalpli-logo"></div>
         <div class="meta">
           <span class="muted">Telefon</span>
           <a href="tel:+905435871765">+90 543 587 17 65</a>
         </div>
       </div>
 
+      <!-- 6. Merkez Adres -->
       <div class="link-box">
-        <div class="badge"><img src="images/eses.png" alt="Adres"></div>
+        <div class="badge"><img src="images/eses.png" alt="Adres" class="kalpli-logo"></div>
         <div class="meta">
           <span class="muted">Merkez Adres</span>
           <span>ESKİŞEHİR</span>
         </div>
       </div>
 
+      <!-- 7. Şubeler -->
       <div class="link-box">
-        <div class="badge"><img src="images/eses.png" alt="Şubeler"></div>
+        <div class="badge"><img src="images/eses.png" alt="Şubeler" class="kalpli-logo"></div>
         <div class="meta">
           <span class="muted">Şubelerimiz</span>
           <span>ERZURUM / KONYA</span>
         </div>
       </div>
 
+      <!-- 8. Yaşam Merkez Telefon -->
       <div class="link-box">
-        <div class="badge"><img src="images/eses.png" alt="Yaşam Merkez"></div>
+        <div class="badge"><img src="images/eses.png" alt="Yaşam Merkez" class="kalpli-logo"></div>
         <div class="meta">
           <span class="muted">Yaşam Merkez Telefon</span>
           <a href="tel:+905425871765">+90 543 587 17 65</a>
