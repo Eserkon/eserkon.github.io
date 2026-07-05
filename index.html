@@ -11,12 +11,9 @@
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 
     <style>
-        .gallery-img {
-            transition: all 0.3s ease;
-        }
-        .gallery-img:hover {
-            transform: scale(1.05);
-        }
+        .gallery-img { transition: all 0.3s ease; }
+        .gallery-img:hover { transform: scale(1.05); }
+        
         .ticker {
             background: #2563eb;
             color: #fff;
@@ -27,13 +24,17 @@
         .ticker-content {
             display: inline-block;
             padding-left: 100%;
-            animation: ticker 20s linear infinite;
+            animation: ticker 25s linear infinite;
         }
         @keyframes ticker {
             0% { transform: translateX(0); }
             100% { transform: translateX(-100%); }
         }
-        /* Dropdown hover iyileştirmesi */
+
+        /* Dropdown düzeltmesi */
+        .dropdown {
+            display: none;
+        }
         .group:hover .dropdown {
             display: block;
         }
@@ -41,15 +42,13 @@
 </head>
 <body class="bg-gray-50 font-sans">
 
-<!-- HEADER + MENÜ -->
+<!-- HEADER -->
 <header class="bg-white shadow-md sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto">
-        <nav class="max-w-7xl mx-auto px-4 py-4 border-b">
+    <div class="max-w-7xl mx-auto px-4">
+        <nav class="py-4 border-b">
             <div class="flex justify-between items-center">
-                <div class="flex items-center gap-4">
-                    <div class="text-3xl font-bold">
-                        <span style="color:#E30613;">ES</span><span style="color:#1E4FA3;">ER</span><span style="color:#00843D;">KON</span>
-                    </div>
+                <div class="text-3xl font-bold">
+                    <span style="color:#E30613;">ES</span><span style="color:#1E4FA3;">ER</span><span style="color:#00843D;">KON</span>
                 </div>
 
                 <div class="hidden md:flex items-center gap-8 text-lg font-medium">
@@ -59,11 +58,11 @@
 
                     <!-- Hakkımızda Dropdown -->
                     <div class="relative group">
-                        <button class="hover:text-red-700 flex items-center gap-2">
+                        <button class="hover:text-red-700 flex items-center gap-1">
                             Hakkımızda
                             <i class="fa-solid fa-chevron-down text-xs"></i>
                         </button>
-                        <div class="dropdown absolute left-0 top-full mt-2 w-72 bg-white rounded-xl shadow-xl border border-gray-200 hidden group-hover:block z-50 py-2">
+                        <div class="dropdown absolute left-0 top-full mt-2 w-72 bg-white rounded-xl shadow-xl border border-gray-200 py-2 z-50">
                             <a href="yonetim-kurulu.html" class="block px-5 py-3 hover:bg-red-50">Yönetim Kurulu</a>
                             <a href="yonetim-kurulu-baskani.html" class="block px-5 py-3 hover:bg-red-50">Yönetim Kurulu Başkanı</a>
                             <a href="genel-sekreter.html" class="block px-5 py-3 hover:bg-red-50">Genel Sekreter</a>
@@ -86,7 +85,7 @@
             </div>
         </nav>
 
-        <!-- Kayan Ticker -->
+        <!-- Ticker -->
         <div class="ticker py-2 text-sm">
             <div class="ticker-content">
                 🤝 Değerli Ziyaretçilerimiz: Web sitemizi sizlere daha iyi hizmet sunabilmek amacıyla geliştirmeye devam ediyoruz. Çalışmalar tamamlanıncaya kadar göstereceğiniz anlayış için teşekkür ederiz.
@@ -96,13 +95,13 @@
 </header>
 
 <!-- SLIDER -->
-<div class="max-w-7xl mx-auto px-4 pt-6 mb-8">
+<div class="max-w-7xl mx-auto px-4 pt-6">
     <div class="swiper mySwiper rounded-3xl overflow-hidden shadow-2xl">
         <div class="swiper-wrapper">
-            <div class="swiper-slide"><img src="images/cafe.png" class="w-full h-[480px] object-cover" alt=""></div>
-            <div class="swiper-slide"><img src="images/cafem.png" class="w-full h-[480px] object-cover" alt=""></div>
-            <div class="swiper-slide"><img src="images/sen.png" class="w-full h-[480px] object-cover" alt=""></div>
-            <div class="swiper-slide"><img src="images/piknik.png" class="w-full h-[480px] object-cover" alt=""></div>
+            <div class="swiper-slide"><img src="images/cafe.png" class="w-full h-[480px] object-cover" alt="Slider 1"></div>
+            <div class="swiper-slide"><img src="images/cafem.png" class="w-full h-[480px] object-cover" alt="Slider 2"></div>
+            <div class="swiper-slide"><img src="images/sen.png" class="w-full h-[480px] object-cover" alt="Slider 3"></div>
+            <div class="swiper-slide"><img src="images/piknik.png" class="w-full h-[480px] object-cover" alt="Slider 4"></div>
         </div>
         <div class="swiper-pagination"></div>
         <div class="swiper-button-next"></div>
@@ -110,15 +109,15 @@
     </div>
 </div>
 
-<!-- Buradan sonra istediğin diğer içerikleri (Ziyaretler vs.) ekleyebiliriz. -->
-
 <script>
-    // Swiper başlatma
-    new Swiper('.mySwiper', {
-        loop: true,
-        autoplay: { delay: 4000 },
-        pagination: { el: '.swiper-pagination', clickable: true },
-        navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' }
+    // Swiper
+    document.addEventListener('DOMContentLoaded', function() {
+        new Swiper('.mySwiper', {
+            loop: true,
+            autoplay: { delay: 4000, disableOnInteraction: false },
+            pagination: { el: '.swiper-pagination', clickable: true },
+            navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' }
+        });
     });
 </script>
 
