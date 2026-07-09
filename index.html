@@ -1,113 +1,499 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8">
-  <title>ESERKON Portal</title>
-  <style>
-    body { margin:0; font-family:Arial, sans-serif; background:#111; color:#fff; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESERKON - Ana Sayfa</title>
 
-    /* SLIDER */
-    .slider { position:relative; width:100%; height:400px; overflow:hidden; }
-    .slides { display:flex; width:500%; animation:slide 25s infinite; }
-    .slides img { width:100%; height:400px; object-fit:cover; }
-    @keyframes slide {
-      0% { transform:translateX(0); }
-      20% { transform:translateX(0); }
-      25% { transform:translateX(-100%); }
-      45% { transform:translateX(-100%); }
-      50% { transform:translateX(-200%); }
-      70% { transform:translateX(-200%); }
-      75% { transform:translateX(-300%); }
-      95% { transform:translateX(-300%); }
-      100% { transform:translateX(-400%); }
-    }
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 
-    /* KADROMUZ */
-    .kadromuz { padding:40px; text-align:center; }
-    .cards { display:flex; flex-wrap:wrap; justify-content:center; gap:20px; }
-    .card { background:#222; padding:20px; border-radius:10px; box-shadow:0 0 15px #ff00ff; width:200px; }
-    .card h3 { margin:0; color:#ffcc00; }
+    <style>
+        .gallery-img { transition: all 0.3s ease; }
+        .gallery-img:hover { transform: scale(1.05); }
+        
+        .ticker {
+            background: #2563eb;
+            color: #fff;
+            overflow: hidden;
+            white-space: nowrap;
+            padding: 10px 0;
+        }
+        .ticker-content {
+            display: inline-block;
+            padding-left: 100%;
+            animation: ticker 25s linear infinite;
+        }
+        @keyframes ticker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
 
-    /* REKLAM ALANI */
-    .reklam { text-align:center; padding:30px; background:#000; box-shadow:0 0 20px #00ffff; }
-    .reklam img { max-width:100%; border-radius:10px; }
-
-    /* ZİYARETÇİ BÖLÜMÜ */
-    .ziyaretci { padding:40px; text-align:center; background:#111; }
-    .ziyaretci h2 { font-size:2em; color:#fff; text-shadow:0 0 10px #ff00ff, 0 0 20px #00ffff; }
-    .counter { font-size:3em; color:#ffff00; text-shadow:0 0 20px #ff6600; animation: glow 2s infinite alternate; }
-    @keyframes glow {
-      from { text-shadow:0 0 10px #ff6600; }
-      to { text-shadow:0 0 30px #ffff00; }
-    }
-
-    /* SPONSORLAR */
-    .sponsorlar { padding:40px; text-align:center; background:#222; }
-    .sponsorlar h2 { color:#00ffcc; text-shadow:0 0 15px #00ffff; }
-    .logos { display:flex; justify-content:center; gap:30px; flex-wrap:wrap; }
-    .logos img { width:150px; filter:drop-shadow(0 0 10px #ff00ff); }
-  </style>
+        /* Dropdown düzeltmesi */
+        .dropdown {
+            display: none;
+        }
+        .group:hover .dropdown {
+            display: block;
+        }
+    </style>
 </head>
-<body>
+<body class="bg-gray-50 font-sans">
 
-  <!-- SLIDER -->
-  <div class="slider">
-    <div class="slides">
-      <img src="images/cafe.jpeg" alt="Cafe">
-      <img src="images/cafem.jpeg" alt="Cafe2">
-      <img src="images/sen.jpeg" alt="Sen">
-      <img src="images/ulker.jpeg" alt="Ülker">
-      <img src="images/thy.jpeg" alt="THY">
+<!-- HEADER -->
+<header class="bg-white shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4">
+        <nav class="py-4 border-b">
+            <div class="flex justify-between items-center">
+                <div class="text-3xl font-bold">
+                    <span style="color:#E30613;">ES</span><span style="color:#1E4FA3;">ER</span><span style="color:#00843D;">KON</span>
+                </div>
+
+                <div class="hidden md:flex items-center gap-8 text-lg font-medium">
+                    <a href="index.html" class="text-red-700 hover:text-red-800">Ana Sayfa</a>
+                    <a href="basvurular.html" class="hover:text-red-700">Başvurular</a>
+                    <a href="duyurular.html" class="hover:text-red-700">Duyurular</a>
+
+                    <!-- Hakkımızda Dropdown -->
+                    <div class="relative group">
+                        <button class="hover:text-red-700 flex items-center gap-1">
+                            Hakkımızda
+                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </button>
+                        <div class="absolute left-0 top-full -mt-1 w-64 bg-white rounded-xl shadow-xl border border-gray-200 hidden group-hover:block z-50">
+
+                            <a href="eserkon-yonetim-kurulu.html" class="block px-5 py-3 hover:bg-red-50">ESERKON yonetim kurulu</a>
+                            <a href="eserkon-yonetim-kurulu-baskani.html" class="block px-5 py-3 hover:bg-red-50">ESERKON Yönetim Kurulu Başkanı</a>
+                            <a href="eserkon-genel-sekreter.html" class="block px-5 py-3 hover:bg-red-50">ESERKON Genel Sekreter</a>
+                            <a href="eserkon-il-baskani.html" class="block px-5 py-3 hover:bg-red-50">ESERKON İl Başkanı</a>
+                            <a href="eserkon-ilce-baskani.html" class="block px-5 py-3 hover:bg-red-50">ESERKON İlçe Başkanı</a>
+                            <a href="eserkon-kadin-teskilati-baskani.html" class="block px-5 py-3 hover:bg-red-50">ESERKONKadın Teşkilatı Başkanı</a>
+                            <a href="eserkon-genclik-teskilati-baskani.html" class="block px-5 py-3 hover:bg-red-50">ESERKONGençlik Teşkilatı Başkanı</a>
+                            <a href="eserkon-ogrenci-teskilati-baskani.html" class="block px-5 py-3 hover:bg-red-50">ESERKONÖğrenci Teşkilatı Başkanı</a>
+                            <a href="eserkon-sponsorluk-ve-kurumsal-iliskiler-baskani.html" class="block px-5 py-3 hover:bg-red-50">ESERKONSponsorluk ve Kurumsal İlişkiler Başkanı</a>
+                            <a href="eserkon-basin-ve-medya-baskani.html" class="block px-5 py-3 hover:bg-red-50">ESERKONBasın ve Medya Başkanı</a>
+                            <a href="eserkon-bilgi-islem-ve-dijital-medya-baskani.html" class="block px-5 py-3 hover:bg-red-50">Bilgi İşlem ve Dijital Medya Başkanı</a>
+                            <a href="eserkon-galeri.html" class="block px-5 py-3 hover:bg-red-50">ESERKONGaleri</a>
+                        </div>
+                    </div>
+ 
+ <!-- İletişim Dropdown -->
+                    <div class="relative group">
+                        <button class="hover:text-red-700 flex items-center gap-1">
+                            İletişim
+                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </button>
+                            <div class="dropdown absolute left-0 top-full mt-0 w-60 bg-white rounded-xl shadow-xl border border-gray-200 py-2 z-50">                             <a href="eserkon-cartvizit.html" class="block px-5 py-3 hover:bg-red-50">📇 Dijital Kartvizi</a>
+                            <a href="bize-ulasin.html" class="block px-5 py-3 hover:bg-red-50">Bize Ulaşın</a>
+                            <a href="destek-ol.html" class="block px-5 py-3 hover:bg-red-50">Destek Ol</a>
+                            <a href="baskana-mesaj-gonder.html" class="block px-5 py-3 hover:bg-red-50">Başkana Mesaj Gönder</a>
+                            <a href="baskanin-mesajı.html" class="block px-5 py-3 hover:bg-red-50">Başkanın Mesajı</a>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+  </nav>
+
+           <!-- Kayan Son Dakika Haberler -->
+            <div class="ticker py-2 text-sm">
+                <div class="ticker-content">
+ 🤝 Değerli Ziyaretçilerimiz: Web sitemizi sizlere daha iyi hizmet sunabilmek amacıyla geliştirmeye devam ediyoruz.
+                    Çalışmalar tamamlanıncaya kadar göstereceğiniz anlayış için teşekkür ederiz. </div>
+            </div>
+        </div>
+    </header>
+  
+    </div>
+      <!-- SLIDER -->
+    <div class="max-w-7xl mx-auto px-4 pt-6 mb-8">
+        <div class="swiper mySwiper rounded-3xl overflow-hidden shadow-2xl">
+            <div class="swiper-wrapper">
+                <div class="swiper-slide">
+                    <img src="images/cafe.png" class="w-full h-[480px] object-cover" alt="">
+                </div>
+                <div class="swiper-slide">
+                    <img src="images/cafem.png" class="w-full h-[480px] object-cover" alt="">
+                </div>
+                <div class="swiper-slide">
+                    <img src="images/sen.png" class="w-full h-[480px] object-cover" alt="">
+                </div>
+                <div class="swiper-slide">
+                    <img src="images/piknik.png" class="w-full h-[480px] object-cover" alt="">
+                </div>
+                <div class="swiper-slide">
+                    <img src="images/piknik.png" class="w-full h-[480px] object-cover" alt="">
+                </div>
+                <div class="swiper-slide">
+                    <img src="images/piknik.png" class="w-full h-[480px] object-cover" alt="">
+                </div>
+                <div class="swiper-slide">
+                    <img src="images/piknik.png" class="w-full h-[480px] object-cover" alt="">
+                </div>
+            </div>
+            <div class="swiper-pagination"></div>
+            <div class="swiper-button-next"></div>
+            <div class="swiper-button-prev"></div>
+        </div>
+    </div>
+    <!-- HERO -->
+    <section class="hero-bg h-[380px] flex items-center text-white">
+<img src="images/pankart.jpg" alt="Logo" style="display:block; margin:0 auto; width:700px;">
+    </div> </section>
+ 
+        <!-- SOL İÇERİK -->
+        <div class="lg:col-span-8 space-y-16">
+            <!-- REKLAM ALANI -->
+            <div class="bg-white border-2 border-dashed border-red-300 rounded-2xl p-8 text-center">
+                <p class="text-gray-400 mb-3">— REKLAM / SPONSOR ALANI —</p>
+                <div class="h-52 bg-gray-100 rounded-xl flex items-center justify-center text-gray-500 text-xl">
+                    728x90 Reklam Alanı
+                </div>
+            </div>
+          
+            <!-- ZİYARETLER -->
+<section class="py-12 bg-white">
+    <div class="max-w-7xl mx-auto px-6">
+        <h2 class="text-4xl font-bold text-center text-red-700 mb-10">
+            Ziyaretler
+        </h2>
+        <div class="grid grid-cols-2 md:grid-cols-6 gap-4">
+            <!-- 1 -->
+            <img src="images/ziyaret1.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 2 -->
+            <img src="images/ziyaret2.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 3 -->
+            <img src="images/ziyaret3.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 4 -->
+            <img src="images/ziyaret4.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 5 -->
+            <img src="images/ziyaret5.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 6 -->
+            <img src="images/ziyaret6.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 7 -->
+            <img src="images/ziyaret7.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 8 -->
+            <img src="images/ziyaret8.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 9 -->
+            <img src="images/ziyaret9.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 10 -->
+            <img src="images/ziyaret10.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 11 -->
+            <img src="images/ziyaret11.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 12 -->
+            <img src="images/ziyaret12.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 13 -->
+            <img src="images/ziyaret13.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 14 -->
+            <img src="images/ziyaret14.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 15 -->
+            <img src="images/ziyaret15.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 16 -->
+            <img src="images/ziyaret16.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 17 -->
+            <img src="images/ziyaret17.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 18 -->
+            <img src="images/ziyaret18.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 19 -->
+            <img src="images/ziyaret19.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 20 -->
+            <img src="images/ziyaret20.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 21 -->
+            <img src="images/ziyaret21.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 22 -->
+            <img src="images/ziyaret22.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 23 -->
+            <img src="images/ziyaret23.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 24 -->
+            <img src="images/ziyaret24.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 25 -->
+            <img src="images/ziyaret25.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 26 -->
+            <img src="images/ziyaret26.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 27 -->
+            <img src="images/ziyaret27.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 28 -->
+            <img src="images/ziyaret28.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 29 -->
+            <img src="images/ziyaret29.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+            <!-- 30 -->
+            <img src="images/ziyaret30.jpg" class="w-full h-40 object-cover rounded-lg shadow hover:scale-105 duration-300">
+        </div>
+
+  
+   <!-- REKLAM ALANI -->
+            <div class="bg-white border-2 border-dashed border-red-300 rounded-2xl p-8 text-center">
+                <p class="text-gray-400 mb-3">— REKLAM / SPONSOR ALANI —</p>
+                <div class="h-52 bg-gray-100 rounded-xl flex items-center justify-center text-gray-500 text-xl">
+                    728x90 Reklam Alanı
+                </div>
+            </div>
+         <!-- VIDEOLAR -->
+<div>
+        <h2 class="text-4xl font-bold text-center text-red-700 mb-10">
+      
+      Videolarımız</h2>
+  
+  <!-- İlk video grubu -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+    <div class="bg-white rounded-xl overflow-hidden shadow">
+      <iframe class="w-full aspect-video" src="https://www.youtube.com/embed/dQw4w9WgXcQ" allowfullscreen></iframe>
+    </div>
+    <div class="bg-white rounded-xl overflow-hidden shadow">
+      <iframe class="w-full aspect-video" src="https://www.youtube.com/embed/3JZ_D3ELwOQ" allowfullscreen></iframe>
     </div>
   </div>
 
-  <!-- KADROMUZ -->
-  <div class="kadromuz">
-    <h2>👥 Kadromuz</h2>
-    <div class="cards">
-      <div class="card"><h3>Başkan</h3></div>
-      <div class="card"><h3>Başkan Yardımcısı</h3></div>
-      <div class="card"><h3>Genel Sekreter</h3></div>
-      <div class="card"><h3>Kadın Teşkilat Başkanı</h3></div>
-      <div class="card"><h3>Gençlik Teşkilatı Başkanı</h3></div>
-      <div class="card"><h3>İl Başkanı</h3></div>
-      <div class="card"><h3>İlçe Başkanı</h3></div>
-      <div class="card"><h3>Sponsorluk Başkanı</h3></div>
-      <div class="card"><h3>Basın ve Medya Başkanı</h3></div>
-      <div class="card"><h3>Bilgi İşlem Başkanı</h3></div>
+  <!-- İkinci video grubu -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+    <div class="bg-white rounded-xl overflow-hidden shadow">
+      <iframe class="w-full aspect-video" src="https://www.youtube.com/embed/dQw4w9WgXcQ" allowfullscreen></iframe>
+      <div class="p-4">2025 Bahar Etkinlik Özeti</div>
+    </div>
+    <div class="bg-white rounded-xl overflow-hidden shadow">
+      <iframe class="w-full aspect-video" src="https://www.youtube.com/embed/3JZ_D3ELwOQ" allowfullscreen></iframe>
+      <div class="p-4">Kariyer Semineri Röportajı</div>
     </div>
   </div>
+</div>
 
-  <!-- REKLAM ALANI -->
-  <div class="reklam">
-    <img src="images/thy.jpeg" alt="THY Reklam">
-  </div>
+         <!-- SPONSORLARIMIZ - SAĞA YASLANMIŞ (5 Sütun - 16 Kutucuk) -->
 
-  <!-- ZİYARETÇİ BÖLÜMÜ -->
-  <div class="ziyaretci">
-    <h2>🌟 Ziyaretçilerimiz 🌟</h2>
-    <div class="counter">1250+</div>
-  </div>
+<div class="flex justify-end py-16">
 
-  <!-- REKLAM ALANI -->
-  <div class="reklam">
-    <img src="images/ulker.jpeg" alt="Ülker Reklam">
-  </div>
+    <div class="w-full max-w-5xl">
 
-  <!-- SPONSORLAR -->
-  <div class="sponsorlar">
-    <h2>🤝 Sponsorlarımız</h2>
-    <div class="logos">
-      <img src="images/ulker.jpeg" alt="Ülker">
-      <img src="images/thy.jpeg" alt="THY">
-      <img src="images/eserkon.jpeg" alt="ESERKON">
+        <h2 class="text-4xl font-bold text-center text-red-700 mb-10">
+
+            Sponsorlarımız
+
+        </h2>
+
+      
+
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-6">
+
+          
+
+            <!-- 1 -->
+
+            <a href="#" class="group bg-white rounded-2xl shadow-md hover:shadow-2xl transition-all duration-300 p-6 text-center border border-gray-100 hover:border-red-200">
+
+                <div class="h-24 flex items-center justify-center mb-2">
+
+                    <img src="images/sponsor1.jpg" alt="Turkcell" class="max-h-20 object-contain group-hover:scale-110 transition">
+
+                </div>
+
+                <h3 class="font-semibold text-gray-800">Turkcell</h3>
+
+                <p class="text-sm text-gray-500">Ana Sponsor</p>
+
+            </a>
+
+            <!-- 2 -->
+
+            <a href="#" class="group bg-white rounded-2xl shadow-md hover:shadow-2xl transition-all duration-300 p-6 text-center border border-gray-100 hover:border-red-200">
+
+                <div class="h-24 flex items-center justify-center mb-2">
+
+                    <img src="images/sponsor2.jpg" alt="Vodafone" class="max-h-20 object-contain group-hover:scale-110 transition">
+
+                </div>
+
+                <h3 class="font-semibold text-gray-800">Vodafone</h3>
+
+                <p class="text-sm text-gray-500">İletişim Sponsoru</p>
+
+            </a>
+
+            <!-- 3 -->
+
+            <a href="#" class="group bg-white rounded-2xl shadow-md hover:shadow-2xl transition-all duration-300 p-6 text-center border border-gray-100 hover:border-red-200">
+
+                <div class="h-24 flex items-center justify-center mb-2">
+
+                    <img src="images/sponsor3.jpg" alt="Koç Holding" class="max-h-20 object-contain group-hover:scale-110 transition">
+
+                </div>
+
+                <h3 class="font-semibold text-gray-800">Koç Holding</h3>
+
+                <p class="text-sm text-gray-500">Kurumsal Sponsor</p>
+
+            </a>
+
+            <!-- 4 -->
+
+            <a href="#" class="group bg-white rounded-2xl shadow-md hover:shadow-2xl transition-all duration-300 p-6 text-center border border-gray-100 hover:border-red-200">
+
+                <div class="h-24 flex items-center justify-center mb-2">
+
+                    <img src="images/sponsor4.jpg" alt="İş Bankası" class="max-h-20 object-contain group-hover:scale-110 transition">
+
+                </div>
+
+                <h3 class="font-semibold text-gray-800">İş Bankası</h3>
+
+                <p class="text-sm text-gray-500">Finansal Destekçi</p>
+
+            </a>
+
+            <!-- 5 ila 16 arası aynı yapıda devam ediyor. Örnek olarak 5-8 arası ekliyorum, kalanları kopyala-yapıştır yapabilirsiniz. -->
+
+            <!-- 5 -->
+
+          <a href="#" class="group bg-white rounded-2xl shadow-md hover:shadow-2xl transition-all duration-300 p-6 text-center border border-gray-100 hover:border-red-200">
+
+    <div class="h-28 flex items-center justify-center mb-4">
+
+        <img src="images/eses1.png"alt="eses1" 
+
+             class="max-h-24 object-contain group-hover:scale-125 transition-transform duration-300">
+
     </div>
+
+    <h3 class="font-semibold text-gray-800">Türk Hava Yolları</h3>
+
+    <p class="text-sm text-gray-500">Ulaşım Sponsoru</p>
+
+</a>
+
+            <!-- 6 -->
+
+            <a href="#" class="group bg-white rounded-2xl shadow-md hover:shadow-2xl transition-all duration-300 p-6 text-center border border-gray-100 hover:border-red-200">
+
+                <div class="h-24 flex items-center justify-center mb-2">
+
+                    <img src="images/eses2.png" alt="eses2" class="max-h-20 object-contain group-hover:scale-130 transition">
+
+                </div>
+
+                <h3 class="font-semibold text-gray-800">Ülker</h3>
+
+                <p class="text-sm text-gray-500">Yiyecek Sponsoru</p>
+
+            </a>
+
+            <!-- 7 -->
+
+            <a href="#" class="group bg-white rounded-2xl shadow-md hover:shadow-2xl transition-all duration-300 p-6 text-center border border-gray-100 hover:border-red-200">
+
+                <div class="h-24 flex items-center justify-center mb-2">
+
+                    <img src="images/sponsor7.jpg" alt="Arçelik" class="max-h-20 object-contain group-hover:scale-110 transition">
+
+                </div>
+
+                <h3 class="font-semibold text-gray-800">Arçelik</h3>
+
+                <p class="text-sm text-gray-500">Teknoloji Sponsoru</p>
+
+            </a>
+
+            <!-- 8 -->
+
+            <a href="#" class="group bg-white rounded-2xl shadow-md hover:shadow-2xl transition-all duration-300 p-6 text-center border border-gray-100 hover:border-red-200">
+
+                <div class="h-24 flex items-center justify-center mb-2">
+
+                    <img src="images/sponsor8.jpg" alt="Beko" class="max-h-20 object-contain group-hover:scale-110 transition">
+
+                </div>
+
+                <h3 class="font-semibold text-gray-800">Beko</h3>
+
+                <p class="text-sm text-gray-500">Destekçi</p>
+
+            </a>
+
+             <a href="#" class="group bg-white rounded-2xl shadow-md hover:shadow-2xl transition-all duration-300 p-6 text-center border border-gray-100 hover:border-red-200">
+
+                <div class="h-24 flex items-center justify-center mb-2">
+
+                    <img src="images/sponsor1.jpg" alt="Bim" class="max-h-20 object-contain group-hover:scale-110 transition">
+
+                </div>
+
+                <h3 class="font-semibold text-gray-800">Bim</h3>
+
+                <p class="text-sm text-gray-500">Ana Sponsor</p>
+
+            </a>
+
+            <!-- 9 - 16 arası için aynı yapıyı kopyalayın ve sponsor9.jpg, sponsor10.jpg ... olarak devam edin. -->
+
+        </div>
+
+    </div>
+
+</div>
+        <!-- SAĞ SİDEBAR -->
+        <div class="lg:col-span-4 space-y-8">
+       
+            <!-- Reklam Alanı 1 -->
+            <div class="bg-white border-2 border-dashed border-gray-300 rounded-2xl p-6 text-center">
+                <p class="text-xs text-gray-500 mb-2">REKLAM ALANI</p>
+                <div class="h-64 bg-gray-100 rounded-xl flex items-center justify-center text-gray-400">
+                    300x250
+                </div>
+            </div>
+          
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-left">
+    <p>© 2026 ESERKON - 
+        Eğitim, Sosyal, Etkinlik ve Rehberlik Konseyi. Tüm Hakları Saklıdır.<br>
+    Bu web sitesinde yer alan tüm içerikler, telif hakkı kanunları kapsamında korunmaktadır.<br>
+    İzinsiz kopyalanması, dağıtılması veya ticari amaçla kullanılması kesinlikle yasaktır.</p>
   </div>
 
-  <!-- REKLAM ALANI -->
-  <div class="reklam">
-    <img src="images/thy.jpeg" alt="THY Reklam">
+  <div class="footer-right">
+    <h4>KVKK AYDINLATMA METNİ</h4>
+    
+      <p>Bu web sitesi üzerinden herhangi bir kişisel veri toplanmamaktadır. Kullanıcıların ad, soyad, iletişim bilgileri veya benzeri kişisel verileri işlenmemekte, kayıt altına alınmamaktadır.</p>
+    <p>Toplanan herhangi bir kişisel veri olmadığı için üçüncü kişilere, kurumlara veya kuruluşlara aktarım söz konusu değildir.</p>
+    <p><strong>Haklarınız:</strong> KVKK kapsamında kişisel verilerinizin işlenmediğini bilmenizi isteriz. Bu nedenle silme, düzeltme veya aktarım gibi haklarınız doğrudan uygulanabilir bir veri bulunmadığından geçerli değildir.</p>
   </div>
+</footer>
 
+<!-- CSS kodları style etiketi içinde olmalı -->
+<style>
+.site-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 20px;
+  background-color: #1a1a1a; /* koyu gri */
+  font-size: 14px;
+  color: #fff;
+}
+
+.footer-left {
+  width: 50%;
+  text-align: left;
+}
+
+.footer-right {
+  width: 50%;
+  text-align: right;
+}
+</style>
+
+<!-- JS kodları ayrı script içinde -->
+<script>
+    new Swiper('.mySwiper', {
+        loop: true,
+        autoplay: { delay: 4500 },
+        pagination: { el: '.swiper-pagination', clickable: true },
+        navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+        },
+    });
+</script>
 </body>
 </html>
+        
