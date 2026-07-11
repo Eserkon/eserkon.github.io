@@ -1,201 +1,160 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ESERKON - Ana Sayfa</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>aitwsw aliswe</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+<!-- Swiper CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+<!-- Swiper JS -->
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<style>
+/* Özel Renkler */
+ .text-eser-red { color: #E30613; }
+ .text-eser-blue { color: #1E4FA3; }
+ .text-eser-green { color: #00843D; }
+ .bg-eser-red { background-color: #E30613; }
+ .hover-bg-eser-red:hover { background-color: #B2050F; }
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
-    <!-- Swiper CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-    
-    <style>
-        /* Özel Renkler */
-        .text-eserkon-red { color: #E30613; }
-        .text-eserkon-blue { color: #1E4FA3; }
-        .text-eserkon-green { color: #00843D; }
-        
-        /* Slider Ayarları */
-        .swiper { width: 100%; height: 500px; }
-        .swiper-slide img { width: 100%; height: 100%; object-fit: cover; }
-
-        /* Kayan Yazı */
-        .ticker-wrap { width: 100%; overflow: hidden; background-color: #f3f4f6; white-space: nowrap; }
-        .ticker-content { display: inline-block; animation: ticker 30s linear infinite; padding-left: 100%; }
-        @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
-
-        /* Reklam Alanı Stili */
-        .ad-banner { background: #e5e7eb; border: 2px dashed #9ca3af; display: flex; align-items: center; justify-content: center; color: #6b7280; font-weight: bold; min-height: 120px; border-radius: 8px; }
-        
-        /* Pankart Alanı Ayarları */
-        .pankart-container {
-            background: linear-gradient(to bottom, #f8fafc, #ffffff);
-            padding: 20px 0;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-        }
-    </style>
+ /* Hero Background */
+ .hero-bg {
+  background: 
+   linear-gradient(rgba(4,20,60,.85), rgba(4,20,60,.85)),
+   url('images/hero.jpg');
+  background-size: cover;
+  background-position: center;
+ }
+ </style>
 </head>
-<body class="bg-gray-50 font-sans">
-
-    <!-- HEADER & MENÜ -->
-    <header class="bg-white shadow-md sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4">
-            <nav class="py-4 border-b">
-                <div class="flex justify-between items-center">
-                    <div class="text-3xl font-bold cursor-pointer">
-                        <span style="color:#E30613;">ES</span><span style="color:#1E4FA3;">ER</span><span style="color:#00843D;">KON</span>
-                    </div>
-                    <!-- Menü Linkleri (Önceki koddan aynen alındı) -->
-                    <div class="hidden md:flex items-center gap-8 text-lg font-medium">
-                        <a href="index.html" class="text-red-700 hover:text-red-800">Ana Sayfa</a>
-                        <a href="basvurular.html" class="hover:text-red-700">Başvurular</a>
-                        <a href="duyurular.html" class="hover:text-red-700">Duyurular</a>
-                        <!-- Dropdown'lar için yapı korunmuştur, kısaltılmış gösterim -->
-                        <div class="relative group">
-                            <button class="hover:text-red-700 flex items-center gap-1 bg-transparent border-none"><span>Hakkımızda</span><i class="fa-solid fa-chevron-down text-xs"></i></button>
-                            <div class="absolute left-0 top-full -mt-1 w-64 bg-white rounded-xl shadow-xl border border-gray-200 hidden group-hover:block z-50">
-                                <a href="#" class="block px-5 py-3 hover:bg-red-50">Kadro</a>
-                                <a href="#" class="block px-5 py-3 hover:bg-red-50">Yönetim Kurulu</a>
-                                <!-- Diğer linkler buraya -->
-                            </div>
-                        </div>
-                        <div class="relative group">
-                            <button class="hover:text-red-700 flex items-center gap-1 bg-transparent border-none"><span>İletişim</span><i class="fa-solid fa-chevron-down text-xs"></i></button>
-                            <div class="absolute left-0 top-full mt-0 w-60 bg-white rounded-xl shadow-xl border border-gray-200 py-2 z-50">
-                                <a href="#" class="block px-5 py-3 hover:bg-red-50">Bize Ulaşın</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </nav>
-            <!-- Ticker (Kayan Yazı) -->
-            <div class="ticker-wrap py-2 text-sm border-t">
-                <div class="ticker-content text-gray-700">
-                    🤝 Değerli Ziyaretçilerimiz: Web sitemizi geliştirmeye devam ediyoruz...
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- 1. SLIDER BÖLÜMÜ -->
-    <section class="relative">
-        <div class="swiper mySwiper">
-            <div class="swiper-wrapper">
-                <div class="swiper-slide"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1200&auto=format&fit=crop" alt="Slide 1"></div>
-                <div class="swiper-slide"><img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?q=80&w=1200&auto=format&fit=crop" alt="Slide 2"></div>
-                <div class="swiper-slide"><img src="https://images.unsplash.com/photo-1557804506-669a67965ba0?q=80&w=1200&auto=format&fit=crop" alt="Slide 3"></div>
-            </div>
-            <div class="swiper-button-next"></div>
-            <div class="swiper-button-prev"></div>
-            <div class="swiper-pagination"></div>
-        </div>
-    </section>
-
-    <!-- 2. ÖĞRENCİ PANKART BÖLÜMÜ (SENİN KODUN ENTEGRE EDİLDİ) -->
-    <section class="pankart-container">
-        <div class="max-w-7xl mx-auto px-4 text-center">
-            <!-- Senin gönderdiğin kod bloğu buraya yerleştirildi -->
-            <div class="hero-bg h-[380px] flex items-center justify-center bg-gray-50">
-                <img src="images/pankart.jpg" alt="ESERKON Öğrenci Pankartı" style="display:block; margin:0 auto; width:700px; max-width:100%; height:auto; border-radius: 8px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);">
-            </div>
-        </div>
-    </section>
-
-    <!-- 3. REKLAM ALANI 1 -->
-    <section class="py-6 bg-gray-50">
-        <div class="max-w-7xl mx-auto px-4">
-            <div class="ad-banner w-full h-32">
-                REKLAM ALANI 1 (728x90)
-            </div>
-        </div>
-    </section>
-
-    <!-- 4. ZİYARET RESİMLERİ (16 ADET) -->
-    <section class="py-12 bg-white">
-        <div class="max-w-7xl mx-auto px-4">
-            <h2 class="text-3xl font-bold mb-8 text-center text-gray-800">Ziyaretlerimizden Kareler</h2>
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <!-- 16 Resim Alanı (Örnek 4 tane gösterildi, kopyala-yapıştır ile 16'ya tamamlanabilir) -->
-                <!-- 1-4 -->
-                <div class="aspect-square bg-gray-200 rounded-lg overflow-hidden relative group"><img src="https://via.placeholder.com/300" class="w-full h-full object-cover"></div>
-                <div class="aspect-square bg-gray-200 rounded-lg overflow-hidden relative group"><img src="https://via.placeholder.com/300" class="w-full h-full object-cover"></div>
-                <div class="aspect-square bg-gray-200 rounded-lg overflow-hidden relative group"><img src="https://via.placeholder.com/300" class="w-full h-full object-cover"></div>
-                <div class="aspect-square bg-gray-200 rounded-lg overflow-hidden relative group"><img src="https://via.placeholder.com/300" class="w-full h-full object-cover"></div>
-                <!-- 5-8 -->
-                <div class="aspect-square bg-gray-200 rounded-lg overflow-hidden relative group"><img src="https://via.placeholder.com/300" class="w-full h-full object-cover"></div>
-                <div class="aspect-square bg-gray-200 rounded-lg overflow-hidden relative group"><img src="https://via.placeholder.com/300" class="w-full h-full object-cover"></div>
-                <div class="aspect-square bg-gray-200 rounded-lg overflow-hidden relative group"><img src="https://via.placeholder.com/300" class="w-full h-full object-cover"></div>
-                <div class="aspect-square bg-gray-200 rounded-lg overflow-hidden relative group"><img src="https://via.placeholder.com/300" class="w-full h-full object-cover"></div>
-                <!-- 9-12 -->
-                <div class="aspect-square bg-gray-200 rounded-lg overflow-hidden relative group"><img src="https://via.placeholder.com/300" class="w-full h-full object-cover"></div>
-                <div class="aspect-square bg-gray-200 rounded-lg overflow-hidden relative group"><img src="https://via.placeholder.com/300" class="w-full h-full object-cover"></div>
-                <div class="aspect-square bg-gray-200 rounded-lg overflow-hidden relative group"><img src="https://via.placeholder.com/300" class="w-full h-full object-cover"></div>
-                <div class="aspect-square bg-gray-200 rounded-lg overflow-hidden relative group"><img src="https://via.placeholder.com/300" class="w-full h-full object-cover"></div>
-                <!-- 13-16 -->
-                <div class="aspect-square bg-gray-200 rounded-lg overflow-hidden relative group"><img src="https://via.placeholder.com/300" class="w-full h-full object-cover"></div>
-                <div class="aspect-square bg-gray-200 rounded-lg overflow-hidden relative group"><img src="https://via.placeholder.com/300" class="w-full h-full object-cover"></div>
-                <div class="aspect-square bg-gray-200 rounded-lg overflow-hidden relative group"><img src="https://via.placeholder.com/300" class="w-full h-full object-cover"></div>
-                <div class="aspect-square bg-gray-200 rounded-lg overflow-hidden relative group"><img src="https://via.placeholder.com/300" class="w-full h-full object-cover"></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- 5. REKLAM ALANI 2 -->
-    <section class="py-6 bg-gray-50">
-        <div class="max-w-7xl mx-auto px-4">
-            <div class="ad-banner w-full h-32">
-                REKLAM ALANI 2
-            </div>
-        </div>
-    </section>
-
-    <!-- 6. SPONSOR BÖLÜMÜ (16 ADET RESİM + AÇIKLAMA) -->
-    <section class="py-12 bg-white">
-        <div class="max-w-7xl mx-auto px-4">
-            <h2 class="text-3xl font-bold mb-8 text-center text-gray-800">Sponsorlarımız</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <!-- Sponsor Kartı Örneği (16 adet için kopyala) -->
-                <div class="bg-white border rounded-xl p-4 shadow-sm hover:shadow-md transition text-center">
-                    <div class="h-40 bg-gray-100 rounded-lg mb-4 flex items-center justify-center overflow-hidden">
-                        <img src="https://via.placeholder.com/200x150" alt="Sponsor Logo" class="max-h-full object-contain">
-                    </div>
-                    <h3 class="font-bold text-lg mb-2">Sponsor Adı</h3>
-                    <p class="text-sm text-gray-600">Sponsorluk açıklaması buraya yazılacak. Şirketin ESERKON'a desteği anlatılır.</p>
-                </div>
-                <!-- Diğer 15 kart için bu bloğu kopyala ve içeriği değiştir -->
-                <div class="bg-white border rounded-xl p-4 shadow-sm hover:shadow-md transition text-center">
-                    <div class="h-40 bg-gray-100 rounded-lg mb-4 flex items-center justify-center overflow-hidden"><img src="https://via.placeholder.com/200x150" class="max-h-full object-contain"></div>
-                    <h3 class="font-bold text-lg mb-2">Sponsor 2</h3>
-                    <p class="text-sm text-gray-600">Açıklama metni.</p>
-                </div>
-                <div class="bg-white border rounded-xl p-4 shadow-sm hover:shadow-md transition text-center">
-                    <div class="h-40 bg-gray-100 rounded-lg mb-4 flex items-center justify-center overflow-hidden"><img src="https://via.placeholder.com/200x150" class="max-h-full object-contain"></div>
-                    <h3 class="font-bold text-lg mb-2">Sponsor 3</h3>
-                    <p class="text-sm text-gray-600">Açıklama metni.</p>
-                </div>
-                <div class="bg-white border rounded-xl p-4 shadow-sm hover:shadow-md transition text-center">
-                    <div class="h-40 bg-gray-100 rounded-lg mb-4 flex items-center justify-center overflow-hidden"><img src="https://via.placeholder.com/200x150" class="max-h-full object-contain"></div>
-                    <h3 class="font-bold text-lg mb-2">Sponsor 4</h3>
-                    <p class="text-sm text-gray-600">Açıklama metni.</p>
-                </div>
-                <!-- Kalan 12 kart için burayı kopyala -->
-            </div>
-        </div>
-    </section>
-
-    <!-- 7. REKLAM ALANI 3 -->
-    <section class="py-6 bg-gray-50">
-        <div class="max-w-7xl mx-auto px-4">
-            <div class="ad-banner w-full h-32">
-                REKLAM ALANI 3
-            </div>
-        </div>
-    </section>
-
-    <!-- FOOTER -->
-    <footer class="bg-gray-800 text-white py-8 mt-12">
-        <div class="max-w-7xl mx-auto px-4 text-center">
-            <p>&copy; 2024 ES
+<body class="bg-gray-50">
+<!-- HEADER -->
+<header class="bg-white shadow-md sticky top-0 z-50">
+<div class="max-w-7xl mx-auto px-4">
+<nav class="py-4 border-b">
+<div class="flex justify-between items-center">
+<div class="text-3xl font-bold">
+<span class="text-eser-red">ES</span><span class="text-eser-blue">ER</span><span class="text-eser-green">KON</span>
+</div>
+<div class="hidden md:flex items-center gap-8 text-lg font-medium">
+<a href="index.html" class="text-red-700 hover:text-red-800">Ana Sayfa</a>
+<a href="basvurular.html" class="hover:text-red-700">Başvurular</a>
+<a href="duyurular.html" class="hover:text-red-700">Duyurular</a>
+<!-- Hakkımızda Dropdown -->
+<div class="relative group">
+<button class="hover:text-red-700 flex items-center gap-1">
+Hakkımızda
+ <i class="fa-solid fa-chevron-down text-xs"></i>
+</button>
+<div class="absolute left-0 top-full -mt-1 w-64 bg-white rounded-xl shadow-xl border border-gray-200 hidden group-hover:block z-50">
+<a href="eserkon-deneme1.html" class="block px-5 py-3 hover:bg-red-50">deneme</a>
+<a href="eserkon-kadro.html" class="block px-5 py-3 hover:bg-red-50">Kadro</a>
+<a href="eserkon-yonetim-kurulu-baskani.html" class="block px-5 py-3 hover:bg-red-50">ESERKON Genel Kurulu</a>
+<a href="eserkon-yonetim-kurulu-baskani.html" class="block px-5 py-3 hover:bg-red-50">Yönetim Kurulu</a>
+<a href="eserkon-yonetim-kurulu.html" class="block px-5 py-3 hover:bg-red-50">Yönetim Kurulu Başkanı</a>
+<a href="eserkon-yonetim-kurulu-baskani.html" class="block px-5 py-3 hover:bg-red-50">Başkan Yardımcısı</a>
+<a href="eserkon-genel-sekreter.html" class="block px-5 py-3 hover:bg-red-50">Genel Sekreter</a>
+<a href="eserkon-il-baskani.html" class="block px-5 py-3 hover:bg-red-50">ESERKON İl Başkanı</a>
+<a href="eserkon-ilce-baskani.html" class="block px-5 py-3 hover:bg-red-50">ESERKON İlçe Başkanları</a>
+<a href="eserkon-kadin-teskilati-baskani.html" class="block px-5 py-3 hover:bg-red-50">ESERKON Kadın Teşkilatı Başkanı</a>
+<a href="eserkon-genclik-teskilati-baskani.html" class="block px-5 py-3 hover:bg-red-50">ESERKON Gençlik Teşkilatı Başkanı</a>
+<a href="eserkon-ogrenci-teskilati-baskani.html" class="block px-5 py-3 hover:bg-red-50">ESERKON Öğrenci Teşkilatı Başkanı</a>
+<a href="eserkon-sponsorluk-ve-kurumsal-iliskiler-baskani.html" class="block px-5 py-3 hover:bg-red-50">Sponsorluk ve Kurumsal İlişkiler Başkanı</a>
+<a href="eserkon-basin-ve-medya-baskani.html" class="block px-5 py-3 hover:bg-red-50">Basın ve Medya Başkanı</a>
+<a href="eserkon-bilgi-islem-ve-dijital-medya-baskani.html" class="block px-5 py-3 hover:bg-red-50">Bilgi İşlem ve Dijital Medya Başkanı</a>
+</div>
+</div>
+<!-- İletişim Dropdown -->
+<div class="relative group">
+<button class="hover:text-red-700 flex items-center gap-1">
+İletişim
+ <i class="fa-solid fa-chevron-down text-xs"></i>
+</button>
+<div class="absolute left-0 top-full mt-0 w-60 bg-white rounded-xl shadow-xl border border-gray-200 py-2 z-50">
+<a href="eserkon-cartvizit.html" class="block px-5 py-3 hover:bg-red-50">📇 Dijital Kartvizi</a>
+<a href="bize-ulasin.html" class="block px-5 py-3 hover:bg-red-50">Bize Ulaşın</a>
+<a href="destek-ol.html" class="block px-5 py-3 hover:bg-red-50">Destek Ol</a>
+<a href="baskana-mesaj-gonder.html" class="block px-5 py-3 hover:bg-red-50">Başkana Mesaj Gönder</a>
+<a href="baskanin-mesajı.html" class="block px-5 py-3 hover:bg-red-50">Başkanın Mesajı</a>
+</div>
+</div>
+</div>
+</div>
+</nav>
+</div>
+</header>
+<!-- HERO -->
+<section class="hero-bg h-[380px] flex items-center text-white">
+<img src="images/pankart.jpg" alt="Öğrenciler Panoları Tutuyor" style="display:block; margin:0 auto; width:700px;">
+</section>
+<!-- REKLAM ALANI 1 -->
+<section class="py-6">
+<div class="max-w-7xl mx-auto px-6">
+<div class="relative overflow-hidden rounded-3xl shadow-2xl">
+<img src="images/reklam1.png" alt="Reklam" class="w-full h-auto object-contain">
+</div>
+</div>
+</section>
+<!-- 16 GÖRSEL ALANI -->
+<section class="py-12">
+<div class="max-w-7xl mx-auto px-6">
+<h2 class="text-4xl font-extrabold text-center text-gray-800 mb-8">Ziyaretlerimizden Anılar</h2>
+<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+<!-- Satır 1 -->
+<div class="overflow-hidden rounded-2xl shadow-lg hover:scale-105 duration-300">
+<img src="" alt="Ziyaret 1" class="w-full h-48 object-cover">
+</div>
+<div class="overflow-hidden rounded-2xl shadow-lg hover:scale-105 duration-300">
+<img src="" alt="Ziyaret 2" class="w-full h-48 object-cover">
+</div>
+<div class="overflow-hidden rounded-2xl shadow-lg hover:scale-105 duration-300">
+<img src="" alt="Ziyaret 3" class="w-full h-48 object-cover">
+</div>
+<div class="overflow-hidden rounded-2xl shadow-lg hover:scale-105 duration-300">
+<img src="" alt="Ziyaret 4" class="w-full h-48 object-cover">
+</div>
+<!-- Satır 2 -->
+<div class="overflow-hidden rounded-2xl shadow-lg hover:scale-105 duration-300">
+<img src="" alt="Ziyaret 5" class="w-full h-48 object-cover">
+</div>
+<div class="overflow-hidden rounded-2xl shadow-lg hover:scale-105 duration-300">
+<img src="" alt="Ziyaret 6" class="w-full h-48 object-cover">
+</div>
+<div class="overflow-hidden rounded-2xl shadow-lg hover:scale-105 duration-300">
+<img src="" alt="Ziyaret 7" class="w-full h-48 object-cover">
+</div>
+<div class="overflow-hidden rounded-2xl shadow-lg hover:scale-105 duration-300">
+<img src="" alt="Ziyaret 8" class="w-full h-48 object-cover">
+</div>
+<!-- Satır 3 -->
+<div class="overflow-hidden rounded-2xl shadow-lg hover:scale-105 duration-300">
+<img src="" alt="Ziyaret 9" class="w-full h-48 object-cover">
+</div>
+<div class="overflow-hidden rounded-2xl shadow-lg hover:scale-105 duration-300">
+<img src="" alt="Ziyaret 10" class="w-full h-48 object-cover">
+</div>
+<div class="overflow-hidden rounded-2xl shadow-lg hover:scale-105 duration-300">
+<img src="" alt="Ziyaret 11" class="w-full h-48 object-cover">
+</div>
+<div class="overflow-hidden rounded-2xl shadow-lg hover:scale-105 duration-300">
+<img src="" alt="Ziyaret 12" class="w-full h-48 object-cover">
+</div>
+<!-- Satır 4 -->
+<div class="overflow-hidden rounded-2xl shadow-lg hover:scale-105 duration-300">
+<img src="" alt="Ziyaret 13" class="w-full h-48 object-cover">
+</div>
+<div class="overflow-hidden rounded-2xl shadow-lg hover:scale-105 duration-300">
+<img src="" alt="Ziyaret 14" class="w-full h-48 object-cover">
+</div>
+<div class="overflow-hidden rounded-2xl shadow-lg hover:scale-105 duration-300">
+<img src="" alt="Ziyaret 15" class="w-full h-48 object-cover">
+</div>
+<div class="overflow-hidden rounded-2xl shadow-lg hover:scale-105 duration-300">
+<img src="" alt="Ziyaret 16" class="w-full h-48 object-cover">
+</div>
+</div>
+</div>
+</section>
