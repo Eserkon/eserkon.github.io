@@ -3,153 +3,388 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="ESERKON - Eğitim, Sosyal Yardım, Etkinlik ve Rehberlik Konseyi">
-    <title>ESERKON | Eğitim ve Sosyal Yardım Konseyi</title>
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <!-- Swiper Slider -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
-    <!-- AOS Animation -->
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-
+    <title>Dernek Adı | Yardım ve Bağış Platformu</title>
     <style>
-        .hero-slider { height: 100vh; }
-        .mega-menu { display: none; }
-        .menu-hover:hover .mega-menu { display: block; }
-        .stat-number { font-size: 3rem; font-weight: 700; }
+        /* --- Temel Ayarlar ve Reset --- */
+        :root {
+            --primary-color: #2E8B57; /* SeaGreen - Güven ve yardım rengi */
+            --secondary-color: #f4f4f4;
+            --text-color: #333;
+            --accent-color: #FF5722; /* Bağış butonu için dikkat çekici renk */
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--secondary-color);
+        }
+
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+
+        /* --- Header & Navigasyon --- */
+        header {
+            background: var(--white);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover { color: var(--primary-color); }
+
+        .btn-donate {
+            background: var(--accent-color);
+            color: var(--white);
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .btn-donate:hover { background: #e64a19; }
+
+        /* --- Hero Bölümü (Ana Banner) --- */
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            height: 80vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--white);
+        }
+
+        .hero-content h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* --- Bağış Kampanyaları --- */
+        .campaigns {
+            padding: 60px 0;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 2rem;
+            color: var(--primary-color);
+        }
+
+        .campaign-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .card:hover { transform: translateY(-5px); }
+
+        .card-img {
+            height: 200px;
+            background-color: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            background: #eee;
+            height: 10px;
+            border-radius: 5px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: var(--primary-color);
+            height: 100%;
+            width: 0; /* JS ile doldurulacak */
+            transition: width 1s ease-in-out;
+        }
+
+        .amount-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .btn-card {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background: var(--primary-color);
+            color: var(--white);
+            text-align: center;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* --- Üyelik Formu --- */
+        .membership {
+            background: var(--white);
+            padding: 60px 0;
+        }
+
+        .form-box {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 30px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        /* --- Footer --- */
+        footer {
+            background: #222;
+            color: #ccc;
+            padding: 40px 0;
+            text-align: center;
+        }
+
+        .footer-links {
+            margin-bottom: 20px;
+        }
+
+        .footer-links a {
+            margin: 0 10px;
+            font-size: 0.9rem;
+        }
+
+        /* --- Mobil Uyumluluk --- */
+        @media (max-width: 768px) {
+            .hero-content h1 { font-size: 2rem; }
+            .nav-links { display: none; } /* Basitlik için mobilde menüyü gizledim, hamburger menü eklenebilir */
+        }
     </style>
 </head>
-<body class="bg-gray-50">
+<body>
 
-    <!-- DUYURU BANDI -->
-    <div class="bg-red-600 text-white py-2 text-center text-sm font-medium">
-        <i class="fa-solid fa-bullhorn"></i> Ramazan Ayı Eğitim ve İftar Destek Kampanyamız Başlamıştır!
-    </div>
-
-    <!-- HEADER -->
-    <header class="bg-white shadow-lg sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-            <div class="flex items-center gap-3">
-                <img src="images/dede.png" alt="ESERKON Logo" class="h-14">
-            </div>
-            
-            <nav class="hidden md:flex items-center gap-8 text-lg">
-                <a href="#" class="hover:text-red-600 transition">Ana Sayfa</a>
-                <a href="#" class="hover:text-red-600 transition">Kurumsal</a>
-                
-                <!-- Mega Menü Örneği -->
-                <div class="relative menu-hover group">
-                    <button class="hover:text-red-600 transition">Faaliyetlerimiz ▾</button>
-                    <div class="mega-menu absolute bg-white shadow-xl rounded-2xl p-6 w-[700px] grid grid-cols-3 gap-6">
-                        <div><strong class="text-red-600">Eğitim</strong><br>Burs • Seminerler</div>
-                        <div><strong class="text-red-600">Sosyal Yardım</strong><br>İftar • Kıyafet</div>
-                        <div><strong class="text-red-600">Teşkilatlanma</strong><br>İl & İlçe</div>
-                    </div>
-                </div>
-                
-                <a href="#" class="hover:text-red-600 transition">Bağış Yap</a>
-                <a href="#" class="hover:text-red-600 transition">Gönüllü Ol</a>
-                <a href="#" class="hover:text-red-600 transition">İletişim</a>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">DERNEK ADI</div>
+                <ul class="nav-links">
+                    <li><a href="#home">Ana Sayfa</a></li>
+                    <li><a href="#campaigns">Kampanyalar</a></li>
+                    <li><a href="#about">Hakkımızda</a></li>
+                    <li><a href="#contact">İletişim</a></li>
+                </ul>
+                <a href="#donate" class="btn-donate">Bağış Yap</a>
             </nav>
-            
-            <a href="#" class="bg-red-600 hover:bg-red-700 text-white px-8 py-3 rounded-full font-bold transition">
-                BAĞIŞ YAP
-            </a>
         </div>
     </header>
 
-    <!-- SLIDER -->
-    <div class="swiper hero-slider">
-        <div class="swiper-wrapper">
-            <div class="swiper-slide bg-cover bg-center" style="background-image: url('images/hero1.jpg')">
-                <div class="absolute inset-0 bg-black/60 flex items-center">
-                    <div class="max-w-4xl mx-auto px-6 text-white text-center">
-                        <h1 class="text-5xl md:text-7xl font-bold mb-6">Birlikte Daha Fazla İyilik</h1>
-                        <p class="text-xl md:text-2xl">Eğitimde, yardımlaşmada ve geleceğe dokunuyoruz.</p>
+    <!-- Hero Bölümü -->
+    <section id="home" class="hero">
+        <div class="container hero-content">
+            <h1>Gelecek İçin Birlikte Hareket Edelim</h1>
+            <p>İhtiyaç sahiplerine ulaşmak, eğitim ve sağlık hizmetlerini desteklemek için katkılarınızı bekliyoruz.</p>
+            <a href="#campaigns" class="btn-donate">Kampanyaları Keşfet</a>
+        </div>
+    </section>
+
+    <!-- Bağış Kampanyaları -->
+    <section id="campaigns" class="campaigns">
+        <div class="container">
+            <h2 class="section-title">Aktif Bağış Kampanyaları</h2>
+            <div class="campaign-grid">
+                
+                <!-- Kampanya 1 -->
+                <div class="card">
+                    <div class="card-img">Görsel Alanı</div>
+                    <div class="card-body">
+                        <h3 class="card-title">Eğitimde Gelecek</h3>
+                        <p>İhtiyaç sahibi öğrencilere kitap ve kırtasiye desteği.</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 70%"></div>
+                        </div>
+                        <div class="amount-text">
+                            <span>Kazanılan: 70.000 TL</span>
+                            <span>Hedef: 100.000 TL</span>
+                        </div>
+                        <button class="btn-card" onclick="openDonation('Eğitim')">Bağış Yap</button>
                     </div>
                 </div>
-            </div>
-            <!-- Daha fazla slide eklenebilir -->
-        </div>
-        <div class="swiper-pagination"></div>
-    </div>
 
-    <!-- İSTATİSTİKLER -->
-    <section class="py-16 bg-white">
-        <div class="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-center" data-aos="fade-up">
-            <div><h3 class="stat-number text-red-600" data-target="12500">0</h3><p class="text-gray-600">Öğrenciye Burs</p></div>
-            <div><h3 class="stat-number text-blue-600" data-target="87">0</h3><p class="text-gray-600">İl ve İlçe Teşkilatı</p></div>
-            <div><h3 class="stat-number text-green-600" data-target="2450">0</h3><p class="text-gray-600">Gönüllü</p></div>
-            <div><h3 class="stat-number text-amber-600" data-target="124">0</h3><p class="text-gray-600">Tamamlanan Proje</p></div>
+                <!-- Kampanya 2 -->
+                <div class="card">
+                    <div class="card-img">Görsel Alanı</div>
+                    <div class="card-body">
+                        <h3 class="card-title">Suyun Değeri</h3>
+                        <p>Köylerimize temiz su kuyusu kazıyoruz.</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 45%"></div>
+                        </div>
+                        <div class="amount-text">
+                            <span>Kazanılan: 45.000 TL</span>
+                            <span>Hedef: 100.000 TL</span>
+                        </div>
+                        <button class="btn-card" onclick="openDonation('Su')">Bağış Yap</button>
+                    </div>
+                </div>
+
+                <!-- Kampanya 3 -->
+                <div class="card">
+                    <div class="card-img">Görsel Alanı</div>
+                    <div class="card-body">
+                        <h3 class="card-title">Kış Yardımı</h3>
+                        <p>Soğuk günlerde ısıtma ve gıda desteği.</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 20%"></div>
+                        </div>
+                        <div class="amount-text">
+                            <span>Kazanılan: 20.000 TL</span>
+                            <span>Hedef: 100.000 TL</span>
+                        </div>
+                        <button class="btn-card" onclick="openDonation('Kış')">Bağış Yap</button>
+                    </div>
+                </div>
+
+            </div>
         </div>
     </section>
 
-    <!-- Diğer Bölümler (Kısaltıldı - İstersen tamamını genişleteyim) -->
-    <section class="py-20" id="projeler">
-        <div class="max-w-7xl mx-auto px-6">
-            <h2 class="text-4xl font-bold text-center mb-12">Projelerimiz</h2>
-            <!-- Projeler grid burada olacak -->
+    <!-- Üyelik Formu -->
+    <section id="about" class="membership">
+        <div class="container">
+            <h2 class="section-title">Gönüllü Ol veya Üye Ol</h2>
+            <div class="form-box">
+                <form onsubmit="event.preventDefault(); alert('Başvurunuz alındı! En kısa sürede dönüş yapacağız.');">
+                    <div class="form-group">
+                        <label>Adınız Soyadınız</label>
+                        <input type="text" required>
+                    </div>
+                    <div class="form-group">
+                        <label>E-Posta Adresiniz</label>
+                        <input type="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mesajınız</label>
+                        <textarea rows="4"></textarea>
+                    </div>
+                    <button type="submit" class="btn-card">Gönder</button>
+                </form>
+            </div>
         </div>
     </section>
 
-    <!-- FOOTER -->
-    <footer class="bg-gray-900 text-gray-300 py-16">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="grid md:grid-cols-4 gap-10">
-                <div>
-                    <img src="images/dede.png" alt="ESERKON" class="h-16 mb-4">
-                    <p>Eğitim, Sosyal Yardım ve Gelecek için yan yana.</p>
-                </div>
-                <div>
-                    <h4 class="font-bold text-white mb-4">Hızlı Erişim</h4>
-                    <ul class="space-y-2">
-                        <li><a href="#" class="hover:text-white">Bağış Yap</a></li>
-                        <li><a href="#" class="hover:text-white">Gönüllü Ol</a></li>
-                        <li><a href="#" class="hover:text-white">Yönetim Kurulu</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h4 class="font-bold text-white mb-4">İletişim</h4>
-                    <p>info@eserkon.org</p>
-                    <p>0850 123 45 67</p>
-                </div>
+    <!-- Footer -->
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-links">
+                <a href="#">Tüzük</a>
+                <a href="#">Yönetim Kurulu</a>
+                <a href="#">Gizlilik Politikası</a>
+                <a href="#">İletişim</a>
             </div>
-            <div class="text-center mt-12 text-sm border-t border-gray-700 pt-8">
-                © 2026 ESERKON - Tüm Hakları Saklıdır.
-            </div>
+            <p>&copy; 2024 Dernek Adı. Tüm hakları saklıdır.</p>
         </div>
     </footer>
 
-    <!-- Scripts -->
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script>
-        // Swiper
-        new Swiper('.swiper', { loop: true, autoplay: { delay: 5000 }, pagination: { el: '.swiper-pagination', clickable: true } });
-
-        // AOS
-        AOS.init({ once: true, duration: 1000 });
-
-        // İstatistik Sayaç Animasyonu
-        function animateCounters() {
-            document.querySelectorAll('.stat-number').forEach(el => {
-                const target = parseInt(el.getAttribute('data-target'));
-                let count = 0;
-                const increment = Math.ceil(target / 80);
-                const timer = setInterval(() => {
-                    count += increment;
-                    if (count >= target) {
-                        count = target;
-                        clearInterval(timer);
-                    }
-                    el.textContent = count.toLocaleString('tr-TR');
-                }, 30);
-            });
+        // Basit bir etkileşim fonksiyonu
+        function openDonation(campaignName) {
+            alert(campaignName + " kampanyası için ödeme sayfasına yönlendiriliyorsunuz (Demo).");
+            // Gerçek uygulamada burası ödeme sayfasına (örn: /odeme?kampa=...) yönlendirir.
         }
-        window.addEventListener('load', animateCounters);
+
+        // Sayfa yüklendiğinde animasyonlu barları tetikle
+        document.addEventListener('DOMContentLoaded', () => {
+            const bars = document.querySelectorAll('.progress-fill');
+            bars.forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0';
+                setTimeout(() => {
+                    bar.style.width = width;
+                }, 500);
+            });
+        });
     </script>
 </body>
 </html>
