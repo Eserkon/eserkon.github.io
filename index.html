@@ -4,88 +4,82 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ESERKON - Ana Sayfa</title>
-
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
-    <!-- Swiper CSS & JS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-    
+   
     <style>
-        /* Özel Renkler */
         .text-eserkon-red { color: #E30613; }
         .text-eserkon-blue { color: #1E4FA3; }
         .text-eserkon-green { color: #00843D; }
-        
-        /* Slider Ayarları */
+       
         .swiper { width: 100%; height: 500px; }
         .swiper-slide img { width: 100%; height: 100%; object-fit: cover; }
-
-        /* Kayan Yazı */
+       
         .ticker-wrap { width: 100%; overflow: hidden; background-color: #f3f4f6; white-space: nowrap; }
         .ticker-content { display: inline-block; animation: ticker 30s linear infinite; padding-left: 100%; }
         @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
-
-        /* Reklam Alanı Stili */
-        .ad-banner { background: #e5e7eb; border: 2px dashed #9ca3af; display: flex; align-items: center; justify-content: center; color: #6b7280; font-weight: bold; min-height: 120px; border-radius: 8px; }
-        
-        /* Pankart Alanı */
-        .pankart-container {
-            background: linear-gradient(to bottom, #f8fafc, #ffffff);
-            padding: 20px 0;
+       
+        .ad-banner { 
+            background: #e5e7eb; 
+            border: 2px dashed #9ca3af; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            color: #6b7280; 
+            font-weight: bold; 
+            min-height: 120px; 
+            border-radius: 8px; 
+        }
+       
+        .visit-card {
+            transition: all 0.3s ease;
+        }
+        .visit-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.12);
+        }
+        .visit-img {
+            transition: transform 0.5s ease;
+        }
+        .visit-card:hover .visit-img {
+            transform: scale(1.08);
         }
     </style>
 </head>
 <body class="bg-gray-50 font-sans">
 
-    <!-- HEADER & MENÜ -->
+    <!-- HEADER -->
     <header class="bg-white shadow-md sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4">
             <nav class="py-4 border-b">
                 <div class="flex justify-between items-center">
-                    <div class="text-3xl font-bold cursor-pointer">
+                    <div class="text-3xl font-bold">
                         <span style="color:#E30613;">ES</span><span style="color:#1E4FA3;">ER</span><span style="color:#00843D;">KON</span>
                     </div>
-
                     <div class="hidden md:flex items-center gap-8 text-lg font-medium">
                         <a href="index.html" class="text-red-700 hover:text-red-800">Ana Sayfa</a>
                         <a href="basvurular.html" class="hover:text-red-700">Başvurular</a>
                         <a href="duyurular.html" class="hover:text-red-700">Duyurular</a>
-
-                        <!-- HAKKIMIZDA (Tüm Alt Menü Linkleri) -->
+                        
                         <div class="relative group">
-                            <button class="hover:text-red-700 flex items-center gap-1 bg-transparent border-none cursor-pointer">
-                                Hakkımızda
-                                <i class="fa-solid fa-chevron-down text-xs"></i>
+                            <button class="hover:text-red-700 flex items-center gap-1">
+                                Hakkımızda <i class="fa-solid fa-chevron-down text-xs"></i>
                             </button>
                             <div class="absolute left-0 top-full -mt-1 w-72 bg-white rounded-xl shadow-xl border border-gray-200 hidden group-hover:block z-50 max-h-[80vh] overflow-y-auto">
+                                <!-- Linkleriniz -->
                                 <a href="eserkon-deneme1.html" class="block px-5 py-3 hover:bg-red-50 text-sm">deneme</a>
                                 <a href="eserkon-kadro.html" class="block px-5 py-3 hover:bg-red-50 text-sm">Kadro</a>
-                                <a href="eserkon-yonetim-kurulu-baskani.html" class="block px-5 py-3 hover:bg-red-50 text-sm">ESERKON Genel Kurulu</a>
-                                <a href="eserkon-yonetim-kurulu-baskani.html" class="block px-5 py-3 hover:bg-red-50 text-sm">Yönetim Kurulu</a>
-                                <a href="eserkon-yonetim-kurulu.html" class="block px-5 py-3 hover:bg-red-50 text-sm">Yönetim Kurulu Başkanı</a>
-                                <a href="eserkon-yonetim-kurulu-baskani.html" class="block px-5 py-3 hover:bg-red-50 text-sm">Başkan Yardımcısı</a>
-                                <a href="eserkon-genel-sekreter.html" class="block px-5 py-3 hover:bg-red-50 text-sm">Genel Sekreter</a>
-                                <a href="eserkon-il-baskani.html" class="block px-5 py-3 hover:bg-red-50 text-sm">ESERKON İl Başkanı</a>
-                                <a href="eserkon-ilce-baskani.html" class="block px-5 py-3 hover:bg-red-50 text-sm">ESERKON İlçe Başkanları</a>
-                                <a href="eserkon-kadin-teskilati-baskani.html" class="block px-5 py-3 hover:bg-red-50 text-sm">ESERKON Kadın Teşkilatı Başkanı</a>
-                                <a href="eserkon-genclik-teskilati-baskani.html" class="block px-5 py-3 hover:bg-red-50 text-sm">ESERKON Gençlik Teşkilatı Başkanı</a>
-                                <a href="eserkon-ogrenci-teskilati-baskani.html" class="block px-5 py-3 hover:bg-red-50 text-sm">ESERKON Öğrenci Teşkilatı Başkanı</a>
-                                <a href="eserkon-sponsorluk-ve-kurumsal-iliskiler-baskani.html" class="block px-5 py-3 hover:bg-red-50 text-sm">Sponsorluk ve Kurumsal İlişkiler Başkanı</a>
-                                <a href="eserkon-basin-ve-medya-baskani.html" class="block px-5 py-3 hover:bg-red-50 text-sm">Basın ve Medya Başkanı</a>
-                                <a href="eserkon-bilgi-islem-ve-dijital-medya-baskani.html" class="block px-5 py-3 hover:bg-red-50 text-sm">Bilgi İşlem ve Dijital Medya Başkanı</a>
+                                <!-- Diğer linkler buraya eklenebilir -->
                             </div>
                         </div>
- 
-                        <!-- İLETİŞİM (Tüm Alt Menü Linkleri) -->
+
                         <div class="relative group">
-                            <button class="hover:text-red-700 flex items-center gap-1 bg-transparent border-none cursor-pointer">
-                                İletişim
-                                <i class="fa-solid fa-chevron-down text-xs"></i>
+                            <button class="hover:text-red-700 flex items-center gap-1">
+                                İletişim <i class="fa-solid fa-chevron-down text-xs"></i>
                             </button>
-                            <div class="absolute left-0 top-full mt-0 w-64 bg-white rounded-xl shadow-xl border border-gray-200 py-2 z-50">
+                            <div class="dropdown absolute left-0 top-full mt-0 w-64 bg-white rounded-xl shadow-xl border border-gray-200 py-2 z-50">
                                 <a href="eserkon-cartvizit.html" class="block px-5 py-3 hover:bg-red-50 text-sm">📇 Dijital Kartvizit</a>
                                 <a href="bize-ulasin.html" class="block px-5 py-3 hover:bg-red-50 text-sm">Bize Ulaşın</a>
                                 <a href="destek-ol.html" class="block px-5 py-3 hover:bg-red-50 text-sm">Destek Ol</a>
@@ -97,7 +91,7 @@
                 </div>
             </nav>
 
-            <!-- Kayan Son Dakika Haberler -->
+            <!-- Kayan Ticker -->
             <div class="ticker-wrap py-2 text-sm border-t">
                 <div class="ticker-content text-gray-700">
                     🤝 Değerli Ziyaretçilerimiz: Web sitemizi sizlere daha iyi hizmet sunabilmek amacıyla geliştirmeye devam ediyoruz. Çalışmalar tamamlanıncaya kadar göstereceğiniz anlayış için teşekkür ederiz.
@@ -106,7 +100,7 @@
         </div>
     </header>
 
-    <!-- 1. SLIDER BÖLÜMÜ -->
+    <!-- SLIDER -->
     <section class="relative">
         <div class="swiper mySwiper">
             <div class="swiper-wrapper">
@@ -120,422 +114,66 @@
         </div>
     </section>
 
-    <!-- 2. ÖĞRENCİ PANKART BÖLÜMÜ -->
+    <!-- PANKART -->
     <section class="pankart-container">
         <div class="max-w-7xl mx-auto px-4 text-center">
             <div class="hero-bg h-[400px] flex items-center justify-center bg-gray-50 rounded-lg">
-                <img src="images/pankart.jpg" alt="ESERKON Öğrenci Pankartı" style="display:block; margin:0 auto; width:700px; max-width:100%; height:auto; border-radius: 8px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);">
+                <img src="images/pankart.jpg" alt="ESERKON Pankart" style="max-width:100%; height:auto; border-radius: 8px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);">
             </div>
         </div>
     </section>
 
-    <!-- 3. REKLAM ALANI 1 -->
-    <section class="py-6 bg-gray-50">
-        <div class="max-w-7xl mx-auto px-4">
-            <div class="ad-banner w-full h-32">REKLAM ALANI 1 (728x90)</div>
-        </div>
-    </section>
-
-     <!-- 4. ZİYARETLER (YENİ KART TASARIMI) -->
+    <!-- Ziyaretlerimiz - 12 Kart -->
     <section class="py-12 bg-white">
         <div class="max-w-7xl mx-auto px-4">
-            <h2 class="text-3xl font-bold mb-8 text-center text-gray-800">Ziyaretlerimizden Kareler</h2>
+            <h2 class="text-4xl font-bold mb-10 text-center text-gray-800">Ziyaretlerimizden Kareler</h2>
             
-            <!-- 16 Kartlık Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-4 lg:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                 
-                <!-- KART 1 (piknik1.png) -->
-                <div class="visit-card bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100 flex flex-col">
-                    <div class="h-72 overflow-hidden relative">
-                        <img src="images/ben1.jpg" alt="Piknik Etkinliği" class="visit-img w-full h-full object-cover">
-                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-red-600 shadow-sm">
-                            <i class="fa-solid fa-calendar-days mr-1"></i> 2024
-                        </div>
+                <!-- 12 Kart (Örnek - Resim isimlerini kendi dosyalarınızla değiştirin) -->
+                <div class="visit-card bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100">
+                    <div class="h-64 overflow-hidden relative">
+                        <img src="images/ben1.jpg" alt="Ziyaret 1" class="visit-img w-full h-full object-cover">
                     </div>
-                    <div class="p-6 flex flex-col flex-grow">
-                        <h3 class="text-xl font-bold text-gray-800 mb-2">Yaz Pikniği</h3>
-                        <p class="text-gray-500 text-sm mb-4 line-clamp-3">
-                            Üyelerimizle birlikte harika bir gün geçirdik. Doğanın kucağında kahvaltı ve keyifli sohbetler...
-                        </p>
-                        <button class="mt-auto w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 rounded-2xl transition flex items-center justify-center gap-2">
-                            <span>Detayları Gör</span>
-                            <i class="fa-solid fa-arrow-right text-sm"></i>
-                        </button>
+                    <div class="p-5">
+                        <h3 class="font-bold text-lg mb-2">Öğrenci Ziyareti</h3>
+                        <p class="text-gray-600 text-sm line-clamp-2">Üniversite öğrencileriyle verimli bir buluşma gerçekleştirdik.</p>
                     </div>
                 </div>
-                 <div class="visit-card bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100 flex flex-col">
-                    <div class="h-72 overflow-hidden relative">
-                        <img src="images/ben1.jpg" alt="Piknik Etkinliği" class="visit-img w-full h-full object-cover">
-                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-red-600 shadow-sm">
-                            <i class="fa-solid fa-calendar-days mr-1"></i> 2024
-                        </div>
-                    </div>
-                    <div class="p-6 flex flex-col flex-grow">
-                        <h3 class="text-xl font-bold text-gray-800 mb-2">Yaz Pikniği</h3>
-                        <p class="text-gray-500 text-sm mb-4 line-clamp-3">
-                            Üyelerimizle birlikte harika bir gün geçirdik. Doğanın kucağında kahvaltı ve keyifli sohbetler...
-                        </p>
-                        <button class="mt-auto w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 rounded-2xl transition flex items-center justify-center gap-2">
-                            <span>Detayları Gör</span>
-                            <i class="fa-solid fa-arrow-right text-sm"></i>
-                        </button>
-                    </div>
-                </div>
- 
-                <div class="visit-card bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100 flex flex-col">
-                    <div class="h-72 overflow-hidden relative">
-                        <img src="images/ben1.jpg" alt="Piknik Etkinliği" class="visit-img w-full h-full object-cover">
-                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-red-600 shadow-sm">
-                            <i class="fa-solid fa-calendar-days mr-1"></i> 2024
-                        </div>
-                    </div>
-                    <div class="p-6 flex flex-col flex-grow">
-                        <h3 class="text-xl font-bold text-gray-800 mb-2">Yaz Pikniği</h3>
-                        <p class="text-gray-500 text-sm mb-4 line-clamp-3">
-                            Üyelerimizle birlikte harika bir gün geçirdik. Doğanın kucağında kahvaltı ve keyifli sohbetler...
-                        </p>
-                        <button class="mt-auto w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 rounded-2xl transition flex items-center justify-center gap-2">
-                            <span>Detayları Gör</span>
-                            <i class="fa-solid fa-arrow-right text-sm"></i>
-                        </button>
-                    </div>
-                </div>
- 
 
-    <!-- 5. REKLAM ALANI 2 -->
-    <section class="py-6 bg-gray-50">
-        <div class="max-w-7xl mx-auto px-4">
-            <div class="ad-banner w-full h-32">REKLAM ALANI 2</div>
-        </div>
-    </section>
-<!-- 6. SPONSOR BÖLÜMÜ (16 ADET RESİM + AÇIKLAMA) -->
-    <section class="py-12 bg-white">
-        <div class="max-w-7xl mx-auto px-4">
-            <h2 class="text-3xl font-bold mb-8 text-center text-gray-800">Sponsorlarımız</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <!-- Sponsor Kartı Örneği (16 adet için kopyala) -->
-                <div class="bg-white border rounded-xl p-4 shadow-sm hover:shadow-md transition text-center">
-                    <div class="h-40 bg-gray-100 rounded-lg mb-4 flex items-center justify-center overflow-hidden">
-                        <img src="piknik2" alt="Sponsor Logo" class="max-h-full object-contain">
+                <!-- Diğer 11 kartı kopyala-yapıştır yapıp resim ve metinleri değiştir -->
+                <!-- Örnek 2 -->
+                <div class="visit-card bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100">
+                    <div class="h-64 overflow-hidden relative">
+                        <img src="images/piknik1.png" alt="Ziyaret 2" class="visit-img w-full h-full object-cover">
                     </div>
-                    <h3 class="font-bold text-lg mb-2">Sponsor Adı</h3>
-                    <p class="text-sm text-gray-600">Sponsorluk açıklaması buraya yazılacak. Şirketin ESERKON'a desteği anlatılır.</p>
+                    <div class="p-5">
+                        <h3 class="font-bold text-lg mb-2">Piknik Etkinliği</h3>
+                        <p class="text-gray-600 text-sm line-clamp-2">Doğada keyifli bir gün geçirdik.</p>
+                    </div>
                 </div>
-                <!-- Diğer 15 kart için bu bloğu kopyala ve içeriği değiştir -->
-                <div class="bg-white border rounded-xl p-4 shadow-sm hover:shadow-md transition text-center">
-                    <div class="h-40 bg-gray-100 rounded-lg mb-4 flex items-center justify-center overflow-hidden"><img src="https://via.placeholder.com/200x150" class="max-h-full object-contain"></div>
-                    <h3 class="font-bold text-lg mb-2">Sponsor 2</h3>
-                    <p class="text-sm text-gray-600">Açıklama metni.</p>
-                </div>
-                <div class="bg-white border rounded-xl p-4 shadow-sm hover:shadow-md transition text-center">
-                    <div class="h-40 bg-gray-100 rounded-lg mb-4 flex items-center justify-center overflow-hidden"><img src="https://via.placeholder.com/200x150" class="max-h-full object-contain"></div>
-                    <h3 class="font-bold text-lg mb-2">Sponsor 3</h3>
-                    <p class="text-sm text-gray-600">Açıklama metni.</p>
-                </div>
-                <div class="bg-white border rounded-xl p-4 shadow-sm hover:shadow-md transition text-center">
-                    <div class="h-40 bg-gray-100 rounded-lg mb-4 flex items-center justify-center overflow-hidden"><img src="https://via.placeholder.com/200x150" class="max-h-full object-contain"></div>
-                    <h3 class="font-bold text-lg mb-2">Sponsor 4</h3>
-                    <p class="text-sm text-gray-600">Açıklama metni.</p>
-                </div>
-                <!-- Kalan 12 kart için burayı kopyala -->
+
+                <!-- Buraya kalan 10 kartı aynı yapı ile ekleyebilirsiniz -->
+                <!-- ... -->
+
             </div>
         </div>
     </section>
 
-    <!-- 7. REKLAM ALANI 3 -->
-    <section class="py-6 bg-gray-50">
-        <div class="max-w-7xl mx-auto px-4">
-            <div class="ad-banner w-full h-32">
-                REKLAM ALANI 3
-            </div>
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-300 py-12">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <p>© 2026 ESERKON - Eğitim, Sosyal, Etkinlik ve Rehberlik Konseyi. Tüm Hakları Saklıdır.</p>
         </div>
-    </section>
-      <!-- ===================== BAĞIŞ KAMPANYALARI ===================== -->
-<section class="py-20 bg-gradient-to-b from-slate-50 to-white">
-    <div class="max-w-7xl mx-auto px-6">
-        <h2 class="text-5xl font-bold text-center text-blue-900 mb-4 flex items-center justify-center gap-3">
-            ESERKON <img src="images/dede.png" alt="Logo" class="w-12 h-12 rounded-full"> BAĞIŞLARI
-        </h2>
-        <p class="text-center text-gray-600 font-semibold text-lg mb-14">
-            Amacımıza ulaşmak için katkılarınız çok değerli. Aşağıdaki kampanyalardan birini seçerek destek olabilirsiniz.
-        </p>
+    </footer>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            
-            <!-- Kart 1 -->
-            <div class="donation-card bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100 flex flex-col">
-                <div class="h-48 overflow-hidden">
-                    <img src="images/burs.png" 
-                         alt="EĞİTİM BAĞIŞI" class="w-full h-full object-cover">
-                </div>
-                <div class="p-6 flex flex-col flex-grow">
-                    <h3 class="text-2xl font-bold text-gray-800 mb-1">Kıyafet Bağışı</h3>
-                    <p class="text-gray-500 text-sm mb-4">Minik Yürekler Öğümesin</p>
-                    <div class="mb-5">
-                        <div class="flex justify-between text-sm mb-1">
-                            <span class="font-semibold">300,00₺</span>
-                            <span class="text-gray-400">/ 1.000,00₺</span>
-                        </div>
-                        <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" data-width="30%"></div>
-                        </div>
-                    </div>
-                    <button onclick="openDonation('Kıyafet Bağışı')" 
-                            class="mt-auto w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-2xl transition">
-                        Bağış Yap
-                    </button>
-                </div>
-            </div>
-
-            <!-- Kart 2 -->
-            <div class="donation-card bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100 flex flex-col">
-                <div class="h-48 overflow-hidden">
-                    <img src="images/burs2.png" 
-                         alt="KONAKLAMA BAĞIŞI" class="w-full h-full object-cover">
-                </div>
-                <div class="p-6 flex flex-col flex-grow">
-                    <h3 class="text-2xl font-bold text-gray-800 mb-1">Kurban Bağışı</h3>
-                    <p class="text-gray-500 text-sm mb-4">Kurban'da Bereket Var</p>
-                    <div class="mb-5">
-                        <div class="flex justify-between text-sm mb-1">
-                            <span class="font-semibold">0,00₺</span>
-                            <span class="text-gray-400">/ 10.000,00₺</span>
-                        </div>
-                        <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" data-width="0%"></div>
-                        </div>
-                    </div>
-                    <button onclick="openDonation('Kurban Bağışı')" 
-                            class="mt-auto w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-2xl transition">
-                        Bağış Yap
-                    </button>
-                </div>
-            </div>
-
-            <!-- Kart 3 -->
-            <div class="donation-card bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100 flex flex-col">
-                <div class="h-48 overflow-hidden">
-                    <img src="images/piknik1.png" 
-                         alt="ULAŞIM BAĞIŞI" class="w-full h-full object-cover">
-                </div>
-                <div class="p-6 flex flex-col flex-grow">
-                    <h3 class="text-2xl font-bold text-gray-800 mb-1">Genel Bağış</h3>
-                    <p class="text-gray-500 text-sm mb-4">Yüzer Her Daim Gülsün</p>
-                    <div class="mb-5">
-                        <div class="flex justify-between text-sm mb-1">
-                            <span class="font-semibold">0,00₺</span>
-                            <span class="text-gray-400">/ 1.000,00₺</span>
-                        </div>
-                        <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" data-width="0%"></div>
-                        </div>
-                    </div>
-                    <button onclick="openDonation('Genel Bağış')" 
-                            class="mt-auto w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-2xl transition">
-                        Bağış Yap
-                    </button>
-                </div>
-            </div>
-           <!-- Kart 4 -->
-            <div class="donation-card bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100 flex flex-col">
-                <div class="h-48 overflow-hidden">
-                    <img src="images/burs1.png" 
-                         alt="GIDA BAĞIŞI" class="w-full h-full object-cover">
-                </div>
-                <div class="p-6 flex flex-col flex-grow">
-                    <h3 class="text-2xl font-bold text-gray-800 mb-1">Genel Bağış</h3>
-                    <p class="text-gray-500 text-sm mb-4">Yüzer Her Daim Gülsün</p>
-                    <div class="mb-5">
-                        <div class="flex justify-between text-sm mb-1">
-                            <span class="font-semibold">0,00₺</span>
-                            <span class="text-gray-400">/ 1.000,00₺</span>
-                        </div>
-                        <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" data-width="0%"></div>
-                        </div>
-                    </div>
-                    <button onclick="openDonation('Genel Bağış')" 
-                            class="mt-auto w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-2xl transition">
-                        Bağış Yap
-                    </button>
-                </div>
-            </div>
-            <!-- Kart 5 -->
-            <div class="donation-card bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100 flex flex-col">
-                <div class="h-48 overflow-hidden">
-                    <img src="images/burs2.png" 
-                         alt="KIYAFET BAĞIŞI" class="w-full h-full object-cover">
-                </div>
-                <div class="p-6 flex flex-col flex-grow">
-                    <h3 class="text-2xl font-bold text-gray-800 mb-1">Genel Bağış</h3>
-                    <p class="text-gray-500 text-sm mb-4">Yüzer Her Daim Gülsün</p>
-                    <div class="mb-5">
-                        <div class="flex justify-between text-sm mb-1">
-                            <span class="font-semibold">0,00₺</span>
-                            <span class="text-gray-400">/ 1.000,00₺</span>
-                        </div>
-                        <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" data-width="0%"></div>
-                        </div>
-                    </div>
-                    <button onclick="openDonation('Genel Bağış')" 
-                            class="mt-auto w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-2xl transition">
-                        Bağış Yap
-                    </button>
-                </div>
-            </div>
-            <!-- Kart 6 -->
-            <div class="donation-card bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100 flex flex-col">
-                <div class="h-48 overflow-hidden">
-                    <img src="images/burs3.png" 
-                         alt="KURBAN BAĞIŞI" class="w-full h-full object-cover">
-                </div>
-                <div class="p-6 flex flex-col flex-grow">
-                    <h3 class="text-2xl font-bold text-gray-800 mb-1">Genel Bağış</h3>
-                    <p class="text-gray-500 text-sm mb-4">Yüzer Her Daim Gülsün</p>
-                    <div class="mb-5">
-                        <div class="flex justify-between text-sm mb-1">
-                            <span class="font-semibold">0,00₺</span>
-                            <span class="text-gray-400">/ 1.000,00₺</span>
-                        </div>
-                        <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" data-width="0%"></div>
-                        </div>
-                    </div>
-                    <button onclick="openDonation('Genel Bağış')" 
-                            class="mt-auto w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-2xl transition">
-                        Bağış Yap
-                    </button>
-                </div>
-            </div>
-         <!-- Kart 7 -->
-            <div class="donation-card bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100 flex flex-col">
-                <div class="h-48 overflow-hidden">
-                    <img src="images/burs3.png" 
-                         alt="İFTAR BAĞIŞI" class="w-full h-full object-cover">
-                </div>
-                <div class="p-6 flex flex-col flex-grow">
-                    <h3 class="text-2xl font-bold text-gray-800 mb-1">Genel Bağış</h3>
-                    <p class="text-gray-500 text-sm mb-4">Yüzer Her Daim Gülsün</p>
-                    <div class="mb-5">
-                        <div class="flex justify-between text-sm mb-1">
-                            <span class="font-semibold">0,00₺</span>
-                            <span class="text-gray-400">/ 1.000,00₺</span>
-                        </div>
-                        <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" data-width="0%"></div>
-                        </div>
-                    </div>
-                    <button onclick="openDonation('Genel Bağış')" 
-                            class="mt-auto w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-2xl transition">
-                        Bağış Yap
-                    </button>
-                </div>
-            </div>
-         <!-- Kart 8 -->
-            <div class="donation-card bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100 flex flex-col">
-                <div class="h-48 overflow-hidden">
-                    <img src="images/burs3.png" 
-                         alt="HER AY BURS BAĞIŞI" class="w-full h-full object-cover">
-                </div>
-                <div class="p-6 flex flex-col flex-grow">
-                    <h3 class="text-2xl font-bold text-gray-800 mb-1">Genel Bağış</h3>
-                    <p class="text-gray-500 text-sm mb-4">Yüzer Her Daim Gülsün</p>
-                    <div class="mb-5">
-                        <div class="flex justify-between text-sm mb-1">
-                            <span class="font-semibold">0,00₺</span>
-                            <span class="text-gray-400">/ 1.000,00₺</span>
-                        </div>
-                        <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" data-width="0%"></div>
-                        </div>
-                    </div>
-                    <button onclick="openDonation('Genel Bağış')" 
-                            class="mt-auto w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-2xl transition">
-                        Bağış Yap
-                    </button>
-                </div>
-            </div>
-         <!-- Kart 9 -->
-            <div class="donation-card bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100 flex flex-col">
-                <div class="h-48 overflow-hidden">
-                    <img src="images/burs3.png" 
-                         alt="GENEL BAĞIŞI" class="w-full h-full object-cover">
-                </div>
-                <div class="p-6 flex flex-col flex-grow">
-                    <h3 class="text-2xl font-bold text-gray-800 mb-1">Genel Bağış</h3>
-                    <p class="text-gray-500 text-sm mb-4">Yüzer Her Daim Gülsün</p>
-                    <div class="mb-5">
-                        <div class="flex justify-between text-sm mb-1">
-                            <span class="font-semibold">0,00₺</span>
-                            <span class="text-gray-400">/ 1.000,00₺</span>
-                        </div>
-                        <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" data-width="0%"></div>
-                        </div>
-                    </div>
-                    <button onclick="openDonation('Genel Bağış')" 
-                            class="mt-auto w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-2xl transition">
-                        Bağış Yap
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-    <!-- FOOTER -->
-<footer class="site-footer">
-  <div class="footer-left">
-    <p>© 2026 ESERKON - 
-        Eğitim, Sosyal, Etkinlik ve Rehberlik Konseyi. Tüm Hakları Saklıdır.<br>
-    Bu web sitesinde yer alan tüm içerikler, telif hakkı kanunları kapsamında korunmaktadır.<br>
-    İzinsiz kopyalanması, dağıtılması veya ticari amaçla kullanılması kesinlikle yasaktır.</p>
-  </div>
-
-  <div class="footer-right">
-    <h4>KVKK AYDINLATMA METNİ</h4>
-    
-      <p>Bu web sitesi üzerinden herhangi bir kişisel veri toplanmamaktadır. Kullanıcıların ad, soyad, iletişim bilgileri veya benzeri kişisel verileri işlenmemekte, kayıt altına alınmamaktadır.</p>
-    <p>Toplanan herhangi bir kişisel veri olmadığı için üçüncü kişilere, kurumlara veya kuruluşlara aktarım söz konusu değildir.</p>
-    <p><strong>Haklarınız:</strong> KVKK kapsamında kişisel verilerinizin işlenmediğini bilmenizi isteriz. Bu nedenle silme, düzeltme veya aktarım gibi haklarınız doğrudan uygulanabilir bir veri bulunmadığından geçerli değildir.</p>
-  </div>
-</footer>
-
-<!-- CSS kodları style etiketi içinde olmalı -->
-<style>
-.site-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  padding: 20px;
-  background-color: #1a1a1a; /* koyu gri */
-  font-size: 14px;
-  color: #fff;
-}
-
-.footer-left {
-  width: 50%;
-  text-align: left;
-}
-
-.footer-right {
-  width: 50%;
-  text-align: right;
-}
-</style>
-
-<!-- JS kodları ayrı script içinde -->
-<script>
-    new Swiper('.mySwiper', {
-        loop: true,
-        autoplay: { delay: 4500 },
-        pagination: { el: '.swiper-pagination', clickable: true },
-        navigation: {
-            nextEl: '.swiper-button-next',
-            prevEl: '.swiper-button-prev',
-        },
-    });
-</script>
+    <script>
+        new Swiper('.mySwiper', {
+            loop: true,
+            autoplay: { delay: 4500 },
+            pagination: { el: '.swiper-pagination', clickable: true },
+            navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' }
+        });
+    </script>
 </body>
 </html>
-        
