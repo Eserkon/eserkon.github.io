@@ -3,83 +3,153 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ESERKON | Eğitim, Sosyal ve Yardım Konseyi</title>
+    <meta name="description" content="ESERKON - Eğitim, Sosyal Yardım, Etkinlik ve Rehberlik Konseyi">
+    <title>ESERKON | Eğitim ve Sosyal Yardım Konseyi</title>
+    
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <!-- Swiper Slider -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
     <style>
-        .hero-bg {
-            background: linear-gradient(rgba(4,20,60,0.85), rgba(4,20,60,0.85)), url('images/hero.jpg');
-            background-size: cover;
-            background-position: center;
-        }
-        .card-hover:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-        }
+        .hero-slider { height: 100vh; }
+        .mega-menu { display: none; }
+        .menu-hover:hover .mega-menu { display: block; }
+        .stat-number { font-size: 3rem; font-weight: 700; }
     </style>
 </head>
 <body class="bg-gray-50">
 
+    <!-- DUYURU BANDI -->
+    <div class="bg-red-600 text-white py-2 text-center text-sm font-medium">
+        <i class="fa-solid fa-bullhorn"></i> Ramazan Ayı Eğitim ve İftar Destek Kampanyamız Başlamıştır!
+    </div>
+
     <!-- HEADER -->
-    <header class="bg-white shadow-md sticky top-0 z-50">
+    <header class="bg-white shadow-lg sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
             <div class="flex items-center gap-3">
-                <img src="images/dede.png" alt="ESERKON" class="h-12">
+                <img src="images/dede.png" alt="ESERKON Logo" class="h-14">
             </div>
-            <nav class="hidden md:flex gap-8 text-lg font-medium">
+            
+            <nav class="hidden md:flex items-center gap-8 text-lg">
                 <a href="#" class="hover:text-red-600 transition">Ana Sayfa</a>
                 <a href="#" class="hover:text-red-600 transition">Kurumsal</a>
+                
+                <!-- Mega Menü Örneği -->
+                <div class="relative menu-hover group">
+                    <button class="hover:text-red-600 transition">Faaliyetlerimiz ▾</button>
+                    <div class="mega-menu absolute bg-white shadow-xl rounded-2xl p-6 w-[700px] grid grid-cols-3 gap-6">
+                        <div><strong class="text-red-600">Eğitim</strong><br>Burs • Seminerler</div>
+                        <div><strong class="text-red-600">Sosyal Yardım</strong><br>İftar • Kıyafet</div>
+                        <div><strong class="text-red-600">Teşkilatlanma</strong><br>İl & İlçe</div>
+                    </div>
+                </div>
+                
                 <a href="#" class="hover:text-red-600 transition">Bağış Yap</a>
-                <a href="#" class="hover:text-red-600 transition">Faaliyetler</a>
+                <a href="#" class="hover:text-red-600 transition">Gönüllü Ol</a>
                 <a href="#" class="hover:text-red-600 transition">İletişim</a>
             </nav>
-            <a href="#" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-full font-bold transition">
+            
+            <a href="#" class="bg-red-600 hover:bg-red-700 text-white px-8 py-3 rounded-full font-bold transition">
                 BAĞIŞ YAP
             </a>
         </div>
     </header>
 
-    <!-- HERO -->
-    <section class="hero-bg text-white py-28 text-center">
-        <div class="max-w-4xl mx-auto px-6">
-            <h1 class="text-5xl md:text-6xl font-bold mb-6">Birlikte Daha Güzel Bir Gelecek</h1>
-            <p class="text-xl md:text-2xl mb-10">Eğitimde, sosyal yardımlarda ve iyilikte yan yana</p>
-            <a href="#" class="inline-block bg-white text-red-700 font-bold text-xl px-10 py-4 rounded-full hover:bg-yellow-300 transition">
-                HEMEN BAĞIŞ YAP
-            </a>
+    <!-- SLIDER -->
+    <div class="swiper hero-slider">
+        <div class="swiper-wrapper">
+            <div class="swiper-slide bg-cover bg-center" style="background-image: url('images/hero1.jpg')">
+                <div class="absolute inset-0 bg-black/60 flex items-center">
+                    <div class="max-w-4xl mx-auto px-6 text-white text-center">
+                        <h1 class="text-5xl md:text-7xl font-bold mb-6">Birlikte Daha Fazla İyilik</h1>
+                        <p class="text-xl md:text-2xl">Eğitimde, yardımlaşmada ve geleceğe dokunuyoruz.</p>
+                    </div>
+                </div>
+            </div>
+            <!-- Daha fazla slide eklenebilir -->
+        </div>
+        <div class="swiper-pagination"></div>
+    </div>
+
+    <!-- İSTATİSTİKLER -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-center" data-aos="fade-up">
+            <div><h3 class="stat-number text-red-600" data-target="12500">0</h3><p class="text-gray-600">Öğrenciye Burs</p></div>
+            <div><h3 class="stat-number text-blue-600" data-target="87">0</h3><p class="text-gray-600">İl ve İlçe Teşkilatı</p></div>
+            <div><h3 class="stat-number text-green-600" data-target="2450">0</h3><p class="text-gray-600">Gönüllü</p></div>
+            <div><h3 class="stat-number text-amber-600" data-target="124">0</h3><p class="text-gray-600">Tamamlanan Proje</p></div>
         </div>
     </section>
 
-    <!-- KAMPANYALAR -->
-    <section class="py-20">
+    <!-- Diğer Bölümler (Kısaltıldı - İstersen tamamını genişleteyim) -->
+    <section class="py-20" id="projeler">
         <div class="max-w-7xl mx-auto px-6">
-            <h2 class="text-4xl font-bold text-center mb-12 text-gray-800">Aktif Bağış Kampanyaları</h2>
-            
-            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <!-- Kampanya Kartları -->
-                <div class="bg-white rounded-2xl overflow-hidden shadow-lg card-hover">
-                    <img src="https://picsum.photos/600/400?random=1" class="w-full h-56 object-cover">
-                    <div class="p-6">
-                        <h3 class="font-bold text-xl mb-2">Su Kuyusu Açma Kampanyası</h3>
-                        <div class="w-full bg-gray-200 h-3 rounded-full mb-3">
-                            <div class="bg-green-500 h-3 rounded-full w-3/4"></div>
-                        </div>
-                        <p class="text-sm text-gray-600">Toplanan: <strong>75.000 ₺</strong> / Hedef: 100.000 ₺</p>
-                        <button class="mt-6 w-full bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-700">Bağış Yap</button>
-                    </div>
-                </div>
-
-                <!-- Diğer kampanyalar da eklenebilir -->
-            </div>
+            <h2 class="text-4xl font-bold text-center mb-12">Projelerimiz</h2>
+            <!-- Projeler grid burada olacak -->
         </div>
     </section>
 
     <!-- FOOTER -->
-    <footer class="bg-gray-900 text-white py-12">
-        <div class="max-w-7xl mx-auto px-6 text-center">
-            <img src="images/dede.png" alt="ESERKON" class="h-16 mx-auto mb-6">
-            <p>© 2026 ESERKON - Eğitim, Sosyal, Etkinlik ve Rehberlik Konseyi</p>
+    <footer class="bg-gray-900 text-gray-300 py-16">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-10">
+                <div>
+                    <img src="images/dede.png" alt="ESERKON" class="h-16 mb-4">
+                    <p>Eğitim, Sosyal Yardım ve Gelecek için yan yana.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-4">Hızlı Erişim</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="hover:text-white">Bağış Yap</a></li>
+                        <li><a href="#" class="hover:text-white">Gönüllü Ol</a></li>
+                        <li><a href="#" class="hover:text-white">Yönetim Kurulu</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-4">İletişim</h4>
+                    <p>info@eserkon.org</p>
+                    <p>0850 123 45 67</p>
+                </div>
+            </div>
+            <div class="text-center mt-12 text-sm border-t border-gray-700 pt-8">
+                © 2026 ESERKON - Tüm Hakları Saklıdır.
+            </div>
         </div>
     </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Swiper
+        new Swiper('.swiper', { loop: true, autoplay: { delay: 5000 }, pagination: { el: '.swiper-pagination', clickable: true } });
+
+        // AOS
+        AOS.init({ once: true, duration: 1000 });
+
+        // İstatistik Sayaç Animasyonu
+        function animateCounters() {
+            document.querySelectorAll('.stat-number').forEach(el => {
+                const target = parseInt(el.getAttribute('data-target'));
+                let count = 0;
+                const increment = Math.ceil(target / 80);
+                const timer = setInterval(() => {
+                    count += increment;
+                    if (count >= target) {
+                        count = target;
+                        clearInterval(timer);
+                    }
+                    el.textContent = count.toLocaleString('tr-TR');
+                }, 30);
+            });
+        }
+        window.addEventListener('load', animateCounters);
+    </script>
 </body>
 </html>
