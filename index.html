@@ -1,3 +1,81 @@
+<?php
+$counterFile = __DIR__ . '/visitor-count.txt';
+if (!file_exists($counterFile)) {
+    file_put_contents($counterFile, '0');
+}
+$currentCount = (int) trim(file_get_contents($counterFile));
+$currentCount++;
+file_put_contents($counterFile, (string) $currentCount, LOCK_EX);
+
+$aboutSubmenus = [
+    'Kurumsal Kimlik',
+    'Misyon ve Vizyon',
+    'Yönetim Kurulu',
+    'Projelerimiz',
+    'Faaliyet Alanlarımız',
+    'Değerlerimiz',
+    'Sık Sorulan Sorular'
+];
+
+$contactSubmenus = [
+    'İletişim Formu',
+    'Adres Bilgileri',
+    'Telefon Rehberi',
+    'E-Posta Birimleri',
+    'Sosyal Medya',
+    'Randevu Talebi',
+    'Ulaşım Haritası'
+];
+
+$sliderItems = [
+    ['image' => 'assets/images/students-banner.jpg', 'title' => 'Gençlerle Geleceğe Yürüyoruz', 'text' => 'Eserkon ailesi eğitim, gelişim ve dayanışma için birlikte ilerliyor.'],
+    ['image' => 'assets/images/slider-thy.jpg', 'title' => 'Kurumsal Ulaşım Desteği', 'text' => 'Eğitim yolculuğunda kurumsal iş birlikleriyle güçlü adımlar atıyoruz.'],
+    ['image' => 'assets/images/slider-ulker.jpg', 'title' => 'Kurumsal Gıda Desteği', 'text' => 'Etkinliklerde dayanışmayı büyüten katkılarımız sürüyor.'],
+    ['image' => 'assets/images/eserkon-logo.jpg', 'title' => 'Eserkon Kimliği', 'text' => 'Kurumsal yapı, eğitim vizyonu ve güçlü topluluk kültürü.'],
+    ['image' => 'assets/images/students-banner.jpg', 'title' => 'Eğitimde Birlik', 'text' => 'Öğrencilerimizle güven dolu bir gelecek için çalışıyoruz.'],
+    ['image' => 'assets/images/slider-thy.jpg', 'title' => 'Seyahat ve Organizasyon', 'text' => 'Şehir içi ve şehir dışı etkinliklerde çözüm ortaklarımızla ilerliyoruz.'],
+    ['image' => 'assets/images/slider-ulker.jpg', 'title' => 'İkram ve Destek', 'text' => 'Misafirlerimiz için planlanan organizasyonlarda katkılar büyüyor.'],
+    ['image' => 'assets/images/eserkon-logo.jpg', 'title' => 'Güçlü Kurumsal Duruş', 'text' => 'Toplumsal fayda, eğitim ve rehberlik odağında çalışmalar.'],
+    ['image' => 'assets/images/students-banner.jpg', 'title' => 'Geleceğe Kanat Açıyoruz', 'text' => 'Her proje gençlerin gelişimine somut katkı sunmayı hedefler.'],
+    ['image' => 'assets/images/slider-thy.jpg', 'title' => 'Sponsor İş Birlikleri', 'text' => 'Markalarla kalıcı, şeffaf ve etkili iş birlikleri tasarlanır.']
+];
+
+$sponsors = [
+    ['title' => 'Türk Hava Yolları', 'image' => 'assets/images/slider-thy.jpg', 'description' => 'Ulaşım desteği, organizasyon hareketliliği ve proje lojistiği için örnek sponsor kartı alanı.'],
+    ['title' => 'Ülker', 'image' => 'assets/images/slider-ulker.jpg', 'description' => 'Kurumsal ikram, etkinlik gıda desteği ve topluluk organizasyonları için örnek sponsor tanıtımı.'],
+    ['title' => 'Eserkon Kurumsal', 'image' => 'assets/images/eserkon-logo.jpg', 'description' => 'Kurumsal tanıtım ve destekçi bilgi alanı. Sponsor detaylarını buraya ekleyebilirsiniz.'],
+    ['title' => 'Sponsor 4', 'image' => 'assets/images/eserkon-logo.jpg', 'description' => 'Şirket logosu, sponsorluk kapsamı, iletişim bilgisi ve iş birliği notları için hazır alan.'],
+    ['title' => 'Sponsor 5', 'image' => 'assets/images/slider-thy.jpg', 'description' => 'Etkinlik katkısı, marka görünürlüğü ve proje desteği açıklamalarını bu kutuya yazabilirsiniz.'],
+    ['title' => 'Sponsor 6', 'image' => 'assets/images/slider-ulker.jpg', 'description' => 'Kurumsal destek alanı. Şirket hakkında kısa bilgi ve sponsorluk detayları burada yer alır.'],
+    ['title' => 'Sponsor 7', 'image' => 'assets/images/eserkon-logo.jpg', 'description' => 'Tanıtım metni, referanslar ve iş birliği kapsamı için modern sponsor kartı bölümü.'],
+    ['title' => 'Sponsor 8', 'image' => 'assets/images/slider-thy.jpg', 'description' => 'Kurum görseli eklendikten sonra marka hikâyesi ve destek başlıkları bu alanda gösterilir.'],
+    ['title' => 'Sponsor 9', 'image' => 'assets/images/slider-ulker.jpg', 'description' => 'Kurumsal çözüm ortağı detayları, kampanya notları ve iş birliği içeriği için örnek alan.'],
+    ['title' => 'Sponsor 10', 'image' => 'assets/images/eserkon-logo.jpg', 'description' => 'Marka tanıtımı, etkinlik katkısı ve ilişki yönetimi bilgileri için kullanılabilir.'],
+    ['title' => 'Sponsor 11', 'image' => 'assets/images/slider-thy.jpg', 'description' => 'Bu kartı dilediğiniz firma ismi ve görseliyle hızlıca özelleştirebilirsiniz.'],
+    ['title' => 'Sponsor 12', 'image' => 'assets/images/slider-ulker.jpg', 'description' => 'Son sponsor kartı alanı. Görsel, açıklama ve yönlendirme bağlantıları eklenebilir.']
+];
+
+$visits = [
+    ['title' => 'Okul Ziyaretleri', 'text' => 'Okul, kurum ve proje ziyaretlerinizi bu alanda fotoğraf ve detaylı açıklamalarla paylaşabilirsiniz.'],
+    ['title' => 'Resmî Kurum Buluşmaları', 'text' => 'Protokol görüşmeleri, tanışma ziyaretleri ve iş birliği toplantıları için hazır içerik kutusu.'],
+    ['title' => 'Sosyal Etkinlik Gezileri', 'text' => 'Gezi, kamp, seminer ve atölye ziyaretleri için görsel eklemeye uygun kart yapısı.']
+];
+
+$donationTypes = [
+    'Eğitim Bağışı',
+    'Konaklama Bağışı',
+    'Ulaşım Bağışı',
+    'Yemek Bağışı',
+    'Kıyafet Bağışı',
+    'Erzak Bağışı',
+    'Burs Bağışı',
+    'İftar Bağışı',
+    'Genel Bağış',
+    'Sağlık Bağışı',
+    'Kitap Bağışı',
+    'Diğer Bağışlar'
+];
+?>
 <!DOCTYPE html>
 <html lang="tr">
 <head>
