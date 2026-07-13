@@ -1,927 +1,314 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ESERKON - Ana Sayfa</title>
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-
-  <style>
-    html { scroll-behavior: smooth; }
-
-    body {
-      background: #f8fafc;
-      color: #0f172a;
-      font-family: Arial, sans-serif;
-    }
-
-    .ticker {
-      background: linear-gradient(90deg, #1d4ed8, #0f172a, #1d4ed8);
-      color: #fff;
-      overflow: hidden;
-      white-space: nowrap;
-      padding: 10px 0;
-    }
-
-    .ticker-content {
-      display: inline-block;
-      padding-left: 100%;
-      animation: ticker 25s linear infinite;
-    }
-
-    @keyframes ticker {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-100%); }
-    }
-
-    /* ALT MENÜ KAYBOLMA SORUNU DÜZELTME */
-    .nav-item {
-      position: relative;
-    }
-
-    .nav-item::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 100%;
-      width: 100%;
-      height: 14px; /* hover köprüsü */
-    }
-
-    .submenu {
-      position: absolute;
-      top: calc(100% + 10px);
-      left: 0;
-      min-width: 270px;
-      background: white;
-      border: 1px solid #e5e7eb;
-      border-radius: 18px;
-      box-shadow: 0 18px 50px rgba(0,0,0,.12);
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(8px);
-      transition: all .22s ease;
-      z-index: 60;
-      overflow: hidden;
-    }
-
-    .nav-item:hover .submenu,
-    .submenu:hover {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0);
-    }
-
-    .submenu a {
-      display: block;
-      padding: 14px 18px;
-      transition: .2s ease;
-    }
-
-    .submenu a:hover {
-      background: #fef2f2;
-      color: #b91c1c;
-    }
-
-    .section-title {
-      background: linear-gradient(90deg, #1e3a8a, #2563eb);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .ad-card,
-    .visit-card,
-    .donation-card,
-    .sponsor-card {
-      transition: .3s ease;
-    }
-
-    .visit-card:hover,
-    .donation-card:hover,
-    .sponsor-card:hover,
-    .ad-card:hover {
-      transform: translateY(-6px);
-    }
-
-    .progress-bar-bg {
-      width: 100%;
-      height: 11px;
-      border-radius: 999px;
-      background: #e2e8f0;
-      overflow: hidden;
-    }
-
-    .progress-bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #dc2626, #f97316);
-      width: 0%;
-      transition: width .35s ease;
-    }
-
-    .protected-media {
-      -webkit-user-drag: none;
-      user-select: none;
-      -webkit-user-select: none;
-      pointer-events: none;
-    }
-
-    .logo-badge {
-      width: 48px;
-      height: 48px;
-      object-fit: contain;
-      border-radius: 9999px;
-      background: white;
-      padding: 4px;
-      box-shadow: 0 10px 25px rgba(0,0,0,.12);
-    }
-
-    .footer-logo {
-      width: 52px;
-      height: 52px;
-      object-fit: contain;
-      border-radius: 9999px;
-      background: white;
-      padding: 4px;
-      box-shadow: 0 8px 18px rgba(0,0,0,.2);
-    }
-
-    .ad-image {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 20px;
-      user-select: none;
-      -webkit-user-drag: none;
-      pointer-events: none;
-    }
-
-    .donation-meta {
-      font-size: 14px;
-      color: #475569;
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-      font-weight: 600;
-    }
-
-    .remaining-text {
-      font-size: 13px;
-      color: #64748b;
-      margin-top: 8px;
-      font-weight: 600;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESERKON Yaşam Merkezi</title>
+    <meta name="description" content="ESERKON Yaşam Merkezi için modern, mobil uyumlu kurumsal internet sitesi tasarımı.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
 </head>
-<body oncontextmenu="return false">
+<body>
+    <div class="visitor-badge">
+        <span class="badge-label">Ziyaretçi Sayısı</span>
+        <strong id="visitorCount"><?php echo number_format($currentCount, 0, ',', '.'); ?></strong>
+    </div>
 
-  <!-- HEADER -->
-  <header class="bg-white shadow-md sticky top-0 z-50 border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4">
-      <nav class="py-4">
-        <div class="flex justify-between items-center">
-          <!-- SOL LOGO + YAZI -->
-          <div class="flex items-center gap-3">
-            <img src="images/eserkon-lolo1.png" alt="ESERKON Logo" class="logo-badge protected-media">
-            <div class="text-3xl font-bold tracking-wide">
-              <span style="color:#E30613;">ES</span><span style="color:#1E4FA3;">ER</span><span style="color:#00843D;">KON</span>
+    <header class="site-header" id="anasayfa">
+        <div class="topbar container">
+            <a class="brand" href="#anasayfa">
+                <img src="assets/images/eserkon-logo.jpg" alt="Eserkon Logo">
+                <div>
+                    <span>ESERKON</span>
+                    <small>Yaşam Merkezi</small>
+                </div>
+            </a>
+
+            <button class="menu-toggle" id="menuToggle" aria-label="Menüyü açıp kapat">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <nav class="main-nav" id="mainNav">
+                <ul>
+                    <li><a href="#anasayfa">Ana Sayfa</a></li>
+                    <li><a href="#basvurular">Başvurular</a></li>
+                    <li><a href="#bagis">Bağış</a></li>
+                    <li><a href="#sponsorlar">Sponsorlar</a></li>
+                    <li class="has-dropdown">
+                        <a href="#hakkimizda">Hakkımızda</a>
+                        <div class="dropdown-panel">
+                            <ul>
+                                <?php foreach ($aboutSubmenus as $item): ?>
+                                    <li><a href="#hakkimizda"><?php echo htmlspecialchars($item); ?></a></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </div>
+                    </li>
+                    <li class="has-dropdown">
+                        <a href="#iletisim">İletişim</a>
+                        <div class="dropdown-panel">
+                            <ul>
+                                <?php foreach ($contactSubmenus as $item): ?>
+                                    <li><a href="#iletisim"><?php echo htmlspecialchars($item); ?></a></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="ticker-wrap">
+            <div class="ticker-label">Son Dakika</div>
+            <div class="ticker-track">
+                <div class="ticker-text">Sitemiz yapım aşamasında olduğu için sizlere şu an hizmet sunamıyoruz, anlayışınız için teşekkür ederiz.</div>
+                <div class="ticker-text">Sitemiz yapım aşamasında olduğu için sizlere şu an hizmet sunamıyoruz, anlayışınız için teşekkür ederiz.</div>
             </div>
-          </div>
+        </div>
 
-          <!-- DESKTOP MENÜ -->
-          <div class="hidden md:flex items-center gap-8 text-[17px] font-semibold">
-            <a href="index.html" class="text-red-700 hover:text-red-800 transition">Ana Sayfa</a>
-            <a href="basvurular.html" class="hover:text-red-700 transition">Başvurular</a>
-            <a href="#bagislar" class="hover:text-red-700 transition">Bağış</a>
-            <a href="#sponsorlar" class="hover:text-red-700 transition">Sponsorlarımız</a>
-
-            <!-- Hakkımızda -->
-            <div class="nav-item">
-              <button class="hover:text-red-700 flex items-center gap-2 transition">
-                Hakkımızda
-                <i class="fa-solid fa-chevron-down text-xs"></i>
-              </button>
-              <div class="submenu">
-                <a href="eserkon-deneme1.html">Kurumsal Kimlik</a>
-                <a href="eserkon-kadro.html">Kadro</a>
-                <a href="eserkon-genel-kurulu.html">ESERKON Genel Kurulu</a>
-                <a href="eserkon-yonetim-kurulu.html">Yönetim Kurulu</a>
-                <a href="eserkon-yonetim-kurulu-baskani.html">Yönetim Kurulu Başkanı</a>
-                <a href="eserkon-baskan-yardimcisi.html">Başkan Yardımcısı</a>
-                <a href="eserkon-genel-sekreter.html">Genel Sekreter</a>
-                <a href="eserkon-il-baskani.html">ESERKON İl Başkanı</a>
-                <a href="eserkon-ilce-baskani.html">ESERKON İlçe Başkanları</a>
-                <a href="eserkon-kadin-teskilati-baskani.html">Kadın Teşkilatı Başkanı</a>
-                <a href="eserkon-genclik-teskilati-baskani.html">Gençlik Teşkilatı Başkanı</a>
-                <a href="eserkon-ogrenci-teskilati-baskani.html">Öğrenci Teşkilatı Başkanı</a>
-                <a href="eserkon-sponsorluk-ve-kurumsal-iliskiler-baskani.html">Sponsorluk ve Kurumsal İlişkiler Başkanı</a>
-                <a href="eserkon-basin-ve-medya-baskani.html">Basın ve Medya Başkanı</a>
-                <a href="eserkon-bilgi-islem-ve-dijital-medya-baskani.html">Bilgi İşlem ve Dijital Medya Başkanı</a>
-              </div>
+        <section class="hero container">
+            <div class="hero-content">
+                <span class="hero-tag">Eğitim • Rehberlik • Dayanışma</span>
+                <h1>Gençlerin yolculuğunu destekleyen modern ve güçlü bir kurumsal vitrin</h1>
+                <p>ESERKON için hazırlanan bu tasarım; sponsor görünürlüğü, bağış yönetimi, ziyaret paylaşımları ve başvuru akışlarını tek bir çatı altında toplar.</p>
+                <div class="hero-actions">
+                    <a href="#bagis" class="btn btn-primary">Bağış Alanına Git</a>
+                    <a href="#sponsorlar" class="btn btn-secondary">Sponsorları İncele</a>
+                </div>
             </div>
-
-            <!-- İletişim -->
-            <div class="nav-item">
-              <button class="hover:text-red-700 flex items-center gap-2 transition">
-                İletişim
-                <i class="fa-solid fa-chevron-down text-xs"></i>
-              </button>
-              <div class="submenu right-0 left-auto">
-                <a href="eserkon-cartvizit.html">📇 Dijital Kartvizit</a>
-                <a href="bize-ulasin.html">Bize Ulaşın</a>
-                <a href="destek-ol.html">Destek Ol</a>
-                <a href="baskana-mesaj-gonder.html">Başkana Mesaj Gönder</a>
-                <a href="baskanin-mesaji.html">Başkanın Mesajı</a>
-              </div>
+            <div class="hero-image-card">
+                <img src="assets/images/students-banner.jpg" alt="Ellerinde pankart olan öğrenciler">
             </div>
-          </div>
+        </section>
+    </header>
 
-          <!-- MOBİL BUTON -->
-          <button id="mobileMenuBtn" class="md:hidden text-2xl text-slate-800">
-            <i class="fa-solid fa-bars"></i>
-          </button>
+    <main>
+        <section class="section slider-section">
+            <div class="container">
+                <div class="section-heading">
+                    <span>Reklam Sunumu</span>
+                    <h2>10 görsellik tanıtım slider alanı</h2>
+                    <p>Bu alana sponsor tanıtımları, etkinlik görselleri ve kampanya duyuruları eklenebilir.</p>
+                </div>
+
+                <div class="slider" id="slider">
+                    <div class="slides">
+                        <?php foreach ($sliderItems as $index => $item): ?>
+                            <article class="slide <?php echo $index === 0 ? 'active' : ''; ?>">
+                                <img src="<?php echo htmlspecialchars($item['image']); ?>" alt="<?php echo htmlspecialchars($item['title']); ?>">
+                                <div class="slide-overlay">
+                                    <span>Tanıtım <?php echo $index + 1; ?>/10</span>
+                                    <h3><?php echo htmlspecialchars($item['title']); ?></h3>
+                                    <p><?php echo htmlspecialchars($item['text']); ?></p>
+                                </div>
+                            </article>
+                        <?php endforeach; ?>
+                    </div>
+                    <button class="slider-btn prev" id="prevSlide" aria-label="Önceki slide">‹</button>
+                    <button class="slider-btn next" id="nextSlide" aria-label="Sonraki slide">›</button>
+                    <div class="slider-dots" id="sliderDots"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section quick-cards" id="basvurular">
+            <div class="container">
+                <div class="section-heading">
+                    <span>Başvurular</span>
+                    <h2>Başvuru süreçleri için hazır modüller</h2>
+                    <p>Bu bölümde başvuru türleri, yönlendirme butonları ve gerekli belge listeleri yayınlanabilir.</p>
+                </div>
+                <div class="cards-grid three-col">
+                    <article class="info-card">
+                        <h3>Öğrenci Başvuruları</h3>
+                        <p>Form, tarih, kota ve değerlendirme kriterleri için kullanıma hazır modern kart alanı.</p>
+                        <a href="#" class="text-link">Başvuru bağlantısı ekle →</a>
+                    </article>
+                    <article class="info-card">
+                        <h3>Gönüllü Başvuruları</h3>
+                        <p>Gönüllü ekibi kayıtları, görev alanları ve program bilgilendirmeleri burada yayınlanabilir.</p>
+                        <a href="#" class="text-link">Başvuru bağlantısı ekle →</a>
+                    </article>
+                    <article class="info-card">
+                        <h3>Etkinlik Kayıtları</h3>
+                        <p>Seminer, gezi ve kamp katılım formlarını ayrı başlıklar hâlinde yönetebilirsiniz.</p>
+                        <a href="#" class="text-link">Başvuru bağlantısı ekle →</a>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section sponsors-section" id="sponsorlar">
+            <div class="container">
+                <div class="section-heading">
+                    <span>Sponsorlar</span>
+                    <h2>Yan yana 3 kolon halinde 12 sponsor kartı</h2>
+                    <p>Her karta şirket görseli, sponsorluk detayı ve kurumsal açıklamalar eklenebilir.</p>
+                </div>
+                <div class="cards-grid three-col sponsor-grid">
+                    <?php foreach ($sponsors as $sponsor): ?>
+                        <article class="sponsor-card">
+                            <div class="sponsor-image-wrap">
+                                <img src="<?php echo htmlspecialchars($sponsor['image']); ?>" alt="<?php echo htmlspecialchars($sponsor['title']); ?>">
+                            </div>
+                            <div class="sponsor-content">
+                                <h3><?php echo htmlspecialchars($sponsor['title']); ?></h3>
+                                <p><?php echo htmlspecialchars($sponsor['description']); ?></p>
+                                <a href="#iletisim" class="btn btn-mini">Detay Alanı</a>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </section>
+
+        <section class="section visits-section" id="ziyaretler">
+            <div class="container">
+                <div class="section-heading">
+                    <span>Ziyaretler</span>
+                    <h2>Ziyaret açıklamaları ve fotoğraf alanı</h2>
+                    <p>Yapılan ziyaretler için açıklama metinleri ve yanına fotoğraf eklemeye uygun yapı hazırlandı.</p>
+                </div>
+                <div class="visit-list">
+                    <?php foreach ($visits as $visit): ?>
+                        <article class="visit-card">
+                            <div class="visit-media placeholder-box">
+                                <img src="assets/images/students-banner.jpg" alt="Ziyaret görseli alanı">
+                            </div>
+                            <div class="visit-content">
+                                <h3><?php echo htmlspecialchars($visit['title']); ?></h3>
+                                <p><?php echo htmlspecialchars($visit['text']); ?></p>
+                                <ul class="visit-meta">
+                                    <li>Tarih alanı</li>
+                                    <li>Konum alanı</li>
+                                    <li>İçerik güncelleme hazır</li>
+                                </ul>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </section>
+
+        <section class="section horizontal-ad-section">
+            <div class="container">
+                <div class="horizontal-ad">
+                    <div class="horizontal-ad-image">
+                        <img src="assets/images/slider-thy.jpg" alt="Yatay reklam görseli">
+                    </div>
+                    <div class="horizontal-ad-content">
+                        <span>Yatay Reklam Alanı</span>
+                        <h2>Şirket görseli ve açıklama metni için geniş vitrin</h2>
+                        <p>Bu bölüme kampanya, şirket tanıtımı, kurumsal mesaj veya proje destek duyuruları rahatlıkla eklenebilir. Geniş kullanım alanı sayesinde dikkat çekici bir reklam bölümü sunar.</p>
+                        <a href="#iletisim" class="btn btn-primary">Firma Bağlantısı Ekle</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section donation-section" id="bagis">
+            <div class="container">
+                <div class="section-heading">
+                    <span>Bağış Bölümü</span>
+                    <h2>12 bağış kartı ve takip çubuğu</h2>
+                    <p>Her kartta başlangıç bağış tutarı 200 ₺, hedef tutar 10.000 ₺ olarak ayarlandı. Kalan tutar otomatik hesaplanır.</p>
+                </div>
+                <div class="cards-grid four-col donation-grid">
+                    <?php foreach ($donationTypes as $type): ?>
+                        <article class="donation-card" data-current="200" data-target="10000">
+                            <div class="donation-card-top">
+                                <span class="donation-icon">₺</span>
+                                <h3><?php echo htmlspecialchars($type); ?></h3>
+                            </div>
+                            <div class="progress-area">
+                                <div class="progress-meta">
+                                    <span>Verilen: <strong class="given-amount">0 ₺</strong></span>
+                                    <span>Hedef: <strong class="target-amount">0 ₺</strong></span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill"></div>
+                                </div>
+                                <div class="progress-footer">
+                                    <span>İlerleme: <strong class="progress-percent">0%</strong></span>
+                                    <span>Kalan: <strong class="remaining-amount">0 ₺</strong></span>
+                                </div>
+                            </div>
+                            <a href="#" class="btn btn-primary full-width">Bağış Yap</a>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </section>
+
+        <section class="section about-section" id="hakkimizda">
+            <div class="container about-layout">
+                <div class="about-content">
+                    <div class="section-heading left-align">
+                        <span>Hakkımızda</span>
+                        <h2>Kurumsal yapınızı anlatan güçlü içerik alanı</h2>
+                    </div>
+                    <p>Bu bölüm; dernek yapısı, eğitim yaklaşımı, toplumsal katkı hedefleri ve proje vizyonunu etkili biçimde anlatmak için tasarlandı. İçerikleri kolayca düzenleyebilir, alt menülerden ilgili başlıklara yönlendirme yapabilirsiniz.</p>
+                    <div class="about-list-grid">
+                        <?php foreach ($aboutSubmenus as $item): ?>
+                            <div class="about-pill"><?php echo htmlspecialchars($item); ?></div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+                <div class="about-visual">
+                    <img src="assets/images/slider-ulker.jpg" alt="Kurumsal tanıtım görseli">
+                </div>
+            </div>
+        </section>
+
+        <section class="section contact-section" id="iletisim">
+            <div class="container">
+                <div class="section-heading">
+                    <span>İletişim</span>
+                    <h2>7 alt menüye uyumlu iletişim alanı</h2>
+                    <p>Buraya telefon, adres, harita, form, e-posta ve sosyal medya bilgilerinizi ekleyebilirsiniz.</p>
+                </div>
+                <div class="contact-layout">
+                    <div class="contact-info-box">
+                        <h3>İletişim Bilgileri</h3>
+                        <p><strong>Adres:</strong> Buraya kurum adresinizi ekleyebilirsiniz.</p>
+                        <p><strong>Telefon:</strong> Buraya telefon numarası eklenebilir.</p>
+                        <p><strong>E-posta:</strong> info@ornekalanadi.com</p>
+                        <p><strong>Çalışma Saatleri:</strong> Hafta içi 09:00 - 18:00</p>
+                    </div>
+                    <div class="contact-submenu-grid">
+                        <?php foreach ($contactSubmenus as $item): ?>
+                            <div class="contact-subitem"><?php echo htmlspecialchars($item); ?></div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div>
+                <h3>Aydınlatma Metni</h3>
+                <p>Bu internet sitesinde yer alan içerikler bilgilendirme amacı taşır. Kişisel veriler, yasal yükümlülükler ve yayın politikaları doğrultusunda işlenmeli ve güncellenmelidir.</p>
+            </div>
+            <div>
+                <h3>Telif ve Kullanım Uyarısı</h3>
+                <p>Bu sitedeki görsellerin, metinlerin ve kurumsal bilgilerin izinsiz kopyalanması, çoğaltılması veya farklı mecralarda kullanılması yasaktır.</p>
+            </div>
+            <div>
+                <h3>Canlı Sayaç Bilgisi</h3>
+                <p>Görünen ziyaretçi sayacı sayfa her yenilendiğinde artar. Sunucuda çalışan PHP dosyası ile tutulur.</p>
+            </div>
         </div>
-
-        <!-- MOBİL MENÜ -->
-        <div id="mobileMenu" class="hidden md:hidden mt-4 bg-slate-50 rounded-2xl p-4 border border-slate-200">
-          <div class="space-y-3 font-semibold">
-            <a href="index.html" class="block hover:text-red-700">Ana Sayfa</a>
-            <a href="basvurular.html" class="block hover:text-red-700">Başvurular</a>
-            <a href="#bagislar" class="block hover:text-red-700">Bağış</a>
-            <a href="#sponsorlar" class="block hover:text-red-700">Sponsorlarımız</a>
-
-            <details class="bg-white rounded-xl border p-3">
-              <summary class="cursor-pointer">Hakkımızda</summary>
-              <div class="mt-3 space-y-2 text-sm">
-                <a href="eserkon-kadro.html" class="block">Kadro</a>
-                <a href="eserkon-yonetim-kurulu.html" class="block">Yönetim Kurulu</a>
-                <a href="eserkon-il-baskani.html" class="block">İl Başkanı</a>
-                <a href="eserkon-ilce-baskani.html" class="block">İlçe Başkanları</a>
-              </div>
-            </details>
-
-            <details class="bg-white rounded-xl border p-3">
-              <summary class="cursor-pointer">İletişim</summary>
-              <div class="mt-3 space-y-2 text-sm">
-                <a href="bize-ulasin.html" class="block">Bize Ulaşın</a>
-                <a href="destek-ol.html" class="block">Destek Ol</a>
-                <a href="baskana-mesaj-gonder.html" class="block">Başkana Mesaj Gönder</a>
-              </div>
-            </details>
-          </div>
+        <div class="footer-bottom">
+            <p>© <?php echo date('Y'); ?> ESERKON Yaşam Merkezi • Tüm hakları saklıdır.</p>
         </div>
-      </nav>
+    </footer>
 
-      <!-- KAYAN YAZI -->
-      <div class="ticker py-2 text-sm rounded-t-xl">
-        <div class="ticker-content">
-          🤝 Değerli Ziyaretçilerimiz: Web sitemizi sizlere daha iyi hizmet sunabilmek amacıyla geliştirmeye devam ediyoruz. Çalışmalar tamamlanıncaya kadar göstereceğiniz anlayış için teşekkür ederiz.
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- SLIDER -->
-  <section class="max-w-7xl mx-auto px-4 pt-8">
-    <div class="swiper mySwiper rounded-[28px] overflow-hidden shadow-2xl border border-gray-200">
-      <div class="swiper-wrapper">
-
-        <div class="swiper-slide">
-          <img src="images/cafe.png" alt="Slider Görseli 1" class="w-full h-[520px] object-cover protected-media">
-        </div>
-
-        <div class="swiper-slide">
-          <img src="images/cafem.png" alt="Slider Görseli 2" class="w-full h-[520px] object-cover protected-media">
-        </div>
-
-        <div class="swiper-slide">
-          <img src="images/sen.png" alt="Slider Görseli 3" class="w-full h-[520px] object-cover protected-media">
-        </div>
-
-        <div class="swiper-slide">
-          <img src="images/piknik.png" alt="Slider Görseli 4" class="w-full h-[520px] object-cover protected-media">
-        </div>
-
-      </div>
-
-      <div class="swiper-pagination"></div>
-      <div class="swiper-button-next text-white"></div>
-      <div class="swiper-button-prev text-white"></div>
-    </div>
-  </section>
-
-  <!-- SLIDER ALTI PANKART TUTAN ÖĞRENCİ GÖRSELİ -->
-  <section class="max-w-7xl mx-auto px-4 py-8">
-    <div class="rounded-[28px] overflow-hidden shadow-2xl border border-slate-200 bg-white">
-      <img src="images/pankart5.png" alt="Pankart Tutan Öğrenciler" class="w-full h-auto object-cover protected-media">
-    </div>
-  </section>
-
-  <!-- REKLAM ALANI 1 -->
-  <section class="max-w-7xl mx-auto px-4 pb-10">
-    <div class="grid md:grid-cols-2 gap-6">
-      <div class="ad-card bg-white rounded-[28px] p-4 shadow-xl border border-slate-200">
-        <img src="images/reklam-thy.png" alt="Türk Hava Yolları Reklamı" class="ad-image protected-media">
-      </div>
-      <div class="ad-card bg-white rounded-[28px] p-4 shadow-xl border border-slate-200">
-        <img src="images/reklam-ulker.png" alt="Ülker Reklamı" class="ad-image protected-media">
-      </div>
-    </div>
-  </section>
-
-  <!-- ZİYARETLERİMİZDEN KARELER -->
-  <section id="ziyaretler" class="py-20 bg-gradient-to-b from-white via-slate-50 to-white">
-    <div class="max-w-7xl mx-auto px-4">
-      <div class="text-center max-w-3xl mx-auto mb-14">
-        <h2 class="text-4xl md:text-5xl font-extrabold section-title mb-4">Ziyaretlerimizden Kareler</h2>
-        <p class="text-slate-600 text-lg">
-          ESERKON'un gerçekleştirdiği ziyaretlerden ve faaliyetlerden kareler. Bu bölüm ziyaretçiler tarafından düzenlenemez; görseller yalnızca yönetici tarafından kod üzerinden eklenir.
-        </p>
-      </div>
-
-      <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-8">
-        <div class="visit-card bg-white rounded-[26px] shadow-xl overflow-hidden border border-slate-100">
-          <img src="images/burs1.png" alt="Ziyaret 1" class="w-full h-64 object-cover protected-media">
-          <div class="p-5">
-            <h3 class="text-xl font-bold text-blue-900 mb-2">Ziyaret 1</h3>
-            <p class="text-slate-600">Buraya yönetici tarafından ziyaret fotoğrafına ait açıklama metni eklenebilir.</p>
-          </div>
-        </div>
-
-        <div class="visit-card bg-white rounded-[26px] shadow-xl overflow-hidden border border-slate-100">
-          <img src="images/ziyaret2.png" alt="Ziyaret 2" class="w-full h-64 object-cover protected-media">
-          <div class="p-5">
-            <h3 class="text-xl font-bold text-blue-900 mb-2">Ziyaret 2</h3>
-            <p class="text-slate-600">Buraya ziyaretin içeriğini açıklayan kısa ve kurumsal bir metin yazılabilir.</p>
-          </div>
-        </div>
-
-        <div class="visit-card bg-white rounded-[26px] shadow-xl overflow-hidden border border-slate-100">
-          <img src="images/ziyaret3.jpg" alt="Ziyaret 3" class="w-full h-64 object-cover protected-media">
-          <div class="p-5">
-            <h3 class="text-xl font-bold text-blue-900 mb-2">Ziyaret 3</h3>
-            <p class="text-slate-600">Buraya yönetim, öğrenciler veya sosyal faaliyetlere dair detaylı açıklama eklenebilir.</p>
-          </div>
-        </div>
-
-        <div class="visit-card bg-white rounded-[26px] shadow-xl overflow-hidden border border-slate-100">
-          <img src="images/ziyaret4.jpg" alt="Ziyaret 4" class="w-full h-64 object-cover protected-media">
-          <div class="p-5">
-            <h3 class="text-xl font-bold text-blue-900 mb-2">Ziyaret 4</h3>
-            <p class="text-slate-600">Bu bölümde kurumsal ziyaretlerin tarih, yer ve amaç bilgileri paylaşılabilir.</p>
-          </div>
-        </div>
-
-        <div class="visit-card bg-white rounded-[26px] shadow-xl overflow-hidden border border-slate-100">
-          <img src="images/ziyaret5.jpg" alt="Ziyaret 5" class="w-full h-64 object-cover protected-media">
-          <div class="p-5">
-            <h3 class="text-xl font-bold text-blue-900 mb-2">Ziyaret 5</h3>
-            <p class="text-slate-600">Buraya sponsor, okul, kurum veya gönüllü ziyaretlerine ait açıklama girilebilir.</p>
-          </div>
-        </div>
-
-        <div class="visit-card bg-white rounded-[26px] shadow-xl overflow-hidden border border-slate-100">
-          <img src="images/ziyaret6.jpg" alt="Ziyaret 6" class="w-full h-64 object-cover protected-media">
-          <div class="p-5">
-            <h3 class="text-xl font-bold text-blue-900 mb-2">Ziyaret 6</h3>
-            <p class="text-slate-600">Bu alan tamamen statik yapıdadır; ziyaretçi dosya seçemez, resim yükleyemez.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- BAĞIŞLAR -->
-  <section id="bagislar" class="py-20 bg-gradient-to-b from-slate-50 to-white">
-    <div class="max-w-7xl mx-auto px-4">
-      <div class="text-center max-w-3xl mx-auto mb-14">
-        <h2 class="text-4xl md:text-5xl font-extrabold section-title mb-4">Bağış Bölümü</h2>
-        <p class="text-slate-600 text-lg">
-          Aşağıdaki kategorilerden destek olabilirsiniz. Her kartta toplanan, hedeflenen ve kalan tutar otomatik gösterilir.
-        </p>
-      </div>
-
-      <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-7">
-
-        <!-- 1 -->
-        <div class="donation-card bg-white rounded-[26px] shadow-xl border border-slate-100 p-6"
-             data-key="egitim" data-collected="200" data-target="5000" data-step="200">
-          <div class="w-16 h-16 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-2xl mb-5">
-            <i class="fa-solid fa-graduation-cap"></i>
-          </div>
-          <h3 class="text-xl font-extrabold mb-2">Eğitim Bağışı</h3>
-          <p class="text-slate-600 mb-4">Öğrencilerin eğitim materyali, kurs ve destek ihtiyaçları için katkı alanı.</p>
-          <div class="donation-meta">
-            <span class="collected-text">Toplanan: 200 ₺</span>
-            <span class="target-text">Hedeflenen: 5.000 ₺</span>
-          </div>
-          <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
-          <div class="remaining-text">Kalan: 4.800 ₺</div>
-          <a href="egitim-bagisi.html" class="donate-btn mt-5 block w-full text-center bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-bold transition">
-            Bağış Yap
-          </a>
-        </div>
-
-        <!-- 2 -->
-        <div class="donation-card bg-white rounded-[26px] shadow-xl border border-slate-100 p-6"
-             data-key="konaklama" data-collected="200" data-target="5000" data-step="200">
-          <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl mb-5">
-            <i class="fa-solid fa-bed"></i>
-          </div>
-          <h3 class="text-xl font-extrabold mb-2">Konaklama Bağışı</h3>
-          <p class="text-slate-600 mb-4">Geçici barınma ve misafir ağırlama destekleri için kullanılabilir.</p>
-          <div class="donation-meta">
-            <span class="collected-text">Toplanan: 200 ₺</span>
-            <span class="target-text">Hedeflenen: 5.000 ₺</span>
-          </div>
-          <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
-          <div class="remaining-text">Kalan: 4.800 ₺</div>
-          <a href="konaklama-bagisi.html" class="donate-btn mt-5 block w-full text-center bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-bold transition">
-            Bağış Yap
-          </a>
-        </div>
-
-        <!-- 3 -->
-        <div class="donation-card bg-white rounded-[26px] shadow-xl border border-slate-100 p-6"
-             data-key="ulasim" data-collected="200" data-target="5000" data-step="200">
-          <div class="w-16 h-16 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-2xl mb-5">
-            <i class="fa-solid fa-bus"></i>
-          </div>
-          <h3 class="text-xl font-extrabold mb-2">Ulaşım Bağışı</h3>
-          <p class="text-slate-600 mb-4">Öğrencilerin ve gönüllülerin ulaşım giderleri için destek alanı.</p>
-          <div class="donation-meta">
-            <span class="collected-text">Toplanan: 200 ₺</span>
-            <span class="target-text">Hedeflenen: 5.000 ₺</span>
-          </div>
-          <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
-          <div class="remaining-text">Kalan: 4.800 ₺</div>
-          <a href="ulasim-bagisi.html" class="donate-btn mt-5 block w-full text-center bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-bold transition">
-            Bağış Yap
-          </a>
-        </div>
-
-        <!-- 4 -->
-        <div class="donation-card bg-white rounded-[26px] shadow-xl border border-slate-100 p-6"
-             data-key="yemek" data-collected="200" data-target="5000" data-step="200">
-          <div class="w-16 h-16 rounded-2xl bg-orange-100 text-orange-700 flex items-center justify-center text-2xl mb-5">
-            <i class="fa-solid fa-utensils"></i>
-          </div>
-          <h3 class="text-xl font-extrabold mb-2">Yemek Bağışı</h3>
-          <p class="text-slate-600 mb-4">Sıcak yemek, ikram ve etkinlik destekleri için kullanılabilir.</p>
-          <div class="donation-meta">
-            <span class="collected-text">Toplanan: 200 ₺</span>
-            <span class="target-text">Hedeflenen: 5.000 ₺</span>
-          </div>
-          <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
-          <div class="remaining-text">Kalan: 4.800 ₺</div>
-          <a href="yemek-bagisi.html" class="donate-btn mt-5 block w-full text-center bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-bold transition">
-            Bağış Yap
-          </a>
-        </div>
-
-        <!-- 5 -->
-        <div class="donation-card bg-white rounded-[26px] shadow-xl border border-slate-100 p-6"
-             data-key="kiyafet" data-collected="200" data-target="5000" data-step="200">
-          <div class="w-16 h-16 rounded-2xl bg-pink-100 text-pink-700 flex items-center justify-center text-2xl mb-5">
-            <i class="fa-solid fa-shirt"></i>
-          </div>
-          <h3 class="text-xl font-extrabold mb-2">Kıyafet Bağışı</h3>
-          <p class="text-slate-600 mb-4">İhtiyaç sahipleri için kıyafet ve temel tekstil desteği sağlar.</p>
-          <div class="donation-meta">
-            <span class="collected-text">Toplanan: 200 ₺</span>
-            <span class="target-text">Hedeflenen: 5.000 ₺</span>
-          </div>
-          <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
-          <div class="remaining-text">Kalan: 4.800 ₺</div>
-          <a href="kiyafet-bagisi.html" class="donate-btn mt-5 block w-full text-center bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-bold transition">
-            Bağış Yap
-          </a>
-        </div>
-
-        <!-- 6 -->
-        <div class="donation-card bg-white rounded-[26px] shadow-xl border border-slate-100 p-6"
-             data-key="erzak" data-collected="200" data-target="5000" data-step="200">
-          <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl mb-5">
-            <i class="fa-solid fa-box-open"></i>
-          </div>
-          <h3 class="text-xl font-extrabold mb-2">Erzak Bağışı</h3>
-          <p class="text-slate-600 mb-4">Temel gıda ve erzak kolisi destekleri için kullanılabilir.</p>
-          <div class="donation-meta">
-            <span class="collected-text">Toplanan: 200 ₺</span>
-            <span class="target-text">Hedeflenen: 5.000 ₺</span>
-          </div>
-          <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
-          <div class="remaining-text">Kalan: 4.800 ₺</div>
-          <a href="erzak-bagisi.html" class="donate-btn mt-5 block w-full text-center bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-bold transition">
-            Bağış Yap
-          </a>
-        </div>
-
-        <!-- 7 -->
-        <div class="donation-card bg-white rounded-[26px] shadow-xl border border-slate-100 p-6"
-             data-key="burs" data-collected="200" data-target="5000" data-step="200">
-          <div class="w-16 h-16 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-2xl mb-5">
-            <i class="fa-solid fa-hand-holding-dollar"></i>
-          </div>
-          <h3 class="text-xl font-extrabold mb-2">Burs Bağışı</h3>
-          <p class="text-slate-600 mb-4">Öğrencilere düzenli veya dönemsel burs katkısı sağlar.</p>
-          <div class="donation-meta">
-            <span class="collected-text">Toplanan: 200 ₺</span>
-            <span class="target-text">Hedeflenen: 5.000 ₺</span>
-          </div>
-          <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
-          <div class="remaining-text">Kalan: 4.800 ₺</div>
-          <a href="burs-bagisi.html" class="donate-btn mt-5 block w-full text-center bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-bold transition">
-            Bağış Yap
-          </a>
-        </div>
-
-        <!-- 8 -->
-        <div class="donation-card bg-white rounded-[26px] shadow-xl border border-slate-100 p-6"
-             data-key="iftar" data-collected="200" data-target="5000" data-step="200">
-          <div class="w-16 h-16 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center text-2xl mb-5">
-            <i class="fa-solid fa-moon"></i>
-          </div>
-          <h3 class="text-xl font-extrabold mb-2">İftar Bağışı</h3>
-          <p class="text-slate-600 mb-4">Ramazan ayında iftar sofralarına destek sağlamak için kullanılabilir.</p>
-          <div class="donation-meta">
-            <span class="collected-text">Toplanan: 200 ₺</span>
-            <span class="target-text">Hedeflenen: 5.000 ₺</span>
-          </div>
-          <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
-          <div class="remaining-text">Kalan: 4.800 ₺</div>
-          <a href="iftar-bagisi.html" class="donate-btn mt-5 block w-full text-center bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-bold transition">
-            Bağış Yap
-          </a>
-        </div>
-
-        <!-- 9 -->
-        <div class="donation-card bg-white rounded-[26px] shadow-xl border border-slate-100 p-6"
-             data-key="genel" data-collected="200" data-target="5000" data-step="200">
-          <div class="w-16 h-16 rounded-2xl bg-slate-200 text-slate-700 flex items-center justify-center text-2xl mb-5">
-            <i class="fa-solid fa-heart-circle-plus"></i>
-          </div>
-          <h3 class="text-xl font-extrabold mb-2">Genel Bağış</h3>
-          <p class="text-slate-600 mb-4">Kurumsal ihtiyaçlarda kullanılmak üzere esnek destek alanıdır.</p>
-          <div class="donation-meta">
-            <span class="collected-text">Toplanan: 200 ₺</span>
-            <span class="target-text">Hedeflenen: 5.000 ₺</span>
-          </div>
-          <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
-          <div class="remaining-text">Kalan: 4.800 ₺</div>
-          <a href="genel-bagis.html" class="donate-btn mt-5 block w-full text-center bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-bold transition">
-            Bağış Yap
-          </a>
-        </div>
-
-        <!-- 10 -->
-        <div class="donation-card bg-white rounded-[26px] shadow-xl border border-slate-100 p-6"
-             data-key="saglik" data-collected="200" data-target="5000" data-step="200">
-          <div class="w-16 h-16 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center text-2xl mb-5">
-            <i class="fa-solid fa-kit-medical"></i>
-          </div>
-          <h3 class="text-xl font-extrabold mb-2">Sağlık Bağışı</h3>
-          <p class="text-slate-600 mb-4">İlaç, tedavi ve sağlık desteklerinde kullanılabilir.</p>
-          <div class="donation-meta">
-            <span class="collected-text">Toplanan: 200 ₺</span>
-            <span class="target-text">Hedeflenen: 5.000 ₺</span>
-          </div>
-          <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
-          <div class="remaining-text">Kalan: 4.800 ₺</div>
-          <a href="saglik-bagisi.html" class="donate-btn mt-5 block w-full text-center bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-bold transition">
-            Bağış Yap
-          </a>
-        </div>
-
-        <!-- 11 -->
-        <div class="donation-card bg-white rounded-[26px] shadow-xl border border-slate-100 p-6"
-             data-key="kitap" data-collected="200" data-target="5000" data-step="200">
-          <div class="w-16 h-16 rounded-2xl bg-violet-100 text-violet-700 flex items-center justify-center text-2xl mb-5">
-            <i class="fa-solid fa-book-open"></i>
-          </div>
-          <h3 class="text-xl font-extrabold mb-2">Kitap Bağışı</h3>
-          <p class="text-slate-600 mb-4">Okul ve öğrenciler için kitap desteği sağlamak amacıyla kullanılır.</p>
-          <div class="donation-meta">
-            <span class="collected-text">Toplanan: 200 ₺</span>
-            <span class="target-text">Hedeflenen: 5.000 ₺</span>
-          </div>
-          <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
-          <div class="remaining-text">Kalan: 4.800 ₺</div>
-          <a href="kitap-bagisi.html" class="donate-btn mt-5 block w-full text-center bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-bold transition">
-            Bağış Yap
-          </a>
-        </div>
-
-        <!-- 12 -->
-        <div class="donation-card bg-white rounded-[26px] shadow-xl border border-slate-100 p-6"
-             data-key="diger" data-collected="200" data-target="5000" data-step="200">
-          <div class="w-16 h-16 rounded-2xl bg-cyan-100 text-cyan-700 flex items-center justify-center text-2xl mb-5">
-            <i class="fa-solid fa-layer-group"></i>
-          </div>
-          <h3 class="text-xl font-extrabold mb-2">Diğer Bağışlar</h3>
-          <p class="text-slate-600 mb-4">Özel proje ve dönemsel kampanyalar için genel destek sunar.</p>
-          <div class="donation-meta">
-            <span class="collected-text">Toplanan: 200 ₺</span>
-            <span class="target-text">Hedeflenen: 5.000 ₺</span>
-          </div>
-          <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
-          <div class="remaining-text">Kalan: 4.800 ₺</div>
-          <a href="diger-bagislar.html" class="donate-btn mt-5 block w-full text-center bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-bold transition">
-            Bağış Yap
-          </a>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- BAĞIŞ ALTI REKLAM ALANI -->
-  <section class="max-w-7xl mx-auto px-4 pb-12">
-    <div class="grid md:grid-cols-2 gap-6">
-      <div class="ad-card bg-white rounded-[28px] p-4 shadow-xl border border-slate-200">
-        <img src="images/reklam-thy.png" alt="Türk Hava Yolları Reklamı" class="ad-image protected-media">
-      </div>
-      <div class="ad-card bg-white rounded-[28px] p-4 shadow-xl border border-slate-200">
-        <img src="images/reklam-ulker.png" alt="Ülker Reklamı" class="ad-image protected-media">
-      </div>
-    </div>
-  </section>
-
-  <!-- SPONSORLARIMIZ -->
-  <section id="sponsorlar" class="py-20 bg-gradient-to-b from-white to-slate-100">
-    <div class="max-w-7xl mx-auto px-4">
-      <div class="text-center max-w-3xl mx-auto mb-14">
-        <h2 class="text-4xl md:text-5xl font-extrabold section-title mb-4">Sponsorlarımız</h2>
-        <p class="text-slate-600 text-lg">
-          Bu bölüm statik olarak hazırlanmıştır. Ziyaretçiler sponsor logosu yükleyemez; logo ve açıklamalar yalnızca yönetici tarafından kod üzerinden güncellenir.
-        </p>
-      </div>
-
-      <div class="sponsor-card bg-white rounded-[26px] shadow-xl border border-slate-100 p-6">
-          <div class="h-36 rounded-2xl bg-slate-50 border flex items-center justify-center mb-4 overflow-hidden">
-            <img src="images/yol1.png" alt="Sponsor 6" class="max-h-24 protected-media">
-          </div>
-          <h3 class="w-full h-full object-cover protected-media">Sponsor 1</h3>
-          <p class="text-slate-600">Bu alan yöneticinin manuel olarak düzenleyebileceği sponsor alanıdır.</p>
-        </div>
-
-        <div class="sponsor-card bg-white rounded-[26px] shadow-xl border border-slate-100 p-6">
-          <div class="h-36 rounded-2xl bg-slate-50 border flex items-center justify-center mb-4 overflow-hidden">
-            <img src="images/sponsor2.jpg" alt="Sponsor 2" class="max-h-24 protected-media">
-          </div>
-          <h3 class="font-bold text-xl text-slate-800 mb-2">Sponsor 2</h3>
-          <p class="text-slate-600">Buraya sponsorun destek alanı ve tanıtımı yazılabilir.</p>
-        </div>
-
-        <div class="sponsor-card bg-white rounded-[26px] shadow-xl border border-slate-100 p-6">
-          <div class="h-36 rounded-2xl bg-slate-50 border flex items-center justify-center mb-4 overflow-hidden">
-            <img src="images/eses1.png" alt="Sponsor 3" class="max-h-24 protected-media">
-          </div>
-          <h3 class="font-bold text-xl text-slate-800 mb-2">Sponsor 3</h3>
-          <p class="text-slate-600">Kurumsal iş birliği ve sponsorluk detayı burada yer alabilir.</p>
-        </div>
-
-        <div class="sponsor-card bg-white rounded-[26px] shadow-xl border border-slate-100 p-6">
-          <div class="h-36 rounded-2xl bg-slate-50 border flex items-center justify-center mb-4 overflow-hidden">
-            <img src="images/yol2.png" alt="Sponsor 4" class="max-h-24 protected-media">
-          </div>
-          <h3 class="font-bold text-xl text-slate-800 mb-2">Sponsor 4</h3>
-          <p class="text-slate-600">Bu alanda sponsorun sunduğu katkı türü yazılabilir.</p>
-        </div>
-
-        <div class="sponsor-card bg-white rounded-[26px] shadow-xl border border-slate-100 p-6">
-          <div class="h-36 rounded-2xl bg-slate-50 border flex items-center justify-center mb-4 overflow-hidden">
-            <img src="images/sponsor5.jpg" alt="Sponsor 5" class="max-h-24 protected-media">
-          </div>
-          <h3 class="font-bold text-xl text-slate-800 mb-2">Sponsor 5</h3>
-          <p class="text-slate-600">Burada sponsor kurumun açıklama metni yer alabilir.</p>
-        </div>
-
-        <div class="sponsor-card bg-white rounded-[26px] shadow-xl border border-slate-100 p-6">
-          <div class="h-36 rounded-2xl bg-slate-50 border flex items-center justify-center mb-4 overflow-hidden">
-            <img src="images/sponsor6.jpg" alt="Sponsor 6" class="max-h-24 protected-media">
-          </div>
-          <h3 class="font-bold text-xl text-slate-800 mb-2">Sponsor 6</h3>
-          <p class="text-slate-600">Bu alan yöneticinin manuel olarak düzenleyebileceği sponsor alanıdır.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SPONSORLAR ALTI REKLAM ALANI -->
-  <section class="max-w-7xl mx-auto px-4 py-12">
-    <div class="grid md:grid-cols-2 gap-6">
-      <div class="ad-card bg-white rounded-[28px] p-4 shadow-xl border border-slate-200">
-        <img src="images/reklam-thy.png" alt="Türk Hava Yolları Reklamı" class="ad-image protected-media">
-      </div>
-      <div class="ad-card bg-white rounded-[28px] p-4 shadow-xl border border-slate-200">
-        <img src="images/reklam-ulker.png" alt="Ülker Reklamı" class="ad-image protected-media">
-      </div>
-    </div>
-  </section>
-
-  <!-- AYDINLATMA METNİ -->
-  <section id="aydinlatma" class="py-20 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white">
-    <div class="max-w-7xl mx-auto px-4">
-      <div class="text-center max-w-3xl mx-auto mb-14">
-        <h2 class="text-4xl md:text-5xl font-extrabold mb-4">Aydınlatma Metni</h2>
-        <p class="text-slate-200 text-lg">
-          Bu bölüm; ziyaretçi, bağışçı ve iletişim formu kullanıcılarının kişisel verilerinin işlenmesine ilişkin bilgilendirme amacıyla hazırlanmıştır.
-        </p>
-      </div>
-
-      <div class="grid lg:grid-cols-2 gap-8">
-        <div class="bg-white/5 border border-white/10 rounded-[28px] p-8">
-          <h3 class="text-2xl font-bold mb-4 text-blue-300">1. Veri Sorumlusu ve İşleme Amacı</h3>
-          <p class="text-slate-200 leading-7 mb-4">
-            ESERKON; web sitesi üzerinden iletilen ad, soyad, telefon, e-posta, bağış bilgisi ve kullanıcı mesajları gibi verileri; iletişim süreçlerinin yürütülmesi, taleplerin değerlendirilmesi, bağış süreçlerinin yönetilmesi ve kurumsal faaliyetlerin planlanması amacıyla işleyebilir.
-          </p>
-
-          <h3 class="text-2xl font-bold mb-4 text-blue-300">2. Toplanan Veriler</h3>
-          <p class="text-slate-200 leading-7">
-            İletişim ve başvuru formları aracılığıyla kimlik, iletişim ve işlem güvenliği bilgileri toplanabilir. Teknik log kayıtları ve IP bilgileri hizmet kalitesinin geliştirilmesi amacıyla işlenebilir.
-          </p>
-        </div>
-
-        <div class="bg-white/5 border border-white/10 rounded-[28px] p-8">
-          <h3 class="text-2xl font-bold mb-4 text-red-300">3. Aktarım ve Saklama</h3>
-          <p class="text-slate-200 leading-7 mb-4">
-            Veriler; hukuken yetkili kamu kurumları, ödeme altyapısı sağlayıcıları ve teknik hizmet alınan iş ortaklarıyla ilgili mevzuat kapsamında sınırlı olarak paylaşılabilir.
-          </p>
-
-          <h3 class="text-2xl font-bold mb-4 text-red-300">4. İlgili Kişi Hakları</h3>
-          <p class="text-slate-200 leading-7">
-            6698 sayılı KVKK kapsamında kullanıcılar; kişisel verilerinin işlenip işlenmediğini öğrenme, düzeltilmesini talep etme ve şartları oluştuğunda silinmesini isteme hakkına sahiptir.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer class="bg-[#0f172a] text-slate-300 pt-14 pb-8">
-    <div class="max-w-7xl mx-auto px-4">
-      <div class="grid lg:grid-cols-4 md:grid-cols-2 gap-10 mb-10">
-        <!-- SOL TARAF LOGO + YAZI -->
-        <div>
-          <div class="flex items-center gap-3 mb-4">
-            <img src="images/eserkon-logo.png" alt="ESERKON Logo" class="footer-logo protected-media">
-            <h3 class="text-3xl font-extrabold">
-              <span style="color:#E30613;">ES</span><span style="color:#60a5fa;">ER</span><span style="color:#34d399;">KON</span>
-            </h3>
-          </div>
-          <p class="leading-7 text-slate-400">
-            Eğitim, sosyal, etkinlik ve rehberlik alanlarında faaliyet gösteren kurumsal yapı için hazırlanmış modern web arayüzü.
-          </p>
-        </div>
-
-        <div>
-          <h4 class="text-white text-lg font-bold mb-4">Hızlı Menü</h4>
-          <ul class="space-y-2 text-slate-400">
-            <li><a href="index.html" class="hover:text-white">Ana Sayfa</a></li>
-            <li><a href="#ziyaretler" class="hover:text-white">Ziyaretlerimiz</a></li>
-            <li><a href="#bagislar" class="hover:text-white">Bağışlar</a></li>
-            <li><a href="#sponsorlar" class="hover:text-white">Sponsorlarımız</a></li>
-            <li><a href="#aydinlatma" class="hover:text-white">Aydınlatma Metni</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 class="text-white text-lg font-bold mb-4">İletişim</h4>
-          <ul class="space-y-3 text-slate-400">
-            <li><i class="fa-solid fa-location-dot mr-2 text-red-400"></i> İstanbul, Türkiye</li>
-            <li><i class="fa-solid fa-phone mr-2 text-red-400"></i> +90 5xx xxx xx xx</li>
-            <li><i class="fa-solid fa-envelope mr-2 text-red-400"></i> info@eserkon.org</li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 class="text-white text-lg font-bold mb-4">Telif Hakları</h4>
-          <p class="text-slate-400 leading-7">
-            © 2026 ESERKON - Eğitim, Sosyal, Etkinlik ve Rehberlik Konseyi. Tüm hakları saklıdır.
-            Bu web sitesinde yer alan tüm içerikler telif hakkı kapsamında korunmaktadır.
-            İzinsiz kopyalanması, çoğaltılması ve ticari amaçla kullanılması yasaktır.
-          </p>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-  <script>
-    /* SWIPER */
-    const swiper = new Swiper(".mySwiper", {
-      loop: true,
-      speed: 1000,
-      autoplay: {
-        delay: 3500,
-        disableOnInteraction: false,
-      },
-      pagination: {
-        el: ".swiper-pagination",
-        clickable: true,
-      },
-      navigation: {
-        nextEl: ".swiper-button-next",
-        prevEl: ".swiper-button-prev",
-      },
-    });
-
-    /* MOBİL MENÜ */
-    const mobileMenuBtn = document.getElementById("mobileMenuBtn");
-    const mobileMenu = document.getElementById("mobileMenu");
-
-    mobileMenuBtn.addEventListener("click", () => {
-      mobileMenu.classList.toggle("hidden");
-    });
-
-    /* BAĞIŞ SİSTEMİ */
-    function formatTL(value) {
-      return new Intl.NumberFormat('tr-TR').format(value) + ' ₺';
-    }
-
-    function updateDonationCard(card) {
-      const key = card.dataset.key;
-      const defaultCollected = Number(card.dataset.collected);
-      const target = Number(card.dataset.target);
-
-      const savedCollected = Number(localStorage.getItem('donation_' + key));
-      const collected = savedCollected > 0 ? savedCollected : defaultCollected;
-      const remaining = Math.max(target - collected, 0);
-      const percent = Math.min((collected / target) * 100, 100);
-
-      card.querySelector('.collected-text').textContent = 'Toplanan: ' + formatTL(collected);
-      card.querySelector('.target-text').textContent = 'Hedeflenen: ' + formatTL(target);
-      card.querySelector('.remaining-text').textContent = 'Kalan: ' + formatTL(remaining);
-      card.querySelector('.progress-bar-fill').style.width = percent + '%';
-    }
-
-    document.querySelectorAll('.donation-card').forEach(card => {
-      updateDonationCard(card);
-    });
-
-    document.querySelectorAll('.donate-btn').forEach(btn => {
-      btn.addEventListener('click', function() {
-        const card = this.closest('.donation-card');
-        const key = card.dataset.key;
-        const target = Number(card.dataset.target);
-        const step = Number(card.dataset.step);
-
-        let current = Number(localStorage.getItem('donation_' + key));
-        if (!current) current = Number(card.dataset.collected);
-
-        current += step;
-        if (current > target) current = target;
-
-        localStorage.setItem('donation_' + key, current);
-        updateDonationCard(card);
-      });
-    });
-
-    /* GÖRSEL KOPYALAMA / YAPIŞTIRMA / SÜRÜKLEME ENGELİ */
-    document.addEventListener('contextmenu', function(e) {
-      e.preventDefault();
-    });
-
-    document.addEventListener('copy', function(e) {
-      e.preventDefault();
-    });
-
-    document.addEventListener('cut', function(e) {
-      e.preventDefault();
-    });
-
-    document.addEventListener('paste', function(e) {
-      e.preventDefault();
-    });
-
-    document.addEventListener('dragstart', function(e) {
-      e.preventDefault();
-    });
-
-    document.addEventListener('drop', function(e) {
-      e.preventDefault();
-    });
-
-    document.addEventListener('selectstart', function(e) {
-      if (e.target.tagName === 'IMG') {
-        e.preventDefault();
-      }
-    });
-
-    document.addEventListener('keydown', function(e) {
-      if (
-        (e.ctrlKey && ['c', 'v', 'x', 'u', 's', 'p'].includes(e.key.toLowerCase())) ||
-        e.key === 'F12'
-      ) {
-        e.preventDefault();
-      }
-    });
-  </script>
+    <script src="script.js"></script>
 </body>
 </html>
