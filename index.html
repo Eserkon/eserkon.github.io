@@ -4,10 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ESERKON | Yaşam Merkezi</title>
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"/>
+
   <style>
-    html { scroll-behavior: smooth; }
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       background:
         radial-gradient(circle at top left, rgba(34,197,94,0.10), transparent 30%),
@@ -16,6 +21,7 @@
         #f8fafc;
       overflow-x: hidden;
     }
+
     .glass {
       background: rgba(255,255,255,0.70);
       backdrop-filter: blur(14px);
@@ -23,80 +29,300 @@
       border: 1px solid rgba(255,255,255,0.35);
       box-shadow: 0 10px 40px rgba(15,23,42,0.08);
     }
+
     .hero-grid {
       background-image:
         linear-gradient(rgba(15,23,42,0.03) 1px, transparent 1px),
         linear-gradient(90deg, rgba(15,23,42,0.03) 1px, transparent 1px);
       background-size: 28px 28px;
     }
-    .glow-card { position: relative; overflow: hidden; }
-    .glow-card::before { display:none !important; }
+
+    .glow-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glow-card::before {
+      display: none !important;
+    }
+
     .section-title {
       background: linear-gradient(90deg, #0f172a, #2563eb, #16a34a);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .floating { animation: floating 5s ease-in-out infinite; }
-    .floating-2 { animation: floating 7s ease-in-out infinite; }
-    @keyframes floating { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
-    .shine-btn { position: relative; overflow: hidden; }
+
+    .floating {
+      animation: floating 5s ease-in-out infinite;
+    }
+
+    .floating-2 {
+      animation: floating 7s ease-in-out infinite;
+    }
+
+    @keyframes floating {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .shine-btn {
+      position: relative;
+      overflow: hidden;
+    }
+
     .shine-btn::after {
-      content:""; position:absolute; top:0; left:-120%; width:80%; height:100%; transform:skewX(-25deg);
-      background: linear-gradient(to right, transparent, rgba(255,255,255,0.45), transparent); transition:.8s;
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 80%;
+      height: 100%;
+      transform: skewX(-25deg);
+      background: linear-gradient(to right, transparent, rgba(255,255,255,0.45), transparent);
+      transition: .8s;
     }
-    .shine-btn:hover::after { left:130%; }
-    .ticker { white-space: nowrap; overflow: hidden; position: relative; }
-    .ticker-track { display:inline-block; padding-left:100%; animation:ticker 26s linear infinite; }
-    @keyframes ticker { from{transform:translateX(0)} to{transform:translateX(-100%)} }
-    .pattern-dots { background-image: radial-gradient(rgba(15,23,42,0.08) 1px, transparent 1px); background-size: 18px 18px; }
-    .impact-bar { height:8px; border-radius:9999px; overflow:hidden; background:#e2e8f0; }
-    .impact-fill { height:100%; border-radius:9999px; background: linear-gradient(90deg, #2563eb, #16a34a); }
-    .mobile-menu { max-height:0; overflow:hidden; transition:max-height .35s ease; }
-    .mobile-menu.open { max-height:1800px; }
-    .mobile-submenu { max-height:0; overflow:hidden; transition:max-height .35s ease; }
-    .mobile-submenu.open { max-height:1000px; }
-    .soft-shadow { box-shadow:0 20px 60px rgba(15,23,42,0.10); }
-    .nav-group { position:relative; }
-    .nav-group::after { content:""; position:absolute; top:100%; left:0; right:0; height:18px; }
+
+    .shine-btn:hover::after {
+      left: 130%;
+    }
+
+    .ticker {
+      white-space: nowrap;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .ticker-track {
+      display: inline-block;
+      padding-left: 100%;
+      animation: ticker 26s linear infinite;
+    }
+
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to { transform: translateX(-100%); }
+    }
+
+    .pattern-dots {
+      background-image: radial-gradient(rgba(15,23,42,0.08) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+
+    .impact-bar {
+      height: 8px;
+      border-radius: 9999px;
+      overflow: hidden;
+      background: #e2e8f0;
+    }
+
+    .impact-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+    }
+
+    .mobile-menu {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .35s ease;
+    }
+
+    .mobile-menu.open {
+      max-height: 1800px;
+    }
+
+    .mobile-submenu {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .35s ease;
+    }
+
+    .mobile-submenu.open {
+      max-height: 1000px;
+    }
+
+    .soft-shadow {
+      box-shadow: 0 20px 60px rgba(15,23,42,0.10);
+    }
+
+    /* Dropdown düzeltmesi */
+    .nav-group {
+      position: relative;
+    }
+
+    .nav-group::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      height: 18px;
+    }
+
     .dropdown-menu {
-      opacity:0; visibility:hidden; transform:translateY(8px); pointer-events:none; transition:all .25s ease;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all .25s ease;
     }
-    .nav-group:hover .dropdown-menu, .nav-group:focus-within .dropdown-menu {
-      opacity:1; visibility:visible; transform:translateY(0); pointer-events:auto;
+
+    .nav-group:hover .dropdown-menu,
+    .nav-group:focus-within .dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
     }
-    .ad-card, .sponsor-card {
-      background:#fff; border:1px solid #e2e8f0; border-radius:28px; overflow:hidden;
-      box-shadow:0 12px 30px rgba(15,23,42,0.08); transition:transform .3s ease, box-shadow .3s ease;
+
+    .ad-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(15,23,42,0.08);
+      transition: transform .3s ease, box-shadow .3s ease;
     }
-    .ad-card:hover, .sponsor-card:hover { transform:translateY(-6px); box-shadow:0 20px 40px rgba(15,23,42,0.12); }
-    .ad-card img { width:100%; height:100%; object-fit:cover; }
+
+    .ad-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 40px rgba(15,23,42,0.12);
+    }
+
+    .ad-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .sponsor-card {
+      border-radius: 28px;
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 12px 28px rgba(15,23,42,0.08);
+      transition: .3s ease;
+    }
+
+    .sponsor-card:hover {
+      transform: translateY(-6px);
+    }
+
     .sponsor-logo-box {
-      height:180px; background:linear-gradient(180deg, #f8fafc, #eef2ff); display:flex; align-items:center; justify-content:center; overflow:hidden;
+      height: 180px;
+      background: linear-gradient(180deg, #f8fafc, #eef2ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
     }
-    .sponsor-logo-box img { max-height:100%; max-width:100%; object-fit:contain; }
-    .footer-grid { display:grid; grid-template-columns:1fr; gap:24px; }
-    @media (min-width: 900px) { .footer-grid { grid-template-columns:1fr 1fr; } }
+
+    .sponsor-logo-box img {
+      max-height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 900px) {
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Slider */
     .home-slider {
-      position:relative; overflow:hidden; border-radius:28px; box-shadow:0 20px 60px rgba(15,23,42,0.12); background:#fff;
+      position: relative;
+      overflow: hidden;
+      border-radius: 28px;
+      box-shadow: 0 20px 60px rgba(15,23,42,0.12);
+      background: #fff;
     }
-    .slider-track { display:flex; transition:transform .6s ease; }
-    .slide { min-width:100%; position:relative; }
-    .slide img { width:100%; height:460px; object-fit:cover; display:block; }
+
+    .slider-track {
+      display: flex;
+      transition: transform .6s ease;
+    }
+
+    .slide {
+      min-width: 100%;
+      position: relative;
+    }
+
+    .slide img {
+      width: 100%;
+      height: 460px;
+      object-fit: cover;
+      display: block;
+    }
+
     .slide-overlay {
-      position:absolute; inset:0; background:linear-gradient(to top, rgba(15,23,42,0.72), rgba(15,23,42,0.12)); display:flex; align-items:end; padding:28px;
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(15,23,42,0.72), rgba(15,23,42,0.12));
+      display: flex;
+      align-items: end;
+      padding: 28px;
     }
+
     .slider-btn {
-      position:absolute; top:50%; transform:translateY(-50%); width:48px; height:48px; border-radius:9999px;
-      background:rgba(255,255,255,0.92); color:#0f172a; border:none; cursor:pointer; z-index:5; box-shadow:0 10px 25px rgba(15,23,42,0.16);
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 48px;
+      height: 48px;
+      border-radius: 9999px;
+      background: rgba(255,255,255,0.92);
+      color: #0f172a;
+      border: none;
+      cursor: pointer;
+      z-index: 5;
+      box-shadow: 0 10px 25px rgba(15,23,42,0.16);
     }
-    .slider-btn.prev { left:16px; } .slider-btn.next { right:16px; }
-    .slider-dots { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); display:flex; gap:10px; z-index:5; }
-    .slider-dot { width:11px; height:11px; border-radius:9999px; background:rgba(255,255,255,0.45); border:none; cursor:pointer; transition:.25s ease; }
-    .slider-dot.active { background:#fff; transform:scale(1.15); }
-    @media (max-width: 768px) { .slide img { height:260px; } }
+
+    .slider-btn.prev { left: 16px; }
+    .slider-btn.next { right: 16px; }
+
+    .slider-dots {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 5;
+    }
+
+    .slider-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 9999px;
+      background: rgba(255,255,255,0.45);
+      border: none;
+      cursor: pointer;
+      transition: .25s ease;
+    }
+
+    .slider-dot.active {
+      background: #ffffff;
+      transform: scale(1.15);
+    }
+
+    @media (max-width: 768px) {
+      .slide img {
+        height: 260px;
+      }
+    }
   </style>
 </head>
 <body class="text-slate-800">
+
+  <!-- ÜST BANT -->
   <div class="bg-slate-950 text-white text-sm">
     <div class="max-w-7xl mx-auto px-4 py-2 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
       <div class="flex items-center gap-4 flex-wrap">
@@ -113,21 +339,27 @@
     </div>
   </div>
 
+  <!-- HEADER -->
   <header class="sticky top-0 z-50 border-b border-white/40 glass">
     <div class="max-w-7xl mx-auto px-4">
       <div class="flex items-center justify-between py-4">
         <a href="#" class="flex items-center gap-3">
           <img src="images/dede.png" alt="ESERKON Logo" class="w-12 h-12 rounded-2xl object-cover shadow-lg">
           <div>
-            <div class="text-2xl font-black tracking-tight"><span class="text-red-600">ES</span><span class="text-blue-700">ER</span><span class="text-emerald-600">KON</span></div>
+            <div class="text-2xl font-black tracking-tight">
+              <span class="text-red-600">ES</span><span class="text-blue-700">ER</span><span class="text-emerald-600">KON</span>
+            </div>
             <p class="text-xs text-slate-500 -mt-1">YAŞAM • MERKEZİ</p>
           </div>
         </a>
 
         <nav class="hidden lg:flex items-center gap-8 font-medium">
           <a href="#anasayfa" class="hover:text-blue-600 transition">Ana Sayfa</a>
+
           <div class="nav-group">
-            <button class="hover:text-blue-600 transition flex items-center gap-2 font-medium">Hakkımızda <i class="fa-solid fa-chevron-down text-xs"></i></button>
+            <button class="hover:text-blue-600 transition flex items-center gap-2 font-medium">
+              Hakkımızda <i class="fa-solid fa-chevron-down text-xs"></i>
+            </button>
             <div class="dropdown-menu absolute left-0 top-full mt-2 w-80 bg-white rounded-2xl shadow-2xl border border-slate-200 z-50 max-h-[80vh] overflow-y-auto">
               <a href="eserkon-deneme1.html" class="block px-5 py-3 hover:bg-slate-50 text-sm">Deneme</a>
               <a href="eserkon-kadro.html" class="block px-5 py-3 hover:bg-slate-50 text-sm">Kadro</a>
@@ -146,12 +378,16 @@
               <a href="eserkon-bilgi-islem-ve-dijital-medya-baskani.html" class="block px-5 py-3 hover:bg-slate-50 text-sm">Bilgi İşlem ve Dijital Medya Başkanı</a>
             </div>
           </div>
+
           <a href="#projeler" class="hover:text-blue-600 transition">Projeler</a>
           <a href="#etki" class="hover:text-blue-600 transition">Etkimiz</a>
           <a href="#bagis" class="hover:text-blue-600 transition">Bağış</a>
           <a href="#haberler" class="hover:text-blue-600 transition">Duyurular</a>
+
           <div class="nav-group">
-            <button class="hover:text-blue-600 transition flex items-center gap-2 font-medium">İletişim <i class="fa-solid fa-chevron-down text-xs"></i></button>
+            <button class="hover:text-blue-600 transition flex items-center gap-2 font-medium">
+              İletişim <i class="fa-solid fa-chevron-down text-xs"></i>
+            </button>
             <div class="dropdown-menu absolute right-0 top-full mt-2 w-80 bg-white rounded-2xl shadow-2xl border border-slate-200 z-50 max-h-[80vh] overflow-y-auto">
               <a href="eserkon-cartvizit.html" class="block px-5 py-3 hover:bg-slate-50 text-sm">📇 Dijital Kartvizit</a>
               <a href="bize-ulasin.html" class="block px-5 py-3 hover:bg-slate-50 text-sm">Bize Ulaşın</a>
@@ -162,13 +398,18 @@
           </div>
         </nav>
 
-        <button id="menuBtn" class="lg:hidden w-11 h-11 rounded-xl border border-slate-300 text-slate-700"><i class="fa-solid fa-bars"></i></button>
+        <button id="menuBtn" class="lg:hidden w-11 h-11 rounded-xl border border-slate-300 text-slate-700">
+          <i class="fa-solid fa-bars"></i>
+        </button>
       </div>
 
       <div id="mobileMenu" class="mobile-menu lg:hidden">
         <div class="pb-4 flex flex-col gap-2 text-sm font-medium">
           <a href="#anasayfa" class="py-2">Ana Sayfa</a>
-          <button class="mobileSubBtn flex items-center justify-between py-2" data-target="aboutSub"><span>Hakkımızda</span><i class="fa-solid fa-chevron-down text-xs"></i></button>
+
+          <button class="mobileSubBtn flex items-center justify-between py-2" data-target="aboutSub">
+            <span>Hakkımızda</span><i class="fa-solid fa-chevron-down text-xs"></i>
+          </button>
           <div id="aboutSub" class="mobile-submenu pl-4">
             <a href="eserkon-deneme1.html" class="block py-2">Deneme</a>
             <a href="eserkon-kadro.html" class="block py-2">Kadro</a>
@@ -186,11 +427,15 @@
             <a href="eserkon-basin-ve-medya-baskani.html" class="block py-2">Basın ve Medya Başkanı</a>
             <a href="eserkon-bilgi-islem-ve-dijital-medya-baskani.html" class="block py-2">Bilgi İşlem ve Dijital Medya Başkanı</a>
           </div>
+
           <a href="#projeler" class="py-2">Projeler</a>
           <a href="#etki" class="py-2">Etkimiz</a>
           <a href="#bagis" class="py-2">Bağış</a>
           <a href="#haberler" class="py-2">Duyurular</a>
-          <button class="mobileSubBtn flex items-center justify-between py-2" data-target="contactSub"><span>İletişim</span><i class="fa-solid fa-chevron-down text-xs"></i></button>
+
+          <button class="mobileSubBtn flex items-center justify-between py-2" data-target="contactSub">
+            <span>İletişim</span><i class="fa-solid fa-chevron-down text-xs"></i>
+          </button>
           <div id="contactSub" class="mobile-submenu pl-4">
             <a href="eserkon-cartvizit.html" class="block py-2">📇 Dijital Kartvizit</a>
             <a href="bize-ulasin.html" class="block py-2">Bize Ulaşın</a>
@@ -203,391 +448,745 @@
     </div>
   </header>
 
+  <!-- KAYAN YAZI -->
   <div class="bg-white border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-4 py-3 ticker text-sm text-slate-600">
-      <div class="ticker-track">🌟 ESERKON olarak eğitim, dayanışma, rehberlik, sosyal gelişim ve gönüllülük alanında geleceğe umut oluyoruz. &nbsp; • &nbsp; 🤝 Yeni projelerimiz çok yakında yayında. &nbsp; • &nbsp; ❤️ Desteklerinizle daha fazla öğrenciye, aileye ve gence ulaşmayı hedefliyoruz.</div>
+      <div class="ticker-track">
+        🌟 ESERKON olarak eğitim, dayanışma, rehberlik, sosyal gelişim ve gönüllülük alanında geleceğe umut oluyoruz. &nbsp; • &nbsp;
+        🤝 Yeni projelerimiz çok yakında yayında. &nbsp; • &nbsp;
+        ❤️ Desteklerinizle daha fazla öğrenciye, aileye ve gence ulaşmayı hedefliyoruz.
+      </div>
     </div>
   </div>
+
+  <!-- SLIDER -->
   <section class="py-6 bg-white/70">
     <div class="max-w-7xl mx-auto px-4">
       <div class="home-slider">
         <div class="slider-track" id="sliderTrack">
-          <div class="slide"><img src="images/slider1.jpg" alt="ESERKON Slider 1"><div class="slide-overlay"><div class="text-white"><h3 class="text-2xl md:text-4xl font-black">ESERKON Faaliyetleri</h3><p class="mt-2 text-white/85">Eğitim, sosyal dayanışma ve gönüllülük çalışmaları</p></div></div></div>
-          <div class="slide"><img src="images/slider2.jpg" alt="ESERKON Slider 2"><div class="slide-overlay"><div class="text-white"><h3 class="text-2xl md:text-4xl font-black">Gençlik Programları</h3><p class="mt-2 text-white/85">Gençlere yönelik gelişim ve rehberlik çalışmaları</p></div></div></div>
-          <div class="slide"><img src="images/slider3.jpg" alt="ESERKON Slider 3"><div class="slide-overlay"><div class="text-white"><h3 class="text-2xl md:text-4xl font-black">Burs ve Eğitim Desteği</h3><p class="mt-2 text-white/85">Öğrencilere umut olan projeler</p></div></div></div>
-          <div class="slide"><img src="images/slider4.jpg" alt="ESERKON Slider 4"><div class="slide-overlay"><div class="text-white"><h3 class="text-2xl md:text-4xl font-black">Sosyal Yardım Çalışmaları</h3><p class="mt-2 text-white/85">Ailelere yönelik destek ve dayanışma faaliyetleri</p></div></div></div>
-          <div class="slide"><img src="images/slider5.jpg" alt="ESERKON Slider 5"><div class="slide-overlay"><div class="text-white"><h3 class="text-2xl md:text-4xl font-black">Gönüllü Ekipler</h3><p class="mt-2 text-white/85">Birlikte büyüyen güçlü organizasyon yapısı</p></div></div></div>
-          <div class="slide"><img src="images/slider6.jpg" alt="ESERKON Slider 6"><div class="slide-overlay"><div class="text-white"><h3 class="text-2xl md:text-4xl font-black">Kurumsal İş Birlikleri</h3><p class="mt-2 text-white/85">Destekleyen markalar ve sponsorlar</p></div></div></div>
-          <div class="slide"><img src="images/slider7.jpg" alt="ESERKON Slider 7"><div class="slide-overlay"><div class="text-white"><h3 class="text-2xl md:text-4xl font-black">Etkinlik ve Organizasyonlar</h3><p class="mt-2 text-white/85">Toplumu buluşturan sosyal faaliyetler</p></div></div></div>
-          <div class="slide"><img src="images/slider8.jpg" alt="ESERKON Slider 8"><div class="slide-overlay"><div class="text-white"><h3 class="text-2xl md:text-4xl font-black">Dayanışma Projeleri</h3><p class="mt-2 text-white/85">İnsan odaklı sürdürülebilir yaklaşım</p></div></div></div>
-          <div class="slide"><img src="images/slider9.jpg" alt="ESERKON Slider 9"><div class="slide-overlay"><div class="text-white"><h3 class="text-2xl md:text-4xl font-black">Topluma Dokunan Güç</h3><p class="mt-2 text-white/85">Her projede daha fazla umut</p></div></div></div>
-          <div class="slide"><img src="images/slider10.jpg" alt="ESERKON Slider 10"><div class="slide-overlay"><div class="text-white"><h3 class="text-2xl md:text-4xl font-black">Geleceğe Birlikte</h3><p class="mt-2 text-white/85">Eğitim, sosyal etkinlik ve rehberlik konseyi</p></div></div></div>
+
+          <div class="slide">
+            <img src="images/slider1.jpg" alt="ESERKON Slider 1">
+            <div class="slide-overlay">
+              <div class="text-white">
+                <h3 class="text-2xl md:text-4xl font-black">ESERKON Faaliyetleri</h3>
+                <p class="mt-2 text-white/85">Eğitim, sosyal dayanışma ve gönüllülük çalışmaları</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide">
+            <img src="images/slider2.jpg" alt="ESERKON Slider 2">
+            <div class="slide-overlay">
+              <div class="text-white">
+                <h3 class="text-2xl md:text-4xl font-black">Gençlik Programları</h3>
+                <p class="mt-2 text-white/85">Gençlere yönelik gelişim ve rehberlik çalışmaları</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide">
+            <img src="images/slider3.jpg" alt="ESERKON Slider 3">
+            <div class="slide-overlay">
+              <div class="text-white">
+                <h3 class="text-2xl md:text-4xl font-black">Burs ve Eğitim Desteği</h3>
+                <p class="mt-2 text-white/85">Öğrencilere umut olan projeler</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide">
+            <img src="images/slider4.jpg" alt="ESERKON Slider 4">
+            <div class="slide-overlay">
+              <div class="text-white">
+                <h3 class="text-2xl md:text-4xl font-black">Sosyal Yardım Çalışmaları</h3>
+                <p class="mt-2 text-white/85">Ailelere yönelik destek ve dayanışma faaliyetleri</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide">
+            <img src="images/slider5.jpg" alt="ESERKON Slider 5">
+            <div class="slide-overlay">
+              <div class="text-white">
+                <h3 class="text-2xl md:text-4xl font-black">Gönüllü Ekipler</h3>
+                <p class="mt-2 text-white/85">Birlikte büyüyen güçlü organizasyon yapısı</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide">
+            <img src="images/slider6.jpg" alt="ESERKON Slider 6">
+            <div class="slide-overlay">
+              <div class="text-white">
+                <h3 class="text-2xl md:text-4xl font-black">Kurumsal İş Birlikleri</h3>
+                <p class="mt-2 text-white/85">Destekleyen markalar ve sponsorlar</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide">
+            <img src="images/slider7.jpg" alt="ESERKON Slider 7">
+            <div class="slide-overlay">
+              <div class="text-white">
+                <h3 class="text-2xl md:text-4xl font-black">Etkinlik ve Organizasyonlar</h3>
+                <p class="mt-2 text-white/85">Toplumu buluşturan sosyal faaliyetler</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide">
+            <img src="images/slider8.jpg" alt="ESERKON Slider 8">
+            <div class="slide-overlay">
+              <div class="text-white">
+                <h3 class="text-2xl md:text-4xl font-black">Dayanışma Projeleri</h3>
+                <p class="mt-2 text-white/85">İnsan odaklı sürdürülebilir yaklaşım</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide">
+            <img src="images/slider9.jpg" alt="ESERKON Slider 9">
+            <div class="slide-overlay">
+              <div class="text-white">
+                <h3 class="text-2xl md:text-4xl font-black">Topluma Dokunan Güç</h3>
+                <p class="mt-2 text-white/85">Her projede daha fazla umut</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide">
+            <img src="images/slider10.jpg" alt="ESERKON Slider 10">
+            <div class="slide-overlay">
+              <div class="text-white">
+                <h3 class="text-2xl md:text-4xl font-black">Geleceğe Birlikte</h3>
+                <p class="mt-2 text-white/85">Eğitim, sosyal etkinlik ve rehberlik konseyi</p>
+              </div>
+            </div>
+          </div>
+
         </div>
-        <button class="slider-btn prev" id="prevSlide" aria-label="Önceki Slide"><i class="fa-solid fa-chevron-left"></i></button>
-        <button class="slider-btn next" id="nextSlide" aria-label="Sonraki Slide"><i class="fa-solid fa-chevron-right"></i></button>
+
+        <button class="slider-btn prev" id="prevSlide" aria-label="Önceki Slide">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button class="slider-btn next" id="nextSlide" aria-label="Sonraki Slide">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+
         <div class="slider-dots" id="sliderDots"></div>
       </div>
     </div>
   </section>
 
+  <!-- HERO -->
   <section id="anasayfa" class="relative overflow-hidden">
     <div class="absolute inset-0 hero-grid"></div>
     <div class="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-emerald-400/20 blur-3xl"></div>
     <div class="absolute top-20 -right-24 w-96 h-96 rounded-full bg-blue-400/20 blur-3xl"></div>
     <div class="absolute bottom-0 left-1/3 w-72 h-72 rounded-full bg-rose-400/20 blur-3xl"></div>
+
     <div class="max-w-7xl mx-auto px-4 py-20 md:py-28 relative">
       <div class="grid lg:grid-cols-2 gap-12 items-center">
         <div>
-          <div class="inline-flex items-center gap-2 bg-white/80 border border-slate-200 px-4 py-2 rounded-full text-sm font-semibold text-slate-700 shadow-sm mb-6"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Geleceğe Değer Katan Sosyal Dayanışma Platformu</div>
-          <h1 class="text-4xl md:text-6xl font-black leading-tight tracking-tight text-slate-950">Bir Kuruluştan Fazlası,<span class="block bg-gradient-to-r from-blue-700 via-emerald-600 to-rose-600 bg-clip-text text-transparent">Bir Gelecek Hikayesi.</span></h1>
-          <p class="mt-6 text-lg md:text-xl text-slate-600 leading-relaxed max-w-2xl">ESERKON; eğitim, sosyal etkinlik, gönüllülük, burs desteği ve rehberlik projeleriyle gençlere, ailelere ve toplumun her kesimine dokunan güçlü bir dayanışma ağıdır.</p>
-          <div class="mt-8 flex flex-col sm:flex-row gap-4">
-            <a href="#projeler" class="shine-btn px-7 py-4 rounded-2xl bg-slate-950 text-white font-bold text-center hover:bg-slate-800 transition">Projeleri Keşfet</a>
-            <a href="#iletisim" class="px-7 py-4 rounded-2xl bg-white border border-slate-300 text-slate-800 font-bold text-center hover:bg-slate-50 transition">Bizimle İletişime Geç</a>
+          <div class="inline-flex items-center gap-2 bg-white/80 border border-slate-200 px-4 py-2 rounded-full text-sm font-semibold text-slate-700 shadow-sm mb-6">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            Geleceğe Değer Katan Sosyal Dayanışma Platformu
           </div>
+
+          <h1 class="text-4xl md:text-6xl font-black leading-tight tracking-tight text-slate-950">
+            Bir Kuruluştan Fazlası,
+            <span class="block bg-gradient-to-r from-blue-700 via-emerald-600 to-rose-600 bg-clip-text text-transparent">
+              Bir Gelecek Hikayesi.
+            </span>
+          </h1>
+
+          <p class="mt-6 text-lg md:text-xl text-slate-600 leading-relaxed max-w-2xl">
+            ESERKON; eğitim, sosyal etkinlik, gönüllülük, burs desteği ve rehberlik projeleriyle gençlere,
+            ailelere ve toplumun her kesimine dokunan güçlü bir dayanışma ağıdır.
+          </p>
+
+          <div class="mt-8 flex flex-col sm:flex-row gap-4">
+            <a href="#projeler" class="shine-btn px-7 py-4 rounded-2xl bg-slate-950 text-white font-bold text-center hover:bg-slate-800 transition">
+              Projeleri Keşfet
+            </a>
+            <a href="#iletisim" class="px-7 py-4 rounded-2xl bg-white border border-slate-300 text-slate-800 font-bold text-center hover:bg-slate-50 transition">
+              Bizimle İletişime Geç
+            </a>
+          </div>
+
           <div class="grid grid-cols-3 gap-4 mt-10">
-            <div class="glass rounded-2xl p-4 text-center"><div class="text-2xl md:text-3xl font-black text-blue-700 counter" data-target="81">0</div><p class="text-sm text-slate-500 mt-1">İl Temsil Hedefi</p></div>
-            <div class="glass rounded-2xl p-4 text-center"><div class="text-2xl md:text-3xl font-black text-emerald-600 counter" data-target="2500">0</div><p class="text-sm text-slate-500 mt-1">Gönüllü Ağı</p></div>
-            <div class="glass rounded-2xl p-4 text-center"><div class="text-2xl md:text-3xl font-black text-rose-600 counter" data-target="120">0</div><p class="text-sm text-slate-500 mt-1">Sosyal Proje</p></div>
+            <div class="glass rounded-2xl p-4 text-center">
+              <div class="text-2xl md:text-3xl font-black text-blue-700 counter" data-target="81">0</div>
+              <p class="text-sm text-slate-500 mt-1">İl Temsil Hedefi</p>
+            </div>
+            <div class="glass rounded-2xl p-4 text-center">
+              <div class="text-2xl md:text-3xl font-black text-emerald-600 counter" data-target="2500">0</div>
+              <p class="text-sm text-slate-500 mt-1">Gönüllü Ağı</p>
+            </div>
+            <div class="glass rounded-2xl p-4 text-center">
+              <div class="text-2xl md:text-3xl font-black text-rose-600 counter" data-target="120">0</div>
+              <p class="text-sm text-slate-500 mt-1">Sosyal Proje</p>
+            </div>
           </div>
         </div>
+
         <div class="relative">
-          <div class="glow-card rounded-[2rem] p-[1px]"><div class="bg-white rounded-[2rem] soft-shadow overflow-hidden"><div class="relative bg-gradient-to-br from-slate-950 via-sky-950 to-emerald-950 p-8 md:p-10 text-white min-h-[580px]"><div class="relative z-10">
-            <div class="flex items-center justify-between mb-10"><div><p class="text-emerald-300 text-sm uppercase tracking-[0.25em]">Kurumsal Vizyon</p><h3 class="text-3xl md:text-4xl font-black mt-2">Topluma Dokunan Güç</h3></div><div class="w-16 h-16 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-2xl"><i class="fa-solid fa-seedling"></i></div></div>
-            <div class="grid sm:grid-cols-2 gap-4 mb-6">
-              <div class="bg-white/10 border border-white/10 rounded-3xl p-5 floating"><div class="w-12 h-12 rounded-2xl bg-emerald-400/20 flex items-center justify-center text-emerald-300 mb-4"><i class="fa-solid fa-graduation-cap"></i></div><h4 class="font-bold text-lg mb-2">Eğitim Desteği</h4><p class="text-white/75 text-sm leading-relaxed">Burs, mentorluk, seminer ve kariyer yönlendirme programları.</p></div>
-              <div class="bg-white/10 border border-white/10 rounded-3xl p-5 floating-2"><div class="w-12 h-12 rounded-2xl bg-sky-400/20 flex items-center justify-center text-sky-300 mb-4"><i class="fa-solid fa-people-group"></i></div><h4 class="font-bold text-lg mb-2">Toplumsal Dayanışma</h4><p class="text-white/75 text-sm leading-relaxed">Aile destekleri, yardım kampanyaları ve sosyal birlik çalışmaları.</p></div>
-            </div>
-            <div class="bg-white/10 rounded-3xl border border-white/10 p-6 mt-4">
-              <div class="flex items-center justify-between mb-4"><h4 class="font-bold text-xl">Bu Yılki Odak Alanlarımız</h4><span class="text-xs bg-white/10 px-3 py-1 rounded-full">2026</span></div>
-              <div class="space-y-4">
-                <div><div class="flex justify-between text-sm mb-2"><span>Öğrenci Burs Programı</span><span>%92</span></div><div class="impact-bar"><div class="impact-fill" style="width:92%"></div></div></div>
-                <div><div class="flex justify-between text-sm mb-2"><span>Gençlik Gelişim Atölyeleri</span><span>%84</span></div><div class="impact-bar"><div class="impact-fill" style="width:84%"></div></div></div>
-                <div><div class="flex justify-between text-sm mb-2"><span>Aile Dayanışma Projeleri</span><span>%76</span></div><div class="impact-bar"><div class="impact-fill" style="width:76%"></div></div></div>
+          <div class="glow-card rounded-[2rem] p-[1px]">
+            <div class="bg-white rounded-[2rem] soft-shadow overflow-hidden">
+              <div class="relative bg-gradient-to-br from-slate-950 via-sky-950 to-emerald-950 p-8 md:p-10 text-white min-h-[580px]">
+                <div class="relative z-10">
+                  <div class="flex items-center justify-between mb-10">
+                    <div>
+                      <p class="text-emerald-300 text-sm uppercase tracking-[0.25em]">Kurumsal Vizyon</p>
+                      <h3 class="text-3xl md:text-4xl font-black mt-2">Topluma Dokunan Güç</h3>
+                    </div>
+                    <div class="w-16 h-16 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-2xl">
+                      <i class="fa-solid fa-seedling"></i>
+                    </div>
+                  </div>
+
+                  <div class="grid sm:grid-cols-2 gap-4 mb-6">
+                    <div class="bg-white/10 border border-white/10 rounded-3xl p-5 floating">
+                      <div class="w-12 h-12 rounded-2xl bg-emerald-400/20 flex items-center justify-center text-emerald-300 mb-4">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                      </div>
+                      <h4 class="font-bold text-lg mb-2">Eğitim Desteği</h4>
+                      <p class="text-white/75 text-sm leading-relaxed">Burs, mentorluk, seminer ve kariyer yönlendirme programları.</p>
+                    </div>
+
+                    <div class="bg-white/10 border border-white/10 rounded-3xl p-5 floating-2">
+                      <div class="w-12 h-12 rounded-2xl bg-sky-400/20 flex items-center justify-center text-sky-300 mb-4">
+                        <i class="fa-solid fa-people-group"></i>
+                      </div>
+                      <h4 class="font-bold text-lg mb-2">Toplumsal Dayanışma</h4>
+                      <p class="text-white/75 text-sm leading-relaxed">Aile destekleri, yardım kampanyaları ve sosyal birlik çalışmaları.</p>
+                    </div>
+                  </div>
+
+                  <div class="bg-white/10 rounded-3xl border border-white/10 p-6 mt-4">
+                    <div class="flex items-center justify-between mb-4">
+                      <h4 class="font-bold text-xl">Bu Yılki Odak Alanlarımız</h4>
+                      <span class="text-xs bg-white/10 px-3 py-1 rounded-full">2026</span>
+                    </div>
+
+                    <div class="space-y-4">
+                      <div>
+                        <div class="flex justify-between text-sm mb-2">
+                          <span>Öğrenci Burs Programı</span>
+                          <span>%92</span>
+                        </div>
+                        <div class="impact-bar"><div class="impact-fill" style="width:92%"></div></div>
+                      </div>
+
+                      <div>
+                        <div class="flex justify-between text-sm mb-2">
+                          <span>Gençlik Gelişim Atölyeleri</span>
+                          <span>%84</span>
+                        </div>
+                        <div class="impact-bar"><div class="impact-fill" style="width:84%"></div></div>
+                      </div>
+
+                      <div>
+                        <div class="flex justify-between text-sm mb-2">
+                          <span>Aile Dayanışma Projeleri</span>
+                          <span>%76</span>
+                        </div>
+                        <div class="impact-bar"><div class="impact-fill" style="width:76%"></div></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mt-8 grid grid-cols-3 gap-3">
+                    <div class="rounded-2xl bg-white/10 p-4 text-center">
+                      <div class="text-2xl font-black">15K+</div>
+                      <div class="text-xs text-white/70 mt-1">Toplam Katılım</div>
+                    </div>
+                    <div class="rounded-2xl bg-white/10 p-4 text-center">
+                      <div class="text-2xl font-black">80+</div>
+                      <div class="text-xs text-white/70 mt-1">Etkinlik</div>
+                    </div>
+                    <div class="rounded-2xl bg-white/10 p-4 text-center">
+                      <div class="text-2xl font-black">24/7</div>
+                      <div class="text-xs text-white/70 mt-1">İletişim Ağı</div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
-            <div class="mt-8 grid grid-cols-3 gap-3">
-              <div class="rounded-2xl bg-white/10 p-4 text-center"><div class="text-2xl font-black">15K+</div><div class="text-xs text-white/70 mt-1">Toplam Katılım</div></div>
-              <div class="rounded-2xl bg-white/10 p-4 text-center"><div class="text-2xl font-black">80+</div><div class="text-xs text-white/70 mt-1">Etkinlik</div></div>
-              <div class="rounded-2xl bg-white/10 p-4 text-center"><div class="text-2xl font-black">24/7</div><div class="text-xs text-white/70 mt-1">İletişim Ağı</div></div>
+          </div>
+
+          <div class="absolute -bottom-6 -left-6 glass rounded-3xl p-5 shadow-xl hidden md:block">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-orange-400 text-white flex items-center justify-center text-xl">
+                <i class="fa-solid fa-heart"></i>
+              </div>
+              <div>
+                <p class="text-sm text-slate-500">Aktif Yardım Kampanyası</p>
+                <p class="font-black text-xl text-slate-900">2 Devam Eden Proje</p>
+              </div>
             </div>
-          </div></div></div></div>
-          <div class="absolute -bottom-6 -left-6 glass rounded-3xl p-5 shadow-xl hidden md:block"><div class="flex items-center gap-4"><div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-orange-400 text-white flex items-center justify-center text-xl"><i class="fa-solid fa-heart"></i></div><div><p class="text-sm text-slate-500">Aktif Yardım Kampanyası</p><p class="font-black text-xl text-slate-900">2 Devam Eden Proje</p></div></div></div>
-          <div class="absolute -top-5 right-8 glass rounded-2xl p-4 hidden md:flex items-center gap-3 shadow-lg"><div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-bolt"></i></div><div><p class="text-xs text-slate-500">Bugünün Mesajı</p><p class="text-sm font-bold">İyilik İnsanı Farklı Kılar</p></div></div>
+          </div>
+
+          <div class="absolute -top-5 right-8 glass rounded-2xl p-4 hidden md:flex items-center gap-3 shadow-lg">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center">
+              <i class="fa-solid fa-bolt"></i>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500">Bugünün Mesajı</p>
+              <p class="text-sm font-bold">İyilik İnsanı Farklı Kılar</p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- HAKKIMIZDA -->
   <section id="hakkimizda" class="py-20">
     <div class="max-w-7xl mx-auto px-4">
       <div class="grid lg:grid-cols-2 gap-10 items-center">
-        <div class="bg-gradient-to-br from-blue-700 to-slate-900 rounded-[2rem] p-8 md:p-10 text-white soft-shadow">
-          <p class="uppercase text-sm tracking-[0.3em] text-sky-200">Hakkımızda</p>
-          <h2 class="text-4xl md:text-5xl font-black mt-4 leading-tight">Her İyiliği <span class="text-emerald-300">Sistemli</span> Bir Güce Dönüştürüyoruz.</h2>
-          <p class="mt-6 text-white/80 leading-relaxed text-lg">ESERKON; eğitim fırsatları oluşturmayı, gençleri desteklemeyi, aileleri güçlendirmeyi ve sosyal dayanışma ağlarını büyütmeyi hedefleyen çağdaş bir sivil toplum yapılanmasıdır.</p>
-          <div class="grid grid-cols-2 gap-4 mt-8">
-            <div class="bg-white/10 rounded-2xl p-5 border border-white/10"><i class="fa-solid fa-bullseye text-2xl text-emerald-300 mb-3"></i><h3 class="font-bold text-lg mb-2">Misyon</h3><p class="text-sm text-white/75">İnsan odaklı, çözüm üreten, kalıcı sosyal projeler geliştirmek.</p></div>
-            <div class="bg-white/10 rounded-2xl p-5 border border-white/10"><i class="fa-solid fa-eye text-2xl text-sky-300 mb-3"></i><h3 class="font-bold text-lg mb-2">Vizyon</h3><p class="text-sm text-white/75">Toplumsal güven ve gönüllülük kültürünü gelecek nesillere taşımak.</p></div>
+        <div class="relative">
+          <div class="bg-gradient-to-br from-blue-700 to-slate-900 rounded-[2rem] p-8 md:p-10 text-white soft-shadow">
+            <p class="uppercase text-sm tracking-[0.3em] text-sky-200">Hakkımızda</p>
+            <h2 class="text-4xl md:text-5xl font-black mt-4 leading-tight">
+              Her İyiliği
+              <span class="text-emerald-300">Sistemli</span>
+              Bir Güce Dönüştürüyoruz.
+            </h2>
+            <p class="mt-6 text-white/80 leading-relaxed text-lg">
+              ESERKON; eğitim fırsatları oluşturmayı, gençleri desteklemeyi, aileleri güçlendirmeyi
+              ve sosyal dayanışma ağlarını büyütmeyi hedefleyen çağdaş bir sivil toplum yapılanmasıdır.
+            </p>
+
+            <div class="grid grid-cols-2 gap-4 mt-8">
+              <div class="bg-white/10 rounded-2xl p-5 border border-white/10">
+                <i class="fa-solid fa-bullseye text-2xl text-emerald-300 mb-3"></i>
+                <h3 class="font-bold text-lg mb-2">Misyon</h3>
+                <p class="text-sm text-white/75">İnsan odaklı, çözüm üreten, kalıcı sosyal projeler geliştirmek.</p>
+              </div>
+              <div class="bg-white/10 rounded-2xl p-5 border border-white/10">
+                <i class="fa-solid fa-eye text-2xl text-sky-300 mb-3"></i>
+                <h3 class="font-bold text-lg mb-2">Vizyon</h3>
+                <p class="text-sm text-white/75">Toplumsal güven ve gönüllülük kültürünü gelecek nesillere taşımak.</p>
+              </div>
+            </div>
           </div>
         </div>
+
         <div>
-          <div class="mb-6"><p class="text-sm font-bold uppercase tracking-[0.25em] text-emerald-600">Değerlerimiz</p><h2 class="section-title text-4xl md:text-5xl font-black mt-3">Güven, Şeffaflık ve Etki</h2></div>
-          <div class="space-y-5">
-            <div class="glass rounded-3xl p-6 hover:scale-[1.01] transition"><div class="flex items-start gap-4"><div class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-graduation-cap"></i></div><div><h3 class="text-xl font-black mb-2">Eğitim Odaklı Yaklaşım</h3><p class="text-slate-600 leading-relaxed">Gençlerin ve öğrencilerin gelişimine katkı sağlayan burs, rehberlik ve kariyer destekleri sunuyoruz.</p></div></div></div>
-            <div class="glass rounded-3xl p-6 hover:scale-[1.01] transition"><div class="flex items-start gap-4"><div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-hand-holding-heart"></i></div><div><h3 class="text-xl font-black mb-2">Sosyal Dayanışma</h3><p class="text-slate-600 leading-relaxed">Toplumun farklı kesimlerine ulaşan yardım ve farkındalık çalışmalarıyla güçlü bir bağ kuruyoruz.</p></div></div></div>
-            <div class="glass rounded-3xl p-6 hover:scale-[1.01] transition"><div class="flex items-start gap-4"><div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-lightbulb"></i></div><div><h3 class="text-xl font-black mb-2">Yenilikçi Projeler</h3><p class="text-slate-600 leading-relaxed">Sıradan dernek yapılarından farklı olarak dijital, dinamik ve yüksek etki yaratan projeler geliştiriyoruz.</p></div></div></div>
+          <div class="mb-6">
+            <p class="text-sm font-bold uppercase tracking-[0.25em] text-emerald-600">Değerlerimiz</p>
+            <h2 class="section-title text-4xl md:text-5xl font-black mt-3">
+              Güven, Şeffaflık ve Etki
+            </h2>
           </div>
-          <div class="mt-8 flex flex-wrap gap-3"><span class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-semibold">#Gönüllülük</span><span class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-semibold">#Eğitim</span><span class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-semibold">#Gençlik</span><span class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-semibold">#SosyalDestek</span></div>
+
+          <div class="space-y-5">
+            <div class="glass rounded-3xl p-6 hover:scale-[1.01] transition">
+              <div class="flex items-start gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl shrink-0">
+                  <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                  <h3 class="text-xl font-black mb-2">Eğitim Odaklı Yaklaşım</h3>
+                  <p class="text-slate-600 leading-relaxed">Gençlerin ve öğrencilerin gelişimine katkı sağlayan burs, rehberlik ve kariyer destekleri sunuyoruz.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass rounded-3xl p-6 hover:scale-[1.01] transition">
+              <div class="flex items-start gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shrink-0">
+                  <i class="fa-solid fa-hand-holding-heart"></i>
+                </div>
+                <div>
+                  <h3 class="text-xl font-black mb-2">Sosyal Dayanışma</h3>
+                  <p class="text-slate-600 leading-relaxed">Toplumun farklı kesimlerine ulaşan yardım ve farkındalık çalışmalarıyla güçlü bir bağ kuruyoruz.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass rounded-3xl p-6 hover:scale-[1.01] transition">
+              <div class="flex items-start gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center text-xl shrink-0">
+                  <i class="fa-solid fa-lightbulb"></i>
+                </div>
+                <div>
+                  <h3 class="text-xl font-black mb-2">Yenilikçi Projeler</h3>
+                  <p class="text-slate-600 leading-relaxed">Sıradan dernek yapılarından farklı olarak dijital, dinamik ve yüksek etki yaratan projeler geliştiriyoruz.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8 flex flex-wrap gap-3">
+            <span class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-semibold">#Gönüllülük</span>
+            <span class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-semibold">#Eğitim</span>
+            <span class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-semibold">#Gençlik</span>
+            <span class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-semibold">#SosyalDestek</span>
+          </div>
         </div>
       </div>
     </div>
   </section>
+
+  <!-- PROJELER -->
   <section id="projeler" class="py-20 bg-white/70 border-y border-slate-200">
     <div class="max-w-7xl mx-auto px-4">
       <div class="text-center max-w-3xl mx-auto mb-14">
         <p class="text-sm font-bold uppercase tracking-[0.25em] text-blue-600">Projelerimiz</p>
         <h2 class="section-title text-4xl md:text-5xl font-black mt-3">Topluma Dokunan Güçlü Programlar</h2>
-        <p class="text-slate-600 text-lg mt-5 leading-relaxed">Eğitimden sosyal yardıma, gençlik gelişiminden aile destek programlarına kadar geniş bir etki alanında çalışıyoruz.</p>
+        <p class="text-slate-600 text-lg mt-5 leading-relaxed">
+          Eğitimden sosyal yardıma, gençlik gelişiminden aile destek programlarına kadar geniş bir etki alanında çalışıyoruz.
+        </p>
       </div>
+
       <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-6">
-        <div class="group rounded-[2rem] bg-slate-950 text-white p-7 soft-shadow hover:-translate-y-2 transition"><div class="w-16 h-16 rounded-3xl bg-blue-500/20 text-blue-300 flex items-center justify-center text-2xl mb-6"><i class="fa-solid fa-user-graduate"></i></div><h3 class="text-2xl font-black mb-3">Burs ve Eğitim</h3><p class="text-white/75 leading-relaxed text-sm">Öğrencilere burs desteği, kaynak yardımı, rehberlik ve kariyer planlama imkanları.</p><a href="#" class="inline-flex items-center gap-2 mt-6 font-bold text-emerald-300">İncele <i class="fa-solid fa-arrow-right"></i></a></div>
-        <div class="group rounded-[2rem] bg-white p-7 border border-slate-200 soft-shadow hover:-translate-y-2 transition"><div class="w-16 h-16 rounded-3xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl mb-6"><i class="fa-solid fa-house-heart"></i></div><h3 class="text-2xl font-black mb-3">Aile Destekleri</h3><p class="text-slate-600 leading-relaxed text-sm">Gıda, kıyafet, barınma ve rehberlik temelli yardım ağları ile ailelerin yanında oluyoruz.</p><a href="#" class="inline-flex items-center gap-2 mt-6 font-bold text-blue-700">İncele <i class="fa-solid fa-arrow-right"></i></a></div>
-        <div class="group rounded-[2rem] bg-white p-7 border border-slate-200 soft-shadow hover:-translate-y-2 transition"><div class="w-16 h-16 rounded-3xl bg-rose-100 text-rose-700 flex items-center justify-center text-2xl mb-6"><i class="fa-solid fa-people-roof"></i></div><h3 class="text-2xl font-black mb-3">Gençlik Atölyeleri</h3><p class="text-slate-600 leading-relaxed text-sm">Liderlik, iletişim, teknoloji, kişisel gelişim ve sosyal farkındalık eğitimleri.</p><a href="#" class="inline-flex items-center gap-2 mt-6 font-bold text-blue-700">İncele <i class="fa-solid fa-arrow-right"></i></a></div>
-        <div class="group rounded-[2rem] bg-gradient-to-br from-blue-700 to-emerald-600 text-white p-7 soft-shadow hover:-translate-y-2 transition"><div class="w-16 h-16 rounded-3xl bg-white/20 text-white flex items-center justify-center text-2xl mb-6"><i class="fa-solid fa-bullhorn"></i></div><h3 class="text-2xl font-black mb-3">Sosyal Kampanyalar</h3><p class="text-white/85 leading-relaxed text-sm">Toplumsal dayanışmayı güçlendiren saha çalışmaları, kampanyalar ve farkındalık etkinlikleri.</p><a href="#" class="inline-flex items-center gap-2 mt-6 font-bold text-white">İncele <i class="fa-solid fa-arrow-right"></i></a></div>
+        <div class="group rounded-[2rem] bg-slate-950 text-white p-7 soft-shadow hover:-translate-y-2 transition">
+          <div class="w-16 h-16 rounded-3xl bg-blue-500/20 text-blue-300 flex items-center justify-center text-2xl mb-6">
+            <i class="fa-solid fa-user-graduate"></i>
+          </div>
+          <h3 class="text-2xl font-black mb-3">Burs ve Eğitim</h3>
+          <p class="text-white/75 leading-relaxed text-sm">
+            Öğrencilere burs desteği, kaynak yardımı, rehberlik ve kariyer planlama imkanları.
+          </p>
+          <a href="#" class="inline-flex items-center gap-2 mt-6 font-bold text-emerald-300">
+            İncele <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+
+        <div class="group rounded-[2rem] bg-white p-7 border border-slate-200 soft-shadow hover:-translate-y-2 transition">
+          <div class="w-16 h-16 rounded-3xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl mb-6">
+            <i class="fa-solid fa-house-heart"></i>
+          </div>
+          <h3 class="text-2xl font-black mb-3">Aile Destekleri</h3>
+          <p class="text-slate-600 leading-relaxed text-sm">
+            Gıda, kıyafet, barınma ve rehberlik temelli yardım ağları ile ailelerin yanında oluyoruz.
+          </p>
+          <a href="#" class="inline-flex items-center gap-2 mt-6 font-bold text-blue-700">
+            İncele <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+
+        <div class="group rounded-[2rem] bg-white p-7 border border-slate-200 soft-shadow hover:-translate-y-2 transition">
+          <div class="w-16 h-16 rounded-3xl bg-rose-100 text-rose-700 flex items-center justify-center text-2xl mb-6">
+            <i class="fa-solid fa-people-roof"></i>
+          </div>
+          <h3 class="text-2xl font-black mb-3">Gençlik Atölyeleri</h3>
+          <p class="text-slate-600 leading-relaxed text-sm">
+            Liderlik, iletişim, teknoloji, kişisel gelişim ve sosyal farkındalık eğitimleri.
+          </p>
+          <a href="#" class="inline-flex items-center gap-2 mt-6 font-bold text-blue-700">
+            İncele <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+
+        <div class="group rounded-[2rem] bg-gradient-to-br from-blue-700 to-emerald-600 text-white p-7 soft-shadow hover:-translate-y-2 transition">
+          <div class="w-16 h-16 rounded-3xl bg-white/20 text-white flex items-center justify-center text-2xl mb-6">
+            <i class="fa-solid fa-bullhorn"></i>
+          </div>
+          <h3 class="text-2xl font-black mb-3">Sosyal Kampanyalar</h3>
+          <p class="text-white/85 leading-relaxed text-sm">
+            Toplumsal dayanışmayı güçlendiren saha çalışmaları, kampanyalar ve farkındalık etkinlikleri.
+          </p>
+          <a href="#" class="inline-flex items-center gap-2 mt-6 font-bold text-white">
+            İncele <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
       </div>
     </div>
   </section>
 
+  <!-- REKLAMLAR -->
   <section id="reklamlar" class="py-20 bg-white/70 border-y border-slate-200">
     <div class="max-w-7xl mx-auto px-4">
-      <div class="text-center max-w-3xl mx-auto mb-12"><p class="text-sm font-bold uppercase tracking-[0.25em] text-blue-600">Kurumsal Reklam Alanları</p><h2 class="section-title text-4xl md:text-5xl font-black mt-3">Destekleyen Markalar</h2><p class="text-slate-600 text-lg mt-5 leading-relaxed">Kurumsal iş ortaklarımız için görünür reklam alanları oluşturduk.</p></div>
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <p class="text-sm font-bold uppercase tracking-[0.25em] text-blue-600">Kurumsal Reklam Alanları</p>
+        <h2 class="section-title text-4xl md:text-5xl font-black mt-3">Destekleyen Markalar</h2>
+        <p class="text-slate-600 text-lg mt-5 leading-relaxed">
+          Kurumsal iş ortaklarımız için görünür reklam alanları oluşturduk.
+        </p>
+      </div>
+
       <div class="grid md:grid-cols-2 gap-6">
-        <div class="ad-card h-[240px]"><img src="images/thy6.png" alt="Türk Hava Yolları Reklamı"></div>
-        <div class="ad-card h-[240px]"><img src="images/yol2.png" alt="Kurumsal Reklam Görseli"></div>
-        <div class="ad-card h-[240px]"><img src="images/ulker.png" alt="Ülker Reklamı"></div>
-        <div class="ad-card h-[240px] flex items-center justify-center bg-slate-50"><div class="text-center px-6"><div class="w-16 h-16 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-2xl mx-auto mb-4"><i class="fa-solid fa-bullhorn"></i></div><h3 class="text-2xl font-black text-slate-900">Sizin Reklamınız Burada</h3><p class="text-slate-500 mt-2">Kurumsal tanıtım ve sponsorluk için bizimle iletişime geçin.</p></div></div>
+        <div class="ad-card h-[240px]">
+          <img src="images/thy6.png" alt="Türk Hava Yolları Reklamı">
+        </div>
+
+        <div class="ad-card h-[240px]">
+          <img src="images/yol2.png" alt="Kurumsal Reklam Görseli">
+        </div>
+
+        <div class="ad-card h-[240px]">
+          <img src="images/ulker.png" alt="Ülker Reklamı">
+        </div>
+
+        <div class="ad-card h-[240px] flex items-center justify-center bg-slate-50">
+          <div class="text-center px-6">
+            <div class="w-16 h-16 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-2xl mx-auto mb-4">
+              <i class="fa-solid fa-bullhorn"></i>
+            </div>
+            <h3 class="text-2xl font-black text-slate-900">Sizin Reklamınız Burada</h3>
+            <p class="text-slate-500 mt-2">Kurumsal tanıtım ve sponsorluk için bizimle iletişime geçin.</p>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
+  <!-- ETKİ -->
   <section id="etki" class="py-20">
     <div class="max-w-7xl mx-auto px-4">
       <div class="grid lg:grid-cols-2 gap-10 items-center">
         <div>
           <p class="text-sm font-bold uppercase tracking-[0.25em] text-rose-600">Etkimiz</p>
-          <h2 class="section-title text-4xl md:text-5xl font-black mt-3">Sayılarla Değil, Hayatlara Dokunarak Büyüyoruz</h2>
-          <p class="text-slate-600 text-lg mt-5 leading-relaxed">Yaptığımız her çalışma; sadece bir proje değil, insan hayatında kalıcı bir iz oluşturma hedefi taşır.</p>
+          <h2 class="section-title text-4xl md:text-5xl font-black mt-3">
+            Sayılarla Değil, Hayatlara Dokunarak Büyüyoruz
+          </h2>
+          <p class="text-slate-600 text-lg mt-5 leading-relaxed">
+            Yaptığımız her çalışma; sadece bir proje değil, insan hayatında kalıcı bir iz oluşturma hedefi taşır.
+          </p>
+
           <div class="grid sm:grid-cols-2 gap-5 mt-8">
-            <div class="glass rounded-3xl p-6"><div class="text-4xl font-black text-blue-700 counter" data-target="271">0</div><p class="text-slate-500 mt-2">Toplam sosyal erişim</p></div>
-            <div class="glass rounded-3xl p-6"><div class="text-4xl font-black text-emerald-600 counter" data-target="3">0</div><p class="text-slate-500 mt-2">Desteklenen öğrenci</p></div>
-            <div class="glass rounded-3xl p-6"><div class="text-4xl font-black text-rose-600 counter" data-target="12">0</div><p class="text-slate-500 mt-2">Tamamlanan etkinlik</p></div>
-            <div class="glass rounded-3xl p-6"><div class="text-4xl font-black text-slate-900 counter" data-target="97">0</div><p class="text-slate-500 mt-2">Memnuniyet oranı %</p></div>
+            <div class="glass rounded-3xl p-6">
+              <div class="text-4xl font-black text-blue-700 counter" data-target="271">0</div>
+              <p class="text-slate-500 mt-2">Toplam sosyal erişim</p>
+            </div>
+            <div class="glass rounded-3xl p-6">
+              <div class="text-4xl font-black text-emerald-600 counter" data-target="3">0</div>
+              <p class="text-slate-500 mt-2">Desteklenen öğrenci</p>
+            </div>
+            <div class="glass rounded-3xl p-6">
+              <div class="text-4xl font-black text-rose-600 counter" data-target="12">0</div>
+              <p class="text-slate-500 mt-2">Tamamlanan etkinlik</p>
+            </div>
+            <div class="glass rounded-3xl p-6">
+              <div class="text-4xl font-black text-slate-900 counter" data-target="97">0</div>
+              <p class="text-slate-500 mt-2">Memnuniyet oranı %</p>
+            </div>
           </div>
         </div>
+
         <div class="bg-white rounded-[2rem] p-7 md:p-8 border border-slate-200 soft-shadow">
-          <div class="flex items-center justify-between mb-8"><div><p class="text-sm font-bold uppercase tracking-[0.25em] text-blue-600">Yıllık Performans</p><h3 class="text-3xl font-black mt-2">2026 Etki Özeti</h3></div><div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-emerald-500 text-white flex items-center justify-center text-2xl"><i class="fa-solid fa-chart-line"></i></div></div>
-          <div class="space-y-6">
-            <div><div class="flex justify-between mb-2 text-sm font-semibold"><span>Eğitim Programları</span><span>%94</span></div><div class="impact-bar"><div class="impact-fill" style="width:94%"></div></div></div>
-            <div><div class="flex justify-between mb-2 text-sm font-semibold"><span>Gönüllü Katılımı</span><span>%87</span></div><div class="impact-bar"><div class="impact-fill" style="width:87%"></div></div></div>
-            <div><div class="flex justify-between mb-2 text-sm font-semibold"><span>Sosyal Yardım Ağları</span><span>%81</span></div><div class="impact-bar"><div class="impact-fill" style="width:81%"></div></div></div>
-            <div><div class="flex justify-between mb-2 text-sm font-semibold"><span>Kurumsal İş Birlikleri</span><span>%73</span></div><div class="impact-bar"><div class="impact-fill" style="width:73%"></div></div></div>
+          <div class="flex items-center justify-between mb-8">
+            <div>
+              <p class="text-sm font-bold uppercase tracking-[0.25em] text-blue-600">Yıllık Performans</p>
+              <h3 class="text-3xl font-black mt-2">2026 Etki Özeti</h3>
+            </div>
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-emerald-500 text-white flex items-center justify-center text-2xl">
+              <i class="fa-solid fa-chart-line"></i>
+            </div>
           </div>
-          <div class="mt-8 rounded-3xl bg-slate-950 text-white p-6"><p class="text-sm text-white/70">Odak Cümlemiz</p><h4 class="text-2xl font-black mt-2 leading-snug">“Sadece yardım eden değil, yön veren ve umut büyüten bir topluluk olmak.”</h4></div>
+
+          <div class="space-y-6">
+            <div>
+              <div class="flex justify-between mb-2 text-sm font-semibold">
+                <span>Eğitim Programları</span>
+                <span>%94</span>
+              </div>
+              <div class="impact-bar"><div class="impact-fill" style="width:94%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-2 text-sm font-semibold">
+                <span>Gönüllü Katılımı</span>
+                <span>%87</span>
+              </div>
+              <div class="impact-bar"><div class="impact-fill" style="width:87%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-2 text-sm font-semibold">
+                <span>Sosyal Yardım Ağları</span>
+                <span>%81</span>
+              </div>
+              <div class="impact-bar"><div class="impact-fill" style="width:81%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-2 text-sm font-semibold">
+                <span>Kurumsal İş Birlikleri</span>
+                <span>%73</span>
+              </div>
+              <div class="impact-bar"><div class="impact-fill" style="width:73%"></div></div>
+            </div>
+          </div>
+
+          <div class="mt-8 rounded-3xl bg-slate-950 text-white p-6">
+            <p class="text-sm text-white/70">Odak Cümlemiz</p>
+            <h4 class="text-2xl font-black mt-2 leading-snug">
+              “Sadece yardım eden değil, yön veren ve umut büyüten bir topluluk olmak.”
+            </h4>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- BAĞIŞ -->
   <section id="bagis" class="py-20 bg-slate-950 text-white relative overflow-hidden">
     <div class="absolute top-0 left-0 w-96 h-96 rounded-full bg-blue-500/20 blur-3xl"></div>
     <div class="absolute bottom-0 right-0 w-96 h-96 rounded-full bg-emerald-500/20 blur-3xl"></div>
+
     <div class="max-w-7xl mx-auto px-4 relative">
-      <div class="text-center max-w-3xl mx-auto mb-14"><p class="text-sm font-bold uppercase tracking-[0.25em] text-emerald-300">Bağış Kampanyaları</p><h2 class="text-4xl md:text-5xl font-black mt-3">Bir Destek, Bir Hayatı Değiştirebilir</h2><p class="text-white/75 text-lg mt-5 leading-relaxed">Dilersen burs, eğitim, gıda, ulaşım veya genel destek fonuna katkı sunabilirsin.</p></div>
+      <div class="text-center max-w-3xl mx-auto mb-14">
+        <p class="text-sm font-bold uppercase tracking-[0.25em] text-emerald-300">Bağış Kampanyaları</p>
+        <h2 class="text-4xl md:text-5xl font-black mt-3">Bir Destek, Bir Hayatı Değiştirebilir</h2>
+        <p class="text-white/75 text-lg mt-5 leading-relaxed">
+          Dilersen burs, eğitim, gıda, ulaşım veya genel destek fonuna katkı sunabilirsin.
+        </p>
+      </div>
+
       <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-6">
-        <div class="rounded-[2rem] bg-white/10 border border-white/10 p-6 backdrop-blur-md"><div class="w-14 h-14 rounded-2xl bg-rose-500/20 text-rose-300 flex items-center justify-center text-2xl mb-5"><i class="fa-solid fa-graduation-cap"></i></div><h3 class="text-2xl font-black">Eğitim Fonu</h3><p class="text-white/70 mt-3 text-sm">Burs, kaynak kitap, sınav desteği ve mentorluk programları.</p><a href="#" class="mt-6 inline-block w-full text-center py-3 rounded-2xl bg-white text-slate-900 font-black hover:bg-slate-100 transition">Destek Ol</a></div>
-        <div class="rounded-[2rem] bg-white/10 border border-white/10 p-6 backdrop-blur-md"><div class="w-14 h-14 rounded-2xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-2xl mb-5"><i class="fa-solid fa-bowl-food"></i></div><h3 class="text-2xl font-black">Gıda Desteği</h3><p class="text-white/70 mt-3 text-sm">İhtiyaç sahibi aileler için temel gıda ve yaşam destek paketleri.</p><a href="#" class="mt-6 inline-block w-full text-center py-3 rounded-2xl bg-white text-slate-900 font-black hover:bg-slate-100 transition">Destek Ol</a></div>
-        <div class="rounded-[2rem] bg-white/10 border border-white/10 p-6 backdrop-blur-md"><div class="w-14 h-14 rounded-2xl bg-sky-500/20 text-sky-300 flex items-center justify-center text-2xl mb-5"><i class="fa-solid fa-bus"></i></div><h3 class="text-2xl font-black">Ulaşım Fonu</h3><p class="text-white/70 mt-3 text-sm">Öğrencilerin okul, etkinlik ve proje alanlarına erişimini kolaylaştırır.</p><a href="#" class="mt-6 inline-block w-full text-center py-3 rounded-2xl bg-white text-slate-900 font-black hover:bg-slate-100 transition">Destek Ol</a></div>
-        <div class="rounded-[2rem] bg-gradient-to-br from-blue-600 to-emerald-500 p-6 text-white shadow-2xl"><div class="w-14 h-14 rounded-2xl bg-white/20 text-white flex items-center justify-center text-2xl mb-5"><i class="fa-solid fa-heart-circle-plus"></i></div><h3 class="text-2xl font-black">Genel Bağış</h3><p class="text-white/85 mt-3 text-sm">En çok ihtiyaç duyulan alanda kullanılmak üzere esnek destek sağlar.</p><a href="#" class="mt-6 inline-block w-full text-center py-3 rounded-2xl bg-white text-slate-900 font-black hover:bg-slate-100 transition">Destek Ol</a></div>
-        <div class="rounded-[2rem] bg-white/10 border border-white/10 p-6 backdrop-blur-md"><div class="w-14 h-14 rounded-2xl bg-purple-500/20 text-purple-300 flex items-center justify-center text-2xl mb-5"><i class="fa-solid fa-bed"></i></div><h3 class="text-2xl font-black">Konaklama Fonu</h3><p class="text-white/70 mt-3 text-sm">İhtiyaç sahibi öğrencilerin ve ailelerin barınma desteği için katkı sağlar.</p><a href="destek-ol.html?kampanya=konaklama" class="mt-6 inline-block w-full text-center py-3 rounded-2xl bg-white text-slate-900 font-black hover:bg-slate-100 transition">Destek Ol</a></div>
-        <div class="rounded-[2rem] bg-white/10 border border-white/10 p-6 backdrop-blur-md"><div class="w-14 h-14 rounded-2xl bg-pink-500/20 text-pink-300 flex items-center justify-center text-2xl mb-5"><i class="fa-solid fa-shirt"></i></div><h3 class="text-2xl font-black">Kıyafet Fonu</h3><p class="text-white/70 mt-3 text-sm">Çocuklar ve aileler için mevsimlik kıyafet desteği sağlar.</p><a href="destek-ol.html?kampanya=kiyafet" class="mt-6 inline-block w-full text-center py-3 rounded-2xl bg-white text-slate-900 font-black hover:bg-slate-100 transition">Destek Ol</a></div>
-        <div class="rounded-[2rem] bg-white/10 border border-white/10 p-6 backdrop-blur-md"><div class="w-14 h-14 rounded-2xl bg-red-500/20 text-red-300 flex items-center justify-center text-2xl mb-5"><i class="fa-solid fa-cow"></i></div><h3 class="text-2xl font-black">Kurban Fonu</h3><p class="text-white/70 mt-3 text-sm">Kurban döneminde ihtiyaç sahiplerine ulaşan organizasyonlara destek verir.</p><a href="destek-ol.html?kampanya=kurban" class="mt-6 inline-block w-full text-center py-3 rounded-2xl bg-white text-slate-900 font-black hover:bg-slate-100 transition">Destek Ol</a></div>
-        <div class="rounded-[2rem] bg-white/10 border border-white/10 p-6 backdrop-blur-md"><div class="w-14 h-14 rounded-2xl bg-orange-500/20 text-orange-300 flex items-center justify-center text-2xl mb-5"><i class="fa-solid fa-bowl-food"></i></div><h3 class="text-2xl font-black">İftar Fonu</h3><p class="text-white/70 mt-3 text-sm">Ramazan ayında iftar sofralarına katkı sunmak için bağış alanı.</p><a href="destek-ol.html?kampanya=iftar" class="mt-6 inline-block w-full text-center py-3 rounded-2xl bg-white text-slate-900 font-black hover:bg-slate-100 transition">Destek Ol</a></div>
-        <div class="rounded-[2rem] bg-gradient-to-br from-emerald-500 to-blue-600 p-6 text-white shadow-2xl md:col-span-2 xl:col-span-4"><div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5"><div><div class="w-14 h-14 rounded-2xl bg-white/20 text-white flex items-center justify-center text-2xl mb-5"><i class="fa-solid fa-calendar-check"></i></div><h3 class="text-2xl font-black">Her Ay Burs</h3><p class="text-white/85 mt-3 text-sm">Düzenli aylık burs desteğiyle öğrencilerin eğitim hayatına sürekli katkı sağlar.</p></div><a href="destek-ol.html?kampanya=her-ay-burs" class="inline-block text-center px-8 py-4 rounded-2xl bg-white text-slate-900 font-black hover:bg-slate-100 transition">Destek Ol</a></div></div>
+        <div class="rounded-[2rem] bg-white/10 border border-white/10 p-6 backdrop-blur-md">
+          <div class="w-14 h-14 rounded-2xl bg-rose-500/20 text-rose-300 flex items-center justify-center text-2xl mb-5">
+            <i class="fa-solid fa-graduation-cap"></i>
+          </div>
+          <h3 class="text-2xl font-black">Eğitim Fonu</h3>
+          <p class="text-white/70 mt-3 text-sm">Burs, kaynak kitap, sınav desteği ve mentorluk programları.</p>
+          <a href="#" class="mt-6 inline-block w-full text-center py-3 rounded-2xl bg-white text-slate-900 font-black hover:bg-slate-100 transition">Destek Ol</a>
+        </div>
+
+        <div class="rounded-[2rem] bg-white/10 border border-white/10 p-6 backdrop-blur-md">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-2xl mb-5">
+            <i class="fa-solid fa-bowl-food"></i>
+          </div>
+          <h3 class="text-2xl font-black">Gıda Desteği</h3>
+          <p class="text-white/70 mt-3 text-sm">İhtiyaç sahibi aileler için temel gıda ve yaşam destek paketleri.</p>
+          <a href="#" class="mt-6 inline-block w-full text-center py-3 rounded-2xl bg-white text-slate-900 font-black hover:bg-slate-100 transition">Destek Ol</a>
+        </div>
+
+        <div class="rounded-[2rem] bg-white/10 border border-white/10 p-6 backdrop-blur-md">
+          <div class="w-14 h-14 rounded-2xl bg-sky-500/20 text-sky-300 flex items-center justify-center text-2xl mb-5">
+            <i class="fa-solid fa-bus"></i>
+          </div>
+          <h3 class="text-2xl font-black">Ulaşım Fonu</h3>
+          <p class="text-white/70 mt-3 text-sm">Öğrencilerin okul, etkinlik ve proje alanlarına erişimini kolaylaştırır.</p>
+          <a href="#" class="mt-6 inline-block w-full text-center py-3 rounded-2xl bg-white text-slate-900 font-black hover:bg-slate-100 transition">Destek Ol</a>
+        </div>
+
+        <div class="rounded-[2rem] bg-gradient-to-br from-blue-600 to-emerald-500 p-6 text-white shadow-2xl">
+          <div class="w-14 h-14 rounded-2xl bg-white/20 text-white flex items-center justify-center text-2xl mb-5">
+            <i class="fa-solid fa-heart-circle-plus"></i>
+          </div>
+          <h3 class="text-2xl font-black">Genel Bağış</h3>
+          <p class="text-white/85 mt-3 text-sm">En çok ihtiyaç duyulan alanda kullanılmak üzere esnek destek sağlar.</p>
+          <a href="#" class="mt-6 inline-block w-full text-center py-3 rounded-2xl bg-white text-slate-900 font-black hover:bg-slate-100 transition">Destek Ol</a>
+        </div>
+
+        <div class="rounded-[2rem] bg-white/10 border border-white/10 p-6 backdrop-blur-md">
+          <div class="w-14 h-14 rounded-2xl bg-purple-500/20 text-purple-300 flex items-center justify-center text-2xl mb-5">
+            <i class="fa-solid fa-bed"></i>
+          </div>
+          <h3 class="text-2xl font-black">Konaklama Fonu</h3>
+          <p class="text-white/70 mt-3 text-sm">İhtiyaç sahibi öğrencilerin ve ailelerin barınma desteği için katkı sağlar.</p>
+          <a href="destek-ol.html?kampanya=konaklama" class="mt-6 inline-block w-full text-center py-3 rounded-2xl bg-white text-slate-900 font-black hover:bg-slate-100 transition">Destek Ol</a>
+        </div>
+
+        <div class="rounded-[2rem] bg-white/10 border border-white/10 p-6 backdrop-blur-md">
+          <div class="w-14 h-14 rounded-2xl bg-pink-500/20 text-pink-300 flex items-center justify-center text-2xl mb-5">
+            <i class="fa-solid fa-shirt"></i>
+          </div>
+          <h3 class="text-2xl font-black">Kıyafet Fonu</h3>
+          <p class="text-white/70 mt-3 text-sm">Çocuklar ve aileler için mevsimlik kıyafet desteği sağlar.</p>
+          <a href="destek-ol.html?kampanya=kiyafet" class="mt-6 inline-block w-full text-center py-3 rounded-2xl bg-white text-slate-900 font-black hover:bg-slate-100 transition">Destek Ol</a>
+        </div>
+
+        <div class="rounded-[2rem] bg-white/10 border border-white/10 p-6 backdrop-blur-md">
+          <div class="w-14 h-14 rounded-2xl bg-red-500/20 text-red-300 flex items-center justify-center text-2xl mb-5">
+            <i class="fa-solid fa-cow"></i>
+          </div>
+          <h3 class="text-2xl font-black">Kurban Fonu</h3>
+          <p class="text-white/70 mt-3 text-sm">Kurban döneminde ihtiyaç sahiplerine ulaşan organizasyonlara destek verir.</p>
+          <a href="destek-ol.html?kampanya=kurban" class="mt-6 inline-block w-full text-center py-3 rounded-2xl bg-white text-slate-900 font-black hover:bg-slate-100 transition">Destek Ol</a>
+        </div>
+
+        <div class="rounded-[2rem] bg-white/10 border border-white/10 p-6 backdrop-blur-md">
+          <div class="w-14 h-14 rounded-2xl bg-orange-500/20 text-orange-300 flex items-center justify-center text-2xl mb-5">
+            <i class="fa-solid fa-bowl-food"></i>
+          </div>
+          <h3 class="text-2xl font-black">İftar Fonu</h3>
+          <p class="text-white/70 mt-3 text-sm">Ramazan ayında iftar sofralarına katkı sunmak için bağış alanı.</p>
+          <a href="destek-ol.html?kampanya=iftar" class="mt-6 inline-block w-full text-center py-3 rounded-2xl bg-white text-slate-900 font-black hover:bg-slate-100 transition">Destek Ol</a>
+        </div>
+
+        <div class="rounded-[2rem] bg-gradient-to-br from-emerald-500 to-blue-600 p-6 text-white shadow-2xl md:col-span-2 xl:col-span-4">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+            <div>
+              <div class="w-14 h-14 rounded-2xl bg-white/20 text-white flex items-center justify-center text-2xl mb-5">
+                <i class="fa-solid fa-calendar-check"></i>
+              </div>
+              <h3 class="text-2xl font-black">Her Ay Burs</h3>
+              <p class="text-white/85 mt-3 text-sm">Düzenli aylık burs desteğiyle öğrencilerin eğitim hayatına sürekli katkı sağlar.</p>
+            </div>
+            <a href="destek-ol.html?kampanya=her-ay-burs" class="inline-block text-center px-8 py-4 rounded-2xl bg-white text-slate-900 font-black hover:bg-slate-100 transition">
+              Destek Ol
+            </a>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
+  <!-- HABERLER -->
   <section id="haberler" class="py-20">
     <div class="max-w-7xl mx-auto px-4">
-      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12"><div><p class="text-sm font-bold uppercase tracking-[0.25em] text-blue-600">Duyurular</p><h2 class="section-title text-4xl md:text-5xl font-black mt-3">Güncel Etkinlikler ve Haberler</h2></div><a href="#" class="px-6 py-3 rounded-full bg-slate-950 text-white font-bold hover:bg-slate-800 transition w-fit">Tümünü Gör</a></div>
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
+        <div>
+          <p class="text-sm font-bold uppercase tracking-[0.25em] text-blue-600">Duyurular</p>
+          <h2 class="section-title text-4xl md:text-5xl font-black mt-3">Güncel Etkinlikler ve Haberler</h2>
+        </div>
+        <a href="#" class="px-6 py-3 rounded-full bg-slate-950 text-white font-bold hover:bg-slate-800 transition w-fit">
+          Tümünü Gör
+        </a>
+      </div>
+
       <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
-        <article class="bg-white border border-slate-200 rounded-[2rem] overflow-hidden soft-shadow hover:-translate-y-2 transition"><div class="h-56 bg-gradient-to-br from-blue-600 via-blue-500 to-emerald-500 flex items-center justify-center text-white text-6xl"><i class="fa-solid fa-users"></i></div><div class="p-7"><span class="inline-block px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">Etkinlik</span><h3 class="text-2xl font-black mt-4">Gençlik Gelişim Zirvesi Başlıyor</h3><p class="text-slate-600 mt-3 leading-relaxed">Liderlik, iletişim ve sosyal etki başlıklarında gençlere özel kapsamlı bir gelişim programı.</p><a href="#" class="inline-flex items-center gap-2 mt-5 font-bold text-blue-700">Devamını Oku <i class="fa-solid fa-arrow-right"></i></a></div></article>
-        <article class="bg-white border border-slate-200 rounded-[2rem] overflow-hidden soft-shadow hover:-translate-y-2 transition"><div class="h-56 bg-gradient-to-br from-emerald-500 via-emerald-400 to-lime-400 flex items-center justify-center text-white text-6xl"><i class="fa-solid fa-book-open-reader"></i></div><div class="p-7"><span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">Eğitim</span><h3 class="text-2xl font-black mt-4">Yeni Burs Başvuruları Henüz Başlamadı</h3><p class="text-slate-600 mt-3 leading-relaxed">Öğrencilere yönelik yeni dönem burs destek programı için başvuru süreci yakında duyurulacaktır.</p><a href="#" class="inline-flex items-center gap-2 mt-5 font-bold text-blue-700">Devamını Oku <i class="fa-solid fa-arrow-right"></i></a></div></article>
-        <article class="bg-white border border-slate-200 rounded-[2rem] overflow-hidden soft-shadow hover:-translate-y-2 transition"><div class="h-56 bg-gradient-to-br from-rose-500 via-orange-400 to-amber-300 flex items-center justify-center text-white text-6xl"><i class="fa-solid fa-handshake-angle"></i></div><div class="p-7"><span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">İş Birliği</span><h3 class="text-2xl font-black mt-4">Yeni Kurumsal Sponsor Desteği</h3><p class="text-slate-600 mt-3 leading-relaxed">Sosyal projelerimizi büyütecek güçlü bir kurumla yeni destek anlaşması imzalandı.</p><a href="#" class="inline-flex items-center gap-2 mt-5 font-bold text-blue-700">Devamını Oku <i class="fa-solid fa-arrow-right"></i></a></div></article>
-        <article class="bg-white border border-slate-200 rounded-[2rem] overflow-hidden soft-shadow hover:-translate-y-2 transition"><div class="h-56 bg-gradient-to-br from-violet-600 via-fuchsia-500 to-pink-400 flex items-center justify-center text-white text-6xl"><i class="fa-solid fa-hand-holding-heart"></i></div><div class="p-7"><span class="inline-block px-3 py-1 rounded-full bg-violet-100 text-violet-700 text-xs font-bold">Gönüllülük</span><h3 class="text-2xl font-black mt-4">Yeni Gönüllü Buluşması</h3><p class="text-slate-600 mt-3 leading-relaxed">Gönüllü ekiplerimiz için tanışma, planlama ve proje paylaşım etkinliği düzenleniyor.</p><a href="#" class="inline-flex items-center gap-2 mt-5 font-bold text-blue-700">Devamını Oku <i class="fa-solid fa-arrow-right"></i></a></div></article>
-        <article class="bg-white border border-slate-200 rounded-[2rem] overflow-hidden soft-shadow hover:-translate-y-2 transition"><div class="h-56 bg-gradient-to-br from-amber-500 via-orange-400 to-rose-400 flex items-center justify-center text-white text-6xl"><i class="fa-solid fa-people-roof"></i></div><div class="p-7"><span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">Sosyal Destek</span><h3 class="text-2xl font-black mt-4">Aile Destek Başvuruları Başladı</h3><p class="text-slate-600 mt-3 leading-relaxed">Gıda, kıyafet ve eğitim desteklerinden yararlanmak isteyen aileler için yeni başvuru dönemi açıldı.</p><a href="#" class="inline-flex items-center gap-2 mt-5 font-bold text-blue-700">Devamını Oku <i class="fa-solid fa-arrow-right"></i></a></div></article>
-        <article class="bg-white border border-slate-200 rounded-[2rem] overflow-hidden soft-shadow hover:-translate-y-2 transition"><div class="h-56 bg-gradient-to-br from-emerald-600 via-green-500 to-lime-400 flex items-center justify-center text-white text-6xl"><i class="fa-solid fa-mosque"></i></div><div class="p-7"><span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">Kampanya</span><h3 class="text-2xl font-black mt-4">İftar ve Kurban Kampanyaları Yakında</h3><p class="text-slate-600 mt-3 leading-relaxed">Ramazan iftar desteği ve kurban organizasyonları için hazırlık sürecimiz devam ediyor.</p><a href="#" class="inline-flex items-center gap-2 mt-5 font-bold text-blue-700">Devamını Oku <i class="fa-solid fa-arrow-right"></i></a></div></article>
-      </div>
-    </div>
-  </section>
-
-  <section class="py-20 bg-white">
-    <div class="max-w-7xl mx-auto px-4">
-      <div class="text-center max-w-3xl mx-auto mb-14"><p class="text-sm font-bold uppercase tracking-[0.25em] text-emerald-600">Sponsorlarımız</p><h2 class="section-title text-4xl md:text-5xl font-black mt-3">Kurumsal Destekçilerimiz</h2><p class="text-slate-600 text-lg mt-5 leading-relaxed">Sponsor olmak isteyen şirketler için görsel, açıklama ve destek alanı bilgisi eklenebilen profesyonel kartlar hazırladık.</p></div>
-      <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-6">
-        <div class="sponsor-card"><div class="sponsor-logo-box"><img src="images/thy6.png" alt="Türk Hava Yolları"></div><div class="p-6"><h3 class="text-2xl font-black text-slate-900">Türk Hava Yolları</h3><p class="text-sm text-slate-500 mt-1">Sektör: Ulaşım / Havacılık</p><p class="text-slate-600 mt-4 leading-relaxed text-sm">Öğrenci ulaşımı, sosyal etkinlik organizasyonları ve kurumsal destek projelerinde katkı sunabilecek güçlü bir marka partneri.</p><a href="destek-ol.html?sponsor=thy" class="mt-5 inline-block w-full text-center py-3 rounded-2xl bg-slate-950 text-white font-bold hover:bg-slate-800 transition">Sponsor Detayı</a></div></div>
-        <div class="sponsor-card"><div class="sponsor-logo-box"><img src="images/ulker.png" alt="Ülker"></div><div class="p-6"><h3 class="text-2xl font-black text-slate-900">Ülker</h3><p class="text-sm text-slate-500 mt-1">Sektör: Gıda / Sosyal Destek</p><p class="text-slate-600 mt-4 leading-relaxed text-sm">İftar, gıda paketi, çocuk destek programları ve sosyal yardım projeleri için ideal sponsorluk partneri.</p><a href="destek-ol.html?sponsor=ulker" class="mt-5 inline-block w-full text-center py-3 rounded-2xl bg-slate-950 text-white font-bold hover:bg-slate-800 transition">Sponsor Detayı</a></div></div>
-        <div class="sponsor-card"><div class="sponsor-logo-box"><img src="images/sponsor-3.png" alt="Kurumsal Sponsor"></div><div class="p-6"><h3 class="text-2xl font-black text-slate-900">Kurumsal Sponsor</h3><p class="text-sm text-slate-500 mt-1">Sektör: Eğitim / Teknoloji</p><p class="text-slate-600 mt-4 leading-relaxed text-sm">Eğitim atölyeleri, burs destekleri ve gençlik programları için sponsor içerik alanı.</p><a href="destek-ol.html?sponsor=kurumsal-1" class="mt-5 inline-block w-full text-center py-3 rounded-2xl bg-slate-950 text-white font-bold hover:bg-slate-800 transition">Sponsor Detayı</a></div></div>
-        <div class="sponsor-card"><div class="sponsor-logo-box"><img src="images/sponsor-4.png" alt="Yeni Sponsor"></div><div class="p-6"><h3 class="text-2xl font-black text-slate-900">Yeni Sponsor Adayı</h3><p class="text-sm text-slate-500 mt-1">Sektör: Kurumsal İş Birliği</p><p class="text-slate-600 mt-4 leading-relaxed text-sm">Şirket logosu, kısa tanıtım yazısı ve destek kapsamı ile burada yayınlanabilir.</p><a href="destek-ol.html?sponsor=yeni" class="mt-5 inline-block w-full text-center py-3 rounded-2xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition">Sponsor Ol</a></div></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="py-20">
-    <div class="max-w-6xl mx-auto px-4">
-      <div class="rounded-[2.5rem] bg-gradient-to-r from-slate-950 via-blue-900 to-emerald-800 text-white p-10 md:p-14 soft-shadow relative overflow-hidden">
-        <div class="absolute inset-0 opacity-10 pattern-dots"></div>
-        <div class="relative grid lg:grid-cols-2 gap-10 items-center">
-          <div><p class="text-sm uppercase tracking-[0.25em] text-emerald-300 font-bold">Birlikte Daha Güçlü</p><h2 class="text-4xl md:text-5xl font-black mt-3 leading-tight">Sen de Bu İyilik Hareketinin Parçası Ol</h2><p class="text-white/80 text-lg mt-5 leading-relaxed">Gönüllü olabilir, bağış yapabilir, kurumsal iş birliği başlatabilir ya da projelerimize destek verebilirsin.</p></div>
-          <div class="flex flex-col sm:flex-row lg:justify-end gap-4"><a href="#iletisim" class="px-7 py-4 rounded-2xl bg-white text-slate-900 font-black text-center hover:bg-slate-100 transition">İletişime Geç</a><a href="#bagis" class="px-7 py-4 rounded-2xl border border-white/25 text-white font-black text-center hover:bg-white/10 transition">Destek Ver</a></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="iletisim" class="py-20 bg-white/70 border-t border-slate-200">
-    <div class="max-w-7xl mx-auto px-4">
-      <div class="grid lg:grid-cols-2 gap-10">
-        <div>
-          <p class="text-sm font-bold uppercase tracking-[0.25em] text-emerald-600">İletişim</p>
-          <h2 class="section-title text-4xl md:text-5xl font-black mt-3">Bize Ulaşın</h2>
-          <p class="text-slate-600 text-lg mt-5 leading-relaxed">Görüş, öneri, iş birliği veya proje desteği için bizimle iletişime geçebilirsiniz.</p>
-          <div class="space-y-5 mt-8">
-            <div class="glass rounded-3xl p-5 flex items-start gap-4"><div class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-location-dot"></i></div><div><h3 class="font-black text-lg">Adres</h3><p class="text-slate-600">Eskişehir / Erzurum / Konya / Türkiye</p></div></div>
-            <div class="glass rounded-3xl p-5 flex items-start gap-4"><div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-envelope"></i></div><div><h3 class="font-black text-lg">E-Posta</h3><p class="text-slate-600">info@eserkon.org</p></div></div>
-            <div class="glass rounded-3xl p-5 flex items-start gap-4"><div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-phone"></i></div><div><h3 class="font-black text-lg">Telefon</h3><p class="text-slate-600">+90 555 000 00 00</p></div></div>
+        <article class="bg-white border border-slate-200 rounded-[2rem] overflow-hidden soft-shadow hover:-translate-y-2 transition">
+          <div class="h-56 bg-gradient-to-br from-blue-600 via-blue-500 to-emerald-500 flex items-center justify-center text-white text-6xl">
+            <i class="fa-solid fa-users"></i>
           </div>
-        </div>
-        <div class="bg-white rounded-[2rem] p-7 md:p-8 border border-slate-200 soft-shadow">
-          <h3 class="text-2xl font-black mb-6">Mesaj Gönder</h3>
-          <form class="grid grid-cols-1 gap-4">
-            <input type="text" placeholder="Ad Soyad" class="w-full rounded-2xl border border-slate-300 px-5 py-4 outline-none focus:border-blue-500">
-            <input type="email" placeholder="E-posta Adresi" class="w-full rounded-2xl border border-slate-300 px-5 py-4 outline-none focus:border-blue-500">
-            <input type="text" placeholder="Konu" class="w-full rounded-2xl border border-slate-300 px-5 py-4 outline-none focus:border-blue-500">
-            <textarea rows="5" placeholder="Mesajınız" class="w-full rounded-2xl border border-slate-300 px-5 py-4 outline-none focus:border-blue-500"></textarea>
-            <button type="button" class="shine-btn rounded-2xl bg-slate-950 text-white font-black py-4 hover:bg-slate-800 transition">Mesajı Gönder</button>
-          </form>
-          <p class="text-xs text-slate-500 mt-4">Not: Formun çalışması için bunu daha sonra PHP, Formspree veya backend sistemine bağlayabiliriz.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <footer class="bg-slate-950 text-white pt-14 pb-8">
-    <div class="max-w-7xl mx-auto px-4">
-      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-10 pb-10 border-b border-white/10">
-        <div>
-          <div class="flex items-center gap-3 mb-4">
-            <img src="images/dede.png" alt="ESERKON Logo" class="w-14 h-14 rounded-2xl object-cover shadow-lg">
-            <div>
-              <div class="text-2xl font-black tracking-tight"><span class="text-red-500">ES</span><span class="text-sky-400">ER</span><span class="text-emerald-400">KON</span></div>
-              <p class="text-xs text-white/50">Eğitim, Sosyal, Etkinlik ve Rehberlik Konseyi</p>
-            </div>
+          <div class="p-7">
+            <span class="inline-block px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">Etkinlik</span>
+            <h3 class="text-2xl font-black mt-4">Gençlik Gelişim Zirvesi Başlıyor</h3>
+            <p class="text-slate-600 mt-3 leading-relaxed">Liderlik, iletişim ve sosyal etki başlıklarında gençlere özel kapsamlı bir gelişim programı.</p>
+            <a href="#" class="inline-flex items-center gap-2 mt-5 font-bold text-blue-700">Devamını Oku <i class="fa-solid fa-arrow-right"></i></a>
           </div>
-          <p class="text-white/65 leading-relaxed text-sm">Eğitim, sosyal etkinlik, rehberlik ve toplumsal dayanışmayı büyüten modern bir sivil toplum hareketi.</p>
-        </div>
-        <div>
-          <h4 class="font-black text-lg mb-4">Hızlı Menü</h4>
-          <ul class="space-y-2 text-white/70 text-sm">
-            <li><a href="#anasayfa" class="hover:text-white">Ana Sayfa</a></li>
-            <li><a href="#hakkimizda" class="hover:text-white">Hakkımızda</a></li>
-            <li><a href="#projeler" class="hover:text-white">Projeler</a></li>
-            <li><a href="#bagis" class="hover:text-white">Bağış</a></li>
-            <li><a href="#iletisim" class="hover:text-white">İletişim</a></li>
-          </ul>
-        </div>
-        <div>
-          <h4 class="font-black text-lg mb-4">Çalışma Alanları</h4>
-          <ul class="space-y-2 text-white/70 text-sm"><li>Eğitim Destekleri</li><li>Gençlik Projeleri</li><li>Sosyal Yardımlar</li><li>Gönüllülük Programları</li><li>Kurumsal İş Birlikleri</li></ul>
-        </div>
-        <div>
-          <h4 class="font-black text-lg mb-4">Kurumsal Bilgilendirme</h4>
-          <p class="text-white/65 text-sm leading-relaxed">ESERKON, eğitim, sosyal destek, etkinlik ve rehberlik alanlarında toplumsal fayda üretmeyi amaçlayan bir konsey yapısıdır.</p>
-        </div>
-      </div>
-      <div class="footer-grid pt-8 text-sm text-white/70">
-        <div class="space-y-4">
-          <div><h4 class="font-black text-lg text-white mb-3">Telif Hakkı ve Yasal Uyarı</h4><p class="leading-relaxed">© 2026 ESERKON - Eğitim, Sosyal, Etkinlik ve Rehberlik Konseyi. Tüm Hakları Saklıdır.</p><p class="leading-relaxed mt-3">Bu web sitesinde yer alan tüm içerikler, telif hakkı kanunları kapsamında korunmaktadır. İzinsiz kopyalanması, dağıtılması veya ticari amaçla kullanılması kesinlikle yasaktır.</p></div>
-        </div>
-        <div class="space-y-4">
-          <div><h4 class="font-black text-lg text-white mb-3">KVKK AYDINLATMA METNİ</h4><p class="leading-relaxed">Bu web sitesi üzerinden herhangi bir kişisel veri toplanmamaktadır. Kullanıcıların ad, soyad, iletişim bilgileri veya benzeri kişisel verileri işlenmemekte, kayıt altına alınmamaktadır.</p><p class="leading-relaxed mt-3">Toplanan herhangi bir kişisel veri olmadığı için üçüncü kişilere, kurumlara veya kuruluşlara aktarım söz konusu değildir. KVKK kapsamında kişisel verilerinizin işlenmediğini bilmenizi isteriz. Bu nedenle silme, düzeltme veya aktarım gibi haklarınız doğrudan uygulanabilir bir veri bulunmadığından geçerli değildir.</p></div>
-        </div>
-      </div>
-    </div>
-  </footer>
+        </article>
 
-  <script>
-    const menuBtn = document.getElementById('menuBtn');
-    const mobileMenu = document.getElementById('mobileMenu');
-    if (menuBtn && mobileMenu) {
-      menuBtn.addEventListener('click', () => mobileMenu.classList.toggle('open'));
-    }
+        <article class="bg-white border border-slate-200 rounded-[2rem] overflow-hidden soft-shadow hover:-translate-y-2 transition">
+          <div class="h-56 bg-gradient-to-br from-emerald-500 via-emerald-400 to-lime-400 flex items-center justify-center text-white text-6xl">
+            <i class="fa-solid fa-book-open-reader"></i>
+          </div>
+          <div class="p-7">
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">Eğitim</span>
+            <h3 class="text-2xl font-black mt-4">Yeni Burs Başvuruları Henüz Başlamadı</h3>
+            <p class="text-slate-600 mt-3 leading-relaxed">Öğrencilere yönelik yeni dönem burs destek programı için başvuru süreci yakında duyurulacaktır.</p>
+            <a href="#" class="inline-flex items-center gap-2 mt-5 font-bold text-blue-700">Devamını Oku <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+        </article>
 
-    document.querySelectorAll('.mobileSubBtn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const targetId = btn.getAttribute('data-target');
-        const targetEl = document.getElementById(targetId);
-        if (targetEl) targetEl.classList.toggle('open');
-      });
-    });
+        <article class="bg-white border border-slate-200 rounded-[2rem] overflow-hidden soft-shadow hover:-translate-y-2 transition">
+          <div class="h-56 bg-gradient-to-br from-rose-500 via-orange-400 to-amber-300 flex items-center justify-center text-white text-6xl">
+            <i class="fa-solid fa-handshake-angle"></i>
+          </div>
+          <div class="p-7">
+            <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">İş Birliği</span>
+            <h3 class="text-2xl font-black mt-4">Yeni Kurumsal Sponsor Desteği</h3>
+            <p class="text-slate-600 mt-3 leading-relaxed">Sosyal projelerimizi büyütecek güçlü bir kurumla yeni destek anlaşması imzalandı.</p>
+            <a href="#" class="inline-flex items-center gap-2 mt-5 font-bold text-blue-700">Devamını Oku <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+        </article>
 
-    const counters = document.querySelectorAll('.counter');
-    let started = false;
-    function runCounters() {
-      if (started) return;
-      const etkiSection = document.querySelector('#etki');
-      if (!etkiSection) return;
-      const trigger = window.innerHeight + window.scrollY;
-      const sectionTop = etkiSection.offsetTop - 120;
-      if (trigger > sectionTop) {
-        started = true;
-        counters.forEach(counter => {
-          const target = +counter.getAttribute('data-target');
-          let count = 0;
-          const step = Math.max(1, Math.ceil(target / 100));
-          const update = () => {
-            count += step;
-            if (count >= target) {
-              counter.innerText = target.toLocaleString('tr-TR') + (target === 97 ? '%' : '+');
-            } else {
-              counter.innerText = count.toLocaleString('tr-TR');
-              requestAnimationFrame(update);
-            }
-          };
-          update();
-        });
-      }
-    }
-    window.addEventListener('scroll', runCounters);
-    window.addEventListener('load', runCounters);
+        <article class="bg-white border border-slate-200 rounded-[2rem] overflow-hidden soft-shadow hover:-translate-y-2 transition">
+          <div class="h-56 bg-gradient-to-br from-violet-600 via-fuchsia-500 to-pink-400 flex items-center justify-center text-white text-6xl">
+            <i class="fa-solid fa-hand-holding-heart"></i>
+          </div>
+          <div class="p-7">
+            <span class="inline-block px-3 py-1 rounded-full bg-violet-100 text-violet-700 text-xs font-bold">Gönüllülük</span>
+            <h3 class="text-2xl font-black mt-4">Yeni Gönüllü Buluşması</h3>
+            <p class="text-slate-600 mt-3 leading-relaxed">Gönüllü ekiplerimiz için tanışma, planlama ve proje paylaşım etkinliği düzenleniyor.</p>
+            <a href="#" class="inline-flex items-center gap-2 mt-5 font-bold text-blue-700">Devamını Oku <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+        </article>
 
-    const sliderTrack = document.getElementById('sliderTrack');
-    const slides = document.querySelectorAll('.slide');
-    const prevSlide = document.getElementById('prevSlide');
-    const nextSlide = document.getElementById('nextSlide');
-    const sliderDots = document.getElementById('sliderDots');
-    let currentSlide = 0;
-    let autoSlide;
-
-    function createDots() {
-      slides.forEach((_, index) => {
-        const dot = document.createElement('button');
-        dot.classList.add('slider-dot');
-        if (index === 0) dot.classList.add('active');
-        dot.addEventListener('click', () => goToSlide(index));
-        sliderDots.appendChild(dot);
-      });
-    }
-
-    function updateDots() {
-      document.querySelectorAll('.slider-dot').forEach((dot, index) => {
-        dot.classList.toggle('active', index === currentSlide);
-      });
-    }
-
-    function goToSlide(index) {
-      currentSlide = index;
-      sliderTrack.style.transform = `translateX(-${currentSlide * 100}%)`;
-      updateDots();
-    }
-
-    function nextSlider() {
-      currentSlide = (currentSlide + 1) % slides.length;
-      goToSlide(currentSlide);
-    }
-
-    function prevSliderFn() {
-      currentSlide = (currentSlide - 1 + slides.length) % slides.length;
-      goToSlide(currentSlide);
-    }
-
-    function startAutoSlide() {
-      autoSlide = setInterval(nextSlider, 4000);
-    }
-
-    function resetAutoSlide() {
-      clearInterval(autoSlide);
-      startAutoSlide();
-    }
-
-    if (sliderTrack && slides.length > 0 && sliderDots) {
-      createDots();
-      startAutoSlide();
-      if (nextSlide) nextSlide.addEventListener('click', () => { nextSlider(); resetAutoSlide(); });
-      if (prevSlide) prevSlide.addEventListener('click', () => { prevSliderFn(); resetAutoSlide(); });
-    }
-  </script>
-<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
-</body>
-</html>
+        <article class="bg-white border border-slate-200 rounded-[2rem] overflow-hidden soft-shadow hover:-translate-y-2 transition">
+          <div class="h-56 bg-gradient-to-br from-amber-500 via-orange-400 to-rose-400 flex items-center justify-center text-white text-
