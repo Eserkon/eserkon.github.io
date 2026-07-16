@@ -64,10 +64,11 @@ function startCounter() {
 
 // 4. GÜVENLİK (Menü Kurtarıcı): Sayacın sitenin yüklenmesini ve menüleri engellememesini sağlar.
 // Tarayıcı tamamen hazır olana kadar bekler, ardından 150 milisaniye daha gecikerek arka planda çalışır.
-if (document.readyState === "complete" || document.readyState === "interactive") {
-  setTimeout(startCounter, 150);
-} else {
-  window.addEventListener("DOMContentLoaded", () => {
-    setTimeout(startCounter, 150);
+// Sayfa tamamen yüklenene kadar Firebase bağlantısını ve sayacı başlatmayı geciktirir
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => {
+    countVisit().catch(console.error);
   });
+} else {
+  countVisit().catch(console.error);
 }
