@@ -47,4 +47,11 @@ onValue(counterRef,s=>{
  new Intl.NumberFormat("tr-TR").format(s.val()||0);
 });
 
-countVisit().catch(console.error);
+// Sayfa tamamen yüklenene kadar Firebase bağlantısını ve sayacı başlatmayı geciktirir
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => {
+    countVisit().catch(console.error);
+  });
+} else {
+  countVisit().catch(console.error);
+}
