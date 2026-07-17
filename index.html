@@ -704,17 +704,19 @@ document.getElementById("welcomeOverlay").style.display="none";
 }
 
 });
-</script>
-<script>
-// Karşılama mesajını sadece bir kez göster
-if (!sessionStorage.getItem('eserkon-mesaj-goruntulendi')) {
- document.getElementById('karsilama-mesaj').style.display = 'block';
- sessionStorage.setItem('eserkon-mesaj-goruntulendi', 'evet');
-}
+  document.addEventListener("DOMContentLoaded", function() {
+    // Tarayıcı hafızasında 'mesajGoruldu' kontrolü yapıyoruz
+    if (!sessionStorage.getItem("mesajGoruldu")) {
+        
+        // --- MEVCUT KARŞILAMA MESAJI KODUNUZ BURAYA GELECEK ---
+        // Örneğin: alert("Sitemize hoş geldiniz!"); ya da popup.style.display = "block";
+        alert("Sitemize hoş geldiniz! Lütfen ilgili sayfayı inceleyin."); 
+        // -----------------------------------------------------
 
-function kapat() {
- document.getElementById('karsilama-mesaj').style.display = 'none';
-}
+        // Mesaj gösterildikten sonra hafızaya kaydediyoruz
+        sessionStorage.setItem("mesajGoruldu", "true");
+    }
+});
 </script>
 
 </body>
