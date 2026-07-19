@@ -658,6 +658,41 @@ width:90%;
 }
 }
 </style>
+<script>
+window.addEventListener("load", function() {
+    // Tarayıcı hafızasında bu mesajın daha önce görülüp görülmediğini kontrol et
+    if (!sessionStorage.getItem("mesajGoruldu")) {
+        
+        // Eğer görülmediyse, 1 saniye sonra pencereyi aç
+        setTimeout(function() {
+            document.getElementById("welcomeOverlay").style.display = "flex";
+        }, 1000);
+
+        // Mesaj tetiklendiği için hafızaya "görüldü" olarak kaydet
+        sessionStorage.setItem("mesajGoruldu", "true");
+    }
+});
+
+// Kapatma butonuna basınca pencereyi kapatır
+document.getElementById("closeWelcome").onclick = function() {
+    document.getElementById("welcomeOverlay").style.display = "none";
+}
+
+// Boşluğa (arka plana) tıklayınca pencereyi kapatır
+document.getElementById("welcomeOverlay").onclick = function(e) {
+    if (e.target == this) {
+        this.style.display = "none";
+    }
+}
+
+// ESC tuşuna basınca pencereyi kapatır
+document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") {
+        document.getElementById("welcomeOverlay").style.display = "none";
+    }
+});
+</script>
+<footer>
 /* Alt Bilgi (Footer) Genel Kart Yapısı ve Renkli Gradyan */
 .site-footer {
     background: linear-gradient(135deg, #1A252C, #0D1317);
@@ -736,42 +771,7 @@ width:90%;
         padding: 0 10px;
     }
 }
-
-<script>
-window.addEventListener("load", function() {
-    // Tarayıcı hafızasında bu mesajın daha önce görülüp görülmediğini kontrol et
-    if (!sessionStorage.getItem("mesajGoruldu")) {
-        
-        // Eğer görülmediyse, 1 saniye sonra pencereyi aç
-        setTimeout(function() {
-            document.getElementById("welcomeOverlay").style.display = "flex";
-        }, 1000);
-
-        // Mesaj tetiklendiği için hafızaya "görüldü" olarak kaydet
-        sessionStorage.setItem("mesajGoruldu", "true");
-    }
-});
-
-// Kapatma butonuna basınca pencereyi kapatır
-document.getElementById("closeWelcome").onclick = function() {
-    document.getElementById("welcomeOverlay").style.display = "none";
-}
-
-// Boşluğa (arka plana) tıklayınca pencereyi kapatır
-document.getElementById("welcomeOverlay").onclick = function(e) {
-    if (e.target == this) {
-        this.style.display = "none";
-    }
-}
-
-// ESC tuşuna basınca pencereyi kapatır
-document.addEventListener("keydown", function(e) {
-    if (e.key === "Escape") {
-        document.getElementById("welcomeOverlay").style.display = "none";
-    }
-});
-</script>
-
+</footer>
 </body>
 </html>
 
