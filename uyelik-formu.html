@@ -199,6 +199,12 @@
       box-shadow: 0 18px 35px rgba(0, 0, 0, 0.30);
     }
 
+    .btnBasvur:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
     /* SONUÇ MESAJI */
     #sonucMesaji {
       margin-top: 30px;
@@ -356,7 +362,7 @@
 
         <!-- GÖNDER BUTONU -->
         <div class="btnAlan">
-          <button type="submit" class="btnBasvur">
+          <button type="submit" id="btnSubmit" class="btnBasvur">
             <i class="fa-solid fa-user-plus"></i> ÜYELİK BAŞVURUSUNU GÖNDER
           </button>
         </div>
@@ -376,14 +382,16 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  // 2. Firebase Yapılandırması (BURAYI KENDİ FIREBASE BİLGİLERİNİZLE DOLDURUN)
+  // 2. Firebase Yapılandırması (Görselinizdeki Gerçek Bilgiler Entegre Edildi)
   const firebaseConfig = {
-    apiKey: "BURAYA_API_KEY",
-    authDomain: "BURAYA_AUTH_DOMAIN",
-    projectId: "BURAYA_PROJECT_ID",
-    storageBucket: "BURAYA_STORAGE_BUCKET",
-    messagingSenderId: "BURAYA_MESSAGING_SENDER_ID",
-    appId: "BURAYA_APP_ID"
+    apiKey: "AIzaSyCxjF7nc8KnqO4PtGoi22xpbmxAHQtNpiU",
+    authDomain: "eserkon-e7f2e.firebaseapp.com",
+    databaseURL: "https://eserkon-e7f2e-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "eserkon-e7f2e",
+    storageBucket: "eserkon-e7f2e.firebasestorage.app",
+    messagingSenderId: "789376028086",
+    appId: "1:789376028086:web:804549d31f3ac563a34517",
+    measurementId: "G-NKR82EKRS0"
   };
 
   // 3. Firebase'i Başlat
@@ -394,6 +402,7 @@
   const form = document.getElementById("uyelikForm");
   const sonucMesaji = document.getElementById("sonucMesaji");
   const telefon = document.getElementById("telefon");
+  const btnSubmit = document.getElementById("btnSubmit");
 
   // TELEFON FORMATLAMA
   telefon.addEventListener("input", function() {
@@ -441,6 +450,10 @@
       return;
     }
 
+    // Buton durumunu güncelle
+    btnSubmit.disabled = true;
+    btnSubmit.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> BAŞVURUNUZ İŞLENİYOR...';
+
     const uyeBilgileri = {
       adSoyad: document.getElementById("adSoyad").value,
       tc: tc,
@@ -465,26 +478,34 @@
 
       const basvuruNo = "ESERKON-" + docRef.id.substring(0, 8).toUpperCase();
 
+      // UYUMLU RENK VE ŞIK BİLDİRİM KARTI
       sonucMesaji.innerHTML = `
-        <div style="padding:30px; background:#16a34a; border-radius:20px; color:white; margin-top:20px; animation:fadeUp .5s;">
-          <h2>✓ Başvurunuz Başarıyla Alındı</h2>
-          <p>Başvuru Numaranız</p>
-          <h1 style="margin-top:10px; font-size:32px;">${basvuruNo}</h1>
-          <p>Lütfen bu başvuru numarasını saklayınız.</p>
+        <div style="padding: 30px; background: rgba(16, 185, 129, 0.95); border: 2px solid #ffc107; border-radius: 20px; color: #ffffff; margin-top: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); animation: fadeUp .5s ease;">
+          <i class="fa-solid fa-circle-check" style="font-size: 50px; color: #ffc107; margin-bottom: 15px;"></i>
+          <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 10px;">BAŞVURUNUZ DEĞERLENDİRMEYE ALINDI</h2>
+          <p style="font-size: 16px; opacity: 0.9;">Üyelik talebiniz tarafımıza ulaşmıştır. Yönetim kurulumuz tarafından incelendikten sonra tarafınıza dönüş yapılacaktır.</p>
+          <div style="background: rgba(13, 71, 161, 0.85); padding: 15px; border-radius: 12px; margin-top: 20px; border: 1px dashed #ffc107;">
+            <span style="font-size: 14px; color: #eaf6ff; display: block;">Takip / Başvuru Numaranız</span>
+            <strong style="font-size: 26px; color: #ffc107; letter-spacing: 2px;">${basvuruNo}</strong>
+          </div>
         </div>
       `;
 
       form.reset();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      sonucMesaji.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
     } catch (error) {
       console.error("Başvuru kayıt hatası:", error);
       sonucMesaji.innerHTML = `
-        <div style="padding:25px; background:#dc2626; border-radius:20px; color:white; margin-top:20px;">
-          <h3>Başvuru sırasında hata oluştu.</h3>
-          <p>Lütfen daha sonra tekrar deneyiniz.</p>
+        <div style="padding:25px; background: rgba(220, 38, 38, 0.95); border-radius:20px; color:white; margin-top:20px; border: 1px solid rgba(255,255,255,0.3);">
+          <i class="fa-solid fa-triangle-exclamation" style="font-size: 40px; margin-bottom: 10px;"></i>
+          <h3>Başvuru Gönderilemedi!</h3>
+          <p style="margin-top:5px;">Sistemde geçici bir sorun oluştu. Lütfen bilgilerinizi kontrol edip tekrar deneyiniz.</p>
         </div>
       `;
+    } finally {
+      btnSubmit.disabled = false;
+      btnSubmit.innerHTML = '<i class="fa-solid fa-user-plus"></i> ÜYELİK BAŞVURUSUNU GÖNDER';
     }
   });
 </script>
