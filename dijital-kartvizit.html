@@ -396,14 +396,35 @@ ESERKON
             E-Posta
         </a>
 
-        <!-- Kartviziti İndir Butonu -->
-        <a href="images/kartvizit.png" download="Eserkon-Kartvizit.png"
-           class="px-8 py-3 rounded-full bg-white text-black font-bold hover:bg-gray-200 transition flex items-center gap-2">
-            <i class="fas fa-download"></i> Kartviziti İndir
-        </a>
-    </div>
-</div>
-</section>
+       <!-- Kartviziti İndir (vCard Rehber Kartı) Butonu -->
+<button onclick="indirVCard()" 
+        class="px-8 py-3 rounded-full bg-white text-black font-bold hover:bg-gray-200 transition flex items-center gap-2 cursor-pointer">
+    <i class="fas fa-address-card"></i> Rehbere Ekle / Kartviziti İndir
+</button>
+function indirVCard() {
+    // Kişi Bilgileri (Sizin sayfanızdaki bilgilere göre düzenlendi)
+    const vCardData = `BEGIN:VCARD
+VERSION:3.0
+FN:ESERKON Yaşam Merkezi
+ORG:ESERKON
+TITLE:Bilgi ve İletişim Merkezi
+TEL;TYPE=CELL,VOICE:+905551112233
+EMAIL;TYPE=INTERNET:eserkon.yasam.merkezi@protonmail.com
+URL:https://www.eserkon.com.tr/
+ADR;TYPE=WORK:;;Eskişehir;;;;
+NOTE:Eskişehir - Erzurum - Konya Şubeleri
+END:VCARD`;
+
+    // .vcf Dosyası Oluştur ve İndir
+    const blob = new Blob([vCardData], { type: 'text/vcard;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'ESERKON-Kartvizit.vcf';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+    </section>
 
 <script>
 document.querySelectorAll(".card").forEach(card=>{
