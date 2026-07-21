@@ -32,9 +32,9 @@
 
     <main class="max-w-3xl w-full">
         
-        <!-- ZİYARETÇİ SİSTEM BİLGİSİ (TEST İÇİN EKRANDA DA GÖSTERİLİR) -->
+        <!-- ZİYARETÇİ SİSTEM BİLGİSİ -->
         <div id="tespit-kutusu" class="bg-slate-900 border border-slate-700 rounded-xl p-4 mb-6 text-xs text-slate-400 flex flex-wrap justify-between items-center gap-2">
-            <div><i class="fa-solid fa-network-wired text-amber-400"></i> IP Adresiniz: <span id="ip-adresi" class="text-white font-mono">Yükleniyor...</span></div>
+            <div><i class="fa-solid fa-network-wired text-amber-400"></i> IP / Konum: <span id="ip-adresi" class="text-white font-mono">Yükleniyor...</span></div>
             <div><i class="fa-solid fa-mobile-screen text-amber-400"></i> Cihaz Türü: <span id="cihaz-turu" class="text-white font-semibold">Tespit ediliyor...</span></div>
         </div>
 
@@ -47,7 +47,9 @@
                 <p>
                     6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") uyarınca, ESERKON Yaşam Merkezi olarak veri sorumlusu sıfatıyla, kişisel verilerinizin güvenliğine ve gizliliğine önem vermekteyiz.
                 </p>
-              
+                <p>
+                    Web sitemizi ziyaret ettiğinizde IP adresiniz, tarayıcı bilgileriniz ve çerezler aracılığıyla toplanan verileriniz kanuni yükümlülükler çerçevesinde işlenmektedir.
+                </p>
             </div>
 
             <!-- SÜRPRİZ DÜĞMESİ -->
@@ -97,50 +99,91 @@
         © 2026 ESERKON Yaşam Merkezi
     </footer>
 
-    <!-- JAVASCRIPT: IP / CİHAZ TESPİTİ VE SÜRPRİZ KART KODLARI -->
+    <!-- FIREBASE SDK KÜTÜPHANELERİ -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+    <!-- JAVASCRIPT: FIREBASE VERİTABANI VE TESPİT KODLARI -->
     <script>
-        // 1. ZİYARETÇİNİN CİHAZ TİPİNİ VE IP ADRESİNİ YAKALAMA
+        // 1. ESERKON Firebase Bağlantı Yapılandırması
+        const firebaseConfig = {
+            apiKey: "AIzaSyCxjF7nc8Knq04PtGoi22xpbmxAHQtNpiU",
+            authDomain: "eserkon-e7f2e.firebaseapp.com",
+            databaseURL: "https://eserkon-e7f2e-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "eserkon-e7f2e",
+            storageBucket: "eserkon-e7f2e.firebasestorage.app",
+            messagingSenderId: "789376028086",
+            appId: "1:789376028086:web:804549d31f3ac563a34517",
+            measurementId: "G-NKR82EERS0"
+        };
+
+        // Firebase Veritabanını Başlat
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // 2. Sayfa Yüklendiğinde Ziyaretçiyi Tespit Et ve Firebase'e Kaydet
         document.addEventListener("DOMContentLoaded", function() {
-            // Cihaz Bilgisini Kontrol Etme (Mobil mi, Bilgisayar mı?)
+            // Cihaz Türünü Belirle
             const userAgent = navigator.userAgent;
-            let cihazTuru = "Bilgisayar (Masaüstü/Laptoptan bağlandı)";
+            let cihazTuru = "Bilgisayar (Masaüstü/Laptop)";
 
             if (/mobile|android|iphone|ipad|tablet/i.test(userAgent)) {
-                cihazTuru = "Mobil Cihaz (Telefon/Tabletten bağlandı)";
+                cihazTuru = "Mobil Cihaz (Telefon/Tablet)";
             }
 
             document.getElementById("cihaz-turu").innerText = cihazTuru;
 
-            // IP Adresini Çekme (Ücretsiz IP Servisinden)
-            fetch('https://api.ipify.org?format=json')
+            // IP ve Şehir Bilgisini Çek
+            fetch('https://ipapi.co/json/')
                 .then(response => response.json())
                 .then(data => {
-                    const ip = data.ip;
-                    document.getElementById("ip-adresi").innerText = ip;
+                    const ip = data.ip || "Bilinmiyor";
+                    const sehir = data.city || "Bilinmiyor";
+                    const ulke = data.country_name || "Türkiye";
+                    const simdi = new Date();
 
-                    // Tarayıcı konsoluna detaylı bilgiyi yazdırır
-                    console.log("--- ZİYARETÇİ BİLGİSİ ---");
-                    console.log("IP Adresi:", ip);
-                    console.log("Cihaz Tipi:", cihazTuru);
-                    console.log("Tarayıcı Bilgisi:", userAgent);
+                    // Ekrandaki IP kutusunu güncelle
+                    document.getElementById("ip-adresi").innerText = `${ip} (${sehir} / ${ulke})`;
+
+                    // Firebase Veritabanına Kaydedilecek Paket
+                    const ziyaretVerisi = {
+                        ip: ip,
+                        sehir: sehir,
+                        ulke: ulke,
+                        cihaz: cihazTuru,
+                        tarih: simdi.toLocaleDateString('tr-TR'),
+                        saat: simdi.toLocaleTimeString('tr-TR'),
+                        zamanDamgasi: firebase.database.ServerValue.TIMESTAMP
+                    };
+
+                    // Firebase Realtime Database "ziyaretler" tablosuna gönder
+                    database.ref('ziyaretler').push(ziyaretVerisi)
+                        .then(() => {
+                            console.log("Ziyaretçi kaydı Firebase'e başarıyla eklendi.");
+                        })
+                        .catch((err) => {
+                            console.error("Firebase kayıt hatası:", err);
+                        });
                 })
                 .catch(err => {
-                    document.getElementById("ip-adresi").innerText = "Gizlendi / Alınamadı";
+                    document.getElementById("ip-adresi").innerText = "Konum Alınamadı";
+                    console.error("IP alma hatası:", err);
                 });
         });
 
-        // 2. SÜRPRİZ REKLAM KARTINI AÇAN FONKSİYON
+        // 3. Sürpriz Duyuru Kartını Gösteren Fonksiyon
         function surpriziGoster() {
             const kart = document.getElementById('surpriz-kart');
-            kart.classList.remove('hidden');
-            setTimeout(() => {
-                kart.classList.remove('scale-95', 'opacity-0');
-                kart.classList.add('scale-100', 'opacity-100');
-                kart.scrollIntoView({ behavior: 'smooth' });
-            }, 50);
+            if (kart) {
+                kart.classList.remove('hidden');
+                setTimeout(() => {
+                    kart.classList.remove('scale-95', 'opacity-0');
+                    kart.classList.add('scale-100', 'opacity-100');
+                    kart.scrollIntoView({ behavior: 'smooth' });
+                }, 50);
+            }
         }
     </script>
 
 </body>
-
 </html>
