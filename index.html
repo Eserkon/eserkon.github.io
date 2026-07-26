@@ -578,14 +578,15 @@ Devamını Oku
               </ul>
             </div>
           </div>
-          <div class="col-lg-7" id="bize-yazin">
+         <div class="col-lg-7" id="bize-yazin">
   <div class="contact-box shadow-sm h-100">
     <div class="section-heading text-start mb-3">
       <span class="section-badge">Bize Yazın</span>
       <h2>İletişim Formu</h2>
     </div>
-    <!-- Formspree entegrasyonu -->
-    <form class="row g-3" action="https://formspree.io/f/xpqowknj" method="POST">
+
+    <!-- İletişim Formu -->
+    <form id="contact-form" class="row g-3">
       <div class="col-md-6">
         <input type="text" name="name" class="form-control form-control-lg" placeholder="Ad Soyad" required>
       </div>
@@ -605,12 +606,36 @@ Devamını Oku
         <button type="submit" class="btn btn-dark-main btn-lg">Gönder</button>
       </div>
     </form>
-    <!-- Başarılı gönderim sonrası mesaj -->
+
+    <!-- Başarı Mesajı -->
     <div id="form-success" class="alert alert-success mt-3" style="display:none;">
-      Mesajınız tarafımıza ulaşmıştır ✅
+      ✅ Mesajınız tarafımıza ulaşmıştır. En kısa sürede sizinle iletişime geçeceğiz.
+      <br><br>
+      <a href="/" class="btn btn-primary btn-sm">Ana Sayfaya Dön</a>
     </div>
   </div>
 </div>
+
+<script>
+  const form = document.getElementById('contact-form');
+  const successMessage = document.getElementById('form-success');
+
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const data = new FormData(form);
+    const response = await fetch("https://formspree.io/f/xpqowknj", {
+      method: "POST",
+      body: data,
+      headers: { 'Accept': 'application/json' }
+    });
+    if (response.ok) {
+      form.reset();
+      successMessage.style.display = 'block';
+    } else {
+      alert("Bir hata oluştu, lütfen tekrar deneyin.");
+    }
+  });
+</script>
 
     </section>
 
