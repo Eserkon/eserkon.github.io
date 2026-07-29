@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr">
-<head>
+  <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="ESERKON resmi kurumsal web sitesi tasarımı. Eğitim, sosyal faaliyetler, burs ve bağış projeleri hakkında bilgi alın." />
@@ -15,77 +15,64 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="css/style.css">
 
+  <!-- Clarity Analytics -->
   <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
         c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
         t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     })(window, document, "clarity", "script", "xt175w6cmn");
-</script>
-  <style>
-  .eserkon-logo-wrapper {
-    position: relative;
-    width: 300px;  /* İstediğiniz logo genişliği */
-    height: 300px; /* İstediğiniz logo yüksekliği */
-    margin: 0 auto;
-  }
+  </script>
 
-  .eserkon-logo-wrapper .logo-layer {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    pointer-events: none;
-  }
-
-  .logo-layer.sabit { z-index: 1; }
-  .logo-layer.dunya { 
-    z-index: 2; 
-    animation: dunyaDonus 20s linear infinite; 
-  }
-  .logo-layer.ay-yildiz { z-index: 3; }
-
-  @keyframes dunyaDonus {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  
-  <meta charset="UTF-8">
-  <title>ESERKON Yaşam Derneği</title>
-
-  <!-- LOGO STİLLERİ -->
+  <!-- LOGO KATMAN VE DÖNÜŞ STİLLERİ -->
   <style>
     .eserkon-logo-wrapper {
       position: relative;
       width: 300px;  /* Logonun genişliği */
       height: 300px; /* Logonun yüksekliği */
       margin: 0 auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
     }
 
     .eserkon-logo-wrapper .logo-layer {
       position: absolute;
-      top: 0;
-      left: 0;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
       width: 100%;
       height: 100%;
       object-fit: contain;
       pointer-events: none;
     }
 
-    .logo-layer.sabit { z-index: 1; }
-    .logo-layer.dunya { 
-      z-index: 2; 
-      animation: dunyaDonus 20s linear infinite; 
+    /* 1. Katman: Dış Altın Çerçeve ve Yazılar (Orta z-index) */
+    .logo-layer.sabit {
+      z-index: 10;
     }
-    .logo-layer.ay-yildiz { z-index: 3; }
 
-    @keyframes dunyaDonus {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+    /* 2. Katman: Dönen Dünya Küresi (En alt z-index - arkada döner) */
+    .logo-layer.dunya {
+      z-index: 5;
+      animation: dunyaDonus 20s linear infinite;
     }
-</style>
+
+    /* 3. Katman: Ay ve Yıldız (En yüksek z-index - en önde durur) */
+    .logo-layer.ay-yildiz {
+      z-index: 20;
+    }
+
+    /* Kesintisiz Dönüş Animasyonu */
+    @keyframes dunyaDonus {
+      from {
+        transform: translate(-50%, -50%) rotate(0deg);
+      }
+      to {
+        transform: translate(-50%, -50%) rotate(360deg);
+      }
+    }
+  </style>
 </head>
 <body>
   <a class="visually-hidden-focusable skip-link" href="#mainContent">İçeriğe Geç</a>
