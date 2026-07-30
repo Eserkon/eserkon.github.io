@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="ESERKON Bağış Yap - Eğitim, burs ve sosyal destek çalışmalarımıza katkıda bulunun.">
+<title>Bağış Yap | ESERKON Yaşam Derneği</title>
+
+<style>
+  :root {
+    --blue: #0057b7;
+    --blue-dark: #003d82;
+    --blue-soft: #eef4ff;
+    --green: #198754;
+    --text: #243447;
+    --muted: #667085;
+    --border: #dfe5ec;
+    --bg: #f4f7fb;
+    --white: #ffffff;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .page-header {
+    background: linear-gradient(135deg, var(--blue-dark), var(--blue));
+    color: white;
+    padding: 42px 20px;
+    text-align: center;
+  }
+
+  .page-header h1 {
+    margin: 0 0 10px;
+    font-size: clamp(28px, 5vw, 42px);
+  }
+
+  .page-header p {
+    margin: 0;
+    opacity: .92;
+    font-size: 17px;
+  }
+
+  .container {
+    width: min(1100px, calc(100% - 32px));
+    margin: 30px auto 60px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, .9fr);
+    gap: 24px;
+  }
+
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 26px;
+    box-shadow: 0 10px 30px rgba(22, 34, 51, .08);
+  }
+
+  .card h2 {
+    margin: 0 0 8px;
+    color: var(--blue-dark);
+    font-size: 24px;
+  }
+
+  .card-intro {
+    margin: 0 0 22px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .field {
+    margin-bottom: 16px;
+  }
+
+  .field label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 700;
+  }
+
+  .field input,
+  .field select {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+
+  .field input:focus,
+  .field select:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(0, 87, 183, .10);
+  }
+
+  .amount-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 12px;
+  }
+
+  .amount-btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: var(--blue-dark);
+    font-weight: 700;
+    border-radius: 10px;
+    padding: 11px 8px;
+    cursor: pointer;
+  }
+
+  .amount-btn:hover,
+  .amount-btn.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: white;
+  }
+
+  .payment-options {
+    display: grid;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .payment-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fbfcfe;
+    cursor: pointer;
+  }
+
+  .payment-option input {
+    margin-top: 3px;
+  }
+
+  .payment-option strong {
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .payment-option span {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .summary {
+    margin-top: 20px;
+    padding: 16px;
+    background: var(--blue-soft);
+    border-radius: 12px;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 6px 0;
+  }
+
+  .summary-row strong {
+    color: var(--blue-dark);
+  }
+
+  .bank-box {
+    margin-top: 18px;
+    padding: 18px;
+    border: 1px dashed #8aa8cf;
+    border-radius: 14px;
+    background: #f8fbff;
+  }
+
+  .bank-box h3 {
+    margin: 0 0 12px;
+    color: var(--blue-dark);
+  }
+
+  .bank-line {
+    margin: 9px 0;
+    line-height: 1.5;
+  }
+
+  .bank-label {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+
+  .iban {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .iban-code {
+    flex: 1;
+    min-width: 220px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #e9f0ff;
+    font-family: Consolas, monospace;
+    font-weight: 700;
+    letter-spacing: .5px;
+    word-break: break-word;
+  }
+
+  .copy-btn,
+  .main-btn {
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  .copy-btn {
+    padding: 10px 14px;
+    background: #dbe8fb;
+    color: var(--blue-dark);
+  }
+
+  .main-btn {
+    width: 100%;
+    margin-top: 18px;
+    padding: 14px 18px;
+    background: var(--green);
+    color: white;
+    font-size: 16px;
+  }
+
+  .main-btn:hover {
+    filter: brightness(.95);
+  }
+
+  .notice {
+    margin-top: 18px;
+    padding: 14px;
+    border-radius: 10px;
+    background: #fff8e8;
+    border: 1px solid #f2d78c;
+    color: #6d560c;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .status {
+    margin-top: 14px;
+    display: none;
+    padding: 13px;
+    border-radius: 10px;
+    background: #eaf7ef;
+    color: #1d6b3d;
+    border: 1px solid #b9e2c8;
+    line-height: 1.5;
+  }
+
+  .future-box {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .feature-list {
+    display: grid;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .feature {
+    padding: 14px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid #e8edf3;
+  }
+
+  .feature strong {
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .feature span {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .footer-note {
+    margin-top: 28px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  @media (max-width: 820px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+
+    .amount-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<header class="page-header">
+  <h1>ESERKON'a Bağış Yap</h1>
+  <p>Eğitime, öğrencilere ve sosyal dayanışmaya birlikte destek olalım.</p>
+</header>
+
+<main class="container">
+  <div class="grid">
+
+    <section class="card">
+      <h2>Bağış Bilgileri</h2>
+      <p class="card-intro">
+        Aşağıdaki alanları doldurarak yapmak istediğiniz bağışın türünü ve tutarını belirleyebilirsiniz.
+      </p>
+
+      <div class="field">
+        <label for="fullName">Ad Soyad</label>
+        <input id="fullName" type="text" placeholder="Adınızı ve soyadınızı yazın">
+      </div>
+
+      <div class="field">
+        <label for="phone">Telefon</label>
+        <input id="phone" type="tel" placeholder="05xx xxx xx xx">
+      </div>
+
+      <div class="field">
+        <label for="donationType">Bağış Türü</label>
+        <select id="donationType">
+          <option value="">Seçiniz...</option>
+          <option value="burs">Öğrenci Burs Fonu</option>
+          <option value="food">Yemek / Kahvaltı Desteği</option>
+          <option value="education">Eğitim Desteği</option>
+          <option value="transport">Ulaşım Desteği</option>
+          <option value="accommodation">Konaklama Desteği</option>
+          <option value="general">Genel Bağış</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Bağış Tutarı</label>
+        <div class="amount-grid">
+          <button type="button" class="amount-btn" data-amount="250">250 ₺</button>
+          <button type="button" class="amount-btn" data-amount="500">500 ₺</button>
+          <button type="button" class="amount-btn" data-amount="1000">1.000 ₺</button>
+          <button type="button" class="amount-btn" data-amount="2500">2.500 ₺</button>
+        </div>
+        <input id="customAmount" type="number" min="1" step="1" placeholder="Özel tutar girin (₺)">
+      </div>
+
+      <div class="field">
+        <label>Ödeme Yöntemi</label>
+        <div class="payment-options">
+          <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="bank" checked>
+            <span>
+              <strong>Havale / EFT</strong>
+              Banka hesabımız aktif olduğunda gerçek IBAN bilgileri burada gösterilecektir.
+            </span>
+          </label>
+
+          <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="online">
+            <span>
+              <strong>Online Ödeme</strong>
+              Yetkili ödeme kuruluşu entegrasyonu tamamlandığında bu seçenek aktif olacaktır.
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div class="summary">
+        <div class="summary-row">
+          <span>Bağış Türü</span>
+          <strong id="summaryType">Seçilmedi</strong>
+        </div>
+        <div class="summary-row">
+          <span>Bağış Tutarı</span>
+          <strong id="summaryAmount">0 ₺</strong>
+        </div>
+      </div>
+
+      <button id="donationButton" type="button" class="main-btn">
+        Bağış Altyapısını Görüntüle
+      </button>
+
+      <div id="statusMessage" class="status"></div>
+    </section>
+
+    <aside class="card future-box">
+      <div>
+        <h2>Ödeme Altyapısı</h2>
+        <p class="card-intro">
+          Bu sayfa ESERKON'un ileride kullanacağı gerçek bağış ve ödeme sistemine hazırlık amacıyla oluşturulmuştur.
+        </p>
+
+        <div class="bank-box">
+          <h3>Gelecekte Eklenecek Banka Bilgileri</h3>
+
+          <div class="bank-line">
+            <span class="bank-label">Banka</span>
+            <strong id="bankName">Henüz belirlenmedi</strong>
+          </div>
+
+          <div class="bank-line">
+            <span class="bank-label">Hesap Sahibi</span>
+            <strong>ESERKON YAŞAM DERNEĞİ</strong>
+          </div>
+
+          <div class="bank-line">
+            <span class="bank-label">IBAN</span>
+            <div class="iban">
+              <div id="ibanValue" class="iban-code">TRXX XXXX XXXX XXXX XXXX XXXX XX</div>
+              <button type="button" class="copy-btn" id="copyIbanBtn">Kopyala</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="notice">
+          Gerçek banka hesabı ve IBAN bilgileri, dernek tüzel kişiliği ve banka hesabı aktif olduktan sonra bu bölüme eklenecektir.
+        </div>
+
+        <div class="feature-list">
+          <div class="feature">
+            <strong>Güvenli ödeme</strong>
+            <span>İleride yetkili bir ödeme kuruluşu üzerinden gerçek online ödeme bağlantısı kurulabilir.</span>
+          </div>
+
+          <div class="feature">
+            <strong>Havale / EFT</strong>
+            <span>Gerçek banka bilgileri eklendiğinde bağışçılar doğrudan banka hesabına transfer yapabilir.</span>
+          </div>
+
+          <div class="feature">
+            <strong>Bağış bildirimi</strong>
+            <span>İleride transfer sonrası dekont ve ödeme bildirimi alınabilecek bölüm eklenebilir.</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <div class="footer-note">
+    ESERKON Yaşam Derneği • Bağış sayfası altyapısı
+  </div>
+</main>
+
+<script>
+  const amountButtons = document.querySelectorAll('.amount-btn');
+  const customAmount = document.getElementById('customAmount');
+  const donationType = document.getElementById('donationType');
+  const summaryType = document.getElementById('summaryType');
+  const summaryAmount = document.getElementById('summaryAmount');
+  const donationButton = document.getElementById('donationButton');
+  const statusMessage = document.getElementById('statusMessage');
+  const copyIbanBtn = document.getElementById('copyIbanBtn');
+  const ibanValue = document.getElementById('ibanValue');
+
+  const typeNames = {
+    burs: 'Öğrenci Burs Fonu',
+    food: 'Yemek / Kahvaltı Desteği',
+    education: 'Eğitim Desteği',
+    transport: 'Ulaşım Desteği',
+    accommodation: 'Konaklama Desteği',
+    general: 'Genel Bağış'
+  };
+
+  function updateSummary() {
+    const amount = Number(customAmount.value || 0);
+    summaryType.textContent = typeNames[donationType.value] || 'Seçilmedi';
+    summaryAmount.textContent = amount > 0
+      ? amount.toLocaleString('tr-TR') + ' ₺'
+      : '0 ₺';
+  }
+
+  amountButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      amountButtons.forEach(btn => btn.classList.remove('active'));
+      button.classList.add('active');
+      customAmount.value = button.dataset.amount;
+      updateSummary();
+    });
+  });
+
+  customAmount.addEventListener('input', () => {
+    amountButtons.forEach(btn => btn.classList.remove('active'));
+    updateSummary();
+  });
+
+  donationType.addEventListener('change', updateSummary);
+
+  copyIbanBtn.addEventListener('click', async () => {
+    const iban = ibanValue.textContent.trim();
+
+    if (iban.includes('XXXX') || iban.startsWith('TRXX')) {
+      statusMessage.style.display = 'block';
+      statusMessage.textContent = 'Gerçek IBAN bilgisi henüz eklenmedi.';
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(iban);
+      statusMessage.style.display = 'block';
+      statusMessage.textContent = 'IBAN kopyalandı.';
+    } catch (error) {
+      statusMessage.style.display = 'block';
+      statusMessage.textContent = 'IBAN kopyalanamadı. Lütfen elle kopyalayın.';
+    }
+  });
+
+  donationButton.addEventListener('click', () => {
+    const name = document.getElementById('fullName').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const type = donationType.value;
+    const amount = Number(customAmount.value || 0);
+    const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+
+    if (!name || !phone || !type || amount <= 0) {
+      statusMessage.style.display = 'block';
+      statusMessage.textContent = 'Lütfen ad soyad, telefon, bağış türü ve bağış tutarını doldurun.';
+      return;
+    }
+
+    statusMessage.style.display = 'block';
+
+    if (paymentMethod === 'bank') {
+      statusMessage.textContent = 'Havale / EFT altyapısı hazırlanmıştır. Gerçek banka bilgileri ve IBAN eklendiğinde bu akış aktif hale getirilecektir.';
+    } else {
+      statusMessage.textContent = 'Online ödeme altyapısı henüz aktif değildir. Yetkili ödeme kuruluşu entegrasyonu yapıldığında bu buton gerçek ödeme ekranına yönlendirecektir.';
+    }
+  });
+
+  updateSummary();
+</script>
+
+</body>
+</html>
