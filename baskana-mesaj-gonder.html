@@ -98,6 +98,27 @@
         padding: 7px;
         background: linear-gradient(135deg, #ffffff, #f59e0b, #ffffff);
         box-shadow: 0 18px 40px rgba(0,0,0,.25);
+        z-index: 2;
+        isolation: isolate;
+    }
+
+    .photo-wrap::before {
+        content: "";
+        position: absolute;
+        inset: -5px;
+        border-radius: 30px;
+        padding: 3px;
+        background: conic-gradient(from 0deg, transparent 0 55deg, #fff 80deg, #60a5fa 105deg, #38bdf8 125deg, #f59e0b 145deg, transparent 175deg 235deg, #fff 265deg, #60a5fa 295deg, #f59e0b 320deg, transparent 350deg);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        animation: frameOrbit 4s linear infinite;
+        z-index: -1;
+        filter: drop-shadow(0 0 7px rgba(96,165,250,.95)) drop-shadow(0 0 12px rgba(245,158,11,.75));
+    }
+
+    @keyframes frameOrbit {
+        to { transform: rotate(360deg); }
     }
 
     .photo-wrap img {
@@ -111,8 +132,22 @@
 
     .president-content {
         position: relative;
-        z-index: 2;
+        z-index: 3;
         text-align: center;
+        width: 100%;
+    }
+
+    .president-logo {
+        position: absolute;
+        top: 342px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 145px;
+        max-width: 72%;
+        max-height: 72px;
+        object-fit: contain;
+        filter: drop-shadow(0 0 8px rgba(255,255,255,.55));
+        z-index: 3;
     }
 
     .eyebrow {
@@ -125,6 +160,36 @@
         font-weight: 800;
         letter-spacing: .8px;
         margin-bottom: 14px;
+        position: relative;
+        overflow: hidden;
+        color: #fff;
+        text-shadow: 0 0 5px rgba(255,255,255,.95), 0 0 12px rgba(56,189,248,.9), 0 0 20px rgba(245,158,11,.55);
+        animation: galaxyPulse 3.6s ease-in-out infinite;
+    }
+
+    .eyebrow::after {
+        content: "";
+        position: absolute;
+        top: -20%;
+        left: -45%;
+        width: 38%;
+        height: 150%;
+        transform: rotate(18deg);
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,.98), rgba(56,189,248,.95), transparent);
+        filter: blur(2px);
+        animation: galaxySweep 2.9s ease-in-out infinite;
+    }
+
+    @keyframes galaxySweep {
+        0%, 25% { left: -45%; opacity: 0; }
+        40% { opacity: 1; }
+        70% { left: 115%; opacity: 1; }
+        100% { left: 125%; opacity: 0; }
+    }
+
+    @keyframes galaxyPulse {
+        0%, 100% { text-shadow: 0 0 5px rgba(255,255,255,.7), 0 0 12px rgba(56,189,248,.7); }
+        50% { text-shadow: 0 0 8px rgba(255,255,255,1), 0 0 18px rgba(56,189,248,1), 0 0 28px rgba(245,158,11,.65); }
     }
 
     .president-content h1 {
@@ -319,6 +384,12 @@
             height: 250px;
         }
 
+        .president-logo {
+            top: 292px;
+            width: 125px;
+            max-height: 58px;
+        }
+
         .president-content h1 {
             font-size: 24px;
         }
@@ -354,9 +425,11 @@
     <div class="message-card">
         <section class="president-panel">
             <div class="photo-wrap">
-                <!-- Başkanın fotoğrafını images/baskan.jpg olarak yükleyin -->
+                <!-- Başkanın fotoğrafı -->
                 <img src="images/baskan.jpg" alt="ESERKON Başkanı">
             </div>
+
+            <img src="images/logo.png" alt="ESERKON Logo" class="president-logo">
 
             <div class="president-content">
                 <div class="eyebrow">ESERKON YAŞAM MERKEZİ</div>
