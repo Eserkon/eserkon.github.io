@@ -310,6 +310,29 @@
         resize: vertical;
     }
 
+    /* DOSYA ALANI */
+    .file-box {
+        padding: 15px;
+        border: 1px dashed #b8c7da;
+        border-radius: 13px;
+        background: #f8fafc;
+    }
+
+    .file-box input[type="file"] {
+        padding: 10px;
+        background: #fff;
+        cursor: pointer;
+    }
+
+    .file-note {
+        display: block;
+        margin-top: 8px;
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.5;
+        font-weight: 400;
+    }
+
     .privacy-options {
         margin-top: 20px;
         padding: 15px 16px;
@@ -382,7 +405,6 @@
         line-height: 1.4;
     }
 
-    /* Özel ESERKON teşekkür ekranı */
     .success-screen {
         display: none;
         text-align: center;
@@ -538,7 +560,10 @@
         <section class="president-panel">
 
             <div class="photo-wrap">
-                <img src="images/ben3.png" alt="ESERKON Başkanı">
+                <img
+                    src="images/ben3.png"
+                    alt="ESERKON Başkanı"
+                >
             </div>
 
             <img
@@ -566,9 +591,13 @@
 
         </section>
 
+
         <section class="form-panel">
 
-            <div class="form-header" id="formHeader">
+            <div
+                class="form-header"
+                id="formHeader"
+            >
 
                 <span>
                     Doğrudan İletişim
@@ -587,15 +616,19 @@
 
             </div>
 
+
             <form
                 id="presidentMessageForm"
                 action="https://formspree.io/f/xrenvjqr"
                 method="POST"
+                enctype="multipart/form-data"
             >
 
                 <div class="form-grid">
 
+
                     <div class="field">
+
                         <label for="name">
                             Ad Soyad
                         </label>
@@ -607,9 +640,12 @@
                             placeholder="Adınız ve soyadınız"
                             required
                         >
+
                     </div>
 
+
                     <div class="field">
+
                         <label for="email">
                             E-posta
                         </label>
@@ -621,9 +657,12 @@
                             placeholder="ornek@mail.com"
                             required
                         >
+
                     </div>
 
+
                     <div class="field">
+
                         <label for="phone">
                             Telefon
                         </label>
@@ -634,9 +673,12 @@
                             type="tel"
                             placeholder="05XX XXX XX XX"
                         >
+
                     </div>
 
+
                     <div class="field">
+
                         <label for="subject">
                             Mesaj Konusu
                         </label>
@@ -646,6 +688,7 @@
                             name="subject"
                             required
                         >
+
                             <option value="">
                                 Konu seçiniz
                             </option>
@@ -673,8 +716,11 @@
                             <option>
                                 Diğer
                             </option>
+
                         </select>
+
                     </div>
+
 
                     <div class="field full">
 
@@ -691,13 +737,43 @@
 
                     </div>
 
+
+                    <!-- RESİM / BELGE EKLEME -->
+
+                    <div class="field full">
+
+                        <label for="attachment">
+                            Resim / Belge Ekle
+                        </label>
+
+                        <div class="file-box">
+
+                            <input
+                                id="attachment"
+                                name="attachment"
+                                type="file"
+                                accept=".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx"
+                            >
+
+                            <small class="file-note">
+                                JPG, PNG, WEBP, PDF, DOC veya DOCX
+                                dosyası ekleyebilirsiniz.
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
                 </div>
+
 
                 <div class="privacy-options">
 
                     <p class="privacy-title">
                         Mesajınızla ilgili geri dönüş tercihiniz:
                     </p>
+
 
                     <label class="privacy-choice">
 
@@ -713,6 +789,7 @@
                         </span>
 
                     </label>
+
 
                     <label class="privacy-choice">
 
@@ -731,11 +808,13 @@
 
                 </div>
 
+
                 <div class="submit-row">
 
                     <div class="submit-note">
                         Mesajınız ESERKON'a iletilmek üzere gönderilir.
                     </div>
+
 
                     <button
                         class="submit-btn"
@@ -746,6 +825,7 @@
 
                 </div>
 
+
                 <div
                     id="errorMessage"
                     class="error-message"
@@ -755,7 +835,9 @@
 
             </form>
 
-            <!-- ÖZEL TEŞEKKÜR EKRANI -->
+
+            <!-- TEŞEKKÜR EKRANI -->
+
             <div
                 id="successScreen"
                 class="success-screen"
@@ -788,82 +870,125 @@
 
 </div>
 
+
 <script>
 
 const presidentForm =
-    document.getElementById("presidentMessageForm");
+    document.getElementById(
+        "presidentMessageForm"
+    );
 
 const formHeader =
-    document.getElementById("formHeader");
+    document.getElementById(
+        "formHeader"
+    );
 
 const successScreen =
-    document.getElementById("successScreen");
+    document.getElementById(
+        "successScreen"
+    );
 
 const errorMessage =
-    document.getElementById("errorMessage");
+    document.getElementById(
+        "errorMessage"
+    );
 
 const submitButton =
-    presidentForm.querySelector(".submit-btn");
+    presidentForm.querySelector(
+        ".submit-btn"
+    );
 
 
-presidentForm.addEventListener("submit", async function(event) {
+presidentForm.addEventListener(
+    "submit",
+    async function(event) {
 
-    event.preventDefault();
+        event.preventDefault();
 
-    const originalButtonText =
-        submitButton.innerHTML;
 
-    submitButton.disabled = true;
+        const originalButtonText =
+            submitButton.innerHTML;
 
-    submitButton.innerHTML =
-        "⏳ Gönderiliyor...";
-
-    errorMessage.style.display =
-        "none";
-
-    try {
-
-        const response = await fetch(
-            presidentForm.action,
-            {
-                method: "POST",
-                body: new FormData(presidentForm),
-                headers: {
-                    "Accept": "application/json"
-                }
-            }
-        );
-
-        if (!response.ok) {
-            throw new Error("Formspree gönderimi başarısız.");
-        }
-
-        presidentForm.reset();
-
-        formHeader.style.display =
-            "none";
-
-        presidentForm.style.display =
-            "none";
-
-        successScreen.style.display =
-            "block";
-
-    } catch (error) {
-
-        console.error(error);
-
-        errorMessage.style.display =
-            "block";
 
         submitButton.disabled =
-            false;
+            true;
+
 
         submitButton.innerHTML =
-            originalButtonText;
-    }
+            "⏳ Gönderiliyor...";
 
-});
+
+        errorMessage.style.display =
+            "none";
+
+
+        try {
+
+            const response =
+                await fetch(
+                    presidentForm.action,
+                    {
+                        method: "POST",
+
+                        body:
+                            new FormData(
+                                presidentForm
+                            ),
+
+                        headers: {
+                            "Accept":
+                                "application/json"
+                        }
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Formspree gönderimi başarısız."
+                );
+
+            }
+
+
+            presidentForm.reset();
+
+
+            formHeader.style.display =
+                "none";
+
+
+            presidentForm.style.display =
+                "none";
+
+
+            successScreen.style.display =
+                "block";
+
+
+        } catch (error) {
+
+            console.error(
+                error
+            );
+
+
+            errorMessage.style.display =
+                "block";
+
+
+            submitButton.disabled =
+                false;
+
+
+            submitButton.innerHTML =
+                originalButtonText;
+
+        }
+
+    }
+);
 
 </script>
 
