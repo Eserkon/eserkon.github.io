@@ -3,90 +3,458 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>ESERKON Mali Şeffaflık Paneli</title>
-<meta name="description" content="ESERKON üyeleri için gelir-gider ve mali şeffaflık paneli.">
+
+<meta
+  name="description"
+  content="ESERKON üyeleri için gelir-gider ve mali şeffaflık paneli."
+>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,Helvetica,sans-serif;background:#f3f6fb;color:#172033;min-height:100vh}
-.topbar{background:linear-gradient(135deg,#092e75,#1555b5);color:#fff;padding:18px 24px;box-shadow:0 5px 20px rgba(15,23,42,.12)}
-.topbar-inner{width:min(1180px,100%);margin:auto;display:flex;justify-content:space-between;align-items:center;gap:20px}
-.brand{display:flex;align-items:center;gap:12px}
-.brand-mark{width:46px;height:46px;border-radius:13px;background:#fff;display:grid;place-items:center;color:#174ea6;font-weight:900;font-size:17px}
-.brand h1{font-size:20px}
-.brand p{font-size:12px;opacity:.8;margin-top:3px}
-
-.wrapper{width:min(1180px,100%);margin:28px auto;padding:0 16px}
-.notice{background:#fff;border:1px solid #dbe5f1;border-radius:18px;padding:18px 20px;margin-bottom:22px;box-shadow:0 8px 25px rgba(15,23,42,.05)}
-.notice strong{color:#12449a}
-.notice p{margin-top:6px;color:#64748b;line-height:1.55;font-size:14px}
-
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:22px}
-.card{background:#fff;border:1px solid #e1e8f2;border-radius:18px;padding:20px;box-shadow:0 8px 25px rgba(15,23,42,.05)}
-.card-label{font-size:12px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
-.card-value{font-size:28px;font-weight:900;margin-top:8px;color:#10224f}
-.income .card-value{color:#059669}
-.expense .card-value{color:#dc2626}
-
-.layout{display:grid;grid-template-columns:1.65fr .95fr;gap:22px}
-.panel{background:#fff;border:1px solid #e1e8f2;border-radius:20px;box-shadow:0 8px 25px rgba(15,23,42,.05);overflow:hidden}
-.panel-header{padding:19px 21px;border-bottom:1px solid #e7edf5;display:flex;justify-content:space-between;align-items:center;gap:15px}
-.panel-header h2{font-size:18px;color:#10224f}
-.panel-header span{font-size:12px;color:#64748b}
-
-.table-wrap{overflow:auto}
-table{border-collapse:collapse;width:100%;min-width:720px}
-th,td{padding:13px 16px;border-bottom:1px solid #edf1f6;text-align:left;font-size:13px}
-th{background:#f8fafc;color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
-tr:last-child td{border-bottom:0}
-
-.income-text{color:#059669;font-weight:800}
-.expense-text{color:#dc2626;font-weight:800}
-.balance{font-weight:900;color:#10224f}
-
-.badge{display:inline-block;padding:5px 8px;border-radius:999px;font-size:11px;font-weight:800}
-.badge-income{background:#ecfdf5;color:#047857}
-.badge-expense{background:#fef2f2;color:#b91c1c}
-
-.side{display:flex;flex-direction:column;gap:22px}
-.form-panel{padding:20px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-
-.field{display:flex;flex-direction:column;gap:6px}
-.field.full{grid-column:1/-1}
-.field label{font-size:12px;font-weight:800;color:#475569}
-.field input,.field select{border:1px solid #dbe3ee;border-radius:11px;padding:11px 12px;background:#f8fafc;font:inherit;font-size:13px;outline:none}
-.field input:focus,.field select:focus{border-color:#2563eb;background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
-
-.button-row{display:flex;gap:10px;margin-top:14px}
-.btn{border:0;border-radius:11px;padding:11px 14px;font-weight:800;cursor:pointer}
-.btn-primary{background:#2563eb;color:#fff}
-.btn-secondary{background:#eef3fb;color:#24416f}
-.btn-danger{background:#fee2e2;color:#991b1b}
-.btn:hover{filter:brightness(.97)}
-
-.small-note{font-size:11px;line-height:1.5;color:#64748b;margin-top:12px}
-.export-row{display:flex;gap:10px;padding:0 20px 20px}
-.empty{text-align:center;padding:35px;color:#94a3b8;font-size:13px}
-.footer{padding:26px 16px;text-align:center;color:#94a3b8;font-size:11px}
-
-#statusMessage{
-  margin-top:10px;
-  font-size:12px;
-  color:#64748b;
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0
 }
 
+body{
+  font-family:Arial,Helvetica,sans-serif;
+  background:#f3f6fb;
+  color:#172033;
+  min-height:100vh
+}
+
+/* TOPBAR */
+.topbar{
+  background:linear-gradient(135deg,#092e75,#1555b5);
+  color:#fff;
+  padding:18px 24px;
+  box-shadow:0 5px 20px rgba(15,23,42,.12)
+}
+
+.topbar-inner{
+  width:min(1180px,100%);
+  margin:auto;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px
+}
+
+.brand-mark{
+  width:46px;
+  height:46px;
+  border-radius:13px;
+  background:#fff;
+  display:grid;
+  place-items:center;
+  color:#174ea6;
+  font-weight:900;
+  font-size:17px
+}
+
+.brand h1{
+  font-size:20px
+}
+
+.brand p{
+  font-size:12px;
+  opacity:.8;
+  margin-top:3px
+}
+
+/* ANA */
+.wrapper{
+  width:min(1180px,100%);
+  margin:28px auto;
+  padding:0 16px
+}
+
+.notice{
+  background:#fff;
+  border:1px solid #dbe5f1;
+  border-radius:18px;
+  padding:18px 20px;
+  margin-bottom:22px;
+  box-shadow:0 8px 25px rgba(15,23,42,.05)
+}
+
+.notice strong{
+  color:#12449a
+}
+
+.notice p{
+  margin-top:6px;
+  color:#64748b;
+  line-height:1.55;
+  font-size:14px
+}
+
+/* KARTLAR */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:15px;
+  margin-bottom:22px
+}
+
+.card{
+  background:#fff;
+  border:1px solid #e1e8f2;
+  border-radius:18px;
+  padding:20px;
+  box-shadow:0 8px 25px rgba(15,23,42,.05)
+}
+
+.card-label{
+  font-size:12px;
+  color:#64748b;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.5px
+}
+
+.card-value{
+  font-size:28px;
+  font-weight:900;
+  margin-top:8px;
+  color:#10224f
+}
+
+.income .card-value{
+  color:#059669
+}
+
+.expense .card-value{
+  color:#dc2626
+}
+
+/* LAYOUT */
+.layout{
+  display:grid;
+  grid-template-columns:1.65fr .95fr;
+  gap:22px
+}
+
+.panel{
+  background:#fff;
+  border:1px solid #e1e8f2;
+  border-radius:20px;
+  box-shadow:0 8px 25px rgba(15,23,42,.05);
+  overflow:hidden
+}
+
+.panel-header{
+  padding:19px 21px;
+  border-bottom:1px solid #e7edf5;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px
+}
+
+.panel-header h2{
+  font-size:18px;
+  color:#10224f
+}
+
+.panel-header span{
+  font-size:12px;
+  color:#64748b
+}
+
+/* TABLO */
+.table-wrap{
+  overflow:auto
+}
+
+table{
+  border-collapse:collapse;
+  width:100%;
+  min-width:720px
+}
+
+th,
+td{
+  padding:13px 16px;
+  border-bottom:1px solid #edf1f6;
+  text-align:left;
+  font-size:13px
+}
+
+th{
+  background:#f8fafc;
+  color:#64748b;
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.4px
+}
+
+tr:last-child td{
+  border-bottom:0
+}
+
+.income-text{
+  color:#059669;
+  font-weight:800
+}
+
+.expense-text{
+  color:#dc2626;
+  font-weight:800
+}
+
+.balance{
+  font-weight:900;
+  color:#10224f
+}
+
+/* BADGE */
+.badge{
+  display:inline-block;
+  padding:5px 8px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:800
+}
+
+.badge-income{
+  background:#ecfdf5;
+  color:#047857
+}
+
+.badge-expense{
+  background:#fef2f2;
+  color:#b91c1c
+}
+
+/* SAĞ */
+.side{
+  display:flex;
+  flex-direction:column;
+  gap:22px
+}
+
+/* FORM */
+.form-panel{
+  padding:20px
+}
+
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:13px
+}
+
+.field{
+  display:flex;
+  flex-direction:column;
+  gap:6px
+}
+
+.field.full{
+  grid-column:1/-1
+}
+
+.field label{
+  font-size:12px;
+  font-weight:800;
+  color:#475569
+}
+
+.field input,
+.field select{
+  border:1px solid #dbe3ee;
+  border-radius:11px;
+  padding:11px 12px;
+  background:#f8fafc;
+  font:inherit;
+  font-size:13px;
+  outline:none
+}
+
+.field input:focus,
+.field select:focus{
+  border-color:#2563eb;
+  background:#fff;
+  box-shadow:0 0 0 3px rgba(37,99,235,.1)
+}
+
+/* BUTONLAR */
+.button-row{
+  display:flex;
+  gap:10px;
+  margin-top:14px
+}
+
+.btn{
+  border:0;
+  border-radius:11px;
+  padding:11px 14px;
+  font-weight:800;
+  cursor:pointer
+}
+
+.btn-primary{
+  background:#2563eb;
+  color:#fff
+}
+
+.btn-secondary{
+  background:#eef3fb;
+  color:#24416f
+}
+
+.btn-danger{
+  background:#fee2e2;
+  color:#991b1b
+}
+
+.btn:hover{
+  filter:brightness(.97)
+}
+
+.btn:disabled{
+  opacity:.6;
+  cursor:not-allowed
+}
+
+/* NOT */
+.small-note{
+  font-size:11px;
+  line-height:1.5;
+  color:#64748b;
+  margin-top:12px
+}
+
+.status{
+  margin-top:12px;
+  font-size:12px;
+  font-weight:700;
+  color:#64748b
+}
+
+/* GİRİŞ */
+.login-panel{
+  padding:20px
+}
+
+.login-title{
+  font-size:16px;
+  font-weight:800;
+  color:#10224f;
+  margin-bottom:15px
+}
+
+.login-grid{
+  display:flex;
+  flex-direction:column;
+  gap:12px
+}
+
+.login-grid input{
+  width:100%;
+  border:1px solid #dbe3ee;
+  border-radius:11px;
+  padding:12px;
+  font:inherit;
+  font-size:13px;
+  outline:none;
+  background:#f8fafc
+}
+
+.login-grid input:focus{
+  border-color:#2563eb;
+  background:#fff;
+  box-shadow:0 0 0 3px rgba(37,99,235,.1)
+}
+
+.login-buttons{
+  display:flex;
+  gap:10px;
+  margin-top:12px
+}
+
+.user-info{
+  margin-top:12px;
+  padding:11px;
+  background:#ecfdf5;
+  color:#047857;
+  border-radius:10px;
+  font-size:12px;
+  line-height:1.5
+}
+
+/* EXPORT */
+.export-row{
+  display:flex;
+  gap:10px;
+  padding:0 20px 20px
+}
+
+.empty{
+  text-align:center;
+  padding:35px;
+  color:#94a3b8;
+  font-size:13px
+}
+
+.footer{
+  padding:26px 16px;
+  text-align:center;
+  color:#94a3b8;
+  font-size:11px
+}
+
+/* GİZLİ */
+.hidden{
+  display:none !important
+}
+
+/* MOBİL */
 @media(max-width:900px){
-  .cards{grid-template-columns:repeat(2,1fr)}
-  .layout{grid-template-columns:1fr}
+
+  .cards{
+    grid-template-columns:repeat(2,1fr)
+  }
+
+  .layout{
+    grid-template-columns:1fr
+  }
 }
 
 @media(max-width:550px){
-  .topbar-inner{align-items:flex-start}
-  .cards{grid-template-columns:1fr}
-  .form-grid{grid-template-columns:1fr}
-  .field.full{grid-column:auto}
-  .brand h1{font-size:17px}
+
+  .topbar-inner{
+    align-items:flex-start
+  }
+
+  .cards{
+    grid-template-columns:1fr
+  }
+
+  .form-grid{
+    grid-template-columns:1fr
+  }
+
+  .field.full{
+    grid-column:auto
+  }
+
+  .brand h1{
+    font-size:17px
+  }
+
+  .login-buttons{
+    flex-direction:column
+  }
 }
 </style>
 </head>
@@ -94,88 +462,192 @@ tr:last-child td{border-bottom:0}
 <body>
 
 <header class="topbar">
+
   <div class="topbar-inner">
+
     <div class="brand">
-      <div class="brand-mark">E</div>
-      <div>
-        <h1>ESERKON Mali Şeffaflık</h1>
-        <p>Üye Bilgilendirme Sistemi</p>
+
+      <div class="brand-mark">
+        E
       </div>
+
+      <div>
+
+        <h1>
+          ESERKON Mali Şeffaflık
+        </h1>
+
+        <p>
+          Üye Bilgilendirme Sistemi
+        </p>
+
+      </div>
+
     </div>
 
     <div style="font-size:12px;opacity:.85">
       Şeffaflık • Güven • Sorumluluk
     </div>
+
   </div>
+
 </header>
+
 
 <main class="wrapper">
 
+  <!-- BİLGİ -->
   <div class="notice">
-    <strong>ESERKON MALİ ŞEFFAFLIK SİSTEMİ</strong>
+
+    <strong>
+      ESERKON MALİ ŞEFFAFLIK SİSTEMİ
+    </strong>
+
     <p>
       Derneğin gelir ve gider hareketlerini, kişisel ve banka bilgileri
       paylaşılmadan üyelerin bilgilendirilmesi amacıyla gösterir.
       Bu panel resmi muhasebe kayıtlarının yerine geçmez; üyelerin mali
       hareketleri takip edebilmesi için hazırlanmıştır.
     </p>
+
   </div>
 
+
+  <!-- ÖZET -->
   <section class="cards">
 
     <div class="card income">
-      <div class="card-label">Toplam Gelir</div>
-      <div class="card-value" id="totalIncome">₺0,00</div>
+
+      <div class="card-label">
+        Toplam Gelir
+      </div>
+
+      <div
+        class="card-value"
+        id="totalIncome">
+        ₺0,00
+      </div>
+
     </div>
+
 
     <div class="card expense">
-      <div class="card-label">Toplam Gider</div>
-      <div class="card-value" id="totalExpense">₺0,00</div>
+
+      <div class="card-label">
+        Toplam Gider
+      </div>
+
+      <div
+        class="card-value"
+        id="totalExpense">
+        ₺0,00
+      </div>
+
     </div>
 
-    <div class="card">
-      <div class="card-label">Güncel Bakiye</div>
-      <div class="card-value" id="currentBalance">₺0,00</div>
-    </div>
 
     <div class="card">
-      <div class="card-label">İşlem Sayısı</div>
-      <div class="card-value" id="transactionCount">0</div>
+
+      <div class="card-label">
+        Güncel Bakiye
+      </div>
+
+      <div
+        class="card-value"
+        id="currentBalance">
+        ₺0,00
+      </div>
+
+    </div>
+
+
+    <div class="card">
+
+      <div class="card-label">
+        İşlem Sayısı
+      </div>
+
+      <div
+        class="card-value"
+        id="transactionCount">
+        0
+      </div>
+
     </div>
 
   </section>
 
+
+  <!-- ANA -->
   <div class="layout">
 
+
+    <!-- SOL: HERKES GÖREBİLİR -->
     <section class="panel">
 
       <div class="panel-header">
+
         <div>
-          <h2>Son Mali Hareketler</h2>
-          <span>Gelir ve gider kayıtları</span>
+
+          <h2>
+            Son Mali Hareketler
+          </h2>
+
+          <span>
+            Gelir ve gider kayıtları
+          </span>
+
         </div>
 
-        <button class="btn btn-secondary" id="downloadButton">
+        <button
+          class="btn btn-secondary"
+          id="downloadButton">
           Excel/CSV İndir
         </button>
+
       </div>
+
 
       <div class="table-wrap">
 
         <table>
 
           <thead>
+
             <tr>
-              <th>Tarih</th>
-              <th>İşlem</th>
-              <th>Açıklama</th>
-              <th>Belge No</th>
-              <th>Tutar</th>
-              <th>Bakiye</th>
+
+              <th>
+                Tarih
+              </th>
+
+              <th>
+                İşlem
+              </th>
+
+              <th>
+                Açıklama
+              </th>
+
+              <th>
+                Belge No
+              </th>
+
+              <th>
+                Tutar
+              </th>
+
+              <th>
+                Bakiye
+              </th>
+
             </tr>
+
           </thead>
 
-          <tbody id="transactionBody"></tbody>
+
+          <tbody id="transactionBody">
+
+          </tbody>
 
         </table>
 
@@ -184,84 +656,293 @@ tr:last-child td{border-bottom:0}
     </section>
 
 
+    <!-- SAĞ -->
     <aside class="side">
 
+
+      <!-- GİRİŞ -->
       <section class="panel">
 
         <div class="panel-header">
+
           <div>
-            <h2>Yeni Kayıt</h2>
-            <span>Yetkili görevli için</span>
+
+            <h2>
+              Yetkili Girişi
+            </h2>
+
+            <span>
+              Mali görevli
+            </span>
+
           </div>
+
         </div>
+
+
+        <div class="login-panel">
+
+
+          <!-- GİRİŞ FORMU -->
+
+          <div id="loginArea">
+
+            <div class="login-title">
+              Mali işlem yapmak için giriş yapınız.
+            </div>
+
+
+            <div class="login-grid">
+
+              <input
+                type="email"
+                id="loginEmail"
+                placeholder="E-posta adresi"
+                autocomplete="username"
+              >
+
+
+              <input
+                type="password"
+                id="loginPassword"
+                placeholder="Şifre"
+                autocomplete="current-password"
+              >
+
+            </div>
+
+
+            <div class="login-buttons">
+
+              <button
+                class="btn btn-primary"
+                id="loginButton">
+                Giriş Yap
+              </button>
+
+            </div>
+
+
+            <div
+              class="status"
+              id="loginStatus">
+            </div>
+
+          </div>
+
+
+          <!-- GİRİŞ YAPILDI -->
+
+          <div
+            id="loggedArea"
+            class="hidden">
+
+            <div class="user-info">
+
+              Giriş yapıldı:
+
+              <strong id="loggedUser">
+              </strong>
+
+            </div>
+
+
+            <div class="login-buttons">
+
+              <button
+                class="btn btn-secondary"
+                id="logoutButton">
+                Çıkış Yap
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- YENİ KAYIT -->
+      <section
+        class="panel hidden"
+        id="adminPanel">
+
+        <div class="panel-header">
+
+          <div>
+
+            <h2>
+              Yeni Kayıt
+            </h2>
+
+            <span>
+              Yetkili görevli için
+            </span>
+
+          </div>
+
+        </div>
+
 
         <div class="form-panel">
 
           <form id="transactionForm">
 
+
             <div class="form-grid">
 
+
               <div class="field">
-                <label for="date">Tarih</label>
-                <input id="date" type="date" required>
+
+                <label for="date">
+                  Tarih
+                </label>
+
+                <input
+                  id="date"
+                  type="date"
+                  required
+                >
+
               </div>
 
-              <div class="field">
-                <label for="type">İşlem Türü</label>
 
-                <select id="type" required>
-                  <option value="income">Gelir</option>
-                  <option value="expense">Gider</option>
+              <div class="field">
+
+                <label for="type">
+                  İşlem Türü
+                </label>
+
+                <select
+                  id="type"
+                  required>
+
+                  <option value="income">
+                    Gelir
+                  </option>
+
+                  <option value="expense">
+                    Gider
+                  </option>
+
                 </select>
 
               </div>
 
+
               <div class="field full">
-                <label for="category">İşlem</label>
 
-                <select id="category" required>
+                <label for="category">
+                  İşlem
+                </label>
 
-                  <option>Üye Aidatı</option>
-                  <option>Bağış</option>
-                  <option>Sponsorluk</option>
-                  <option>Proje Geliri</option>
-                  <option>Elektrik</option>
-                  <option>Su</option>
-                  <option>Doğalgaz</option>
-                  <option>Kira</option>
-                  <option>Yemek</option>
-                  <option>Ulaşım</option>
-                  <option>Konaklama</option>
-                  <option>Eğitim</option>
-                  <option>Etkinlik</option>
-                  <option>Malzeme</option>
-                  <option>Diğer</option>
+                <select
+                  id="category"
+                  required>
+
+                  <option>
+                    Üye Aidatı
+                  </option>
+
+                  <option>
+                    Bağış
+                  </option>
+
+                  <option>
+                    Sponsorluk
+                  </option>
+
+                  <option>
+                    Proje Geliri
+                  </option>
+
+                  <option>
+                    Elektrik
+                  </option>
+
+                  <option>
+                    Su
+                  </option>
+
+                  <option>
+                    Doğalgaz
+                  </option>
+
+                  <option>
+                    Kira
+                  </option>
+
+                  <option>
+                    Yemek
+                  </option>
+
+                  <option>
+                    Ulaşım
+                  </option>
+
+                  <option>
+                    Konaklama
+                  </option>
+
+                  <option>
+                    Eğitim
+                  </option>
+
+                  <option>
+                    Etkinlik
+                  </option>
+
+                  <option>
+                    Malzeme
+                  </option>
+
+                  <option>
+                    Diğer
+                  </option>
 
                 </select>
+
               </div>
 
+
               <div class="field full">
-                <label for="description">Açıklama</label>
+
+                <label for="description">
+                  Açıklama
+                </label>
+
                 <input
                   id="description"
                   type="text"
                   placeholder="Örn. Temmuz elektrik faturası"
                   required
                 >
+
               </div>
 
+
               <div class="field">
-                <label for="documentNo">Belge / Fatura No</label>
+
+                <label for="documentNo">
+                  Belge / Fatura No
+                </label>
 
                 <input
                   id="documentNo"
                   type="text"
                   placeholder="Örn. 2026-45871"
                 >
+
               </div>
 
+
               <div class="field">
-                <label for="amount">Tutar (TL)</label>
+
+                <label for="amount">
+                  Tutar (TL)
+                </label>
 
                 <input
                   id="amount"
@@ -271,9 +952,11 @@ tr:last-child td{border-bottom:0}
                   placeholder="0,00"
                   required
                 >
+
               </div>
 
             </div>
+
 
             <div class="button-row">
 
@@ -281,24 +964,36 @@ tr:last-child td{border-bottom:0}
                 class="btn btn-primary"
                 type="submit"
                 id="saveButton">
+
                 Kaydı Ekle
+
               </button>
+
 
               <button
                 class="btn btn-secondary"
                 type="button"
                 id="demoButton">
+
                 Örnek Veri
+
               </button>
 
             </div>
 
+
             <p class="small-note">
-              Gerçek kullanımda bu alan yalnızca yetkilendirilmiş
-              mali görevliye açık olmalıdır.
+
+              Bu bölüm yalnızca Firebase Authentication ile
+              giriş yapan yetkili kullanıcıya açıktır.
+
             </p>
 
-            <div id="statusMessage"></div>
+
+            <div
+              class="status"
+              id="saveStatus">
+            </div>
 
           </form>
 
@@ -307,41 +1002,89 @@ tr:last-child td{border-bottom:0}
       </section>
 
 
-      <section class="panel">
+      <!-- VERİ YÖNETİMİ -->
+      <section
+        class="panel hidden"
+        id="dataManagementPanel">
 
         <div class="panel-header">
+
           <div>
-            <h2>Veri Yönetimi</h2>
-            <span>Firebase Firestore</span>
+
+            <h2>
+              Veri Yönetimi
+            </h2>
+
+            <span>
+              Yetkili kullanıcı
+            </span>
+
           </div>
+
         </div>
 
+
         <div class="export-row">
+
 
           <button
             class="btn btn-secondary"
             id="downloadButton2">
+
             CSV Dışa Aktar
+
           </button>
+
 
           <button
             class="btn btn-danger"
             id="clearButton">
+
             Kayıtları Temizle
+
           </button>
+
 
         </div>
 
-        <div style="padding:0 20px 20px">
+      </section>
 
-          <p class="small-note">
-            Mali kayıtlar artık tarayıcıdaki localStorage yerine
-            Firebase Cloud Firestore veritabanında tutulmaktadır.
+
+      <!-- DURUM -->
+      <section class="panel">
+
+        <div class="panel-header">
+
+          <div>
+
+            <h2>
+              Sistem Durumu
+            </h2>
+
+            <span>
+              Firebase
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <div
+          style="padding:20px">
+
+          <p
+            class="small-note"
+            id="firebaseStatus">
+
+            Firebase bağlantısı kontrol ediliyor...
+
           </p>
 
         </div>
 
       </section>
+
 
     </aside>
 
@@ -349,8 +1092,11 @@ tr:last-child td{border-bottom:0}
 
 </main>
 
+
 <div class="footer">
+
   ESERKON Yaşam Merkezi • Mali Şeffaflık ve Üye Bilgilendirme
+
 </div>
 
 
@@ -364,6 +1110,7 @@ import {
   initializeApp
 } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-app.js";
 
+
 import {
   getFirestore,
   collection,
@@ -374,9 +1121,22 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-firestore.js";
 
 
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.17.0/firebase-auth.js";
+
+
+/* =========================================================
+   FIREBASE AYARLARI
+   ========================================================= */
+
 const firebaseConfig = {
 
-  apiKey: "AIzaSyCtDcPMtRmc5d-nDNndpLc5yrQLrPlCEgA",
+  apiKey:
+    "AIzaSyCtDcPMtRmc5d-nDNndpLc5yrQLrPlCEgA",
 
   authDomain:
     "eserkon-mali-seffaflik.firebaseapp.com",
@@ -396,65 +1156,137 @@ const firebaseConfig = {
 };
 
 
-const app = initializeApp(firebaseConfig);
+/* =========================================================
+   BAŞLAT
+   ========================================================= */
 
-const db = getFirestore(app);
+const app =
+  initializeApp(firebaseConfig);
+
+
+const db =
+  getFirestore(app);
+
+
+const auth =
+  getAuth(app);
 
 
 /* =========================================================
-   FIRESTORE KOLEKSİYONU
+   KOLEKSİYON
    ========================================================= */
 
 const transactionsRef =
-  collection(db, "mali_hareketler");
+  collection(
+    db,
+    "mali_hareketler"
+  );
 
 
 /* =========================================================
-   SAYFA ELEMANLARI
+   ELEMENTLER
    ========================================================= */
 
-const form =
-  document.getElementById("transactionForm");
+const transactionBody =
+  document.getElementById(
+    "transactionBody"
+  );
 
-const body =
-  document.getElementById("transactionBody");
 
-const statusMessage =
-  document.getElementById("statusMessage");
+const firebaseStatus =
+  document.getElementById(
+    "firebaseStatus"
+  );
+
+
+const loginArea =
+  document.getElementById(
+    "loginArea"
+  );
+
+
+const loggedArea =
+  document.getElementById(
+    "loggedArea"
+  );
+
+
+const adminPanel =
+  document.getElementById(
+    "adminPanel"
+  );
+
+
+const dataManagementPanel =
+  document.getElementById(
+    "dataManagementPanel"
+  );
+
+
+const loggedUser =
+  document.getElementById(
+    "loggedUser"
+  );
+
+
+const loginStatus =
+  document.getElementById(
+    "loginStatus"
+  );
+
+
+const saveStatus =
+  document.getElementById(
+    "saveStatus"
+  );
+
 
 const today =
-  new Date().toISOString().slice(0,10);
+  new Date()
+    .toISOString()
+    .slice(0,10);
 
-document.getElementById("date").value = today;
+
+document.getElementById(
+  "date"
+).value = today;
 
 
 /* =========================================================
    PARA
    ========================================================= */
 
-const money = n =>
-  new Intl.NumberFormat("tr-TR", {
-    style: "currency",
-    currency: "TRY"
-  }).format(n);
+const money = number =>
+
+  new Intl.NumberFormat(
+    "tr-TR",
+    {
+      style:"currency",
+      currency:"TRY"
+    }
+  ).format(number);
 
 
 /* =========================================================
-   HTML GÜVENLİĞİ
+   GÜVENLİ HTML
    ========================================================= */
 
-function esc(value) {
+function esc(value){
 
-  return String(value ?? "").replace(
+  return String(
+    value ?? ""
+  ).replace(
     /[&<>'"]/g,
 
-    c => ({
+    char => ({
+
       "&":"&amp;",
       "<":"&lt;",
       ">":"&gt;",
       "'":"&#39;",
       '"':"&quot;"
-    }[c])
+
+    }[char])
   );
 
 }
@@ -464,60 +1296,87 @@ function esc(value) {
    TARİH
    ========================================================= */
 
-function formatDate(value) {
+function formatDate(value){
 
-  if (!value) return "";
+  if(!value){
+    return "—";
+  }
 
   return new Date(
     value + "T00:00:00"
-  ).toLocaleDateString("tr-TR");
+  ).toLocaleDateString(
+    "tr-TR"
+  );
 
 }
 
 
 /* =========================================================
-   FIRESTORE'DAN VERİLERİ ÇEK
+   FIRESTORE OKU
    ========================================================= */
 
-async function loadTransactions() {
+async function loadTransactions(){
 
-  try {
-
-    statusMessage.textContent =
-      "Mali kayıtlar yükleniyor...";
+  try{
 
     const snapshot =
-      await getDocs(transactionsRef);
+      await getDocs(
+        transactionsRef
+      );
+
 
     const transactions = [];
 
-    snapshot.forEach(item => {
 
-      transactions.push({
-        id: item.id,
-        ...item.data()
-      });
+    snapshot.forEach(
+      item => {
 
-    });
+        transactions.push({
 
-    render(transactions);
+          id:item.id,
+          ...item.data()
 
-    statusMessage.textContent =
+        });
+
+      }
+    );
+
+
+    render(
+      transactions
+    );
+
+
+    firebaseStatus.textContent =
       "Firebase bağlantısı başarılı.";
 
-  } catch (error) {
+  }
 
-    console.error(error);
+  catch(error){
 
-    statusMessage.textContent =
-      "Firebase verileri yüklenemedi.";
+    console.error(
+      error
+    );
 
-    body.innerHTML = `
+
+    firebaseStatus.textContent =
+      "Firebase bağlantısı kuruldu ancak veriler okunamadı.";
+
+
+    transactionBody.innerHTML = `
+
       <tr>
-        <td colspan="6" class="empty">
+
+        <td
+          colspan="6"
+          class="empty">
+
           Mali kayıtlar yüklenemedi.
+
         </td>
+
       </tr>
+
     `;
 
   }
@@ -526,10 +1385,12 @@ async function loadTransactions() {
 
 
 /* =========================================================
-   EKRANA YAZDIR
+   RENDER
    ========================================================= */
 
-function render(transactions) {
+function render(
+  transactions
+){
 
   let balance = 0;
 
@@ -540,41 +1401,64 @@ function render(transactions) {
 
   const sorted =
     [...transactions].sort(
+
       (a,b) =>
-        String(a.date).localeCompare(String(b.date)) ||
-        Number(a.createdAt || 0) -
+
+        String(a.date || "")
+          .localeCompare(
+            String(b.date || "")
+          )
+
+        ||
+
+        Number(a.createdAt || 0)
+          -
         Number(b.createdAt || 0)
+
     );
 
 
   const withBalances =
-    sorted.map(t => {
+    sorted.map(
+      transaction => {
 
-      const amount =
-        Number(t.amount || 0);
+        const amount =
+          Number(
+            transaction.amount || 0
+          );
 
 
-      if (t.type === "income") {
+        if(
+          transaction.type === "income"
+        ){
 
-        balance += amount;
+          balance += amount;
 
-        totalIncome += amount;
+          totalIncome += amount;
 
-      } else {
+        }
 
-        balance -= amount;
+        else if(
+          transaction.type === "expense"
+        ){
 
-        totalExpense += amount;
+          balance -= amount;
+
+          totalExpense += amount;
+
+        }
+
+
+        return {
+
+          ...transaction,
+
+          balance
+
+        };
 
       }
-
-
-      return {
-        ...t,
-        balance
-      };
-
-    });
+    );
 
 
   document.getElementById(
@@ -601,14 +1485,24 @@ function render(transactions) {
     transactions.length;
 
 
-  if (!withBalances.length) {
+  if(
+    !withBalances.length
+  ){
 
-    body.innerHTML = `
+    transactionBody.innerHTML = `
+
       <tr>
-        <td colspan="6" class="empty">
+
+        <td
+          colspan="6"
+          class="empty">
+
           Henüz mali hareket kaydı bulunmuyor.
+
         </td>
+
       </tr>
+
     `;
 
     return;
@@ -616,91 +1510,326 @@ function render(transactions) {
   }
 
 
-  body.innerHTML =
+  transactionBody.innerHTML =
+
     withBalances
       .slice()
       .reverse()
-      .map(t => `
+      .map(
+        transaction => `
 
-        <tr>
+          <tr>
 
-          <td>
-            ${formatDate(t.date)}
-          </td>
-
-          <td>
-
-            <span class="badge ${
-              t.type === "income"
-                ? "badge-income"
-                : "badge-expense"
-            }">
+            <td>
 
               ${
-                t.type === "income"
-                  ? "GELİR"
-                  : "GİDER"
+                formatDate(
+                  transaction.date
+                )
               }
 
-            </span>
+            </td>
 
-          </td>
 
-          <td>
+            <td>
 
-            <strong>
-              ${esc(t.category)}
-            </strong>
+              <span
+                class="badge ${
+                  transaction.type === "income"
+                    ? "badge-income"
+                    : "badge-expense"
+                }">
 
-            <br>
+                ${
+                  transaction.type === "income"
+                    ? "GELİR"
+                    : transaction.type === "expense"
+                      ? "GİDER"
+                      : "TEST"
+                }
 
-            <span style="color:#64748b">
-              ${esc(t.description)}
-            </span>
+              </span>
 
-          </td>
+            </td>
 
-          <td>
-            ${esc(t.documentNo || "—")}
-          </td>
 
-          <td class="${
-            t.type === "income"
-              ? "income-text"
-              : "expense-text"
-          }">
+            <td>
 
-            ${
-              t.type === "income"
-                ? "+"
-                : "−"
-            }
+              <strong>
 
-            ${money(Number(t.amount || 0))}
+                ${esc(
+                  transaction.category ||
+                  "—"
+                )}
 
-          </td>
+              </strong>
 
-          <td class="balance">
-            ${money(t.balance)}
-          </td>
+              <br>
 
-        </tr>
+              <span
+                style="color:#64748b">
 
-      `)
+                ${esc(
+                  transaction.description ||
+                  "—"
+                )}
+
+              </span>
+
+            </td>
+
+
+            <td>
+
+              ${esc(
+                transaction.documentNo ||
+                "—"
+              )}
+
+            </td>
+
+
+            <td
+              class="${
+                transaction.type === "income"
+                  ? "income-text"
+                  : "expense-text"
+              }">
+
+              ${
+                transaction.type === "income"
+                  ? "+"
+                  : transaction.type === "expense"
+                    ? "−"
+                    : ""
+              }
+
+              ${money(
+                Number(
+                  transaction.amount || 0
+                )
+              )}
+
+            </td>
+
+
+            <td class="balance">
+
+              ${money(
+                transaction.balance || 0
+              )}
+
+            </td>
+
+          </tr>
+
+        `
+      )
       .join("");
 
 }
 
 
 /* =========================================================
-   YENİ KAYIT EKLE
+   GİRİŞ
    ========================================================= */
 
-form.addEventListener(
-  "submit",
-  async e => {
+document.getElementById(
+  "loginButton"
+).addEventListener(
+  "click",
+  async () => {
 
-    e.preventDefault();
+    const email =
+      document.getElementById(
+        "loginEmail"
+      ).value.trim();
+
+
+    const password =
+      document.getElementById(
+        "loginPassword"
+      ).value;
+
+
+    if(
+      !email ||
+      !password
+    ){
+
+      loginStatus.textContent =
+        "E-posta ve şifre giriniz.";
+
+      return;
+
+    }
+
+
+    loginStatus.textContent =
+      "Giriş yapılıyor...";
+
+
+    try{
+
+      await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+
+      loginStatus.textContent =
+        "";
+
+    }
+
+    catch(error){
+
+      console.error(
+        error
+      );
+
+
+      loginStatus.textContent =
+        "E-posta veya şifre hatalı.";
+
+    }
+
+  }
+);
+
+
+/* =========================================================
+   ÇIKIŞ
+   ========================================================= */
+
+document.getElementById(
+  "logoutButton"
+).addEventListener(
+  "click",
+  async () => {
+
+    try{
+
+      await signOut(
+        auth
+      );
+
+    }
+
+    catch(error){
+
+      console.error(
+        error
+      );
+
+    }
+
+  }
+);
+
+
+/* =========================================================
+   OTURUM DURUMU
+   ========================================================= */
+
+onAuthStateChanged(
+  auth,
+  user => {
+
+    if(user){
+
+      /* GİRİŞ YAPILDI */
+
+      loginArea.classList.add(
+        "hidden"
+      );
+
+
+      loggedArea.classList.remove(
+        "hidden"
+      );
+
+
+      adminPanel.classList.remove(
+        "hidden"
+      );
+
+
+      dataManagementPanel.classList.remove(
+        "hidden"
+      );
+
+
+      loggedUser.textContent =
+        user.email;
+
+
+      saveStatus.textContent =
+        "Yetkili giriş aktif.";
+
+    }
+
+    else{
+
+      /* ÇIKIŞ */
+
+      loginArea.classList.remove(
+        "hidden"
+      );
+
+
+      loggedArea.classList.add(
+        "hidden"
+      );
+
+
+      adminPanel.classList.add(
+        "hidden"
+      );
+
+
+      dataManagementPanel.classList.add(
+        "hidden"
+      );
+
+
+      loggedUser.textContent =
+        "";
+
+      saveStatus.textContent =
+        "";
+
+    }
+
+  }
+);
+
+
+/* =========================================================
+   YENİ KAYIT
+   ========================================================= */
+
+document.getElementById(
+  "transactionForm"
+).addEventListener(
+  "submit",
+  async event => {
+
+    event.preventDefault();
+
+
+    if(
+      !auth.currentUser
+    ){
+
+      alert(
+        "Önce yetkili girişi yapmalısınız."
+      );
+
+      return;
+
+    }
 
 
     const amount =
@@ -711,7 +1840,10 @@ form.addEventListener(
       );
 
 
-    if (!amount || amount <= 0) {
+    if(
+      !amount ||
+      amount <= 0
+    ){
 
       alert(
         "Geçerli bir tutar giriniz."
@@ -749,9 +1881,15 @@ form.addEventListener(
           "documentNo"
         ).value.trim(),
 
-      amount: amount,
+      amount:
 
-      createdAt: Date.now()
+        amount,
+
+      createdAt:
+        Date.now(),
+
+      createdBy:
+        auth.currentUser.email
 
     };
 
@@ -762,9 +1900,11 @@ form.addEventListener(
       );
 
 
-    try {
+    try{
 
-      saveButton.disabled = true;
+      saveButton.disabled =
+        true;
+
 
       saveButton.textContent =
         "Kaydediliyor...";
@@ -776,33 +1916,40 @@ form.addEventListener(
       );
 
 
-      form.reset();
+      event.target.reset();
+
 
       document.getElementById(
         "date"
-      ).value = today;
+      ).value =
+        today;
 
 
-      statusMessage.textContent =
+      saveStatus.textContent =
         "Kayıt başarıyla eklendi.";
 
 
       await loadTransactions();
 
+    }
 
-    } catch (error) {
+    catch(error){
 
-      console.error(error);
+      console.error(
+        error
+      );
 
-      statusMessage.textContent =
-        "Kayıt eklenemedi. Firebase Rules kontrol edilmeli.";
+
+      saveStatus.textContent =
+        "Kayıt eklenemedi. Giriş yetkinizi kontrol edin.";
 
     }
 
+    finally{
 
-    finally {
+      saveButton.disabled =
+        false;
 
-      saveButton.disabled = false;
 
       saveButton.textContent =
         "Kaydı Ekle";
@@ -823,60 +1970,150 @@ document.getElementById(
   "click",
   async () => {
 
+    if(
+      !auth.currentUser
+    ){
+
+      alert(
+        "Önce yetkili girişi yapmalısınız."
+      );
+
+      return;
+
+    }
+
+
     const demoRecords = [
 
       {
-        date: today,
-        type: "income",
-        category: "Üye Aidatı",
-        description: "Temmuz üye aidatları",
-        documentNo: "ESK-AID-2026-07",
-        amount: 15000,
-        createdAt: Date.now()
+
+        date:
+          today,
+
+        type:
+          "income",
+
+        category:
+          "Üye Aidatı",
+
+        description:
+          "Temmuz üye aidatları",
+
+        documentNo:
+          "ESK-AID-2026-07",
+
+        amount:
+          15000,
+
+        createdAt:
+          Date.now(),
+
+        createdBy:
+          auth.currentUser.email
+
       },
 
-      {
-        date: today,
-        type: "income",
-        category: "Bağış",
-        description: "Genel bağış geliri",
-        documentNo: "ESK-BAG-2026-07",
-        amount: 25000,
-        createdAt: Date.now() + 1
-      },
 
       {
-        date: today,
-        type: "expense",
-        category: "Elektrik",
-        description: "Temmuz elektrik faturası",
-        documentNo: "2026-45871",
-        amount: 2350,
-        createdAt: Date.now() + 2
+
+        date:
+          today,
+
+        type:
+          "income",
+
+        category:
+          "Bağış",
+
+        description:
+          "Genel bağış geliri",
+
+        documentNo:
+          "ESK-BAG-2026-07",
+
+        amount:
+          25000,
+
+        createdAt:
+          Date.now() + 1,
+
+        createdBy:
+          auth.currentUser.email
+
       },
 
+
       {
-        date: today,
-        type: "expense",
-        category: "Yemek",
-        description: "Öğrenci yemek desteği",
-        documentNo: "ESK-YEM-2026-07",
-        amount: 4200,
-        createdAt: Date.now() + 3
+
+        date:
+          today,
+
+        type:
+          "expense",
+
+        category:
+          "Elektrik",
+
+        description:
+          "Temmuz elektrik faturası",
+
+        documentNo:
+          "2026-45871",
+
+        amount:
+          2350,
+
+        createdAt:
+          Date.now() + 2,
+
+        createdBy:
+          auth.currentUser.email
+
+      },
+
+
+      {
+
+        date:
+          today,
+
+        type:
+          "expense",
+
+        category:
+          "Yemek",
+
+        description:
+          "Öğrenci yemek desteği",
+
+        documentNo:
+          "ESK-YEM-2026-07",
+
+        amount:
+          4200,
+
+        createdAt:
+          Date.now() + 3,
+
+        createdBy:
+          auth.currentUser.email
+
       }
 
     ];
 
 
-    try {
+    try{
 
-      statusMessage.textContent =
+      saveStatus.textContent =
         "Örnek veriler ekleniyor...";
 
 
-      for (
-        const record of demoRecords
-      ) {
+      for(
+        const record
+        of
+        demoRecords
+      ){
 
         await addDoc(
           transactionsRef,
@@ -886,14 +2123,22 @@ document.getElementById(
       }
 
 
+      saveStatus.textContent =
+        "Örnek veriler eklendi.";
+
+
       await loadTransactions();
 
+    }
 
-    } catch (error) {
+    catch(error){
 
-      console.error(error);
+      console.error(
+        error
+      );
 
-      statusMessage.textContent =
+
+      saveStatus.textContent =
         "Örnek veriler eklenemedi.";
 
     }
@@ -912,18 +2157,37 @@ document.getElementById(
   "click",
   async () => {
 
-    const onay =
+    if(
+      !auth.currentUser
+    ){
+
+      alert(
+        "Önce yetkili girişi yapmalısınız."
+      );
+
+      return;
+
+    }
+
+
+    const confirmDelete =
       confirm(
         "Tüm mali kayıtlar Firebase'den silinsin mi?"
       );
 
 
-    if (!onay) return;
+    if(
+      !confirmDelete
+    ){
+
+      return;
+
+    }
 
 
-    try {
+    try{
 
-      statusMessage.textContent =
+      saveStatus.textContent =
         "Kayıtlar siliniyor...";
 
 
@@ -933,9 +2197,11 @@ document.getElementById(
         );
 
 
-      for (
-        const item of snapshot.docs
-      ) {
+      for(
+        const item
+        of
+        snapshot.docs
+      ){
 
         await deleteDoc(
           doc(
@@ -951,15 +2217,19 @@ document.getElementById(
       await loadTransactions();
 
 
-      statusMessage.textContent =
+      saveStatus.textContent =
         "Tüm kayıtlar silindi.";
 
+    }
 
-    } catch (error) {
+    catch(error){
 
-      console.error(error);
+      console.error(
+        error
+      );
 
-      statusMessage.textContent =
+
+      saveStatus.textContent =
         "Kayıtlar silinemedi.";
 
     }
@@ -972,9 +2242,9 @@ document.getElementById(
    CSV
    ========================================================= */
 
-async function downloadCSV() {
+async function downloadCSV(){
 
-  try {
+  try{
 
     const snapshot =
       await getDocs(
@@ -985,87 +2255,124 @@ async function downloadCSV() {
     const transactions = [];
 
 
-    snapshot.forEach(item => {
+    snapshot.forEach(
+      item => {
 
-      transactions.push({
-        id: item.id,
-        ...item.data()
-      });
+        transactions.push({
 
-    });
+          id:item.id,
+
+          ...item.data()
+
+        });
+
+      }
+    );
 
 
     const rows = [
 
       [
+
         "Tarih",
+
         "İşlem Türü",
+
         "İşlem",
+
         "Açıklama",
+
         "Belge/Fatura No",
+
         "Tutar (TL)",
+
         "Bakiye (TL)"
+
       ]
 
     ];
 
 
-    let balance = 0;
+    let balance =
+      0;
 
 
     const sorted =
       [...transactions].sort(
+
         (a,b) =>
-          String(a.date).localeCompare(
-            String(b.date)
-          ) ||
-          Number(a.createdAt || 0) -
+
+          String(a.date || "")
+            .localeCompare(
+              String(b.date || "")
+            )
+
+          ||
+
+          Number(a.createdAt || 0)
+            -
           Number(b.createdAt || 0)
+
       );
 
 
-    sorted.forEach(t => {
+    sorted.forEach(
+      transaction => {
 
-      const amount =
-        Number(t.amount || 0);
+        const amount =
+          Number(
+            transaction.amount || 0
+          );
 
 
-      if (t.type === "income") {
+        if(
+          transaction.type === "income"
+        ){
 
-        balance += amount;
+          balance += amount;
 
-      } else {
+        }
 
-        balance -= amount;
+        else if(
+          transaction.type === "expense"
+        ){
+
+          balance -= amount;
+
+        }
+
+
+        rows.push([
+
+          formatDate(
+            transaction.date
+          ),
+
+          transaction.type === "income"
+            ? "Gelir"
+            : transaction.type === "expense"
+              ? "Gider"
+              : "Test",
+
+          transaction.category || "",
+
+          transaction.description || "",
+
+          transaction.documentNo || "",
+
+          amount.toFixed(2),
+
+          balance.toFixed(2)
+
+        ]);
 
       }
-
-
-      rows.push([
-
-        formatDate(t.date),
-
-        t.type === "income"
-          ? "Gelir"
-          : "Gider",
-
-        t.category,
-
-        t.description,
-
-        t.documentNo || "",
-
-        amount.toFixed(2),
-
-        balance.toFixed(2)
-
-      ]);
-
-    });
+    );
 
 
     const csv =
       "\uFEFF" +
+
       rows
         .map(
           row =>
@@ -1074,7 +2381,10 @@ async function downloadCSV() {
                 value =>
                   '"' +
                   String(value)
-                    .replace(/"/g,'""') +
+                    .replace(
+                      /"/g,
+                      '""'
+                    ) +
                   '"'
               )
               .join(";")
@@ -1093,26 +2403,40 @@ async function downloadCSV() {
 
 
     const url =
-      URL.createObjectURL(blob);
+      URL.createObjectURL(
+        blob
+      );
 
 
-    const a =
-      document.createElement("a");
+    const link =
+      document.createElement(
+        "a"
+      );
 
-    a.href = url;
 
-    a.download =
+    link.href =
+      url;
+
+
+    link.download =
       "ESERKON_Mali_Seffaflik.csv";
 
-    a.click();
+
+    link.click();
 
 
-    URL.revokeObjectURL(url);
+    URL.revokeObjectURL(
+      url
+    );
 
+  }
 
-  } catch (error) {
+  catch(error){
 
-    console.error(error);
+    console.error(
+      error
+    );
+
 
     alert(
       "CSV oluşturulamadı."
@@ -1122,6 +2446,10 @@ async function downloadCSV() {
 
 }
 
+
+/* =========================================================
+   CSV BUTONLARI
+   ========================================================= */
 
 document.getElementById(
   "downloadButton"
