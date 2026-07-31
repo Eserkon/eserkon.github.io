@@ -109,7 +109,8 @@
         border-radius: 30px;
         padding: 3px;
         background: linear-gradient(135deg, #ffffff, #f59e0b, #60a5fa, #ffffff);
-        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask: linear-gradient(#000 0 0) content-box,
+                      linear-gradient(#000 0 0);
         -webkit-mask-composite: xor;
         mask-composite: exclude;
         z-index: -1;
@@ -143,7 +144,9 @@
         object-fit: contain;
         z-index: 3;
         mix-blend-mode: darken;
-        filter: brightness(1.18) saturate(1.12) drop-shadow(0 0 7px rgba(255,255,255,.22));
+        filter: brightness(1.18)
+                saturate(1.12)
+                drop-shadow(0 0 7px rgba(255,255,255,.22));
     }
 
     .eyebrow {
@@ -367,20 +370,86 @@
         box-shadow: 0 14px 28px rgba(37,99,235,.28);
     }
 
+    .submit-btn:disabled {
+        opacity: .7;
+        cursor: wait;
+        transform: none;
+    }
+
     .submit-note {
         color: #94a3b8;
         font-size: 12px;
         line-height: 1.4;
     }
 
-    .success-message {
+    /* Özel ESERKON teşekkür ekranı */
+    .success-screen {
         display: none;
-        margin-top: 20px;
-        padding: 14px 16px;
+        text-align: center;
+        padding: 45px 25px;
+        animation: successAppear .5s ease;
+    }
+
+    .success-icon {
+        width: 82px;
+        height: 82px;
+        margin: 0 auto 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: white;
+        font-size: 42px;
+        font-weight: 800;
+        box-shadow:
+            0 12px 28px rgba(37,99,235,.25),
+            0 0 0 8px rgba(37,99,235,.08);
+    }
+
+    .success-screen h2 {
+        color: #10224f;
+        font-size: 30px;
+        margin-bottom: 12px;
+    }
+
+    .success-screen p {
+        max-width: 560px;
+        margin: 0 auto;
+        color: #64748b;
+        font-size: 15px;
+        line-height: 1.7;
+    }
+
+    .success-brand {
+        margin-top: 24px;
+        color: #2563eb;
+        font-weight: 800;
+        letter-spacing: .6px;
+    }
+
+    @keyframes successAppear {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .error-message {
+        display: none;
+        margin-top: 18px;
+        padding: 13px 15px;
         border-radius: 12px;
-        background: #ecfdf5;
-        color: #047857;
-        font-size: 14px;
+        background: #fef2f2;
+        color: #b91c1c;
+        border: 1px solid #fecaca;
+        font-size: 13px;
+        line-height: 1.5;
         font-weight: 700;
     }
 
@@ -444,14 +513,25 @@
         .submit-btn {
             width: 100%;
         }
+
+        .success-screen {
+            padding: 35px 15px;
+        }
+
+        .success-screen h2 {
+            font-size: 25px;
+        }
     }
 </style>
 </head>
 
 <body>
+
 <div class="page">
 
-    <a class="back-link" href="index.html">← ESERKON Ana Sayfa</a>
+    <a class="back-link" href="index.html">
+        ← ESERKON Ana Sayfa
+    </a>
 
     <div class="message-card">
 
@@ -461,45 +541,64 @@
                 <img src="images/ben3.png" alt="ESERKON Başkanı">
             </div>
 
-            <img src="images/haha1.png" alt="ESERKON Logo" class="president-logo">
+            <img
+                src="images/haha1.png"
+                alt="ESERKON Logo"
+                class="president-logo"
+            >
 
             <div class="president-content">
 
-                <div class="eyebrow">ESERKON YAŞAM MERKEZİ</div>
+                <div class="eyebrow">
+                    ESERKON YAŞAM MERKEZİ
+                </div>
 
-                <h1>Başkana Mesaj</h1>
+                <h1>
+                    Başkana Mesaj
+                </h1>
 
                 <p>
-                    Görüş, öneri, talep veya düşüncelerinizi doğrudan ESERKON Başkanına iletebilirsiniz.
+                    Görüş, öneri, talep veya düşüncelerinizi
+                    doğrudan ESERKON Başkanına iletebilirsiniz.
                 </p>
 
             </div>
+
         </section>
 
         <section class="form-panel">
 
-            <div class="form-header">
+            <div class="form-header" id="formHeader">
 
-                <span>Doğrudan İletişim</span>
+                <span>
+                    Doğrudan İletişim
+                </span>
 
-                <h2>Başkana Mesaj Gönder</h2>
+                <h2>
+                    Başkana Mesaj Gönder
+                </h2>
 
                 <p>
-                    ESERKON'un çalışmaları, öğrencilerimiz, projelerimiz veya derneğimizle ilgili
-                    iletmek istediğiniz mesajınızı aşağıdaki forma yazabilirsiniz.
+                    ESERKON'un çalışmaları, öğrencilerimiz,
+                    projelerimiz veya derneğimizle ilgili
+                    iletmek istediğiniz mesajınızı aşağıdaki
+                    forma yazabilirsiniz.
                 </p>
 
             </div>
-<form
-    id="presidentMessageForm"
-    action="https://formspree.io/f/xrenvjqr"
-    method="POST"
->
+
+            <form
+                id="presidentMessageForm"
+                action="https://formspree.io/f/xrenvjqr"
+                method="POST"
+            >
 
                 <div class="form-grid">
 
                     <div class="field">
-                        <label for="name">Ad Soyad</label>
+                        <label for="name">
+                            Ad Soyad
+                        </label>
 
                         <input
                             id="name"
@@ -511,7 +610,9 @@
                     </div>
 
                     <div class="field">
-                        <label for="email">E-posta</label>
+                        <label for="email">
+                            E-posta
+                        </label>
 
                         <input
                             id="email"
@@ -523,7 +624,9 @@
                     </div>
 
                     <div class="field">
-                        <label for="phone">Telefon</label>
+                        <label for="phone">
+                            Telefon
+                        </label>
 
                         <input
                             id="phone"
@@ -534,25 +637,50 @@
                     </div>
 
                     <div class="field">
-                        <label for="subject">Mesaj Konusu</label>
+                        <label for="subject">
+                            Mesaj Konusu
+                        </label>
 
                         <select
                             id="subject"
                             name="subject"
                             required
                         >
-                            <option value="">Konu seçiniz</option>
-                            <option>Öğrenci</option>
-                            <option>Dernek faaliyetleri</option>
-                            <option>Proje ve öneri</option>
-                            <option>İş birliği</option>
-                            <option>Genel görüş</option>
-                            <option>Diğer</option>
+                            <option value="">
+                                Konu seçiniz
+                            </option>
+
+                            <option>
+                                Öğrenci
+                            </option>
+
+                            <option>
+                                Dernek faaliyetleri
+                            </option>
+
+                            <option>
+                                Proje ve öneri
+                            </option>
+
+                            <option>
+                                İş birliği
+                            </option>
+
+                            <option>
+                                Genel görüş
+                            </option>
+
+                            <option>
+                                Diğer
+                            </option>
                         </select>
                     </div>
 
                     <div class="field full">
-                        <label for="message">Mesajınız</label>
+
+                        <label for="message">
+                            Mesajınız
+                        </label>
 
                         <textarea
                             id="message"
@@ -560,6 +688,7 @@
                             placeholder="Başkana iletmek istediğiniz mesajı buraya yazınız..."
                             required
                         ></textarea>
+
                     </div>
 
                 </div>
@@ -571,6 +700,7 @@
                     </p>
 
                     <label class="privacy-choice">
+
                         <input
                             type="radio"
                             name="returnPreference"
@@ -578,11 +708,14 @@
                         >
 
                         <span>
-                            Gönderdiğim mesajın değerlendirilip tarafıma geri dönüş sağlanmasını istiyorum.
+                            Gönderdiğim mesajın değerlendirilip
+                            tarafıma geri dönüş sağlanmasını istiyorum.
                         </span>
+
                     </label>
 
                     <label class="privacy-choice">
+
                         <input
                             type="radio"
                             name="returnPreference"
@@ -590,8 +723,10 @@
                         >
 
                         <span>
-                            Gönderdiğim mesajın değerlendirilip tarafıma geri dönüş sağlanmasını istemiyorum.
+                            Gönderdiğim mesajın değerlendirilip
+                            tarafıma geri dönüş sağlanmasını istemiyorum.
                         </span>
+
                     </label>
 
                 </div>
@@ -608,23 +743,129 @@
                     >
                         📨 Mesajımı Gönder
                     </button>
-                  
 
                 </div>
 
                 <div
-                    id="successMessage"
-                    class="success-message"
+                    id="errorMessage"
+                    class="error-message"
                 >
-                    ✅ Teşekkür ederiz. Mesajınız başarıyla gönderildi.
+                    Mesajınız gönderilemedi. Lütfen tekrar deneyiniz.
                 </div>
 
             </form>
 
+            <!-- ÖZEL TEŞEKKÜR EKRANI -->
+            <div
+                id="successScreen"
+                class="success-screen"
+            >
+
+                <div class="success-icon">
+                    ✓
+                </div>
+
+                <h2>
+                    Mesajınız Başarıyla Gönderildi
+                </h2>
+
+                <p>
+                    Teşekkür ederiz.
+                    Mesajınız ESERKON Başkanına başarıyla iletilmiştir.
+                    İlginiz, güveniniz ve değerli görüşleriniz için
+                    teşekkür ederiz.
+                </p>
+
+                <div class="success-brand">
+                    ESERKON YAŞAM MERKEZİ
+                </div>
+
+            </div>
+
         </section>
 
     </div>
+
 </div>
+
+<script>
+
+const presidentForm =
+    document.getElementById("presidentMessageForm");
+
+const formHeader =
+    document.getElementById("formHeader");
+
+const successScreen =
+    document.getElementById("successScreen");
+
+const errorMessage =
+    document.getElementById("errorMessage");
+
+const submitButton =
+    presidentForm.querySelector(".submit-btn");
+
+
+presidentForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const originalButtonText =
+        submitButton.innerHTML;
+
+    submitButton.disabled = true;
+
+    submitButton.innerHTML =
+        "⏳ Gönderiliyor...";
+
+    errorMessage.style.display =
+        "none";
+
+    try {
+
+        const response = await fetch(
+            presidentForm.action,
+            {
+                method: "POST",
+                body: new FormData(presidentForm),
+                headers: {
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Formspree gönderimi başarısız.");
+        }
+
+        presidentForm.reset();
+
+        formHeader.style.display =
+            "none";
+
+        presidentForm.style.display =
+            "none";
+
+        successScreen.style.display =
+            "block";
+
+    } catch (error) {
+
+        console.error(error);
+
+        errorMessage.style.display =
+            "block";
+
+        submitButton.disabled =
+            false;
+
+        submitButton.innerHTML =
+            originalButtonText;
+    }
+
+});
+
+</script>
 
 </body>
 </html>
