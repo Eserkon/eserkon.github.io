@@ -3,10 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Başkana Mesaj | ESERKON</title>
-<meta name="description" content="ESERKON Başkanı'na doğrudan mesaj gönderin.">
+
+<meta
+    name="description"
+    content="ESERKON Başkanı'na doğrudan mesaj gönderin."
+>
 
 <style>
+
     * {
         box-sizing: border-box;
         margin: 0;
@@ -16,10 +22,20 @@
     body {
         min-height: 100vh;
         font-family: Arial, Helvetica, sans-serif;
+
         background:
-            radial-gradient(circle at 20% 20%, rgba(37, 99, 235, .15), transparent 30%),
-            radial-gradient(circle at 80% 80%, rgba(245, 158, 11, .12), transparent 30%),
+            radial-gradient(
+                circle at 20% 20%,
+                rgba(37, 99, 235, .15),
+                transparent 30%
+            ),
+            radial-gradient(
+                circle at 80% 80%,
+                rgba(245, 158, 11, .12),
+                transparent 30%
+            ),
             #f4f7fb;
+
         color: #172033;
         padding: 30px 16px;
     }
@@ -33,9 +49,11 @@
         display: inline-flex;
         align-items: center;
         gap: 8px;
+
         color: #2563eb;
         text-decoration: none;
         font-weight: 700;
+
         margin-bottom: 20px;
     }
 
@@ -43,152 +61,276 @@
         text-decoration: underline;
     }
 
+
+    /* ANA KART */
+
     .message-card {
         display: grid;
         grid-template-columns: 360px 1fr;
+
         overflow: hidden;
-        background: rgba(255, 255, 255, .96);
+
+        background: rgba(255,255,255,.96);
+
         border-radius: 28px;
-        box-shadow: 0 22px 60px rgba(15, 23, 42, .14);
-        border: 1px solid rgba(148, 163, 184, .25);
+
+        box-shadow:
+            0 22px 60px rgba(15,23,42,.14);
+
+        border:
+            1px solid rgba(148,163,184,.25);
     }
+
+
+    /* SOL BAŞKAN ALANI */
 
     .president-panel {
         position: relative;
+
         display: flex;
         flex-direction: column;
         justify-content: flex-end;
+
         min-height: 650px;
+
         padding: 34px;
+
         overflow: hidden;
-        background: linear-gradient(160deg, #0b3b91 0%, #123f8f 52%, #08245a 100%);
+
+        background:
+            linear-gradient(
+                160deg,
+                #0b3b91 0%,
+                #123f8f 52%,
+                #08245a 100%
+            );
+
         color: white;
     }
 
     .president-panel::before {
         content: "";
+
         position: absolute;
+
         width: 280px;
         height: 280px;
+
         border-radius: 50%;
+
         top: -100px;
         right: -90px;
-        background: rgba(255,255,255,.08);
+
+        background:
+            rgba(255,255,255,.08);
     }
 
     .president-panel::after {
         content: "";
+
         position: absolute;
+
         width: 220px;
         height: 220px;
+
         border-radius: 50%;
+
         bottom: -100px;
         left: -100px;
-        background: rgba(245,158,11,.10);
+
+        background:
+            rgba(245,158,11,.10);
     }
+
+
+    /* BAŞKAN FOTOĞRAFI */
 
     .photo-wrap {
         position: absolute;
+
         top: 28px;
         left: 50%;
+
         transform: translateX(-50%);
+
         width: 245px;
         height: 300px;
+
         border-radius: 25px;
+
         padding: 7px;
-        background: linear-gradient(135deg, #ffffff, #f59e0b, #ffffff);
-        box-shadow: 0 18px 40px rgba(0,0,0,.25);
+
+        background:
+            linear-gradient(
+                135deg,
+                #ffffff,
+                #f59e0b,
+                #ffffff
+            );
+
+        box-shadow:
+            0 18px 40px rgba(0,0,0,.25);
+
         z-index: 2;
+
         isolation: isolate;
     }
 
     .photo-wrap::before {
         content: "";
+
         position: absolute;
+
         inset: -5px;
+
         border-radius: 30px;
+
         padding: 3px;
-        background: linear-gradient(135deg, #ffffff, #f59e0b, #60a5fa, #ffffff);
-        -webkit-mask: linear-gradient(#000 0 0) content-box,
-                      linear-gradient(#000 0 0);
+
+        background:
+            linear-gradient(
+                135deg,
+                #ffffff,
+                #f59e0b,
+                #60a5fa,
+                #ffffff
+            );
+
+        -webkit-mask:
+            linear-gradient(#000 0 0) content-box,
+            linear-gradient(#000 0 0);
+
         -webkit-mask-composite: xor;
+
         mask-composite: exclude;
+
         z-index: -1;
+
         opacity: .7;
     }
 
     .photo-wrap img {
         width: 100%;
         height: 100%;
+
         display: block;
+
         object-fit: cover;
+
         border-radius: 19px;
+
         background: #e5e7eb;
     }
 
-    .president-content {
-        position: relative;
-        z-index: 3;
-        text-align: center;
-        width: 100%;
-    }
+
+    /* BAŞKAN LOGOSU */
 
     .president-logo {
         position: absolute;
+
         top: 405px;
         left: 50%;
+
         transform: translateX(-50%);
+
         width: 205px;
+
         max-width: 88%;
         max-height: 105px;
+
         object-fit: contain;
+
         z-index: 3;
+
         mix-blend-mode: darken;
-        filter: brightness(1.18)
-                saturate(1.12)
-                drop-shadow(0 0 7px rgba(255,255,255,.22));
+
+        filter:
+            brightness(1.18)
+            saturate(1.12)
+            drop-shadow(
+                0 0 7px rgba(255,255,255,.22)
+            );
+    }
+
+
+    /* BAŞKAN YAZILARI */
+
+    .president-content {
+        position: relative;
+
+        z-index: 3;
+
+        text-align: center;
+
+        width: 100%;
     }
 
     .eyebrow {
         display: inline-block;
+
         padding: 7px 14px;
+
         border-radius: 999px;
-        background: rgba(255,255,255,.13);
-        border: 1px solid rgba(255,255,255,.20);
+
+        background:
+            rgba(255,255,255,.13);
+
+        border:
+            1px solid rgba(255,255,255,.20);
+
         font-size: 12px;
+
         font-weight: 800;
+
         letter-spacing: .8px;
+
         margin-bottom: 14px;
+
         position: relative;
+
         overflow: hidden;
+
         color: #fff;
+
         text-shadow:
             0 0 5px rgba(255,255,255,.95),
             0 0 12px rgba(56,189,248,.9),
             0 0 20px rgba(245,158,11,.55);
-        animation: galaxyPulse 3.6s ease-in-out infinite;
+
+        animation:
+            galaxyPulse 3.6s ease-in-out infinite;
     }
 
     .eyebrow::after {
         content: "";
+
         position: absolute;
+
         top: -20%;
         left: -45%;
+
         width: 38%;
         height: 150%;
+
         transform: rotate(18deg);
-        background: linear-gradient(
-            90deg,
-            transparent,
-            rgba(255,255,255,.98),
-            rgba(56,189,248,.95),
-            transparent
-        );
+
+        background:
+            linear-gradient(
+                90deg,
+                transparent,
+                rgba(255,255,255,.98),
+                rgba(56,189,248,.95),
+                transparent
+            );
+
         filter: blur(2px);
-        animation: galaxySweep 2.9s ease-in-out infinite;
+
+        animation:
+            galaxySweep 2.9s ease-in-out infinite;
     }
 
     @keyframes galaxySweep {
+
         0%, 25% {
             left: -45%;
             opacity: 0;
@@ -210,13 +352,16 @@
     }
 
     @keyframes galaxyPulse {
+
         0%, 100% {
+
             text-shadow:
                 0 0 5px rgba(255,255,255,.7),
                 0 0 12px rgba(56,189,248,.7);
         }
 
         50% {
+
             text-shadow:
                 0 0 8px rgba(255,255,255,1),
                 0 0 18px rgba(56,189,248,1),
@@ -226,15 +371,23 @@
 
     .president-content h1 {
         font-size: 28px;
+
         line-height: 1.15;
+
         margin-bottom: 8px;
     }
 
     .president-content p {
-        color: rgba(255,255,255,.82);
+        color:
+            rgba(255,255,255,.82);
+
         line-height: 1.6;
+
         font-size: 14px;
     }
+
+
+    /* FORM ALANI */
 
     .form-panel {
         padding: 46px;
@@ -242,329 +395,703 @@
 
     .form-header span {
         color: #f59e0b;
+
         font-size: 13px;
+
         font-weight: 800;
+
         letter-spacing: .8px;
+
         text-transform: uppercase;
     }
 
     .form-header h2 {
         color: #10224f;
+
         font-size: 34px;
-        margin: 8px 0 10px;
+
+        margin:
+            8px 0 10px;
     }
 
     .form-header p {
         color: #64748b;
+
         line-height: 1.65;
+
         margin-bottom: 28px;
     }
 
+
+    /* FORM GRID */
+
     .form-grid {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+
+        grid-template-columns:
+            1fr 1fr;
+
         gap: 18px;
     }
 
     .field {
         display: flex;
+
         flex-direction: column;
+
         gap: 8px;
     }
 
     .field.full {
-        grid-column: 1 / -1;
+        grid-column:
+            1 / -1;
     }
 
     label {
         font-size: 14px;
+
         font-weight: 700;
+
         color: #334155;
     }
+
 
     input,
     textarea,
     select {
+
         width: 100%;
-        border: 1px solid #dbe3ee;
-        background: #f8fafc;
+
+        border:
+            1px solid #dbe3ee;
+
+        background:
+            #f8fafc;
+
         border-radius: 13px;
-        padding: 14px 15px;
-        color: #172033;
-        font-size: 15px;
-        font-family: inherit;
+
+        padding:
+            14px 15px;
+
+        color:
+            #172033;
+
+        font-size:
+            15px;
+
+        font-family:
+            inherit;
+
         outline: none;
-        transition: .2s ease;
+
+        transition:
+            .2s ease;
     }
 
     input:focus,
     textarea:focus,
     select:focus {
-        border-color: #2563eb;
-        background: #fff;
-        box-shadow: 0 0 0 4px rgba(37,99,235,.10);
+
+        border-color:
+            #2563eb;
+
+        background:
+            #fff;
+
+        box-shadow:
+            0 0 0 4px
+            rgba(37,99,235,.10);
     }
 
     textarea {
-        min-height: 180px;
-        resize: vertical;
+
+        min-height:
+            180px;
+
+        resize:
+            vertical;
     }
 
+
     /* DOSYA ALANI */
+
     .file-box {
-        padding: 15px;
-        border: 1px dashed #b8c7da;
-        border-radius: 13px;
-        background: #f8fafc;
+
+        padding:
+            15px;
+
+        border:
+            1px dashed #b8c7da;
+
+        border-radius:
+            13px;
+
+        background:
+            #f8fafc;
     }
 
     .file-box input[type="file"] {
-        padding: 10px;
-        background: #fff;
-        cursor: pointer;
+
+        padding:
+            10px;
+
+        background:
+            #fff;
+
+        cursor:
+            pointer;
     }
 
     .file-note {
-        display: block;
-        margin-top: 8px;
-        color: #64748b;
-        font-size: 12px;
-        line-height: 1.5;
-        font-weight: 400;
+
+        display:
+            block;
+
+        margin-top:
+            8px;
+
+        color:
+            #64748b;
+
+        font-size:
+            12px;
+
+        line-height:
+            1.5;
+
+        font-weight:
+            400;
     }
 
+
+    /* DOSYA UYARI */
+
+    .file-warning {
+
+        display:
+            none;
+
+        margin-top:
+            10px;
+
+        padding:
+            10px 12px;
+
+        border-radius:
+            10px;
+
+        background:
+            #fff7ed;
+
+        color:
+            #c2410c;
+
+        border:
+            1px solid #fed7aa;
+
+        font-size:
+            12px;
+
+        line-height:
+            1.5;
+
+        font-weight:
+            700;
+    }
+
+
+    /* GERİ DÖNÜŞ */
+
     .privacy-options {
-        margin-top: 20px;
-        padding: 15px 16px;
-        border-radius: 13px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
+
+        margin-top:
+            20px;
+
+        padding:
+            15px 16px;
+
+        border-radius:
+            13px;
+
+        background:
+            #f8fafc;
+
+        border:
+            1px solid #e2e8f0;
     }
 
     .privacy-title {
-        margin-bottom: 11px;
-        color: #334155;
-        font-size: 13px;
-        font-weight: 800;
+
+        margin-bottom:
+            11px;
+
+        color:
+            #334155;
+
+        font-size:
+            13px;
+
+        font-weight:
+            800;
     }
 
     .privacy-choice {
-        display: flex;
-        align-items: flex-start;
-        gap: 10px;
-        margin-top: 9px;
-        color: #64748b;
-        font-size: 12px;
-        line-height: 1.55;
-        cursor: pointer;
+
+        display:
+            flex;
+
+        align-items:
+            flex-start;
+
+        gap:
+            10px;
+
+        margin-top:
+            9px;
+
+        color:
+            #64748b;
+
+        font-size:
+            12px;
+
+        line-height:
+            1.55;
+
+        cursor:
+            pointer;
     }
 
     .privacy-choice input {
-        width: 17px;
-        height: 17px;
-        margin-top: 1px;
-        accent-color: #2563eb;
-        flex: 0 0 auto;
+
+        width:
+            17px;
+
+        height:
+            17px;
+
+        margin-top:
+            1px;
+
+        accent-color:
+            #2563eb;
+
+        flex:
+            0 0 auto;
     }
 
+
+    /* GÖNDER */
+
     .submit-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 15px;
-        margin-top: 24px;
+
+        display:
+            flex;
+
+        align-items:
+            center;
+
+        justify-content:
+            space-between;
+
+        gap:
+            15px;
+
+        margin-top:
+            24px;
     }
 
     .submit-btn {
-        border: 0;
-        cursor: pointer;
-        padding: 15px 28px;
-        border-radius: 13px;
-        color: white;
-        font-size: 16px;
-        font-weight: 800;
-        background: linear-gradient(135deg, #2563eb, #1d4ed8);
-        box-shadow: 0 10px 22px rgba(37,99,235,.22);
-        transition: .2s ease;
+
+        border:
+            0;
+
+        cursor:
+            pointer;
+
+        padding:
+            15px 28px;
+
+        border-radius:
+            13px;
+
+        color:
+            white;
+
+        font-size:
+            16px;
+
+        font-weight:
+            800;
+
+        background:
+            linear-gradient(
+                135deg,
+                #2563eb,
+                #1d4ed8
+            );
+
+        box-shadow:
+            0 10px 22px
+            rgba(37,99,235,.22);
+
+        transition:
+            .2s ease;
     }
 
     .submit-btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 14px 28px rgba(37,99,235,.28);
+
+        transform:
+            translateY(-2px);
+
+        box-shadow:
+            0 14px 28px
+            rgba(37,99,235,.28);
     }
 
     .submit-btn:disabled {
-        opacity: .7;
-        cursor: wait;
-        transform: none;
+
+        opacity:
+            .7;
+
+        cursor:
+            wait;
+
+        transform:
+            none;
     }
 
     .submit-note {
-        color: #94a3b8;
-        font-size: 12px;
-        line-height: 1.4;
+
+        color:
+            #94a3b8;
+
+        font-size:
+            12px;
+
+        line-height:
+            1.4;
     }
 
+
+    /* BAŞARI */
+
     .success-screen {
-        display: none;
-        text-align: center;
-        padding: 45px 25px;
-        animation: successAppear .5s ease;
+
+        display:
+            none;
+
+        text-align:
+            center;
+
+        padding:
+            45px 25px;
+
+        animation:
+            successAppear .5s ease;
     }
 
     .success-icon {
-        width: 82px;
-        height: 82px;
-        margin: 0 auto 20px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #2563eb, #1d4ed8);
-        color: white;
-        font-size: 42px;
-        font-weight: 800;
+
+        width:
+            82px;
+
+        height:
+            82px;
+
+        margin:
+            0 auto 20px;
+
+        display:
+            flex;
+
+        align-items:
+            center;
+
+        justify-content:
+            center;
+
+        border-radius:
+            50%;
+
+        background:
+            linear-gradient(
+                135deg,
+                #2563eb,
+                #1d4ed8
+            );
+
+        color:
+            white;
+
+        font-size:
+            42px;
+
+        font-weight:
+            800;
+
         box-shadow:
-            0 12px 28px rgba(37,99,235,.25),
-            0 0 0 8px rgba(37,99,235,.08);
+            0 12px 28px
+            rgba(37,99,235,.25),
+
+            0 0 0 8px
+            rgba(37,99,235,.08);
     }
 
     .success-screen h2 {
-        color: #10224f;
-        font-size: 30px;
-        margin-bottom: 12px;
+
+        color:
+            #10224f;
+
+        font-size:
+            30px;
+
+        margin-bottom:
+            12px;
     }
 
     .success-screen p {
-        max-width: 560px;
-        margin: 0 auto;
-        color: #64748b;
-        font-size: 15px;
-        line-height: 1.7;
+
+        max-width:
+            560px;
+
+        margin:
+            0 auto;
+
+        color:
+            #64748b;
+
+        font-size:
+            15px;
+
+        line-height:
+            1.7;
     }
 
     .success-brand {
-        margin-top: 24px;
-        color: #2563eb;
-        font-weight: 800;
-        letter-spacing: .6px;
+
+        margin-top:
+            24px;
+
+        color:
+            #2563eb;
+
+        font-weight:
+            800;
+
+        letter-spacing:
+            .6px;
     }
 
     @keyframes successAppear {
+
         from {
-            opacity: 0;
-            transform: translateY(12px);
+
+            opacity:
+                0;
+
+            transform:
+                translateY(12px);
         }
 
         to {
-            opacity: 1;
-            transform: translateY(0);
+
+            opacity:
+                1;
+
+            transform:
+                translateY(0);
         }
     }
 
+
+    /* HATA */
+
     .error-message {
-        display: none;
-        margin-top: 18px;
-        padding: 13px 15px;
-        border-radius: 12px;
-        background: #fef2f2;
-        color: #b91c1c;
-        border: 1px solid #fecaca;
-        font-size: 13px;
-        line-height: 1.5;
-        font-weight: 700;
+
+        display:
+            none;
+
+        margin-top:
+            18px;
+
+        padding:
+            13px 15px;
+
+        border-radius:
+            12px;
+
+        background:
+            #fef2f2;
+
+        color:
+            #b91c1c;
+
+        border:
+            1px solid #fecaca;
+
+        font-size:
+            13px;
+
+        line-height:
+            1.5;
+
+        font-weight:
+            700;
     }
 
+
+    /* MOBİL */
+
     @media (max-width: 850px) {
+
         .message-card {
-            grid-template-columns: 1fr;
+
+            grid-template-columns:
+                1fr;
         }
 
         .president-panel {
-            min-height: 540px;
+
+            min-height:
+                540px;
         }
 
         .form-panel {
-            padding: 30px 22px;
+
+            padding:
+                30px 22px;
         }
     }
 
+
     @media (max-width: 560px) {
+
         body {
-            padding: 15px 10px;
+
+            padding:
+                15px 10px;
         }
 
         .president-panel {
-            min-height: 500px;
-            padding: 25px 20px;
+
+            min-height:
+                500px;
+
+            padding:
+                25px 20px;
         }
 
         .photo-wrap {
-            width: 205px;
-            height: 250px;
+
+            width:
+                205px;
+
+            height:
+                250px;
         }
 
         .president-logo {
-            top: 340px;
-            width: 175px;
-            max-width: 82%;
-            max-height: 82px;
+
+            top:
+                340px;
+
+            width:
+                175px;
+
+            max-width:
+                82%;
+
+            max-height:
+                82px;
         }
 
         .president-content h1 {
-            font-size: 24px;
+
+            font-size:
+                24px;
         }
 
         .form-grid {
-            grid-template-columns: 1fr;
+
+            grid-template-columns:
+                1fr;
         }
 
         .field.full {
-            grid-column: auto;
+
+            grid-column:
+                auto;
         }
 
         .form-header h2 {
-            font-size: 28px;
+
+            font-size:
+                28px;
         }
 
         .submit-row {
-            flex-direction: column-reverse;
-            align-items: stretch;
+
+            flex-direction:
+                column-reverse;
+
+            align-items:
+                stretch;
         }
 
         .submit-btn {
-            width: 100%;
+
+            width:
+                100%;
         }
 
         .success-screen {
-            padding: 35px 15px;
+
+            padding:
+                35px 15px;
         }
 
         .success-screen h2 {
-            font-size: 25px;
+
+            font-size:
+                25px;
         }
     }
+
 </style>
+
 </head>
+
 
 <body>
 
 <div class="page">
 
-    <a class="back-link" href="index.html">
+    <a
+        class="back-link"
+        href="index.html"
+    >
         ← ESERKON Ana Sayfa
     </a>
 
+
     <div class="message-card">
+
+
+        <!-- SOL ALAN -->
 
         <section class="president-panel">
 
+
             <div class="photo-wrap">
+
                 <img
                     src="images/ben3.png"
                     alt="ESERKON Başkanı"
                 >
+
             </div>
+
 
             <img
                 src="images/haha1.png"
@@ -572,27 +1099,42 @@
                 class="president-logo"
             >
 
+
             <div class="president-content">
 
+
                 <div class="eyebrow">
+
                     ESERKON YAŞAM MERKEZİ
+
                 </div>
 
+
                 <h1>
+
                     Başkana Mesaj
+
                 </h1>
 
+
                 <p>
+
                     Görüş, öneri, talep veya düşüncelerinizi
                     doğrudan ESERKON Başkanına iletebilirsiniz.
+
                 </p>
+
 
             </div>
 
         </section>
 
 
+
+        <!-- FORM ALANI -->
+
         <section class="form-panel">
+
 
             <div
                 class="form-header"
@@ -600,38 +1142,89 @@
             >
 
                 <span>
+
                     Doğrudan İletişim
+
                 </span>
 
+
                 <h2>
+
                     Başkana Mesaj Gönder
+
                 </h2>
 
+
                 <p>
+
                     ESERKON'un çalışmaları, öğrencilerimiz,
                     projelerimiz veya derneğimizle ilgili
                     iletmek istediğiniz mesajınızı aşağıdaki
                     forma yazabilirsiniz.
+
                 </p>
 
             </div>
 
 
+
+            <!--
+                WEB3FORMS
+                BURAYA KENDİ ACCESS KEY'İNİ YAZACAKSIN.
+            -->
+
             <form
                 id="presidentMessageForm"
-                action="https://formspree.io/f/xrenvjqr"
+
+                action="https://api.web3forms.com/submit"
+
                 method="POST"
+
                 enctype="multipart/form-data"
             >
+
+
+                <input
+                    type="hidden"
+                    name="access_key"
+                    value="BURAYA_WEB3FORMS_ACCESS_KEY"
+                >
+
+
+                <input
+                    type="hidden"
+                    name="subject"
+                    value="ESERKON Başkanına Yeni Mesaj"
+                >
+
+
+                <input
+                    type="hidden"
+                    name="from_name"
+                    value="ESERKON Web Sitesi"
+                >
+
+
+                <input
+                    type="hidden"
+                    name="redirect"
+                    value="false"
+                >
+
 
                 <div class="form-grid">
 
 
+                    <!-- AD -->
+
                     <div class="field">
 
                         <label for="name">
+
                             Ad Soyad
+
                         </label>
+
 
                         <input
                             id="name"
@@ -644,11 +1237,17 @@
                     </div>
 
 
+
+                    <!-- E-POSTA -->
+
                     <div class="field">
 
                         <label for="email">
+
                             E-posta
+
                         </label>
+
 
                         <input
                             id="email"
@@ -661,11 +1260,17 @@
                     </div>
 
 
+
+                    <!-- TELEFON -->
+
                     <div class="field">
 
                         <label for="phone">
+
                             Telefon
+
                         </label>
+
 
                         <input
                             id="phone"
@@ -677,44 +1282,70 @@
                     </div>
 
 
+
+                    <!-- KONU -->
+
                     <div class="field">
 
-                        <label for="subject">
+                        <label for="messageSubject">
+
                             Mesaj Konusu
+
                         </label>
 
+
                         <select
-                            id="subject"
-                            name="subject"
+                            id="messageSubject"
+                            name="message_subject"
                             required
                         >
 
                             <option value="">
+
                                 Konu seçiniz
+
                             </option>
 
-                            <option>
+
+                            <option value="Öğrenci">
+
                                 Öğrenci
+
                             </option>
 
-                            <option>
+
+                            <option value="Dernek faaliyetleri">
+
                                 Dernek faaliyetleri
+
                             </option>
 
-                            <option>
+
+                            <option value="Proje ve öneri">
+
                                 Proje ve öneri
+
                             </option>
 
-                            <option>
+
+                            <option value="İş birliği">
+
                                 İş birliği
+
                             </option>
 
-                            <option>
+
+                            <option value="Genel görüş">
+
                                 Genel görüş
+
                             </option>
 
-                            <option>
+
+                            <option value="Diğer">
+
                                 Diğer
+
                             </option>
 
                         </select>
@@ -722,11 +1353,17 @@
                     </div>
 
 
+
+                    <!-- MESAJ -->
+
                     <div class="field full">
 
                         <label for="message">
+
                             Mesajınız
+
                         </label>
+
 
                         <textarea
                             id="message"
@@ -738,27 +1375,56 @@
                     </div>
 
 
-                    <!-- RESİM / BELGE EKLEME -->
+
+                    <!-- DOSYA -->
 
                     <div class="field full">
 
                         <label for="attachment">
+
                             Resim / Belge Ekle
+
                         </label>
 
+
                         <div class="file-box">
+
 
                             <input
                                 id="attachment"
                                 name="attachment"
                                 type="file"
-                                accept=".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx"
+
+                                accept="
+                                    .jpg,
+                                    .jpeg,
+                                    .png,
+                                    .webp,
+                                    .pdf,
+                                    .doc,
+                                    .docx
+                                "
                             >
 
+
                             <small class="file-note">
+
                                 JPG, PNG, WEBP, PDF, DOC veya DOCX
                                 dosyası ekleyebilirsiniz.
+                                Tek dosya ve en fazla 5 MB.
+
                             </small>
+
+
+                            <div
+                                id="fileWarning"
+                                class="file-warning"
+                            >
+
+                                Seçtiğiniz dosya 5 MB'dan büyük.
+                                Lütfen daha küçük bir dosya seçiniz.
+
+                            </div>
 
                         </div>
 
@@ -768,14 +1434,21 @@
                 </div>
 
 
+
+                <!-- GERİ DÖNÜŞ -->
+
                 <div class="privacy-options">
 
+
                     <p class="privacy-title">
+
                         Mesajınızla ilgili geri dönüş tercihiniz:
+
                     </p>
 
 
                     <label class="privacy-choice">
+
 
                         <input
                             type="radio"
@@ -783,15 +1456,21 @@
                             value="yes"
                         >
 
+
                         <span>
+
                             Gönderdiğim mesajın değerlendirilip
                             tarafıma geri dönüş sağlanmasını istiyorum.
+
                         </span>
+
 
                     </label>
 
 
+
                     <label class="privacy-choice">
+
 
                         <input
                             type="radio"
@@ -799,20 +1478,32 @@
                             value="no"
                         >
 
+
                         <span>
+
                             Gönderdiğim mesajın değerlendirilip
                             tarafıma geri dönüş sağlanmasını istemiyorum.
+
                         </span>
 
+
                     </label>
+
 
                 </div>
 
 
+
+                <!-- GÖNDER -->
+
                 <div class="submit-row">
 
+
                     <div class="submit-note">
-                        Mesajınız ESERKON'a iletilmek üzere gönderilir.
+
+                        Mesajınız ESERKON'a
+                        güvenli şekilde iletilmek üzere gönderilir.
+
                     </div>
 
 
@@ -820,49 +1511,75 @@
                         class="submit-btn"
                         type="submit"
                     >
+
                         📨 Mesajımı Gönder
+
                     </button>
 
+
                 </div>
+
 
 
                 <div
                     id="errorMessage"
                     class="error-message"
                 >
-                    Mesajınız gönderilemedi. Lütfen tekrar deneyiniz.
+
+                    Mesajınız gönderilemedi.
+                    Lütfen tekrar deneyiniz.
+
                 </div>
+
 
             </form>
 
 
-            <!-- TEŞEKKÜR EKRANI -->
+
+            <!-- BAŞARI EKRANI -->
 
             <div
                 id="successScreen"
                 class="success-screen"
             >
 
+
                 <div class="success-icon">
+
                     ✓
+
                 </div>
+
 
                 <h2>
+
                     Mesajınız Başarıyla Gönderildi
+
                 </h2>
 
+
                 <p>
+
                     Teşekkür ederiz.
-                    Mesajınız ESERKON Başkanına başarıyla iletilmiştir.
-                    İlginiz, güveniniz ve değerli görüşleriniz için
-                    teşekkür ederiz.
+
+                    Mesajınız ESERKON Başkanına
+                    başarıyla iletilmiştir.
+
+                    İlginiz, güveniniz ve değerli
+                    görüşleriniz için teşekkür ederiz.
+
                 </p>
 
+
                 <div class="success-brand">
+
                     ESERKON YAŞAM MERKEZİ
+
                 </div>
 
+
             </div>
+
 
         </section>
 
@@ -871,27 +1588,43 @@
 </div>
 
 
+
 <script>
+
+
+/* FORM */
 
 const presidentForm =
     document.getElementById(
         "presidentMessageForm"
     );
 
+
+/* BAŞLIK */
+
 const formHeader =
     document.getElementById(
         "formHeader"
     );
+
+
+/* BAŞARI */
 
 const successScreen =
     document.getElementById(
         "successScreen"
     );
 
+
+/* HATA */
+
 const errorMessage =
     document.getElementById(
         "errorMessage"
     );
+
+
+/* BUTON */
 
 const submitButton =
     presidentForm.querySelector(
@@ -899,12 +1632,108 @@ const submitButton =
     );
 
 
+/* DOSYA */
+
+const attachment =
+    document.getElementById(
+        "attachment"
+    );
+
+
+/* DOSYA UYARISI */
+
+const fileWarning =
+    document.getElementById(
+        "fileWarning"
+    );
+
+
+/* DOSYA BOYUTU */
+
+const MAX_FILE_SIZE =
+    5 * 1024 * 1024;
+
+
+
+/*
+    DOSYA KONTROLÜ
+*/
+
+attachment.addEventListener(
+    "change",
+    function() {
+
+
+        fileWarning.style.display =
+            "none";
+
+
+        if (
+            !attachment.files ||
+            !attachment.files.length
+        ) {
+
+            return;
+
+        }
+
+
+        const file =
+            attachment.files[0];
+
+
+        if (
+            file.size >
+            MAX_FILE_SIZE
+        ) {
+
+            fileWarning.style.display =
+                "block";
+
+
+            attachment.value =
+                "";
+
+        }
+
+    }
+);
+
+
+
+/*
+    FORM GÖNDERME
+*/
+
 presidentForm.addEventListener(
     "submit",
     async function(event) {
 
+
         event.preventDefault();
 
+
+        /*
+            Önce dosya kontrolü
+        */
+
+        if (
+            attachment.files.length > 0 &&
+            attachment.files[0].size >
+            MAX_FILE_SIZE
+        ) {
+
+            fileWarning.style.display =
+                "block";
+
+            return;
+        }
+
+
+
+        /*
+            Butonu kilitle
+        */
 
         const originalButtonText =
             submitButton.innerHTML;
@@ -922,56 +1751,105 @@ presidentForm.addEventListener(
             "none";
 
 
+
         try {
+
+
+            /*
+                FORM VERİLERİ
+            */
+
+            const formData =
+                new FormData(
+                    presidentForm
+                );
+
+
+
+            /*
+                WEB3FORMS'A GÖNDER
+            */
 
             const response =
                 await fetch(
                     presidentForm.action,
                     {
-                        method: "POST",
+
+                        method:
+                            "POST",
 
                         body:
-                            new FormData(
-                                presidentForm
-                            ),
+                            formData,
 
-                        headers: {
-                            "Accept":
-                                "application/json"
-                        }
+                        headers:
+                            {
+                                "Accept":
+                                    "application/json"
+                            }
+
                     }
                 );
 
 
-            if (!response.ok) {
+
+            /*
+                CEVAP
+            */
+
+            const result =
+                await response.json();
+
+
+
+            /*
+                BAŞARILI
+            */
+
+            if (
+                response.ok &&
+                result.success
+            ) {
+
+
+                presidentForm.reset();
+
+
+                formHeader.style.display =
+                    "none";
+
+
+                presidentForm.style.display =
+                    "none";
+
+
+                successScreen.style.display =
+                    "block";
+
+
+            } else {
+
 
                 throw new Error(
-                    "Formspree gönderimi başarısız."
+                    result.message ||
+                    "Mesaj gönderilemedi."
                 );
 
             }
 
 
-            presidentForm.reset();
-
-
-            formHeader.style.display =
-                "none";
-
-
-            presidentForm.style.display =
-                "none";
-
-
-            successScreen.style.display =
-                "block";
-
-
         } catch (error) {
 
+
             console.error(
+                "Form gönderme hatası:",
                 error
             );
+
+
+            errorMessage.innerHTML =
+                "Mesajınız gönderilemedi. " +
+                "Lütfen internet bağlantınızı " +
+                "kontrol edip tekrar deneyiniz.";
 
 
             errorMessage.style.display =
@@ -991,6 +1869,7 @@ presidentForm.addEventListener(
 );
 
 </script>
+
 
 </body>
 </html>
