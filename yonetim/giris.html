@@ -8,7 +8,7 @@
 
 <style>
 body{
-    font-family: Arial, sans-serif;
+    font-family:Arial;
     background:#f3f4f6;
     display:flex;
     justify-content:center;
@@ -42,8 +42,13 @@ button{
     background:#1e40af;
     color:white;
     border:0;
-    cursor:pointer;
     border-radius:5px;
+    cursor:pointer;
+}
+
+#hata{
+    color:red;
+    text-align:center;
 }
 </style>
 
@@ -55,15 +60,40 @@ button{
 
 <h2>ESERKON Yönetim</h2>
 
-<input type="text" placeholder="Kullanıcı Adı">
+<input id="kullanici" placeholder="Kullanıcı Adı">
 
-<input type="password" placeholder="Şifre">
+<input id="sifre" type="password" placeholder="Şifre">
 
-<button>
-GİRİŞ
-</button>
+<button onclick="giris()">GİRİŞ</button>
+
+<p id="hata"></p>
 
 </div>
+
+
+<script>
+
+function giris(){
+
+let kullanici = document.getElementById("kullanici").value;
+let sifre = document.getElementById("sifre").value;
+
+
+if(kullanici=="eserkon" && sifre=="2026Eserkon"){
+
+window.location.href="../mesaj-ayristirici.html";
+
+}
+
+else{
+
+document.getElementById("hata").innerHTML="Hatalı kullanıcı adı veya şifre";
+
+}
+
+}
+
+</script>
 
 </body>
 </html>
