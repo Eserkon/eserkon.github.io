@@ -5,91 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ESERKON Yönetim Paneli</title>
 <style>
-body {
-  font-family: Arial, sans-serif;
-  background: #f3f4f6;
-  padding: 30px;
-}
-.container {
-  max-width: 1000px;
-  margin: auto;
-  background: white;
-  padding: 25px;
-  border-radius: 12px;
-  box-shadow: 0 0 15px #ccc;
-}
-h2 {
-  color: #1e40af;
-  text-align: center;
-}
-textarea {
-  width: 100%;
-  height: 180px;
-  padding: 12px;
-}
-button {
-  background: #1e40af;
-  color: white;
-  border: none;
-  padding: 12px 20px;
-  border-radius: 6px;
-  cursor: pointer;
-  margin-top: 10px;
-}
-button:disabled {
-  background: #9ca3af;
-  cursor: not-allowed;
-}
-button:hover:enabled {
-  background: #1d4ed8;
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 20px;
-}
-td, th {
-  border: 1px solid #ccc;
-  padding: 10px;
-}
-th {
-  background: #eee;
-}
-.kutu {
-  margin-top: 20px;
-  padding: 15px;
-  background: #f8fafc;
-  border-radius: 8px;
-}
-.dashboard {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 15px;
-  margin-top: 20px;
-}
-.card {
-  flex: 1;
-  min-width: 180px;
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 0 10px #ccc;
-  padding: 15px;
-  text-align: center;
-}
-.card h3 {
-  margin-bottom: 10px;
-}
-#girisPaneli input {
-  width: 100%;
-  padding: 12px;
-  margin: 8px 0;
-  box-sizing: border-box;
-}
-#mesaj {
-  text-align: center;
-  color: red;
-  margin-top: 10px;
-}
+body {font-family: Arial, sans-serif; background: #f3f4f6; padding: 30px;}
+.container {max-width: 1000px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 0 15px #ccc;}
+h2 {color: #1e40af; text-align: center;}
+textarea {width: 100%; height: 180px; padding: 12px;}
+button {background: #1e40af; color: white; border: none; padding: 12px 20px; border-radius: 6px; cursor: pointer; margin-top: 10px;}
+button:disabled {background: #9ca3af; cursor: not-allowed;}
+button:hover:enabled {background: #1d4ed8;}
+table {width: 100%; border-collapse: collapse; margin-top: 20px;}
+td, th {border: 1px solid #ccc; padding: 10px;}
+th {background: #eee;}
+.kutu {margin-top: 20px; padding: 15px; background: #f8fafc; border-radius: 8px;}
+.dashboard {display: flex; flex-wrap: wrap; gap: 15px; margin-top: 20px;}
+.card {flex: 1; min-width: 180px; background: #fff; border-radius: 8px; box-shadow: 0 0 10px #ccc; padding: 15px; text-align: center;}
+.card h3 {margin-bottom: 10px;}
+#girisPaneli input {width: 100%; padding: 12px; margin: 8px 0; box-sizing: border-box;}
+#mesaj {text-align: center; color: red; margin-top: 10px;}
 </style>
 </head>
 <body>
@@ -211,7 +142,11 @@ function listeGoster() {
   let alan = document.getElementById("liste");
   alan.innerHTML = "";
 
-  // Dashboard güncelleme
   let yeni = liste.filter(k => k.durum === "Yeni").length;
   let tamamlanan = liste.filter(k => k.durum === "Tamamlandı").length;
-  document.getElementById("y
+  document.getElementById("yeniSayisi").innerText = yeni;
+  document.getElementById("tamamlananSayisi").innerText = tamamlanan;
+
+  let kisiler = document.getElementById("kisiler");
+  kisiler.innerHTML = "";
+  let arsiv = document
