@@ -5,58 +5,70 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>ESERKON Yönetici Girişi</title>
+<title>ESERKON Mesaj Yönetimi</title>
 
 <style>
 
 body{
-    margin:0;
-    height:100vh;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    background:#f3f4f6;
-    font-family:Arial,sans-serif;
+font-family:Arial,sans-serif;
+background:#f3f4f6;
+padding:30px;
 }
 
-.kutu{
-    width:350px;
-    background:white;
-    padding:30px;
-    border-radius:12px;
-    box-shadow:0 0 15px #ccc;
+.container{
+max-width:900px;
+margin:auto;
+background:white;
+padding:25px;
+border-radius:12px;
+box-shadow:0 0 15px #ccc;
 }
 
 h2{
-    text-align:center;
-    color:#1e40af;
+color:#1e40af;
+text-align:center;
 }
 
-input{
-    width:100%;
-    padding:12px;
-    margin:8px 0;
-    box-sizing:border-box;
+textarea{
+width:100%;
+height:180px;
+padding:12px;
 }
 
 button{
-    width:100%;
-    padding:12px;
-    background:#1e40af;
-    color:white;
-    border:none;
-    border-radius:6px;
-    cursor:pointer;
+background:#1e40af;
+color:white;
+border:none;
+padding:12px 20px;
+border-radius:6px;
+cursor:pointer;
+margin-top:10px;
 }
 
 button:hover{
-    background:#1d4ed8;
+background:#1d4ed8;
 }
 
-#hata{
-    text-align:center;
-    color:red;
-    margin-top:10px;
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:20px;
+}
+
+td,th{
+border:1px solid #ccc;
+padding:10px;
+}
+
+th{
+background:#eee;
+}
+
+.kutu{
+margin-top:20px;
+padding:15px;
+background:#f8fafc;
+border-radius:8px;
 }
 
 </style>
@@ -67,25 +79,95 @@ button:hover{
 <body>
 
 
-<div class="kutu">
+<div class="container">
+
 
 <h2>
-ESERKON Yönetim
+ESERKON Mesaj Yönetimi
 </h2>
 
 
-<input id="kullanici" placeholder="Kullanıcı adı">
+<textarea id="gelenMesaj"
+placeholder="Proton Mail mesajını buraya yapıştır"></textarea>
 
 
-<input id="sifre" type="password" placeholder="Şifre">
-
-
-<button onclick="giris()">
-GİRİŞ
+<button onclick="ayristir()">
+AYRIŞTIR
 </button>
 
 
-<div id="hata"></div>
+<button onclick="kaydet()">
+KAYDET
+</button>
+
+
+
+<table id="sonuc" style="display:none;">
+
+
+<tr>
+<th>Alan</th>
+<th>Bilgi</th>
+</tr>
+
+
+<tr>
+<td>Ad Soyad</td>
+<td id="ad"></td>
+</tr>
+
+
+<tr>
+<td>E-posta</td>
+<td id="email"></td>
+</tr>
+
+
+<tr>
+<td>Telefon</td>
+<td id="telefon"></td>
+</tr>
+
+
+<tr>
+<td>Mesaj</td>
+<td id="mesaj"></td>
+</tr>
+
+
+<tr>
+<td>Ek Dosya</td>
+<td id="dosya"></td>
+</tr>
+
+
+</table>
+
+
+<div class="kutu">
+
+<h3>Kayıtlı Mesajlar</h3>
+
+<table>
+
+<thead>
+<tr>
+<th>Ad</th>
+<th>Email</th>
+<th>Telefon</th>
+<th>Mesaj</th>
+</tr>
+</thead>
+
+
+<tbody id="liste">
+
+</tbody>
+
+
+</table>
+
+</div>
 
 
 </div>
@@ -94,32 +176,174 @@ GİRİŞ
 
 <script>
 
-function giris(){
 
-let kullanici =
-document.getElementById("kullanici").value;
-
-let sifre =
-document.getElementById("sifre").value;
+let kayit={};
 
 
-if(
-kullanici==="eserkon" &&
-sifre==="2026Eserkon"
-){
 
-window.location.href="panel.html";
+function ayristir(){
+
+
+let metin=document.getElementById("gelenMesaj").value;
+
+
+let satirlar=metin
+.split("\n")
+.map(x=>x.trim())
+.filter(x=>"");
+
+
+let veri={
+ad:satirlar[0] || "",
+email:"",
+telefon:"",
+mesaj:"",
+dosya:""
+};
+
+
+
+for(let i=0;i<satirlar.length;i++){
+
+
+let baslik=satirlar[i].toLowerCase();
+
+
+
+if(baslik=="email"){
+veri.email=satirlar[i+1] || "";
+}
+
+
+
+if(baslik=="phone"){
+veri.telefon=satirlar[i+1] || "";
+}
+
+
+
+if(baslik=="message"){
+
+
+i++;
+
+while(i<satirlar.length &&
+satirlar[i].toLowerCase()!="attachment"){
+
+veri.mesaj += satirlar[i]+" ";
+
+i++;
 
 }
 
-else{
+}
 
-document.getElementById("hata").innerHTML=
-"Hatalı kullanıcı adı veya şifre";
+
+
+if(baslik=="attachment"){
+
+veri.dosya=satirlar[i+1] || "";
 
 }
 
+
 }
+
+
+
+kayit=veri;
+
+
+document.getElementById("ad").innerHTML=veri.ad;
+document.getElementById("email").innerHTML=veri.email;
+document.getElementById("telefon").innerHTML=veri.telefon;
+document.getElementById("mesaj").innerHTML=veri.mesaj;
+document.getElementById("dosya").innerHTML=veri.dosya;
+
+
+document.getElementById("sonuc").style.display="table";
+
+
+}
+
+
+
+function kaydet(){
+
+
+if(!kayit.ad){
+
+alert("Önce ayrıştırma yapın");
+
+return;
+
+}
+
+
+let liste=
+JSON.parse(localStorage.getItem("eserkon_mesajlar")) || [];
+
+
+liste.push(kayit);
+
+
+localStorage.setItem(
+"eserkon_mesajlar",
+JSON.stringify(liste)
+);
+
+
+
+listeGoster();
+
+
+alert("Kayıt edildi");
+
+
+}
+
+
+
+function listeGoster(){
+
+
+let liste=
+JSON.parse(localStorage.getItem("eserkon_mesajlar")) || [];
+
+
+let alan=document.getElementById("liste");
+
+alan.innerHTML="";
+
+
+liste.forEach(function(k){
+
+
+alan.innerHTML += `
+
+<tr>
+
+<td>${k.ad}</td>
+
+<td>${k.email}</td>
+
+<td>${k.telefon}</td>
+
+<td>${k.mesaj}</td>
+
+</tr>
+
+`;
+
+});
+
+
+}
+
+
+
+listeGoster();
+
 
 </script>
 
