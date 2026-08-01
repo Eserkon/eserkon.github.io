@@ -1,297 +1,125 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>ESERKON Mesaj Yönetimi</title>
+<title>ESERKON Yönetici Girişi</title>
 
 <style>
 
 body{
-font-family:Arial,sans-serif;
-background:#f3f4f6;
-padding:30px;
+    margin:0;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#f3f4f6;
+    font-family:Arial,sans-serif;
 }
 
-.container{
-max-width:900px;
-margin:auto;
-background:white;
-padding:25px;
-border-radius:12px;
-box-shadow:0 0 15px #ccc;
+.kutu{
+    width:350px;
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 0 15px #ccc;
 }
 
 h2{
-text-align:center;
-color:#1e40af;
+    text-align:center;
+    color:#1e40af;
 }
 
-textarea{
-width:100%;
-height:180px;
-padding:10px;
+input{
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    box-sizing:border-box;
 }
 
 button{
-background:#1e40af;
-color:white;
-border:none;
-padding:12px 20px;
-margin-top:10px;
-border-radius:6px;
-cursor:pointer;
+    width:100%;
+    padding:12px;
+    background:#1e40af;
+    color:white;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
 }
 
-table{
-width:100%;
-border-collapse:collapse;
-margin-top:20px;
+button:hover{
+    background:#1d4ed8;
 }
 
-th,td{
-border:1px solid #ccc;
-padding:10px;
-}
-
-th{
-background:#eee;
+#hata{
+    text-align:center;
+    color:red;
+    margin-top:10px;
 }
 
 </style>
 
 </head>
 
+
 <body>
 
-<div class="container">
 
-<h2>ESERKON Mesaj Ayrıştırıcı</h2>
+<div class="kutu">
 
-<textarea id="gelenMesaj" placeholder="Proton Mail mesajını buraya yapıştır"></textarea>
-
-<br>
-
-<button onclick="ayristir()">AYRIŞTIR</button>
-
-<button onclick="kaydet()">KAYDET</button>
+<h2>
+ESERKON Yönetim
+</h2>
 
 
-<table id="sonuc" style="display:none;">
-
-<tr>
-<th>Alan</th>
-<th>Bilgi</th>
-</tr>
-
-<tr>
-<td>Ad Soyad</td>
-<td id="ad"></td>
-</tr>
-
-<tr>
-<td>E-posta</td>
-<td id="email"></td>
-</tr>
-
-<tr>
-<td>Telefon</td>
-<td id="telefon"></td>
-</tr>
-
-<tr>
-<td>Mesaj</td>
-<td id="mesaj"></td>
-</tr>
-
-<tr>
-<td>Ek Dosya</td>
-<td id="dosya"></td>
-</tr>
-
-</table>
+<input id="kullanici" placeholder="Kullanıcı adı">
 
 
-<h3>Kayıtlı Mesajlar</h3>
+<input id="sifre" type="password" placeholder="Şifre">
 
-<table>
 
-<tr>
-<th>Ad</th>
-<th>E-mail</th>
-<th>Telefon</th>
-<th>Mesaj</th>
-<th>Dosya</th>
-</tr>
+<button onclick="giris()">
+GİRİŞ
+</button>
 
-<tbody id="kayitlar"></tbody>
 
-</table>
+<div id="hata"></div>
 
 
 </div>
 
 
+
 <script>
 
-let aktifKayit={};
+function giris(){
+
+let kullanici =
+document.getElementById("kullanici").value;
+
+let sifre =
+document.getElementById("sifre").value;
 
 
-function ayristir(){
-
-let metin=document.getElementById("gelenMesaj").value;
-
-
-let satirlar=metin
-.split("\n")
-.map(s=>s.trim())
-.filter(s=>s!=="");
-
-
-let veri={
-ad:"",
-email:"",
-telefon:"",
-mesaj:"",
-dosya:""
-};
-
-
-veri.ad=satirlar[0] || "";
-
-
-for(let i=0;i<satirlar.length;i++){
-
-let satir=satirlar[i].toLowerCase();
-
-
-if(satir=="email"){
-veri.email=satirlar[i+1] || "";
-}
-
-
-if(satir=="phone"){
-veri.telefon=satirlar[i+1] || "";
-}
-
-
-if(satir=="message"){
-
-let mesajlar=[];
-
-i++;
-
-while(
-i<satirlar.length &&
-satirlar[i].toLowerCase()!="attachment"
+if(
+kullanici==="eserkon" &&
+sifre==="2026Eserkon"
 ){
 
-mesajlar.push(satirlar[i]);
-i++;
+window.location.href="panel.html";
 
 }
 
-veri.mesaj=mesajlar.join(" ");
+else{
 
-}
-
-
-if(satir=="attachment"){
-
-veri.dosya=satirlar[i+1] || "";
+document.getElementById("hata").innerHTML=
+"Hatalı kullanıcı adı veya şifre";
 
 }
 
 }
-
-
-aktifKayit=veri;
-
-
-document.getElementById("ad").innerHTML=veri.ad;
-document.getElementById("email").innerHTML=veri.email;
-document.getElementById("telefon").innerHTML=veri.telefon;
-document.getElementById("mesaj").innerHTML=veri.mesaj;
-document.getElementById("dosya").innerHTML=veri.dosya;
-
-
-document.getElementById("sonuc").style.display="table";
-
-}
-
-
-
-function kaydet(){
-
-
-if(!aktifKayit.ad){
-
-alert("Önce ayrıştırma yapın");
-
-return;
-
-}
-
-
-let liste=
-JSON.parse(localStorage.getItem("eserkon_kayit")) || [];
-
-
-liste.push(aktifKayit);
-
-
-localStorage.setItem(
-"eserkon_kayit",
-JSON.stringify(liste)
-);
-
-
-listeGoster();
-
-
-alert("Kayıt edildi");
-
-
-}
-
-
-
-function listeGoster(){
-
-let liste=
-JSON.parse(localStorage.getItem("eserkon_kayit")) || [];
-
-
-let alan=document.getElementById("kayitlar");
-
-alan.innerHTML="";
-
-
-liste.forEach(k=>{
-
-
-alan.innerHTML += `
-
-<tr>
-<td>${k.ad}</td>
-<td>${k.email}</td>
-<td>${k.telefon}</td>
-<td>${k.mesaj}</td>
-<td>${k.dosya}</td>
-</tr>
-
-`;
-
-
-});
-
-
-}
-
-
-listeGoster();
-
 
 </script>
 
