@@ -6,101 +6,43 @@
 <title>ESERKON Mesaj Yönetimi</title>
 <style>
   * { box-sizing: border-box; }
-  body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background: #f0f2f5;
-    margin: 0;
-    padding: 20px;
-    color: #1f2937;
-  }
-  .container {
-    max-width: 1200px;
-    margin: 0 auto;
-    background: white;
-    border-radius: 16px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-    padding: 28px;
-  }
-  h1, h2, h3 { margin: 0 0 12px 0; color: #1e40af; }
-  h1 { text-align: center; font-size: 26px; margin-bottom: 24px; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; margin: 0; padding: 20px; color: #1f2937; }
+  .container { max-width: 1200px; margin: 0 auto; background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); padding: 28px; }
+  h1 { text-align: center; font-size: 26px; margin-bottom: 24px; color: #1e40af; }
+  h2, h3 { color: #1e40af; margin: 0 0 12px 0; }
 
-  .dashboard {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 14px;
-    margin-bottom: 24px;
-  }
-  .card {
-    background: #f8fafc;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 16px;
-    text-align: center;
-  }
-  .card h3 { font-size: 14px; color: #4b5563; margin-bottom: 8px; }
-  .card .sayi { font-size: 28px; font-weight: 700; color: #1e40af; }
-  .card ul {
-    list-style: none; padding: 0; margin: 8px 0 0;
-    max-height: 110px; overflow-y: auto; text-align: left; font-size: 13px;
-  }
-  .card ul li { padding: 4px 0; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
-  .card ul li:hover { color: #1e40af; }
+  .dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 24px; }
+  .card { background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; text-align: center; }
+  .card h3 { font-size: 13px; color: #4b5563; margin-bottom: 8px; }
+  .card .sayi { font-size: 26px; font-weight: 700; color: #1e40af; }
+  .card ul { list-style: none; padding: 0; margin: 8px 0 0; max-height: 100px; overflow-y: auto; text-align: left; font-size: 13px; }
+  .card ul li { padding: 5px 0; border-bottom: 1px solid #f1f5f9; cursor: pointer; color: #1e40af; }
+  .card ul li:hover { text-decoration: underline; }
 
-  textarea {
-    width: 100%; height: 150px; padding: 14px;
-    border: 1px solid #d1d5db; border-radius: 10px;
-    font-size: 14px; resize: vertical; margin-bottom: 12px;
-  }
-  .btn-grup { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
-  button {
-    background: #1e40af; color: white; border: none;
-    padding: 10px 18px; border-radius: 8px; cursor: pointer;
-    font-size: 14px; font-weight: 500;
-  }
+  textarea { width: 100%; height: 130px; padding: 12px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 14px; margin-bottom: 12px; }
+  .btn-grup { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  button { background: #1e40af; color: white; border: none; padding: 9px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; }
   button:hover:not(:disabled) { background: #1d4ed8; }
   button:disabled { background: #9ca3af; cursor: not-allowed; }
-  button.yesil { background: #059669; }
-  button.yesil:hover { background: #047857; }
-  button.turuncu { background: #d97706; }
-  button.turuncu:hover { background: #b45309; }
-  button.kirmizi { background: #dc2626; }
-  button.kirmizi:hover { background: #b91c1c; }
-  button.gri { background: #6b7280; }
-  button.gri:hover { background: #4b5563; }
-  button.kucuk { padding: 5px 10px; font-size: 12px; }
-  button.mor { background: #7c3aed; }
-  button.mor:hover { background: #6d28d9; }
+  button.yesil { background: #059669; } button.yesil:hover { background: #047857; }
+  button.turuncu { background: #d97706; } button.turuncu:hover { background: #b45309; }
+  button.kirmizi { background: #dc2626; } button.kirmizi:hover { background: #b91c1c; }
+  button.gri { background: #6b7280; } button.gri:hover { background: #4b5563; }
+  button.mor { background: #7c3aed; } button.mor:hover { background: #6d28d9; }
+  button.kucuk { padding: 4px 9px; font-size: 12px; }
 
-  #sonuc {
-    width: 100%; border-collapse: collapse; margin-bottom: 16px; display: none;
-  }
-  #sonuc th, #sonuc td {
-    border: 1px solid #e5e7eb; padding: 10px 12px; text-align: left;
-  }
-  #sonuc th { background: #f1f5f9; width: 140px; }
+  #sonuc { width: 100%; border-collapse: collapse; margin-bottom: 14px; display: none; }
+  #sonuc th, #sonuc td { border: 1px solid #e5e7eb; padding: 9px 12px; }
+  #sonuc th { background: #f1f5f9; width: 130px; }
 
-  .dosya-alani {
-    display: none;
-    background: #f0fdf4;
-    border: 1px dashed #86efac;
-    border-radius: 10px;
-    padding: 14px;
-    margin-bottom: 16px;
-  }
+  .dosya-alani { display: none; background: #f0fdf4; border: 1px dashed #86efac; border-radius: 10px; padding: 12px; margin-bottom: 14px; }
   .dosya-alani.active { display: block; }
-  .dosya-alani input[type="file"] { margin-top: 8px; }
 
-  .filtre-bar {
-    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px;
-  }
-  .filtre-bar select, .filtre-bar input {
-    padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px;
-  }
+  .filtre-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .filtre-bar select, .filtre-bar input { padding: 7px 11px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; }
 
-  table.ana { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-  table.ana th, table.ana td {
-    border: 1px solid #e5e7eb; padding: 10px 8px; vertical-align: top;
-  }
+  table.ana { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.ana th, table.ana td { border: 1px solid #e5e7eb; padding: 9px 7px; vertical-align: top; }
   table.ana th { background: #f1f5f9; }
   table.ana tr:hover { background: #f8fafc; }
 
@@ -112,51 +54,29 @@
   a.email-link, a.tel-link { color: #1e40af; text-decoration: none; font-weight: 500; }
   a.email-link:hover, a.tel-link:hover { text-decoration: underline; }
 
-  .dosya-badge {
-    display: inline-block; background: #dbeafe; color: #1e40af;
-    padding: 3px 8px; border-radius: 6px; font-size: 12px;
-  }
+  .dosya-badge { display: inline-block; background: #dbeafe; color: #1e40af; padding: 2px 7px; border-radius: 5px; font-size: 12px; }
+  .dosya-uyari { display: inline-block; background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 5px; font-size: 12px; }
 
-  .modal {
-    display: none; position: fixed; inset: 0;
-    background: rgba(0,0,0,0.45); z-index: 100;
-    align-items: center; justify-content: center;
-  }
-  .modal-icerik {
-    background: white; border-radius: 14px;
-    width: 90%; max-width: 700px; max-height: 85vh;
-    overflow-y: auto; padding: 24px;
-  }
-  .modal-kapat {
-    float: right; background: #e5e7eb; color: #374151;
-    border: none; width: 32px; height: 32px; border-radius: 50%;
-    cursor: pointer; font-size: 18px;
-  }
-  .kisi-kart {
-    border: 1px solid #e5e7eb; border-radius: 10px;
-    padding: 14px; margin-bottom: 12px; background: #fafafa;
-  }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; align-items: center; justify-content: center; }
+  .modal-icerik { background: white; border-radius: 14px; width: 92%; max-width: 700px; max-height: 85vh; overflow-y: auto; padding: 22px; }
+  .modal-kapat { float: right; background: #e5e7eb; border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 17px; }
+  .kisi-kart { border: 1px solid #e5e7eb; border-radius: 10px; padding: 13px; margin-bottom: 11px; background: #fafafa; }
 
-  #girisPaneli { max-width: 420px; margin: 80px auto; }
-  #girisPaneli input {
-    width: 100%; padding: 12px 14px; margin: 8px 0;
-    border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px;
-  }
-  #mesajHata { color: #dc2626; text-align: center; margin-top: 10px; min-height: 20px; }
+  #girisPaneli { max-width: 400px; margin: 80px auto; }
+  #girisPaneli input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #d1d5db; border-radius: 8px; }
+  #mesajHata { color: #dc2626; text-align: center; margin-top: 10px; }
 </style>
 </head>
 <body>
 
-<!-- GİRİŞ -->
 <div id="girisPaneli" class="container">
   <h1>ESERKON Yönetim</h1>
-  <input id="kullanici" placeholder="Kullanıcı Adı" autocomplete="username">
-  <input id="sifre" type="password" placeholder="Şifre" autocomplete="current-password">
-  <button onclick="giris()" style="width:100%;margin-top:10px;">GİRİŞ</button>
+  <input id="kullanici" placeholder="Kullanıcı Adı">
+  <input id="sifre" type="password" placeholder="Şifre">
+  <button onclick="giris()" style="width:100%;margin-top:8px;">GİRİŞ</button>
   <div id="mesajHata"></div>
 </div>
 
-<!-- ANA PANEL -->
 <div id="mesajPaneli" class="container" style="display:none;">
   <h1>ESERKON Mesaj Yönetimi</h1>
 
@@ -190,7 +110,6 @@
     <button class="gri" onclick="cikis()">ÇIKIŞ</button>
   </div>
 
-  <!-- Ayrıştırma sonucu -->
   <table id="sonuc">
     <tr><th>Ad Soyad</th><td id="ad"></td></tr>
     <tr><th>E-posta</th><td id="email"></td></tr>
@@ -199,23 +118,22 @@
     <tr><th>Ek Dosya</th><td id="dosya"></td></tr>
   </table>
 
-  <!-- Dosya yükleme alanı -->
   <div class="dosya-alani" id="dosyaAlani">
-    <strong>📎 Dosya bulundu:</strong> <span id="dosyaAdiGoster"></span><br>
-    <small>ProtonMail’den indirdiğin dosyayı buradan seç:</small><br>
+    <strong>📎 Dosya adı:</strong> <span id="dosyaAdiGoster"></span><br>
+    <small>ProtonMail’den indirdiğin dosyayı şimdi seç (daha sonra da ekleyebilirsin):</small><br>
     <input type="file" id="dosyaInput">
-    <div id="secilenDosyaBilgi" style="margin-top:8px;font-size:13px;color:#059669;"></div>
+    <div id="secilenDosyaBilgi" style="margin-top:6px;font-size:13px;color:#059669;"></div>
   </div>
 
   <div class="filtre-bar">
     <strong>Sırala:</strong>
     <select id="siralama" onchange="listeGoster()">
-      <option value="tarih-yeni">En yeni tarih</option>
-      <option value="tarih-eski">En eski tarih</option>
-      <option value="ad-az">İsme göre A-Z</option>
-      <option value="ad-za">İsme göre Z-A</option>
+      <option value="tarih-yeni">En yeni</option>
+      <option value="tarih-eski">En eski</option>
+      <option value="ad-az">İsim A-Z</option>
+      <option value="ad-za">İsim Z-A</option>
     </select>
-    <input type="text" id="arama" placeholder="Ara (ad, email, telefon...)" oninput="listeGoster()" style="min-width:220px;">
+    <input type="text" id="arama" placeholder="Ara..." oninput="listeGoster()" style="min-width:200px;">
   </div>
 
   <h3>Kayıtlı Mesajlar</h3>
@@ -223,14 +141,8 @@
     <table class="ana">
       <thead>
         <tr>
-          <th>Tarih</th>
-          <th>Ad Soyad</th>
-          <th>E-posta</th>
-          <th>Telefon</th>
-          <th>Mesaj</th>
-          <th>Dosya</th>
-          <th>Durum</th>
-          <th>İşlem</th>
+          <th>Tarih</th><th>Ad Soyad</th><th>E-posta</th><th>Telefon</th>
+          <th>Mesaj</th><th>Dosya</th><th>Durum</th><th>İşlem</th>
         </tr>
       </thead>
       <tbody id="liste"></tbody>
@@ -238,7 +150,7 @@
   </div>
 </div>
 
-<!-- Kişi Detay Modal -->
+<!-- Kişi Detay -->
 <div class="modal" id="kisiModal">
   <div class="modal-icerik">
     <button class="modal-kapat" onclick="modalKapat()">×</button>
@@ -247,20 +159,34 @@
   </div>
 </div>
 
+<!-- Sonradan dosya ekleme -->
+<div class="modal" id="dosyaEkleModal">
+  <div class="modal-icerik" style="max-width:420px;">
+    <button class="modal-kapat" onclick="dosyaEkleModalKapat()">×</button>
+    <h2>Dosya Ekle</h2>
+    <p id="dosyaEkleBilgi" style="margin-bottom:12px;"></p>
+    <input type="file" id="sonradanDosyaInput">
+    <div style="margin-top:16px;">
+      <button class="yesil" onclick="sonradanDosyaKaydet()">Kaydet</button>
+      <button class="gri" onclick="dosyaEkleModalKapat()">İptal</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const DOGRU_KULLANICI = "eserkon";
 const DOGRU_SIFRE = "2026Eserkon";
 let kayit = {};
-let secilenDosya = null; // File objesi
+let secilenDosya = null;
+let sonradanEklenecekId = null;
 
-// ---------- IndexedDB Yardımcıları ----------
 const DB_NAME = "eserkon_db";
 const STORE_NAME = "dosyalar";
 
 function openDB() {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = (e) => {
+    req.onupgradeneeded = e => {
       const db = e.target.result;
       if (!db.objectStoreNames.contains(STORE_NAME)) {
         db.createObjectStore(STORE_NAME, { keyPath: "id" });
@@ -275,8 +201,7 @@ async function dosyaKaydet(id, file) {
   const db = await openDB();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, "readwrite");
-    const store = tx.objectStore(STORE_NAME);
-    store.put({ id, name: file.name, type: file.type, size: file.size, blob: file });
+    tx.objectStore(STORE_NAME).put({ id, name: file.name, type: file.type, size: file.size, blob: file });
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });
@@ -285,9 +210,7 @@ async function dosyaKaydet(id, file) {
 async function dosyaGetir(id) {
   const db = await openDB();
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, "readonly");
-    const store = tx.objectStore(STORE_NAME);
-    const req = store.get(id);
+    const req = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).get(id);
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
@@ -297,14 +220,12 @@ async function dosyaSil(id) {
   const db = await openDB();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, "readwrite");
-    const store = tx.objectStore(STORE_NAME);
-    store.delete(id);
+    tx.objectStore(STORE_NAME).delete(id);
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });
 }
 
-// ---------- Giriş / Çıkış ----------
 function giris() {
   const k = document.getElementById("kullanici").value.trim();
   const s = document.getElementById("sifre").value.trim();
@@ -325,7 +246,6 @@ function cikis() {
   document.getElementById("mesajHata").textContent = "";
 }
 
-// ---------- Ayrıştırma ----------
 function ayristir() {
   const metin = document.getElementById("gelenMesaj").value.trim();
   if (!metin) { alert("Lütfen mesaj yapıştırın"); return; }
@@ -335,11 +255,9 @@ function ayristir() {
 
   for (let i = 0; i < satirlar.length; i++) {
     const b = satirlar[i].toLowerCase();
-    if (["email","e-mail","e-posta","mail"].includes(b)) {
-      veri.email = satirlar[i+1] || "";
-    } else if (["phone","telefon","tel","gsm"].includes(b)) {
-      veri.telefon = satirlar[i+1] || "";
-    } else if (["message","mesaj","message:"].includes(b)) {
+    if (["email","e-mail","e-posta","mail"].includes(b)) veri.email = satirlar[i+1] || "";
+    else if (["phone","telefon","tel","gsm"].includes(b)) veri.telefon = satirlar[i+1] || "";
+    else if (["message","mesaj","message:"].includes(b)) {
       i++;
       while (i < satirlar.length) {
         const s = satirlar[i].toLowerCase();
@@ -349,9 +267,8 @@ function ayristir() {
       }
       veri.mesaj = veri.mesaj.trim();
       i--;
-    } else if (["attachment","ek","file","dosya"].includes(b)) {
-      veri.dosya = satirlar[i+1] || "";
     }
+    else if (["attachment","ek","file","dosya"].includes(b)) veri.dosya = satirlar[i+1] || "";
   }
 
   kayit = veri;
@@ -365,33 +282,28 @@ function ayristir() {
   document.getElementById("sonuc").style.display = "table";
   document.getElementById("kaydetBtn").disabled = false;
 
-  // Dosya alanı
-  const dosyaAlani = document.getElementById("dosyaAlani");
+  const alan = document.getElementById("dosyaAlani");
   if (veri.dosya) {
     document.getElementById("dosyaAdiGoster").textContent = veri.dosya;
     document.getElementById("dosyaInput").value = "";
     document.getElementById("secilenDosyaBilgi").textContent = "";
-    dosyaAlani.classList.add("active");
+    alan.classList.add("active");
   } else {
-    dosyaAlani.classList.remove("active");
+    alan.classList.remove("active");
   }
 }
 
-// Dosya seçildiğinde
 document.getElementById("dosyaInput").addEventListener("change", function(e) {
   const file = e.target.files[0];
   if (file) {
     secilenDosya = file;
-    const boyut = (file.size / 1024 / 1024).toFixed(2);
-    document.getElementById("secilenDosyaBilgi").textContent =
-      `✓ Seçildi: ${file.name} (${boyut} MB)`;
+    document.getElementById("secilenDosyaBilgi").textContent = `✓ ${file.name} (${(file.size/1024/1024).toFixed(2)} MB)`;
   } else {
     secilenDosya = null;
     document.getElementById("secilenDosyaBilgi").textContent = "";
   }
 });
 
-// ---------- Kaydet ----------
 async function kaydet() {
   if (!kayit.ad) { alert("Önce ayrıştırma yapın"); return; }
 
@@ -402,14 +314,9 @@ async function kaydet() {
   kayit.dosyaVar = !!secilenDosya;
   kayit.dosyaAdi = secilenDosya ? secilenDosya.name : (kayit.dosya || "");
 
-  // Dosyayı IndexedDB'ye kaydet
   if (secilenDosya) {
-    try {
-      await dosyaKaydet(id, secilenDosya);
-    } catch (err) {
-      alert("Dosya kaydedilirken hata oluştu: " + err.message);
-      return;
-    }
+    try { await dosyaKaydet(id, secilenDosya); }
+    catch(err) { alert("Dosya kaydedilemedi: " + err.message); return; }
   }
 
   let liste = JSON.parse(localStorage.getItem("eserkon_mesajlar") || "[]");
@@ -417,9 +324,8 @@ async function kaydet() {
   localStorage.setItem("eserkon_mesajlar", JSON.stringify(liste));
 
   listeGoster();
-  alert("Kayıt başarıyla eklendi" + (secilenDosya ? " (dosya ile birlikte)" : ""));
+  alert("Kayıt eklendi" + (secilenDosya ? " (dosya ile)" : ""));
 
-  // Temizle
   document.getElementById("gelenMesaj").value = "";
   document.getElementById("sonuc").style.display = "none";
   document.getElementById("dosyaAlani").classList.remove("active");
@@ -429,7 +335,6 @@ async function kaydet() {
   secilenDosya = null;
 }
 
-// ---------- Durum / Sil ----------
 function durumDegistir(id, yeniDurum) {
   let liste = JSON.parse(localStorage.getItem("eserkon_mesajlar") || "[]");
   const idx = liste.findIndex(k => k.id === id);
@@ -441,7 +346,7 @@ function durumDegistir(id, yeniDurum) {
 }
 
 async function sil(id) {
-  if (!confirm("Bu kaydı ve varsa dosyasını silmek istediğinize emin misiniz?")) return;
+  if (!confirm("Kayıt ve varsa dosyası silinsin mi?")) return;
   let liste = JSON.parse(localStorage.getItem("eserkon_mesajlar") || "[]");
   liste = liste.filter(k => k.id !== id);
   localStorage.setItem("eserkon_mesajlar", JSON.stringify(liste));
@@ -449,92 +354,111 @@ async function sil(id) {
   listeGoster();
 }
 
-// ---------- Dosya İndir ----------
 async function dosyaIndir(id) {
   try {
-    const kayit = await dosyaGetir(id);
-    if (!kayit || !kayit.blob) {
-      alert("Bu kayıt için dosya bulunamadı.");
-      return;
-    }
-    const url = URL.createObjectURL(kayit.blob);
+    const d = await dosyaGetir(id);
+    if (!d || !d.blob) { alert("Dosya bulunamadı. Henüz yüklenmemiş olabilir."); return; }
+    const url = URL.createObjectURL(d.blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = kayit.name || "dosya";
-    document.body.appendChild(a);
+    a.download = d.name || "dosya";
     a.click();
-    document.body.removeChild(a);
     URL.revokeObjectURL(url);
-  } catch (err) {
-    alert("Dosya indirilemedi: " + err.message);
+  } catch(err) {
+    alert("İndirme hatası: " + err.message);
   }
 }
 
-// ---------- Mailto ----------
 function mailtoOlustur(email, ad, mesaj) {
   const konu = encodeURIComponent("ESERKON - Mesajınız Hakkında");
-  const govde = encodeURIComponent(
-    `Sayın ${ad},\n\nMesajınızı aldık. En kısa sürede size dönüş yapacağız.\n\n---\nSizin mesajınız:\n${mesaj || ""}\n\nSaygılarımızla,\nESERKON`
-  );
+  const govde = encodeURIComponent(`Sayın ${ad},\n\nMesajınızı aldık.\n\n---\n${mesaj || ""}\n\nSaygılarımızla,\nESERKON`);
   return `mailto:${email}?subject=${konu}&body=${govde}`;
 }
 
-// ---------- Kişi Detay ----------
-async function kisiDetayAc(ad) {
+function kisiDetayAc(ad) {
   const liste = JSON.parse(localStorage.getItem("eserkon_mesajlar") || "[]");
-  const kisininMesajlari = liste.filter(k => k.ad === ad).sort((a,b) => b.id - a.id);
-  if (!kisininMesajlari.length) return;
+  const mesajlar = liste.filter(k => k.ad === ad).sort((a,b) => b.id - a.id);
+  if (!mesajlar.length) return;
 
-  const ilk = kisininMesajlari[0];
+  const ilk = mesajlar[0];
   document.getElementById("modalBaslik").textContent = ad;
 
   let html = `
-    <div style="margin-bottom:16px;">
-      <p><strong>E-posta:</strong> 
-        <a class="email-link" href="${mailtoOlustur(ilk.email, ad, '')}">${ilk.email || "—"}</a>
-      </p>
-      <p><strong>Telefon:</strong> 
-        <a class="tel-link" href="tel:${(ilk.telefon||'').replace(/\s/g,'')}">${ilk.telefon || "—"}</a>
-      </p>
-      <p style="margin-top:10px;">
-        <a href="${mailtoOlustur(ilk.email, ad, '')}">
-          <button class="yesil">✉ Bu kişiye hemen yanıt yaz</button>
-        </a>
-      </p>
+    <div style="margin-bottom:14px;">
+      <p><strong>E-posta:</strong> <a class="email-link" href="${mailtoOlustur(ilk.email, ad, '')}">${ilk.email || "—"}</a></p>
+      <p><strong>Telefon:</strong> <a class="tel-link" href="tel:${(ilk.telefon||'').replace(/\s/g,'')}">${ilk.telefon || "—"}</a></p>
+      <p style="margin-top:10px;"><a href="${mailtoOlustur(ilk.email, ad, '')}"><button class="yesil">✉ Bu kişiye yanıt yaz</button></a></p>
     </div>
-    <h3>Mesaj Geçmişi (${kisininMesajlari.length})</h3>
+    <h3>Mesaj Geçmişi (${mesajlar.length})</h3>
   `;
 
-  for (const m of kisininMesajlari) {
-    let dosyaButon = "";
+  mesajlar.forEach(m => {
+    let dosyaKisim = "";
     if (m.dosyaVar) {
-      dosyaButon = `<button class="kucuk mor" onclick="dosyaIndir(${m.id})">📎 Dosyayı İndir</button>`;
+      dosyaKisim = `<button class="kucuk mor" onclick="dosyaIndir(${m.id})">📎 Dosyayı İndir</button>`;
+    } else if (m.dosyaAdi) {
+      dosyaKisim = `
+        <span class="dosya-uyari">Dosya henüz eklenmedi</span>
+        <button class="kucuk turuncu" onclick="dosyaEkleAc(${m.id}, '${m.dosyaAdi.replace(/'/g,"\\'")}')">Sonradan Ekle</button>
+      `;
     }
 
     html += `
       <div class="kisi-kart">
-        <div style="font-size:12px;color:#6b7280;">
-          ${m.tarih} • <span class="durum-${(m.durum||'').toLowerCase().replace('ı','i').replace('ö','o')}">${m.durum}</span>
-        </div>
-        <div style="margin:8px 0;">${m.mesaj || "—"}</div>
-        ${m.dosyaAdi ? `<div class="dosya-badge">📎 ${m.dosyaAdi}</div>` : ""}
-        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+        <div style="font-size:12px;color:#6b7280;">${m.tarih} • <span class="durum-${(m.durum||'').toLowerCase().replace(/[ıöşçğü]/g, c => ({'ı':'i','ö':'o','ş':'s','ç':'c','ğ':'g','ü':'u'}[c]))}">${m.durum}</span></div>
+        <div style="margin:7px 0;">${m.mesaj || "—"}</div>
+        ${m.dosyaAdi ? `<div style="margin-bottom:6px;"><span class="dosya-badge">📎 ${m.dosyaAdi}</span></div>` : ""}
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <a href="${mailtoOlustur(m.email, m.ad, m.mesaj)}"><button class="kucuk yesil">Yanıtla</button></a>
-          ${dosyaButon}
+          ${dosyaKisim}
         </div>
       </div>
     `;
-  }
+  });
 
   document.getElementById("modalIcerik").innerHTML = html;
   document.getElementById("kisiModal").style.display = "flex";
 }
 
-function modalKapat() {
-  document.getElementById("kisiModal").style.display = "none";
+function modalKapat() { document.getElementById("kisiModal").style.display = "none"; }
+
+function dosyaEkleAc(id, dosyaAdi) {
+  sonradanEklenecekId = id;
+  document.getElementById("dosyaEkleBilgi").textContent = `Eklenecek dosya: ${dosyaAdi || "Dosya"}`;
+  document.getElementById("sonradanDosyaInput").value = "";
+  document.getElementById("dosyaEkleModal").style.display = "flex";
 }
 
-// ---------- Liste Göster ----------
+function dosyaEkleModalKapat() {
+  document.getElementById("dosyaEkleModal").style.display = "none";
+  sonradanEklenecekId = null;
+}
+
+async function sonradanDosyaKaydet() {
+  const file = document.getElementById("sonradanDosyaInput").files[0];
+  if (!file) { alert("Dosya seçin"); return; }
+  if (!sonradanEklenecekId) return;
+
+  try {
+    await dosyaKaydet(sonradanEklenecekId, file);
+    let liste = JSON.parse(localStorage.getItem("eserkon_mesajlar") || "[]");
+    const idx = liste.findIndex(k => k.id === sonradanEklenecekId);
+    if (idx > -1) {
+      liste[idx].dosyaVar = true;
+      liste[idx].dosyaAdi = file.name;
+      localStorage.setItem("eserkon_mesajlar", JSON.stringify(liste));
+    }
+    dosyaEkleModalKapat();
+    listeGoster();
+    alert("Dosya eklendi");
+    // Eğer kişi detayı açıksa yenile
+    const ad = liste[idx]?.ad;
+    if (ad) kisiDetayAc(ad);
+  } catch(err) {
+    alert("Hata: " + err.message);
+  }
+}
+
 function listeGoster() {
   let liste = JSON.parse(localStorage.getItem("eserkon_mesajlar") || "[]");
   const arama = (document.getElementById("arama")?.value || "").toLowerCase();
@@ -557,57 +481,46 @@ function listeGoster() {
   document.getElementById("yeniSayisi").textContent = liste.filter(k => k.durum === "Yeni").length;
   document.getElementById("tamamlananSayisi").textContent = liste.filter(k => k.durum === "Tamamlandı").length;
 
+  // Üst kutular - SADECE İSİM
   const kisiler = [...new Set(liste.map(k => k.ad).filter(Boolean))];
   document.getElementById("kisilerListesi").innerHTML = kisiler.length
     ? kisiler.map(k => `<li onclick="kisiDetayAc('${k.replace(/'/g,"\\'")}')">${k}</li>`).join("")
     : "<li style='color:#9ca3af'>Yok</li>";
 
-  const onemli = liste.filter(k => k.durum === "Önemli");
+  const onemli = [...new Set(liste.filter(k => k.durum === "Önemli").map(k => k.ad))];
   document.getElementById("onemliListesi").innerHTML = onemli.length
-    ? onemli.map(k => `<li onclick="kisiDetayAc('${k.ad.replace(/'/g,"\\'")}')">${k.ad}</li>`).join("")
+    ? onemli.map(k => `<li onclick="kisiDetayAc('${k.replace(/'/g,"\\'")}')">${k}</li>`).join("")
     : "<li style='color:#9ca3af'>Yok</li>";
 
-  const arsiv = liste.filter(k => k.durum === "Arşiv");
+  const arsiv = [...new Set(liste.filter(k => k.durum === "Arşiv").map(k => k.ad))];
   document.getElementById("arsivListesi").innerHTML = arsiv.length
-    ? arsiv.map(k => `<li onclick="kisiDetayAc('${k.ad.replace(/'/g,"\\'")}')">${k.ad}</li>`).join("")
+    ? arsiv.map(k => `<li onclick="kisiDetayAc('${k.replace(/'/g,"\\'")}')">${k}</li>`).join("")
     : "<li style='color:#9ca3af'>Yok</li>";
 
+  // Tablo
   const tbody = document.getElementById("liste");
   tbody.innerHTML = "";
 
   liste.forEach(k => {
-    const tr = document.createElement("tr");
     const durumClass = "durum-" + (k.durum || "Yeni").toLowerCase()
       .replace("ı","i").replace("ö","o").replace("ş","s").replace("ç","c").replace("ğ","g").replace("ü","u");
 
     let dosyaHucre = "—";
     if (k.dosyaVar) {
-      dosyaHucre = `
-        <span class="dosya-badge">📎 ${k.dosyaAdi || "Dosya"}</span><br>
-        <button class="kucuk mor" style="margin-top:4px;" onclick="dosyaIndir(${k.id})">İndir</button>
-      `;
+      dosyaHucre = `<span class="dosya-badge">📎 ${k.dosyaAdi}</span><br>
+        <button class="kucuk mor" style="margin-top:3px;" onclick="dosyaIndir(${k.id})">İndir</button>`;
     } else if (k.dosyaAdi) {
-      dosyaHucre = `<span class="dosya-badge">📎 ${k.dosyaAdi}</span>`;
+      dosyaHucre = `<span class="dosya-uyari">📎 ${k.dosyaAdi}</span><br>
+        <button class="kucuk turuncu" style="margin-top:3px;" onclick="dosyaEkleAc(${k.id}, '${(k.dosyaAdi||"").replace(/'/g,"\\'")}')">Ekle</button>`;
     }
 
+    const tr = document.createElement("tr");
     tr.innerHTML = `
       <td>${k.tarih || "—"}</td>
-      <td>
-        <strong style="cursor:pointer;color:#1e40af;" onclick="kisiDetayAc('${(k.ad||"").replace(/'/g,"\\'")}')">
-          ${k.ad || "—"}
-        </strong>
-      </td>
-      <td>
-        ${k.email
-          ? `<a class="email-link" href="${mailtoOlustur(k.email, k.ad, k.mesaj)}">${k.email}</a>`
-          : "—"}
-      </td>
-      <td>
-        ${k.telefon
-          ? `<a class="tel-link" href="tel:${k.telefon.replace(/\s/g,'')}">${k.telefon}</a>`
-          : "—"}
-      </td>
-      <td style="max-width:240px;word-break:break-word;">${k.mesaj || "—"}</td>
+      <td><strong style="cursor:pointer;color:#1e40af;" onclick="kisiDetayAc('${(k.ad||"").replace(/'/g,"\\'")}')">${k.ad || "—"}</strong></td>
+      <td>${k.email ? `<a class="email-link" href="${mailtoOlustur(k.email, k.ad, k.mesaj)}">${k.email}</a>` : "—"}</td>
+      <td>${k.telefon ? `<a class="tel-link" href="tel:${k.telefon.replace(/\s/g,'')}">${k.telefon}</a>` : "—"}</td>
+      <td style="max-width:220px;word-break:break-word;">${k.mesaj || "—"}</td>
       <td>${dosyaHucre}</td>
       <td class="${durumClass}">${k.durum || "Yeni"}</td>
       <td style="white-space:nowrap;">
@@ -622,9 +535,8 @@ function listeGoster() {
   });
 }
 
-document.getElementById("kisiModal").addEventListener("click", function(e) {
-  if (e.target === this) modalKapat();
-});
+document.getElementById("kisiModal").addEventListener("click", e => { if (e.target === e.currentTarget) modalKapat(); });
+document.getElementById("dosyaEkleModal").addEventListener("click", e => { if (e.target === e.currentTarget) dosyaEkleModalKapat(); });
 </script>
 </body>
 </html>
