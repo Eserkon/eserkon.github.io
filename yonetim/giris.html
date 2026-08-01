@@ -108,72 +108,64 @@ th{
 
 function ayristir(){
 
-let metin=document.getElementById("mesaj").value;
+let metin = document.getElementById("mesaj").value;
 
-let satirlar=metin
+let satirlar = metin
 .split("\n")
-.map(x=>x.trim())
-.filter(x=>x!="");
+.map(x => x.trim())
+.filter(x => x !== "");
 
 
-let ad="";
-let email="";
-let telefon="";
-let mesaj="";
-let dosya="";
+let ad = satirlar[0] || "";
+let email = "";
+let telefon = "";
+let mesaj = "";
+let dosya = "";
 
 
-ad=satirlar[0];
+for(let i=0; i<satirlar.length; i++){
+
+let satir = satirlar[i].toLowerCase();
 
 
-for(let i=0;i<satirlar.length;i++){
-
-if(satirlar[i].toLowerCase()=="email"){
-email=satirlar[i+1];
+if(satir == "email"){
+    email = satirlar[i+1] || "";
 }
 
 
-if(satirlar[i].toLowerCase()=="phone"){
-telefon=satirlar[i+1];
+if(satir == "phone"){
+    telefon = satirlar[i+1] || "";
 }
 
 
-if(satirlar[i].toLowerCase()=="message"){
+if(satir == "message"){
 
-let sonraki=[];
+    i++;
 
-for(let j=i+1;j<satirlar.length;j++){
-
-if(satirlar[j].toLowerCase()=="attachment"){
-break;
-}
-
-sonraki.push(satirlar[j]);
-
-}
-
-mesaj=sonraki.join(" ");
-
+    while(i < satirlar.length && satirlar[i].toLowerCase() != "attachment"){
+        mesaj += satirlar[i] + " ";
+        i++;
+    }
 }
 
 
-if(satirlar[i].toLowerCase()=="attachment"){
-dosya=satirlar[i+1];
+if(satir == "attachment"){
+
+    dosya = satirlar[i+1] || "";
+
 }
 
 }
 
 
-
-document.getElementById("ad").innerHTML=ad;
-document.getElementById("email").innerHTML=email;
-document.getElementById("telefon").innerHTML=telefon;
-document.getElementById("mesajSonuc").innerHTML=mesaj;
-document.getElementById("dosya").innerHTML=dosya;
+document.getElementById("ad").innerHTML = ad;
+document.getElementById("email").innerHTML = email;
+document.getElementById("telefon").innerHTML = telefon;
+document.getElementById("mesajSonuc").innerHTML = mesaj.trim();
+document.getElementById("dosya").innerHTML = dosya;
 
 
 document.getElementById("sonuc").style.display="table";
-
 
 }
 
