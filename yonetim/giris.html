@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -25,14 +24,14 @@ box-shadow:0 0 15px #ccc;
 }
 
 h2{
-color:#1e40af;
 text-align:center;
+color:#1e40af;
 }
 
 textarea{
 width:100%;
 height:180px;
-padding:12px;
+padding:10px;
 }
 
 button{
@@ -40,13 +39,9 @@ background:#1e40af;
 color:white;
 border:none;
 padding:12px 20px;
+margin-top:10px;
 border-radius:6px;
 cursor:pointer;
-margin-top:10px;
-}
-
-button:hover{
-background:#1d4ed8;
 }
 
 table{
@@ -55,7 +50,7 @@ border-collapse:collapse;
 margin-top:20px;
 }
 
-td,th{
+th,td{
 border:1px solid #ccc;
 padding:10px;
 }
@@ -64,137 +59,98 @@ th{
 background:#eee;
 }
 
-.kutu{
-margin-top:20px;
-padding:15px;
-background:#f8fafc;
-border-radius:8px;
-}
-
 </style>
 
 </head>
 
-
 <body>
-
 
 <div class="container">
 
+<h2>ESERKON Mesaj Ayrıştırıcı</h2>
 
-<h2>
-ESERKON Mesaj Yönetimi
-</h2>
+<textarea id="gelenMesaj" placeholder="Proton Mail mesajını buraya yapıştır"></textarea>
 
+<br>
 
-<textarea id="gelenMesaj"
-placeholder="Proton Mail mesajını buraya yapıştır"></textarea>
+<button onclick="ayristir()">AYRIŞTIR</button>
 
-
-<button onclick="ayristir()">
-AYRIŞTIR
-</button>
-
-
-<button onclick="kaydet()">
-KAYDET
-</button>
-
+<button onclick="kaydet()">KAYDET</button>
 
 
 <table id="sonuc" style="display:none;">
-
 
 <tr>
 <th>Alan</th>
 <th>Bilgi</th>
 </tr>
 
-
 <tr>
 <td>Ad Soyad</td>
 <td id="ad"></td>
 </tr>
-
 
 <tr>
 <td>E-posta</td>
 <td id="email"></td>
 </tr>
 
-
 <tr>
 <td>Telefon</td>
 <td id="telefon"></td>
 </tr>
-
 
 <tr>
 <td>Mesaj</td>
 <td id="mesaj"></td>
 </tr>
 
-
 <tr>
 <td>Ek Dosya</td>
 <td id="dosya"></td>
 </tr>
 
-
 </table>
 
-
-<div class="kutu">
 
 <h3>Kayıtlı Mesajlar</h3>
 
 <table>
 
-<thead>
 <tr>
 <th>Ad</th>
-<th>Email</th>
+<th>E-mail</th>
 <th>Telefon</th>
 <th>Mesaj</th>
+<th>Dosya</th>
 </tr>
-</thead>
 
-
-<tbody id="liste">
-
-</tbody>
-
+<tbody id="kayitlar"></tbody>
 
 </table>
 
-</div>
-
 
 </div>
-
 
 
 <script>
 
-
-let kayit={};
-
+let aktifKayit={};
 
 
 function ayristir(){
-
 
 let metin=document.getElementById("gelenMesaj").value;
 
 
 let satirlar=metin
 .split("\n")
-.map(x=>x.trim())
-.filter(x=>"");
+.map(s=>s.trim())
+.filter(s=>s!=="");
 
 
 let veri={
-ad:satirlar[0] || "",
+ad:"",
 email:"",
 telefon:"",
 mesaj:"",
@@ -202,56 +158,55 @@ dosya:""
 };
 
 
+veri.ad=satirlar[0] || "";
+
 
 for(let i=0;i<satirlar.length;i++){
 
-
-let baslik=satirlar[i].toLowerCase();
-
+let satir=satirlar[i].toLowerCase();
 
 
-if(baslik=="email"){
+if(satir=="email"){
 veri.email=satirlar[i+1] || "";
 }
 
 
-
-if(baslik=="phone"){
+if(satir=="phone"){
 veri.telefon=satirlar[i+1] || "";
 }
 
 
+if(satir=="message"){
 
-if(baslik=="message"){
-
+let mesajlar=[];
 
 i++;
 
-while(i<satirlar.length &&
-satirlar[i].toLowerCase()!="attachment"){
+while(
+i<satirlar.length &&
+satirlar[i].toLowerCase()!="attachment"
+){
 
-veri.mesaj += satirlar[i]+" ";
-
+mesajlar.push(satirlar[i]);
 i++;
 
 }
 
+veri.mesaj=mesajlar.join(" ");
+
 }
 
 
-
-if(baslik=="attachment"){
+if(satir=="attachment"){
 
 veri.dosya=satirlar[i+1] || "";
 
 }
 
-
 }
 
 
-
-kayit=veri;
+aktifKayit=veri;
 
 
 document.getElementById("ad").innerHTML=veri.ad;
@@ -263,7 +218,6 @@ document.getElementById("dosya").innerHTML=veri.dosya;
 
 document.getElementById("sonuc").style.display="table";
 
-
 }
 
 
@@ -271,7 +225,7 @@ document.getElementById("sonuc").style.display="table";
 function kaydet(){
 
 
-if(!kayit.ad){
+if(!aktifKayit.ad){
 
 alert("Önce ayrıştırma yapın");
 
@@ -281,17 +235,16 @@ return;
 
 
 let liste=
-JSON.parse(localStorage.getItem("eserkon_mesajlar")) || [];
+JSON.parse(localStorage.getItem("eserkon_kayit")) || [];
 
 
-liste.push(kayit);
+liste.push(aktifKayit);
 
 
 localStorage.setItem(
-"eserkon_mesajlar",
+"eserkon_kayit",
 JSON.stringify(liste)
 );
-
 
 
 listeGoster();
@@ -306,40 +259,35 @@ alert("Kayıt edildi");
 
 function listeGoster(){
 
-
 let liste=
-JSON.parse(localStorage.getItem("eserkon_mesajlar")) || [];
+JSON.parse(localStorage.getItem("eserkon_kayit")) || [];
 
 
-let alan=document.getElementById("liste");
+let alan=document.getElementById("kayitlar");
 
 alan.innerHTML="";
 
 
-liste.forEach(function(k){
+liste.forEach(k=>{
 
 
 alan.innerHTML += `
 
 <tr>
-
 <td>${k.ad}</td>
-
 <td>${k.email}</td>
-
 <td>${k.telefon}</td>
-
 <td>${k.mesaj}</td>
-
+<td>${k.dosya}</td>
 </tr>
 
 `;
+
 
 });
 
 
 }
-
 
 
 listeGoster();
