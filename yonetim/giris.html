@@ -57,10 +57,29 @@ th {
   background: #f8fafc;
   border-radius: 8px;
 }
+#girisPaneli {
+  text-align: center;
+}
+#girisPaneli input {
+  padding: 10px;
+  margin: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
 </style>
 </head>
 <body>
-<div class="container">
+
+<!-- Giriş Paneli -->
+<div id="girisPaneli" class="container">
+  <h2>Yönetici Girişi</h2>
+  <input type="password" id="sifre" placeholder="Şifreyi girin">
+  <br>
+  <button onclick="giris()">GİRİŞ</button>
+</div>
+
+<!-- Mesaj Yönetimi Paneli -->
+<div id="mesajPaneli" class="container" style="display:none;">
   <h2>ESERKON Mesaj Yönetimi</h2>
   <textarea id="gelenMesaj" placeholder="Proton Mail mesajını buraya yapıştır"></textarea>
   <button onclick="ayristir()">AYRIŞTIR</button>
@@ -93,31 +112,28 @@ th {
 
 <script>
 let kayit = {};
+const dogruSifre = "12345"; // Burada istediğin şifreyi belirle
+
+function giris() {
+  let sifre = document.getElementById("sifre").value;
+  if (sifre === dogruSifre) {
+    document.getElementById("girisPaneli").style.display = "none";
+    document.getElementById("mesajPaneli").style.display = "block";
+  } else {
+    alert("Yanlış şifre!");
+  }
+}
 
 function ayristir() {
   let metin = document.getElementById("gelenMesaj").value;
-  let satirlar = metin
-    .split("\n")
-    .map(x => x.trim())
-    .filter(x => x !== "");
+  let satirlar = metin.split("\n").map(x => x.trim()).filter(x => x !== "");
 
-  let veri = {
-    ad: satirlar[0] || "",
-    email: "",
-    telefon: "",
-    mesaj: "",
-    dosya: ""
-  };
+  let veri = { ad: satirlar[0] || "", email: "", telefon: "", mesaj: "", dosya: "" };
 
   for (let i = 0; i < satirlar.length; i++) {
     let baslik = satirlar[i].toLowerCase();
-
-    if (baslik === "email") {
-      veri.email = satirlar[i + 1] || "";
-    }
-    if (baslik === "phone") {
-      veri.telefon = satirlar[i + 1] || "";
-    }
+    if (baslik === "email") veri.email = satirlar[i + 1] || "";
+    if (baslik === "phone") veri.telefon = satirlar[i + 1] || "";
     if (baslik === "message") {
       i++;
       while (i < satirlar.length && satirlar[i].toLowerCase() !== "attachment") {
@@ -126,19 +142,15 @@ function ayristir() {
       }
       veri.mesaj = veri.mesaj.trim();
     }
-    if (baslik === "attachment") {
-      veri.dosya = satirlar[i + 1] || "";
-    }
+    if (baslik === "attachment") veri.dosya = satirlar[i + 1] || "";
   }
 
   kayit = veri;
-
   document.getElementById("ad").innerHTML = veri.ad;
   document.getElementById("email").innerHTML = veri.email;
   document.getElementById("telefon").innerHTML = veri.telefon;
   document.getElementById("mesaj").innerHTML = veri.mesaj;
   document.getElementById("dosya").innerHTML = veri.dosya;
-
   document.getElementById("sonuc").style.display = "table";
 }
 
@@ -169,7 +181,6 @@ function listeGoster() {
     `;
   });
 }
-
 listeGoster();
 </script>
 </body>
