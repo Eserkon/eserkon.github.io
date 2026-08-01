@@ -1,175 +1,153 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>ESERKON Mesaj Ayrıştırıcı</title>
+<title>ESERKON Yönetim Girişi</title>
 
 <style>
+
 body{
     font-family:Arial,sans-serif;
     background:#f3f4f6;
-    padding:30px;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
 }
 
-.container{
-    max-width:800px;
-    margin:auto;
+.kutu{
+
     background:white;
-    padding:25px;
-    border-radius:10px;
+    width:350px;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 0 15px #ccc;
+
 }
 
-textarea{
-    width:100%;
-    height:200px;
-    padding:10px;
+h2{
+
+    text-align:center;
+    color:#1e40af;
+
 }
+
+input{
+
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    box-sizing:border-box;
+
+}
+
 
 button{
-    margin-top:15px;
-    padding:12px 20px;
+
+    width:100%;
+    padding:12px;
     background:#1e40af;
     color:white;
     border:none;
-    border-radius:5px;
+    border-radius:6px;
     cursor:pointer;
+
 }
 
-table{
-    width:100%;
-    margin-top:20px;
-    border-collapse:collapse;
+
+button:hover{
+
+    background:#1d4ed8;
+
 }
 
-th,td{
-    border:1px solid #ccc;
-    padding:10px;
-    text-align:left;
+
+#mesaj{
+
+    text-align:center;
+    color:red;
+    margin-top:10px;
+
 }
 
-th{
-    background:#eee;
-}
 </style>
 
 </head>
 
+
 <body>
 
-<div class="container">
 
-<h2>ESERKON Mesaj Ayrıştırıcı</h2>
-
-<textarea id="mesaj" placeholder="Proton Mail mesajını buraya yapıştır"></textarea>
-
-<button onclick="ayristir()">AYRIŞTIR</button>
+<div class="kutu">
 
 
-<table id="sonuc" style="display:none;">
+<h2>
+ESERKON Yönetim
+</h2>
 
-<tr>
-<th>Alan</th>
-<th>Bilgi</th>
-</tr>
 
-<tr>
-<td>Ad Soyad</td>
-<td id="ad"></td>
-</tr>
+<input 
+id="kullanici"
+type="text"
+placeholder="Kullanıcı Adı">
 
-<tr>
-<td>E-posta</td>
-<td id="email"></td>
-</tr>
 
-<tr>
-<td>Telefon</td>
-<td id="telefon"></td>
-</tr>
+<input
+id="sifre"
+type="password"
+placeholder="Şifre">
 
-<tr>
-<td>Mesaj</td>
-<td id="mesajSonuc"></td>
-</tr>
 
-<tr>
-<td>Ek Dosya</td>
-<td id="dosya"></td>
-</tr>
+<button onclick="giris()">
+GİRİŞ
+</button>
 
-</table>
+
+<div id="mesaj"></div>
+
 
 </div>
 
 
+
 <script>
 
-function ayristir(){
 
-let metin = document.getElementById("mesaj").value;
-
-let satirlar = metin
-.split("\n")
-.map(x => x.trim())
-.filter(x => x !== "");
+function giris(){
 
 
-let ad = satirlar[0] || "";
-let email = "";
-let telefon = "";
-let mesaj = "";
-let dosya = "";
+let kullanici=document.getElementById("kullanici").value;
+
+let sifre=document.getElementById("sifre").value;
 
 
-for(let i=0; i<satirlar.length; i++){
 
-let satir = satirlar[i].toLowerCase();
+if(kullanici==="eserkon" && sifre==="2026Eserkon"){
 
 
-if(satir == "email"){
-    email = satirlar[i+1] || "";
+window.location.href="panel.html";
+
+
 }
 
-
-if(satir == "phone"){
-    telefon = satirlar[i+1] || "";
-}
+else{
 
 
-if(satir == "message"){
+document.getElementById("mesaj").innerHTML=
+"Hatalı kullanıcı adı veya şifre";
 
-    i++;
-
-    while(i < satirlar.length && satirlar[i].toLowerCase() != "attachment"){
-        mesaj += satirlar[i] + " ";
-        i++;
-    }
-}
-
-
-if(satir == "attachment"){
-
-    dosya = satirlar[i+1] || "";
-
-}
 
 }
 
 
-document.getElementById("ad").innerHTML = ad;
-document.getElementById("email").innerHTML = email;
-document.getElementById("telefon").innerHTML = telefon;
-document.getElementById("mesajSonuc").innerHTML = mesaj.trim();
-document.getElementById("dosya").innerHTML = dosya;
-
-
-document.getElementById("sonuc").style.display="table";
-
 }
+
 
 </script>
+
 
 </body>
 </html>
