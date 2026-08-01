@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESERKON Mesaj Ayrıştırıcı</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f3f4f6;
+    padding:30px;
+}
+
+.container{
+    max-width:700px;
+    margin:auto;
+    background:white;
+    padding:25px;
+    border-radius:10px;
+}
+
+textarea{
+    width:100%;
+    height:180px;
+    padding:10px;
+}
+
+button{
+    margin-top:15px;
+    padding:12px 20px;
+    background:#1e40af;
+    color:white;
+    border:0;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+table{
+    width:100%;
+    margin-top:20px;
+    border-collapse:collapse;
+}
+
+td,th{
+    border:1px solid #ccc;
+    padding:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>ESERKON Mesaj Ayrıştırıcı</h2>
+
+<textarea id="mesaj" placeholder="Proton Mail'den gelen mesajı buraya yapıştır"></textarea>
+
+<button onclick="ayristir()">AYRIŞTIR</button>
+
+<table id="sonuc" style="display:none;">
+<tr>
+<th>Ad Soyad</th>
+<th>E-posta</th>
+<th>Telefon</th>
+<th>Mesaj</th>
+</tr>
+
+<tr>
+<td id="ad"></td>
+<td id="email"></td>
+<td id="telefon"></td>
+<td id="icerik"></td>
+</tr>
+
+</table>
+
+</div>
+
+
+<script>
+
+function ayristir(){
+
+let metin = document.getElementById("mesaj").value;
+
+let parcalar = metin.split("\n").map(x=>x.trim()).filter(x=>x!="");
+
+let ad="";
+let email="";
+let telefon="";
+let mesaj="";
+
+for(let i=0;i<parcalar.length;i++){
+
+if(parcalar[i]=="email"){
+email=parcalar[i+1];
+}
+
+if(parcalar[i]=="phone"){
+telefon=parcalar[i+1];
+}
+
+if(parcalar[i]=="message"){
+mesaj=parcalar.slice(i+1).join(" ");
+}
+
+}
+
+ad=parcalar[0];
+
+
+document.getElementById("ad").innerHTML=ad;
+document.getElementById("email").innerHTML=email;
+document.getElementById("telefon").innerHTML=telefon;
+document.getElementById("icerik").innerHTML=mesaj;
+
+document.getElementById("sonuc").style.display="table";
+
+}
+
+</script>
+
+</body>
+</html>
