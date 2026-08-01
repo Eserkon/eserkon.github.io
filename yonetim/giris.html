@@ -29,15 +29,15 @@
   button.kirmizi { background: #dc2626; } button.kirmizi:hover { background: #b91c1c; }
   button.gri { background: #6b7280; } button.gri:hover { background: #4b5563; }
   button.mor { background: #7c3aed; } button.mor:hover { background: #6d28d9; }
+  button.excel { background: #217346; } button.excel:hover { background: #1a5c38; }
   button.kucuk { padding: 4px 9px; font-size: 12px; }
 
   #sonuc { width: 100%; border-collapse: collapse; margin-bottom: 14px; display: none; }
   #sonuc th, #sonuc td { border: 1px solid #e5e7eb; padding: 9px 12px; }
   #sonuc th { background: #f1f5f9; width: 130px; }
 
-  .dosya-alani { display: none; background: #f0fdf4; border: 1px dashed #86efac; border-radius: 10px; padding: 12px; margin-bottom: 14px; transition: all 0.3s ease; }
+  .dosya-alani { display: none; background: #f0fdf4; border: 1px dashed #86efac; border-radius: 10px; padding: 12px; margin-bottom: 14px; }
   .dosya-alani.active { display: block; }
-  .dosya-alani.dragover { background: #dcfce7; border-color: #22c55e; transform: scale(1.02); }
 
   .filtre-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
   .filtre-bar select, .filtre-bar input { padding: 7px 11px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; }
@@ -82,32 +82,18 @@
   <h1>ESERKON Mesaj Yönetimi</h1>
 
   <div class="dashboard">
-    <div class="card">
-      <h3>📩 Yeni Mesajlar</h3>
-      <div class="sayi" id="yeniSayisi">0</div>
-    </div>
-    <div class="card">
-      <h3>👥 Kayıtlı Kişiler</h3>
-      <ul id="kisilerListesi"></ul>
-    </div>
-    <div class="card">
-      <h3>⭐ Önemli</h3>
-      <ul id="onemliListesi"></ul>
-    </div>
-    <div class="card">
-      <h3>📁 Arşiv</h3>
-      <ul id="arsivListesi"></ul>
-    </div>
-    <div class="card">
-      <h3>✅ Tamamlanan</h3>
-      <div class="sayi" id="tamamlananSayisi">0</div>
-    </div>
+    <div class="card"><h3>📩 Yeni Mesajlar</h3><div class="sayi" id="yeniSayisi">0</div></div>
+    <div class="card"><h3>👥 Kayıtlı Kişiler</h3><ul id="kisilerListesi"></ul></div>
+    <div class="card"><h3>⭐ Önemli</h3><ul id="onemliListesi"></ul></div>
+    <div class="card"><h3>📁 Arşiv</h3><ul id="arsivListesi"></ul></div>
+    <div class="card"><h3>✅ Tamamlanan</h3><div class="sayi" id="tamamlananSayisi">0</div></div>
   </div>
 
   <textarea id="gelenMesaj" placeholder="Proton Mail mesajını buraya yapıştır..."></textarea>
   <div class="btn-grup">
     <button onclick="ayristir()">AYRIŞTIR</button>
     <button id="kaydetBtn" onclick="kaydet()" disabled>KAYDET</button>
+    <button class="excel" onclick="excelAktar()">📊 Excel’e Aktar</button>
     <button class="gri" onclick="cikis()">ÇIKIŞ</button>
   </div>
 
@@ -119,13 +105,10 @@
     <tr><th>Ek Dosya</th><td id="dosya"></td></tr>
   </table>
 
-  <div class="dosya-alani" id="dosyaAlani" 
-       ondrop="dosyaBirak(event)" 
-       ondragover="event.preventDefault()"
-       ondragleave="dosyaAlani.classList.remove('dragover')">
+  <div class="dosya-alani" id="dosyaAlani">
     <strong>📎 Dosya adı:</strong> <span id="dosyaAdiGoster"></span><br>
-    <small style="color:#059669">👉 Dosyayı buraya sürükle bırak veya "Dosya Seç" butonuna tıkla</small><br>
-    <input type="file" id="dosyaInput" style="margin-top:8px;">
+    <small>ProtonMail’den indirdiğin dosyayı şimdi seç (daha sonra da ekleyebilirsin):</small><br>
+    <input type="file" id="dosyaInput">
     <div id="secilenDosyaBilgi" style="margin-top:6px;font-size:13px;color:#059669;"></div>
   </div>
 
@@ -297,37 +280,16 @@ function ayristir() {
   }
 }
 
-function dosyaSec(event) {
-  const file = event.target.files[0];
-  if (file) dosyaBilgileriniGoster(file);
-}
-
-function dosyaBirak(event) {
-  event.preventDefault();
-  document.getElementById("dosyaAlani").classList.remove("dragover");
-  
-  const file = event.dataTransfer.files[0];
+document.getElementById("dosyaInput").addEventListener("change", function(e) {
+  const file = e.target.files[0];
   if (file) {
-    dosyaBilgileriniGoster(file);
-    // Otomatik olarak input alanına da aktar
-    const input = document.getElementById("dosyaInput");
-    const dataTransfer = new DataTransfer();
-    dataTransfer.items.add(file);
-    input.files = dataTransfer.files;
-    dosyaSec({ target: input });
+    secilenDosya = file;
+    document.getElementById("secilenDosyaBilgi").textContent = `✓ ${file.name} (${(file.size/1024/1024).toFixed(2)} MB)`;
+  } else {
+    secilenDosya = null;
+    document.getElementById("secilenDosyaBilgi").textContent = "";
   }
-}
-
-function dosyaBilgileriniGoster(file) {
-  secilenDosya = file;
-  document.getElementById("secilenDosyaBilgi").textContent = `✓ ${file.name} (${(file.size/1024/1024).toFixed(2)} MB)`;
-  document.getElementById("dosyaAlani").classList.add("dragover");
-  setTimeout(() => {
-    document.getElementById("dosyaAlani").classList.remove("dragover");
-  }, 500);
-}
-
-document.getElementById("dosyaInput").addEventListener("change", dosyaSec);
+});
 
 async function kaydet() {
   if (!kayit.ad) { alert("Önce ayrıştırma yapın"); return; }
@@ -356,7 +318,6 @@ async function kaydet() {
   document.getElementById("dosyaAlani").classList.remove("active");
   document.getElementById("kaydetBtn").disabled = true;
   document.getElementById("dosyaInput").value = "";
-  document.getElementById("secilenDosyaBilgi").textContent = "";
   kayit = {};
   secilenDosya = null;
 }
@@ -401,6 +362,41 @@ function mailtoOlustur(email, ad, mesaj) {
   return `mailto:${email}?subject=${konu}&body=${govde}`;
 }
 
+// ========== EXCEL’E AKTAR ==========
+function excelAktar() {
+  const liste = JSON.parse(localStorage.getItem("eserkon_mesajlar") || "[]");
+  if (liste.length === 0) {
+    alert("Aktarılacak kayıt yok.");
+    return;
+  }
+
+  // CSV başlıkları
+  let csv = "\uFEFF"; // Türkçe karakterler için BOM
+  csv += "Tarih;Ad Soyad;E-posta;Telefon;Mesaj;Dosya Adı;Durum\n";
+
+  liste.forEach(k => {
+    const satir = [
+      k.tarih || "",
+      k.ad || "",
+      k.email || "",
+      k.telefon || "",
+      (k.mesaj || "").replace(/;/g, ",").replace(/\n/g, " "),
+      k.dosyaAdi || "",
+      k.durum || ""
+    ].map(alan => `"${alan}"`).join(";");
+    csv += satir + "\n";
+  });
+
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `ESERKON_Mesajlar_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  alert("Excel dosyası indirildi!\nDosyayı Excel ile açabilirsiniz.");
+}
+
 function kisiDetayAc(ad) {
   const liste = JSON.parse(localStorage.getItem("eserkon_mesajlar") || "[]");
   const mesajlar = liste.filter(k => k.ad === ad).sort((a,b) => b.id - a.id);
@@ -425,7 +421,7 @@ function kisiDetayAc(ad) {
     } else if (m.dosyaAdi) {
       dosyaKisim = `
         <span class="dosya-uyari">Dosya henüz eklenmedi</span>
-        <button class="kucuk turuncu" onclick="dosyaEkleAc(${m.id}, '${m.dosyaAdi.replace(/'/g,"\\'")}')">Sonradan Ekle</button>
+        <button class="kucuk turuncu" onclick="dosyaEkleAc(${m.id}, '${(m.dosyaAdi||"").replace(/'/g,"\\'")}')">Sonradan Ekle</button>
       `;
     }
 
@@ -558,31 +554,8 @@ function listeGoster() {
   });
 }
 
-// Modal tıklama olayları (dışarı tıklayınca kapatma)
-document.getElementById("kisiModal").addEventListener("click", e => { 
-  if (e.target === e.currentTarget) modalKapat(); 
-});
-
-document.getElementById("dosyaEkleModal").addEventListener("click", e => { 
-  if (e.target === e.currentTarget) dosyaEkleModalKapat(); 
-});
-
-// Dosya sürükleme görsel efekti için ek dinleyiciler
-const dosyaAlani = document.getElementById("dosyaAlani");
-dosyaAlani.addEventListener("dragover", (e) => {
-  e.preventDefault();
-  dosyaAlani.classList.add("dragover");
-});
-
-dosyaAlani.addEventListener("dragleave", (e) => {
-  e.preventDefault();
-  dosyaAlani.classList.remove("dragover");
-});
-
-// Sayfa yüklendiğinde listeyi göster (giriş yapılmışsa)
-// Not: Giriş paneli varsayılan olarak görünür, bu yüzden otomatik çağrı yok.
-// Giriş yapıldığında listeGoster() zaten çağrılıyor.
+document.getElementById("kisiModal").addEventListener("click", e => { if (e.target === e.currentTarget) modalKapat(); });
+document.getElementById("dosyaEkleModal").addEventListener("click", e => { if (e.target === e.currentTarget) dosyaEkleModalKapat(); });
 </script>
 </body>
 </html>
-   
