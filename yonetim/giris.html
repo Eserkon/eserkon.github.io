@@ -3,18 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ESERKON Yönetim Girişi</title>
+<title>ESERKON Yönetim Paneli</title>
 <style>
 body {
   font-family: Arial, sans-serif;
   background: #f3f4f6;
-  height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  padding: 30px;
 }
 .container {
-  max-width: 900px;
+  max-width: 1000px;
   margin: auto;
   background: white;
   padding: 25px;
@@ -64,6 +61,24 @@ th {
   background: #f8fafc;
   border-radius: 8px;
 }
+.dashboard {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 20px;
+}
+.card {
+  flex: 1;
+  min-width: 180px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 0 10px #ccc;
+  padding: 15px;
+  text-align: center;
+}
+.card h3 {
+  margin-bottom: 10px;
+}
 #girisPaneli input {
   width: 100%;
   padding: 12px;
@@ -91,6 +106,16 @@ th {
 <!-- Mesaj Yönetimi Paneli -->
 <div id="mesajPaneli" class="container" style="display:none;">
   <h2>ESERKON Mesaj Yönetimi</h2>
+
+  <!-- Dashboard Kartları -->
+  <div class="dashboard">
+    <div class="card"><h3>📩 Yeni Mesajlar</h3><p id="yeniSayisi">0</p></div>
+    <div class="card"><h3>👥 Kayıtlı Kişiler</h3><ul id="kisiler"></ul></div>
+    <div class="card"><h3>📁 Arşiv</h3><ul id="arsiv"></ul></div>
+    <div class="card"><h3>⭐ Önemli Mesajlar</h3><ul id="onemli"></ul></div>
+    <div class="card"><h3>✅ Tamamlanan İşlemler</h3><p id="tamamlananSayisi">0</p></div>
+  </div>
+
   <textarea id="gelenMesaj" placeholder="Proton Mail mesajını buraya yapıştır"></textarea>
   <button onclick="ayristir()">AYRIŞTIR</button>
   <button id="kaydetBtn" onclick="kaydet()" disabled>KAYDET</button>
@@ -110,10 +135,12 @@ th {
     <table>
       <thead>
         <tr>
+          <th>Tarih</th>
           <th>Ad</th>
           <th>Email</th>
           <th>Telefon</th>
           <th>Mesaj</th>
+          <th>Durum</th>
         </tr>
       </thead>
       <tbody id="liste"></tbody>
@@ -169,11 +196,10 @@ function ayristir() {
 }
 
 function kaydet() {
-  if (!kayit.ad) {
-    alert("Önce ayrıştırma yapın");
-    return;
-  }
+  if (!kayit.ad) { alert("Önce ayrıştırma yapın"); return; }
   let liste = JSON.parse(localStorage.getItem("eserkon_mesajlar")) || [];
+  kayit.tarih = new Date().toLocaleString();
+  kayit.durum = "Yeni";
   liste.push(kayit);
   localStorage.setItem("eserkon_mesajlar", JSON.stringify(liste));
   listeGoster();
@@ -184,25 +210,9 @@ function listeGoster() {
   let liste = JSON.parse(localStorage.getItem("eserkon_mesajlar")) || [];
   let alan = document.getElementById("liste");
   alan.innerHTML = "";
-  liste.forEach(function(k) {
-    alan.innerHTML += `
-      <tr>
-        <td>${k.ad}</td>
-        <td>${k.email}</td>
-        <td>${k.telefon}</td>
-        <td>${k.mesaj}</td>
-      </tr>
-    `;
-  });
-}
 
-function cikis() {
-  document.getElementById("mesajPaneli").style.display = "none";
-  document.getElementById("girisPaneli").style.display = "block";
-  document.getElementById("kullanici").value = "";
-  document.getElementById("sifre").value = "";
-  document.getElementById("mesaj").innerHTML = "";
-}
-</script>
-</body>
-</html>
+  // Dashboard güncelleme
+  let yeni = liste.filter(k => k.durum === "Yeni").length;
+  let tamamlanan = liste.filter(k => k.durum === "Tamamlandı").length;
+  document.getElementById("yeniSayisi").innerText = yeni;
+  document.getElementById
