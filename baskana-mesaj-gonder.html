@@ -310,6 +310,8 @@
         resize: vertical;
     }
 
+    /* DOSYA ALANI */
+
     .file-box {
         padding: 15px;
         border: 1px dashed #b8c7da;
@@ -580,7 +582,7 @@
                 </div>
 
                 <h1>
-                    Başkanı Mesaj
+                    Başkana Mesaj
                 </h1>
 
                 <p>
@@ -605,7 +607,7 @@
                 </span>
 
                 <h2>
-                    Başkanı Mesaj Gönder
+                    Başkana Mesaj Gönder
                 </h2>
 
                 <p>
@@ -620,10 +622,12 @@
 
             <form
                 id="presidentMessageForm"
-                action="https://formsubmit.co/eserkon@protonmail.com"                
-                method="POST"
+               action="https://formsubmit.co/eserkon@protonmail.com"               
+               method="POST"
                 enctype="multipart/form-data"
             >
+
+                <!-- FORMSUBMIT AYARLARI -->
 
                 <input
                     type="hidden"
@@ -772,6 +776,8 @@
                     </div>
 
 
+                    <!-- RESİM / BELGE EKLEME -->
+
                     <div class="field full">
 
                         <label for="attachment">
@@ -876,6 +882,8 @@
             </form>
 
 
+            <!-- TEŞEKKÜR EKRANI -->
+
             <div
                 id="successScreen"
                 class="success-screen"
@@ -911,118 +919,212 @@
 
 <script>
 
-const presidentForm = document.getElementById("presidentMessageForm");
-const formHeader = document.getElementById("formHeader");
-const successScreen = document.getElementById("successScreen");
-const errorMessage = document.getElementById("errorMessage");
-const attachment = document.getElementById("attachment");
-const fileWarning = document.getElementById("fileWarning");
-const formUrl = document.getElementById("formUrl");
-const formNext = document.getElementById("formNext");
+const presidentForm =
+    document.getElementById(
+        "presidentMessageForm"
+    );
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const formHeader =
+    document.getElementById(
+        "formHeader"
+    );
 
-const currentPageUrl = window.location.origin + window.location.pathname;
-formUrl.value = currentPageUrl;
-formNext.value = currentPageUrl + "?gonderildi=1";
+const successScreen =
+    document.getElementById(
+        "successScreen"
+    );
 
-attachment.addEventListener("change", function () {
-    fileWarning.style.display = "none";
+const errorMessage =
+    document.getElementById(
+        "errorMessage"
+    );
 
-    if (!attachment.files || attachment.files.length === 0) {
-        return;
+const attachment =
+    document.getElementById(
+        "attachment"
+    );
+
+const fileWarning =
+    document.getElementById(
+        "fileWarning"
+    );
+
+const formUrl =
+    document.getElementById(
+        "formUrl"
+    );
+
+const formNext =
+    document.getElementById(
+        "formNext"
+    );
+
+
+/* MAKSİMUM 10 MB */
+
+const MAX_FILE_SIZE =
+    10 * 1024 * 1024;
+
+
+/*
+    SAYFA ADRESİNİ AYARLA
+*/
+
+const currentPageUrl =
+    window.location.origin +
+    window.location.pathname;
+
+formUrl.value =
+    currentPageUrl;
+
+formNext.value =
+    currentPageUrl +
+    "?gonderildi=1";
+
+
+/*
+    DOSYA KONTROLÜ
+*/
+
+attachment.addEventListener(
+    "change",
+    function () {
+
+        fileWarning.style.display =
+            "none";
+
+        if (
+            !attachment.files ||
+            attachment.files.length === 0
+        ) {
+            return;
+        }
+
+        let totalSize = 0;
+
+        for (
+            let i = 0;
+            i < attachment.files.length;
+            i++
+        ) {
+
+            totalSize +=
+                attachment.files[i].size;
+
+        }
+
+
+        if (
+            totalSize >
+            MAX_FILE_SIZE
+        ) {
+
+            fileWarning.style.display =
+                "block";
+
+            attachment.value =
+                "";
+
+        }
+
     }
+);
 
-    let totalSize = 0;
-    for (let i = 0; i < attachment.files.length; i++) {
-        totalSize += attachment.files[i].size;
+
+/*
+    GÖNDERME ÖNCESİ KONTROL
+*/
+
+presidentForm.addEventListener(
+    "submit",
+    function (event) {
+
+        errorMessage.style.display =
+            "none";
+
+        let totalSize = 0;
+
+        for (
+            let i = 0;
+            i < attachment.files.length;
+            i++
+        ) {
+
+            totalSize +=
+                attachment.files[i].size;
+
+        }
+
+
+        if (
+            totalSize >
+            MAX_FILE_SIZE
+        ) {
+
+            event.preventDefault();
+
+            fileWarning.style.display =
+                "block";
+
+            return;
+
+        }
+
+
+        /*
+            BUTONUN GÖNDERİLİYOR GÖRÜNÜMÜ
+        */
+
+        const button =
+            presidentForm.querySelector(
+                ".submit-btn"
+            );
+
+        button.innerHTML =
+            "⏳ Gönderiliyor...";
+
+        button.disabled =
+            true;
+
     }
+);
 
-    if (totalSize > MAX_FILE_SIZE) {
-        fileWarning.style.display = "block";
-        attachment.value = "";
-    }
-});
 
-// Gelişmiş E-posta Doğrulama Fonksiyonu
-function validateEmailStrict(email) {
-    // 1. Standart Format Kontrolü (örneğin: name@domain.com)
-    const emailRegex = /^[a-zA-10-9._%+-]+@[a-zA-10-9.-]+\.[a-zA-Z]{2,}$/;
-    if (!emailRegex.test(email)) {
-        return { valid: false, reason: "Lütfen geçerli bir e-posta formatı yazınız (Örn: isim@domain.com)." };
-    }
+/*
+    BAŞARILI GÖNDERİ SONRASI
+*/
 
-    const domain = email.split('@')[1].toLowerCase();
+const urlParams =
+    new URLSearchParams(
+        window.location.search
+    );
 
-    // 2. Geçici / Kullan-at Mail Servisleri Listesi
-    const disposableDomains = [
-        "tempmail.com", "temp-mail.org", "mailinator.com", "guerrillamail.com", 
-        "10minutemail.com", "yopmail.com", "trashmail.com", "sharklasers.com",
-        "getnada.com", "dispostable.com", "throwawaymail.com", "fakeinbox.com"
-    ];
 
-    if (disposableDomains.includes(domain)) {
-        return { valid: false, reason: "Geçici / Kullan-at e-posta adresleri kabul edilmemektedir." };
-    }
+if (
+    urlParams.get("gonderildi") === "1"
+) {
 
-    // 3. Yaygın Yazım Hataları ve Sahte Alan Adları
-    const invalidDomains = [
-        "gmail.cm", "gmil.com", "gmaill.com", "gmai.com", 
-        "hotmai.com", "hotmial.com", "yaho.com", "outlok.com",
-        "test.com", "example.com", "asdasd.com", "abc.com"
-    ];
+    formHeader.style.display =
+        "none";
 
-    if (invalidDomains.includes(domain)) {
-        return { valid: false, reason: "E-posta alan adı hatalı veya geçersiz görünüyor. Lütfen kontrol ediniz." };
-    }
+    presidentForm.style.display =
+        "none";
 
-    // 4. Noktadan sonraki uzantı kontrolü (.com, .net, .org, .edu, .gov, .com.tr vb.)
-    const validTLDs = ["com", "net", "org", "edu", "gov", "mil", "info", "biz", "me", "io", "tr", "de", "uk", "fr", "ru"];
-    const tld = domain.split('.').pop();
-    if (!validTLDs.includes(tld)) {
-        return { valid: false, reason: "E-posta uzantısı (." + tld + ") geçerli görünmüyor." };
-    }
+    successScreen.style.display =
+        "block";
 
-    return { valid: true };
-}
 
-presidentForm.addEventListener("submit", function (event) {
-    errorMessage.style.display = "none";
+    /*
+        URL'deki gonderildi=1
+        bilgisini temizle
+    */
 
-    let totalSize = 0;
-    for (let i = 0; i < attachment.files.length; i++) {
-        totalSize += attachment.files[i].size;
-    }
+    window.history.replaceState(
+        {},
+        document.title,
+        currentPageUrl
+    );
 
-    if (totalSize > MAX_FILE_SIZE) {
-        event.preventDefault();
-        fileWarning.style.display = "block";
-        return;
-    }
-
-    const emailInput = document.getElementById("email").value.trim();
-    const validation = validateEmailStrict(emailInput);
-
-    if (!validation.valid) {
-        event.preventDefault();
-        errorMessage.innerText = validation.reason;
-        errorMessage.style.display = "block";
-        return;
-    }
-
-    const button = presidentForm.querySelector(".submit-btn");
-    button.innerHTML = "⏳ Gönderiliyor...";
-    button.disabled = true;
-});
-
-const urlParams = new URLSearchParams(window.location.search);
-
-if (urlParams.get("gonderildi") === "1") {
-    formHeader.style.display = "none";
-    presidentForm.style.display = "none";
-    successScreen.style.display = "block";
-
-    window.history.replaceState({}, document.title, currentPageUrl);
 }
 
 </script>
