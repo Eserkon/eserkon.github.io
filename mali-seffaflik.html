@@ -52,7 +52,6 @@ body{
 .brand-mark{
   width:60px;
   height:60px;
-  border-radius:0;
   background:transparent;
   display:grid;
   place-items:center;
@@ -166,7 +165,7 @@ body{
   color:#64748b
 }
 
-/* TABLO */
+/* TABLO RENKLENDİRMELERİ */
 .table-wrap{
   overflow:auto
 }
@@ -197,6 +196,22 @@ tr:last-child td{
   border-bottom:0
 }
 
+.cell-date {
+  color: #4b5563;
+  font-weight: 600;
+}
+
+.cell-desc {
+  color: #1e293b;
+}
+
+.cell-doc {
+  color: #6366f1;
+  font-weight: 700;
+  font-family: monospace;
+  font-size: 13px;
+}
+
 .income-text{
   color:#059669;
   font-weight:800
@@ -209,7 +224,7 @@ tr:last-child td{
 
 .balance{
   font-weight:900;
-  color:#10224f
+  color:#0284c7; /* Mavi/Cian Bakiye Rengi */
 }
 
 /* BADGE */
@@ -338,6 +353,18 @@ tr:last-child td{
   color:#991b1b
 }
 
+.btn-sm-edit{
+  background:#e0f2fe;
+  color:#0369a1;
+  border:0;
+  padding:4px 8px;
+  border-radius:6px;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+  margin-right:4px;
+}
+
 .btn-sm-danger{
   background:#fee2e2;
   color:#991b1b;
@@ -349,7 +376,7 @@ tr:last-child td{
   cursor:pointer;
 }
 
-.btn:hover, .btn-sm-danger:hover{
+.btn:hover, .btn-sm-danger:hover, .btn-sm-edit:hover{
   filter:brightness(.95)
 }
 
@@ -623,17 +650,20 @@ tr:last-child td{
       </section>
 
 
-      <!-- YENİ KAYIT -->
+      <!-- YENİ KAYIT / DÜZENLEME -->
       <section class="panel hidden" id="adminPanel">
         <div class="panel-header">
           <div>
-            <h2>Yeni Kayıt</h2>
-            <span>Yetkili görevli için</span>
+            <h2 id="formTitle">Yeni Kayıt</h2>
+            <span id="formSubTitle">Yetkili görevli için</span>
           </div>
         </div>
 
         <div class="form-panel">
           <form id="transactionForm">
+            <!-- Düzenleme yapılan kaydın ID'si burada tutulur -->
+            <input type="hidden" id="editId" value="">
+
             <div class="form-grid">
 
               <div class="field">
@@ -707,7 +737,7 @@ tr:last-child td{
 
             <div class="button-row">
               <button class="btn btn-primary" type="submit" id="saveButton">Kaydı Ekle</button>
-              <button class="btn btn-secondary" type="button" id="demoButton">Örnek Veri</button>
+              <button class="btn btn-secondary hidden" type="button" id="cancelEditButton">İptal</button>
             </div>
 
             <p class="small-note">
@@ -765,7 +795,7 @@ tr:last-child td{
    ========================================================= */
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-app.js";
-import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-firestore.js";
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, updateDoc } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-firestore.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-auth.js";
 
 
@@ -793,11 +823,11 @@ const auth = getAuth(app);
 
 
 /* =========================================================
-   KOLEKSİYON
+   KOLEKSİYON VE GLOBAL TANIMLAR
    ========================================================= */
 
 const transactionsRef = collection(db, "mali_hareketler");
-
+let rawTransactions = []; // Düzenleme işlemlerinde hızlı erişim için local bellek
 
 /* =========================================================
    ELEMENTLER
@@ -812,6 +842,12 @@ const dataManagementPanel = document.getElementById("dataManagementPanel");
 const loggedUser = document.getElementById("loggedUser");
 const loginStatus = document.getElementById("loginStatus");
 const saveStatus = document.getElementById("saveStatus");
+
+const formTitle = document.getElementById("formTitle");
+const formSubTitle = document.getElementById("formSubTitle");
+const editIdInput = document.getElementById("editId");
+const saveButton = document.getElementById("saveButton");
+const cancelEditButton = document.getElementById("cancelEditButton");
 
 const today = new Date().toISOString().slice(0,10);
 document.getElementById("date").value = today;
@@ -829,13 +865,11 @@ window.setAmount = function(val) {
    ========================================================= */
 function autoIncrementDocumentNo(lastNo) {
   if (!lastNo) return;
-  // Fatura numarasındaki son sayısal bloğu bulur (Örn: "110140" -> "110141" ya da "ESK-100" -> "ESK-101")
   const match = lastNo.match(/(.*?)(\d+)$/);
   if (match) {
     const prefix = match[1];
     const numStr = match[2];
     const nextNum = parseInt(numStr, 10) + 1;
-    // Baştaki sıfırları korur
     const paddedNum = String(nextNum).padStart(numStr.length, '0');
     document.getElementById("documentNo").value = prefix + paddedNum;
   } else {
@@ -869,16 +903,16 @@ function formatDate(value){
 async function loadTransactions(){
   try{
     const snapshot = await getDocs(transactionsRef);
-    const transactions = [];
+    rawTransactions = [];
 
     snapshot.forEach(item => {
-      transactions.push({
+      rawTransactions.push({
         id: item.id,
         ...item.data()
       });
     });
 
-    render(transactions);
+    render(rawTransactions);
   }
   catch(error){
     console.error(error);
@@ -893,7 +927,7 @@ async function loadTransactions(){
 
 
 /* =========================================================
-   RENDER
+   RENDER VE KÜMÜLATİF BAKİYE HESABI
    ========================================================= */
 
 function render(transactions){
@@ -901,6 +935,7 @@ function render(transactions){
   let totalIncome = 0;
   let totalExpense = 0;
 
+  // Kronolojik sıralama yapıyoruz (Eskiden yeniye kümülatif bakiye hesaplamak için)
   const sorted = [...transactions].sort((a,b) =>
     String(a.date || "").localeCompare(String(b.date || "")) ||
     Number(a.createdAt || 0) - Number(b.createdAt || 0)
@@ -910,10 +945,10 @@ function render(transactions){
     const amount = Number(transaction.amount || 0);
 
     if(transaction.type === "income"){
-      balance += amount;
+      balance += amount; // Gelir eklenir
       totalIncome += amount;
     } else if(transaction.type === "expense"){
-      balance -= amount;
+      balance -= amount; // Gider bakiyeden DÜŞER
       totalExpense += amount;
     }
 
@@ -938,32 +973,74 @@ function render(transactions){
 
   const isLogged = !!auth.currentUser;
 
+  // Son işlemleri en üstte gösterecek şekilde ters sıralıyoruz
   transactionBody.innerHTML = withBalances
     .slice()
     .reverse()
     .map(transaction => `
       <tr>
-        <td>${formatDate(transaction.date)}</td>
+        <td class="cell-date">${formatDate(transaction.date)}</td>
         <td>
           <span class="badge ${transaction.type === "income" ? "badge-income" : "badge-expense"}">
-            ${transaction.type === "income" ? "GELİR" : transaction.type === "expense" ? "GİDER" : "TEST"}
+            ${transaction.type === "income" ? "GELİR" : "GİDER"}
           </span>
         </td>
-        <td>
+        <td class="cell-desc">
           <strong>${esc(transaction.category || "—")}</strong><br>
-          <span style="color:#64748b">${esc(transaction.description || "—")}</span>
+          <span style="color:#64748b; font-size:12px;">${esc(transaction.description || "—")}</span>
         </td>
-        <td>${esc(transaction.documentNo || "—")}</td>
+        <td class="cell-doc">${esc(transaction.documentNo || "—")}</td>
         <td class="${transaction.type === "income" ? "income-text" : "expense-text"}">
-          ${transaction.type === "income" ? "+" : transaction.type === "expense" ? "−" : ""}
+          ${transaction.type === "income" ? "+ " : "− "}
           ${money(Number(transaction.amount || 0))}
         </td>
         <td class="balance">${money(transaction.balance || 0)}</td>
         <td class="admin-only ${isLogged ? '' : 'hidden'}">
+          <button class="btn-sm-edit" onclick="editRecord('${transaction.id}')">Düzelt</button>
           <button class="btn-sm-danger" onclick="deleteSingleRecord('${transaction.id}')">Sil</button>
         </td>
       </tr>
     `).join("");
+}
+
+
+/* =========================================================
+   DÜZENLEME MODUNU BAŞLAT (GLOBAL)
+   ========================================================= */
+
+window.editRecord = function(id) {
+  const item = rawTransactions.find(t => t.id === id);
+  if(!item) return;
+
+  editIdInput.value = item.id;
+  document.getElementById("date").value = item.date || today;
+  document.getElementById("type").value = item.type || "income";
+  document.getElementById("category").value = item.category || "Diğer";
+  document.getElementById("description").value = item.description || "";
+  document.getElementById("documentNo").value = item.documentNo || "";
+  document.getElementById("amount").value = item.amount || "";
+
+  formTitle.textContent = "Kaydı Düzenle";
+  formSubTitle.textContent = "Mevcut veriyi güncelliyorsunuz";
+  saveButton.textContent = "Güncelle";
+  cancelEditButton.classList.remove("hidden");
+
+  // Forma yumuşak bir kaydırma
+  adminPanel.scrollIntoView({ behavior: 'smooth' });
+};
+
+// Düzenlemeyi İptal Et
+cancelEditButton.addEventListener("click", resetFormState);
+
+function resetFormState() {
+  editIdInput.value = "";
+  document.getElementById("transactionForm").reset();
+  document.getElementById("date").value = today;
+  formTitle.textContent = "Yeni Kayıt";
+  formSubTitle.textContent = "Yetkili görevli için";
+  saveButton.textContent = "Kaydı Ekle";
+  cancelEditButton.classList.add("hidden");
+  saveStatus.textContent = "";
 }
 
 
@@ -981,6 +1058,7 @@ window.deleteSingleRecord = async function(id) {
     try {
       await deleteDoc(doc(db, "mali_hareketler", id));
       saveStatus.textContent = "Kayıt başarıyla silindi.";
+      if(editIdInput.value === id) resetFormState();
       await loadTransactions();
     } catch(error) {
       console.error(error);
@@ -1017,6 +1095,7 @@ document.getElementById("loginButton").addEventListener("click", async () => {
 document.getElementById("logoutButton").addEventListener("click", async () => {
   try{
     await signOut(auth);
+    resetFormState();
   } catch(error){
     console.error(error);
   }
@@ -1050,7 +1129,7 @@ onAuthStateChanged(auth, user => {
 
 
 /* =========================================================
-   YENİ KAYIT EKLEME
+   YENİ KAYIT EKLEME VE GÜNCELLEME
    ========================================================= */
 
 document.getElementById("transactionForm").addEventListener("submit", async event => {
@@ -1069,6 +1148,7 @@ document.getElementById("transactionForm").addEventListener("submit", async even
   }
 
   const docNo = document.getElementById("documentNo").value.trim();
+  const isEditing = !!editIdInput.value;
 
   const record = {
     date: document.getElementById("date").value,
@@ -1077,33 +1157,40 @@ document.getElementById("transactionForm").addEventListener("submit", async even
     description: document.getElementById("description").value.trim(),
     documentNo: docNo,
     amount: amount,
-    createdAt: Date.now(),
-    createdBy: auth.currentUser.email
+    updatedAt: Date.now(),
+    updatedBy: auth.currentUser.email
   };
-
-  const saveButton = document.getElementById("saveButton");
 
   try{
     saveButton.disabled = true;
-    saveButton.textContent = "Kaydediliyor...";
+    saveButton.textContent = isEditing ? "Güncelleniyor..." : "Kaydediliyor...";
 
-    await addDoc(transactionsRef, record);
+    if(isEditing) {
+      // Güncelleme işlemi
+      const recordRef = doc(db, "mali_hareketler", editIdInput.value);
+      await updateDoc(recordRef, record);
+      saveStatus.textContent = "Kayıt başarıyla güncellendi.";
+      resetFormState();
+    } else {
+      // Yeni kayıt ekleme işlemi
+      record.createdAt = Date.now();
+      record.createdBy = auth.currentUser.email;
+      await addDoc(transactionsRef, record);
 
-    event.target.reset();
-    document.getElementById("date").value = today;
+      event.target.reset();
+      document.getElementById("date").value = today;
+      autoIncrementDocumentNo(docNo);
+      saveStatus.textContent = "Kayıt başarıyla eklendi.";
+    }
 
-    // Fatura numarasını otomatik 1 artırır
-    autoIncrementDocumentNo(docNo);
-
-    saveStatus.textContent = "Kayıt başarıyla eklendi.";
     await loadTransactions();
 
   } catch(error){
     console.error(error);
-    saveStatus.textContent = "Kayıt eklenemedi. Giriş yetkinizi kontrol edin.";
+    saveStatus.textContent = "İşlem başarısız. Giriş yetkinizi kontrol edin.";
   } finally{
     saveButton.disabled = false;
-    saveButton.textContent = "Kaydı Ekle";
+    saveButton.textContent = isEditing ? "Güncelle" : "Kaydı Ekle";
   }
 });
 
@@ -1120,7 +1207,7 @@ async function exportCSV() {
       return;
     }
 
-    let csvContent = "\uFEFF"; // UTF-8 BOM ekle (Türkçe karakter düzeltmesi)
+    let csvContent = "\uFEFF"; // UTF-8 BOM
     csvContent += "Tarih,Tür,Kategori,Açıklama,Belge No,Tutar\n";
 
     snapshot.forEach(docItem => {
@@ -1175,6 +1262,7 @@ document.getElementById("clearButton").addEventListener("click", async () => {
       await deleteDoc(doc(db, "mali_hareketler", item.id));
     }
 
+    resetFormState();
     await loadTransactions();
     saveStatus.textContent = "Tüm kayıtlar silindi.";
   } catch(error){
