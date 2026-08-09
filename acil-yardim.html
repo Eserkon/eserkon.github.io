@@ -2,12 +2,14 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>ESERKON | Acil Yardım Başvurusu</title>
+<title>ESERKON | Acil Yardım</title>
 
 <style>
+
 *{
     box-sizing:border-box;
     margin:0;
@@ -15,49 +17,43 @@
 }
 
 body{
-    font-family:Arial, Helvetica, sans-serif;
-    background:linear-gradient(135deg,#f5f7fa,#e9eef5);
+    font-family:Arial,Helvetica,sans-serif;
+    background:linear-gradient(135deg,#f4f6f9,#e9eef5);
     color:#222;
-    min-height:100vh;
 }
 
-/* ÜST BAŞLIK */
 .header{
     background:linear-gradient(135deg,#991b1b,#dc2626);
     color:white;
-    padding:35px 20px;
     text-align:center;
-    box-shadow:0 5px 20px rgba(0,0,0,.18);
+    padding:35px 20px;
 }
 
 .header .icon{
-    font-size:50px;
-    margin-bottom:10px;
+    font-size:48px;
+    margin-bottom:8px;
 }
 
 .header h1{
-    font-size:34px;
+    font-size:32px;
     margin-bottom:10px;
 }
 
 .header p{
     font-size:17px;
-    opacity:.95;
 }
 
-/* ANA KUTU */
 .container{
     width:92%;
     max-width:900px;
-    margin:35px auto 60px;
+    margin:30px auto 60px;
 }
 
-/* BİLGİ KUTUSU */
 .info-box{
-    background:#fff;
+    background:white;
     border-left:6px solid #dc2626;
-    padding:22px;
     border-radius:14px;
+    padding:22px;
     margin-bottom:25px;
     box-shadow:0 5px 18px rgba(0,0,0,.08);
 }
@@ -65,7 +61,6 @@ body{
 .info-box h2{
     color:#991b1b;
     margin-bottom:10px;
-    font-size:21px;
 }
 
 .info-box p{
@@ -73,7 +68,6 @@ body{
     color:#555;
 }
 
-/* FORM */
 .form-card{
     background:white;
     padding:35px;
@@ -83,7 +77,6 @@ body{
 
 .form-card h2{
     text-align:center;
-    color:#1f2937;
     margin-bottom:8px;
 }
 
@@ -93,7 +86,6 @@ body{
     margin-bottom:30px;
 }
 
-/* ALANLAR */
 .form-group{
     margin-bottom:22px;
 }
@@ -102,7 +94,6 @@ label{
     display:block;
     font-weight:bold;
     margin-bottom:8px;
-    color:#333;
 }
 
 .required{
@@ -118,8 +109,7 @@ textarea{
     border-radius:10px;
     font-size:16px;
     outline:none;
-    transition:.25s;
-    background:#fff;
+    background:white;
 }
 
 input:focus,
@@ -130,31 +120,23 @@ textarea:focus{
 }
 
 textarea{
-    min-height:150px;
+    min-height:140px;
     resize:vertical;
 }
 
-/* SEÇENEKLER */
+/* İHTİYAÇ SEÇENEKLERİ */
+
 .options{
     display:grid;
     grid-template-columns:repeat(2,1fr);
     gap:12px;
 }
 
-.option{
-    position:relative;
-}
-
 .option input{
-    position:absolute;
-    opacity:0;
-    pointer-events:none;
+    display:none;
 }
 
 .option label{
-    display:flex;
-    align-items:center;
-    gap:10px;
     padding:15px;
     border:1px solid #ddd;
     border-radius:12px;
@@ -166,21 +148,45 @@ textarea{
 
 .option label:hover{
     border-color:#dc2626;
-    background:#fff5f5;
 }
 
 .option input:checked + label{
     border-color:#dc2626;
     background:#fef2f2;
     color:#991b1b;
-    box-shadow:0 0 0 2px rgba(220,38,38,.08);
+}
+
+/* EK BİLGİ ALANLARI */
+
+.extra-box{
+    display:none;
+    background:#fff7ed;
+    border:1px solid #fed7aa;
+    border-radius:12px;
+    padding:18px;
+    margin-top:12px;
+}
+
+.extra-box.active{
+    display:block;
+}
+
+.extra-box h3{
+    color:#9a3412;
+    margin-bottom:15px;
+    font-size:17px;
 }
 
 /* ACİLİYET */
+
 .urgency{
     display:grid;
     grid-template-columns:repeat(3,1fr);
     gap:12px;
+}
+
+.urgency input{
+    display:none;
 }
 
 .urgency label{
@@ -192,18 +198,23 @@ textarea{
     background:#fafafa;
 }
 
-.urgency input{
-    display:none;
-}
-
 .urgency input:checked + label{
     background:#fee2e2;
     border-color:#dc2626;
     color:#991b1b;
-    font-weight:bold;
+}
+
+/* DOSYA */
+
+.file-info{
+    margin-top:8px;
+    font-size:13px;
+    color:#666;
+    line-height:1.5;
 }
 
 /* GİZLİLİK */
+
 .privacy{
     background:#f8fafc;
     padding:18px;
@@ -211,10 +222,11 @@ textarea{
     font-size:14px;
     line-height:1.6;
     color:#555;
-    margin-bottom:22px;
+    margin-bottom:20px;
 }
 
 /* ONAY */
+
 .checkbox{
     display:flex;
     gap:10px;
@@ -229,6 +241,7 @@ textarea{
 }
 
 /* BUTON */
+
 .submit-btn{
     width:100%;
     border:none;
@@ -239,16 +252,15 @@ textarea{
     font-size:18px;
     font-weight:bold;
     cursor:pointer;
-    transition:.3s;
     box-shadow:0 7px 20px rgba(220,38,38,.25);
 }
 
 .submit-btn:hover{
     background:#991b1b;
-    transform:translateY(-2px);
 }
 
-/* ALT UYARI */
+/* UYARI */
+
 .warning{
     margin-top:25px;
     padding:18px;
@@ -256,19 +268,16 @@ textarea{
     border-left:5px solid #f97316;
     border-radius:10px;
     color:#7c2d12;
-    font-size:14px;
     line-height:1.6;
+    font-size:14px;
 }
 
 /* MOBİL */
+
 @media(max-width:700px){
 
     .header h1{
         font-size:27px;
-    }
-
-    .header p{
-        font-size:15px;
     }
 
     .form-card{
@@ -282,11 +291,15 @@ textarea{
     .urgency{
         grid-template-columns:1fr;
     }
+
 }
+
 </style>
+
 </head>
 
 <body>
+
 
 <header class="header">
 
@@ -295,7 +308,7 @@ textarea{
     <h1>ESERKON ACİL YARDIM</h1>
 
     <p>
-        Zor durumda mısınız? İhtiyacınızı bize anlatın.
+        Acil bir ihtiyacınız varsa durumunuzu bize anlatın.
     </p>
 
 </header>
@@ -303,315 +316,712 @@ textarea{
 
 <main class="container">
 
-    <div class="info-box">
 
-        <h2>🤝 Size nasıl yardımcı olabiliriz?</h2>
+<div class="info-box">
 
-        <p>
-            Elektrik, su, kira, gıda, eğitim, ulaşım, konaklama,
-            hastane veya ilaç gibi acil bir ihtiyacınız varsa
-            aşağıdaki form aracılığıyla durumunuzu bize iletebilirsiniz.
-        </p>
+    <h2>🤝 Acil bir ihtiyacınız mı var?</h2>
 
-    </div>
+    <p>
+        Elektrik veya suyunuz kesildiyse, sağlık veya ilaç konusunda
+        acil bir ihtiyacınız varsa, çocuğunuzun eğitim giderleri
+        nedeniyle ciddi bir mağduriyet yaşıyorsanız, gıda veya
+        barınma konusunda acil desteğe ihtiyacınız varsa
+        aşağıdaki form üzerinden bize ulaşabilirsiniz.
+    </p>
 
+</div>
 
-    <div class="form-card">
 
-        <h2>Acil Yardım Başvuru Formu</h2>
+<div class="form-card">
 
-        <p class="form-description">
-            Lütfen durumunuzu mümkün olduğunca açık ve doğru şekilde anlatınız.
-        </p>
+<h2>Acil Yardım Başvuru Formu</h2>
 
+<p class="form-description">
+    Lütfen bilgilerinizi eksiksiz ve doğru şekilde doldurunuz.
+</p>
 
-        <form id="acilYardimForm">
 
+<form id="acilYardimForm">
 
-            <!-- KİŞİSEL BİLGİLER -->
 
-            <div class="form-group">
+<!-- AD SOYAD -->
 
-                <label>
-                    Ad Soyad <span class="required">*</span>
-                </label>
+<div class="form-group">
 
-                <input
-                    type="text"
-                    name="ad_soyad"
-                    placeholder="Adınız ve soyadınız"
-                    required
-                >
+<label>
+Ad Soyad <span class="required">*</span>
+</label>
 
-            </div>
+<input
+type="text"
+name="ad_soyad"
+placeholder="Adınız ve soyadınız"
+required
+>
 
+</div>
 
-            <div class="form-group">
 
-                <label>
-                    Telefon Numaranız <span class="required">*</span>
-                </label>
+<!-- TELEFON -->
 
-                <input
-                    type="tel"
-                    name="telefon"
-                    placeholder="05XX XXX XX XX"
-                    required
-                >
+<div class="form-group">
 
-            </div>
+<label>
+Telefon Numaranız <span class="required">*</span>
+</label>
 
+<input
+type="tel"
+name="telefon"
+placeholder="05XX XXX XX XX"
+required
+>
 
-            <div class="form-group">
+</div>
 
-                <label>
-                    E-posta
-                </label>
 
-                <input
-                    type="email"
-                    name="email"
-                    placeholder="ornek@email.com"
-                >
+<!-- E-POSTA -->
 
-            </div>
+<div class="form-group">
 
+<label>
+E-posta
+</label>
 
-            <!-- İHTİYAÇ TÜRÜ -->
+<input
+type="email"
+name="email"
+placeholder="ornek@email.com"
+>
 
-            <div class="form-group">
+</div>
 
-                <label>
-                    Hangi konuda desteğe ihtiyacınız var?
-                    <span class="required">*</span>
-                </label>
 
+<!-- ADRES -->
 
-                <div class="options">
+<div class="form-group">
 
-                    <div class="option">
-                        <input type="checkbox" id="kira" name="ihtiyac" value="Kira / Barınma">
-                        <label for="kira">🏠 Kira / Barınma</label>
-                    </div>
+<label>
+Açık Adres <span class="required">*</span>
+</label>
 
-                    <div class="option">
-                        <input type="checkbox" id="elektrik" name="ihtiyac" value="Elektrik">
-                        <label for="elektrik">💡 Elektrik</label>
-                    </div>
+<textarea
+name="adres"
+placeholder="Mahalle, cadde/sokak, bina no, daire no, ilçe ve il bilgilerinizi yazınız."
+required
+></textarea>
 
-                    <div class="option">
-                        <input type="checkbox" id="su" name="ihtiyac" value="Su">
-                        <label for="su">💧 Su</label>
-                    </div>
+</div>
 
-                    <div class="option">
-                        <input type="checkbox" id="gida" name="ihtiyac" value="Gıda">
-                        <label for="gida">🍞 Gıda</label>
-                    </div>
 
-                    <div class="option">
-                        <input type="checkbox" id="egitim" name="ihtiyac" value="Eğitim">
-                        <label for="egitim">🎒 Eğitim / Öğrenci</label>
-                    </div>
+<!-- İHTİYAÇ -->
 
-                    <div class="option">
-                        <input type="checkbox" id="hastane" name="ihtiyac" value="Hastane">
-                        <label for="hastane">🏥 Hastane</label>
-                    </div>
+<div class="form-group">
+
+<label>
+Hangi konuda desteğe ihtiyacınız var?
+<span class="required">*</span>
+</label>
+
+
+<div class="options">
+
+
+<div class="option">
+<input
+type="checkbox"
+id="elektrik"
+name="ihtiyac"
+value="Elektrik"
+>
+<label for="elektrik">💡 Elektrik</label>
+</div>
+
+
+<div class="option">
+<input
+type="checkbox"
+id="su"
+name="ihtiyac"
+value="Su"
+>
+<label for="su">💧 Su</label>
+</div>
 
-                    <div class="option">
-                        <input type="checkbox" id="ilac" name="ihtiyac" value="İlaç">
-                        <label for="ilac">💊 İlaç</label>
-                    </div>
 
-                    <div class="option">
-                        <input type="checkbox" id="ulasim" name="ihtiyac" value="Ulaşım">
-                        <label for="ulasim">🚌 Ulaşım</label>
-                    </div>
+<div class="option">
+<input
+type="checkbox"
+id="gida"
+name="ihtiyac"
+value="Gıda"
+>
+<label for="gida">🍞 Gıda</label>
+</div>
 
-                    <div class="option">
-                        <input type="checkbox" id="konaklama" name="ihtiyac" value="Konaklama">
-                        <label for="konaklama">🛏️ Konaklama</label>
-                    </div>
 
-                    <div class="option">
-                        <input type="checkbox" id="diger" name="ihtiyac" value="Diğer">
-                        <label for="diger">➕ Diğer</label>
-                    </div>
+<div class="option">
+<input
+type="checkbox"
+id="egitim"
+name="ihtiyac"
+value="Eğitim / Öğrenci"
+>
+<label for="egitim">🎒 Eğitim / Öğrenci</label>
+</div>
 
-                </div>
 
-            </div>
+<div class="option">
+<input
+type="checkbox"
+id="hastane"
+name="ihtiyac"
+value="Hastane"
+>
+<label for="hastane">🏥 Hastane</label>
+</div>
 
 
-            <!-- ACİLİYET -->
+<div class="option">
+<input
+type="checkbox"
+id="ilac"
+name="ihtiyac"
+value="İlaç"
+>
+<label for="ilac">💊 İlaç</label>
+</div>
 
-            <div class="form-group">
 
-                <label>
-                    Durumunuz ne kadar acil?
-                    <span class="required">*</span>
-                </label>
+<div class="option">
+<input
+type="checkbox"
+id="konaklama"
+name="ihtiyac"
+value="Konaklama / Barınma"
+>
+<label for="konaklama">🛏️ Konaklama / Barınma</label>
+</div>
 
-                <div class="urgency">
 
-                    <div>
-                        <input type="radio" id="hemen" name="aciliyet" value="Çok Acil" required>
-                        <label for="hemen">🔴 Çok Acil</label>
-                    </div>
+<div class="option">
+<input
+type="checkbox"
+id="diger"
+name="ihtiyac"
+value="Diğer Acil İhtiyaç"
+>
+<label for="diger">➕ Diğer Acil İhtiyaç</label>
+</div>
 
-                    <div>
-                        <input type="radio" id="bugun" name="aciliyet" value="Bugün">
-                        <label for="bugun">🟠 Bugün</label>
-                    </div>
 
-                    <div>
-                        <input type="radio" id="yakinda" name="aciliyet" value="Yakın Zamanda">
-                        <label for="yakinda">🟡 Yakın Zamanda</label>
-                    </div>
+</div>
 
-                </div>
+</div>
 
-            </div>
 
+<!-- ELEKTRİK -->
 
-            <!-- SORUN -->
+<div
+id="elektrikBox"
+class="extra-box"
+>
 
-            <div class="form-group">
+<h3>💡 Elektrik Bilgileri</h3>
 
-                <label>
-                    Yaşadığınız sorun nedir?
-                    <span class="required">*</span>
-                </label>
+<div class="form-group">
 
-                <textarea
-                    name="sorun"
-                    placeholder="Lütfen yaşadığınız durumu açıkça anlatınız..."
-                    required
-                ></textarea>
+<label>
+Elektrik Abone Numarası <span class="required">*</span>
+</label>
 
-            </div>
+<input
+type="text"
+id="elektrikAbone"
+name="elektrik_abone_no"
+placeholder="Elektrik abone numaranız"
+>
 
+</div>
 
-            <!-- NEDEN ACİL -->
+</div>
 
-            <div class="form-group">
 
-                <label>
-                    Neden acil olduğunu açıklayınız
-                    <span class="required">*</span>
-                </label>
+<!-- SU -->
 
-                <textarea
-                    name="neden_acil"
-                    placeholder="Beklenmesi halinde ne gibi bir mağduriyet yaşayacağınızı açıklayınız..."
-                    required
-                ></textarea>
+<div
+id="suBox"
+class="extra-box"
+>
 
-            </div>
+<h3>💧 Su Bilgileri</h3>
 
+<div class="form-group">
 
-            <!-- İSTENEN DESTEK -->
+<label>
+Su Abone Numarası <span class="required">*</span>
+</label>
 
-            <div class="form-group">
+<input
+type="text"
+id="suAbone"
+name="su_abone_no"
+placeholder="Su abone numaranız"
+>
 
-                <label>
-                    Sizce nasıl bir desteğe ihtiyacınız var?
-                </label>
+</div>
 
-                <textarea
-                    name="talep"
-                    placeholder="Talep ettiğiniz desteği yazabilirsiniz..."
-                ></textarea>
+</div>
 
-            </div>
 
+<!-- İLAÇ -->
 
-            <!-- BELGE -->
+<div
+id="ilacBox"
+class="extra-box"
+>
 
-            <div class="form-group">
+<h3>💊 İlaç / Reçete Bilgileri</h3>
 
-                <label>
-                    Ek bilgi / belge
-                </label>
+<div class="form-group">
 
-                <input
-                    type="text"
-                    name="belge"
-                    placeholder="Varsa belge veya açıklama bilgisi"
-                >
+<label>
+İlaç Adı <span class="required">*</span>
+</label>
 
-            </div>
+<input
+type="text"
+id="ilacAdi"
+name="ilac_adi"
+placeholder="Talep edilen ilacın adı"
+>
 
+</div>
 
-            <div class="privacy">
 
-                🔒 <strong>Gizlilik:</strong>
-                Başvurunuzda paylaştığınız bilgiler yalnızca başvurunuzun
-                değerlendirilmesi amacıyla kullanılacaktır.
-                Lütfen yalnızca doğru ve gerekli bilgileri paylaşınız.
+<div class="form-group">
 
-            </div>
+<label>
+Reçete Barkod / E-Reçete Numarası
+<span class="required">*</span>
+</label>
 
+<input
+type="text"
+id="receteNo"
+name="recete_barkod_no"
+placeholder="Reçete barkod veya e-reçete numarası"
+>
 
-            <div class="checkbox">
+</div>
 
-                <input
-                    type="checkbox"
-                    id="onay"
-                    required
-                >
 
-                <label for="onay">
-                    Verdiğim bilgilerin doğru olduğunu ve başvurumun
-                    ESERKON tarafından değerlendirilmesini kabul ediyorum.
-                </label>
+<div class="form-group">
 
-            </div>
+<label>
+Reçete / İlaç Belgesi
+</label>
 
+<input
+type="file"
+name="recete_dosya"
+accept="image/*,.pdf"
+>
 
-            <br>
+<div class="file-info">
+Reçete veya ilaç bilgilerini gösteren belgeyi
+fotoğraf ya da PDF olarak ekleyebilirsiniz.
+</div>
 
+</div>
 
-            <button
-                type="submit"
-                class="submit-btn"
-            >
-                🚨 ACİL YARDIM BAŞVURUSU GÖNDER
-            </button>
+</div>
 
 
-        </form>
+<!-- HASTANE -->
 
+<div
+id="hastaneBox"
+class="extra-box"
+>
 
-        <div class="warning">
+<h3>🏥 Hastane Bilgileri</h3>
 
-            ⚠️ <strong>Önemli:</strong>
-            Acil Yardım başvuruları, ESERKON'un mevcut imkânları,
-            faaliyet alanları ve başvurunun aciliyet durumu doğrultusunda
-            değerlendirilir. Başvuru yapılması yardımın kesin olarak
-            sağlanacağı anlamına gelmez.
+<div class="form-group">
 
-        </div>
+<label>
+Hastane / Sağlık Kuruluşu
+</label>
 
-    </div>
+<input
+type="text"
+name="hastane_adi"
+placeholder="Hastane veya sağlık kuruluşunun adı"
+>
+
+</div>
+
+</div>
+
+
+<!-- EĞİTİM -->
+
+<div
+id="egitimBox"
+class="extra-box"
+>
+
+<h3>🎒 Öğrenci / Eğitim Bilgileri</h3>
+
+<div class="form-group">
+
+<label>
+Öğrencinin Adı Soyadı
+</label>
+
+<input
+type="text"
+name="ogrenci_adi"
+placeholder="Öğrencinin adı ve soyadı"
+>
+
+</div>
+
+<div class="form-group">
+
+<label>
+Eğitim İhtiyacı
+</label>
+
+<textarea
+name="egitim_ihtiyaci"
+placeholder="Okul masrafı, kırtasiye, eğitim materyali vb. ihtiyacınızı açıklayınız."
+></textarea>
+
+</div>
+
+</div>
+
+
+<!-- ACİLİYET -->
+
+<div class="form-group">
+
+<label>
+Durumunuz ne kadar acil?
+<span class="required">*</span>
+</label>
+
+<div class="urgency">
+
+<div>
+<input
+type="radio"
+id="hemen"
+name="aciliyet"
+value="Çok Acil"
+required
+>
+<label for="hemen">🔴 Çok Acil</label>
+</div>
+
+<div>
+<input
+type="radio"
+id="bugun"
+name="aciliyet"
+value="Bugün"
+>
+<label for="bugun">🟠 Bugün</label>
+</div>
+
+<div>
+<input
+type="radio"
+id="yakinda"
+name="aciliyet"
+value="Yakın Zamanda"
+>
+<label for="yakinda">🟡 Yakın Zamanda</label>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- SORUN -->
+
+<div class="form-group">
+
+<label>
+Yaşadığınız sorun nedir?
+<span class="required">*</span>
+</label>
+
+<textarea
+name="sorun"
+placeholder="Yaşadığınız sorunu açıkça anlatınız."
+required
+></textarea>
+
+</div>
+
+
+<!-- NEDEN ACİL -->
+
+<div class="form-group">
+
+<label>
+Neden acil?
+<span class="required">*</span>
+</label>
+
+<textarea
+name="neden_acil"
+placeholder="Beklenmesi halinde ne gibi bir mağduriyet oluşacağını açıklayınız."
+required
+></textarea>
+
+</div>
+
+
+<!-- TALEP -->
+
+<div class="form-group">
+
+<label>
+Talep ettiğiniz destek
+</label>
+
+<textarea
+name="talep"
+placeholder="ESERKON'dan hangi konuda destek beklediğinizi yazınız."
+></textarea>
+
+</div>
+
+
+<!-- BELGE -->
+
+<div class="form-group">
+
+<label>
+Destekleyici Belge / Dosya
+</label>
+
+<input
+type="file"
+name="destekleyici_dosya"
+accept="image/*,.pdf"
+>
+
+<div class="file-info">
+Varsa fatura, resmi belge, okul belgesi veya durumunuzu
+destekleyen başka bir belge ekleyebilirsiniz.
+</div>
+
+</div>
+
+
+<!-- GİZLİLİK -->
+
+<div class="privacy">
+
+🔒 <strong>Gizlilik:</strong>
+Başvuruda paylaşılan bilgiler yalnızca başvurunun
+değerlendirilmesi amacıyla kullanılacaktır.
+Lütfen yalnızca doğru ve gerekli bilgileri paylaşınız.
+
+</div>
+
+
+<!-- ONAY -->
+
+<div class="checkbox">
+
+<input
+type="checkbox"
+id="onay"
+required
+>
+
+<label for="onay">
+Verdiğim bilgilerin doğru olduğunu ve başvurumun
+ESERKON tarafından değerlendirilmesini kabul ediyorum.
+</label>
+
+</div>
+
+
+<br>
+
+
+<button
+type="submit"
+class="submit-btn"
+>
+🚨 ACİL YARDIM BAŞVURUSU GÖNDER
+</button>
+
+
+</form>
+
+
+<div class="warning">
+
+⚠️ <strong>Önemli:</strong>
+Bu form yalnızca acil veya bekletilmesi halinde
+mağduriyeti artırabilecek durumlar için kullanılmalıdır.
+
+Acil olmayan başvuruların değerlendirilmesi daha uzun sürebilir.
+
+Başvuru yapılması yardım sağlanacağı anlamına gelmez.
+Her başvuru ESERKON'un mevcut imkânları ve faaliyet
+alanları doğrultusunda değerlendirilir.
+
+</div>
+
+
+</div>
 
 </main>
 
 
 <script>
 
-document.getElementById("acilYardimForm").addEventListener("submit", function(e){
+/* İHTİYAÇ KONTROLÜ */
+
+const elektrik = document.getElementById("elektrik");
+const su = document.getElementById("su");
+const ilac = document.getElementById("ilac");
+const hastane = document.getElementById("hastane");
+const egitim = document.getElementById("egitim");
+
+const elektrikBox = document.getElementById("elektrikBox");
+const suBox = document.getElementById("suBox");
+const ilacBox = document.getElementById("ilacBox");
+const hastaneBox = document.getElementById("hastaneBox");
+const egitimBox = document.getElementById("egitimBox");
+
+const elektrikAbone = document.getElementById("elektrikAbone");
+const suAbone = document.getElementById("suAbone");
+const ilacAdi = document.getElementById("ilacAdi");
+const receteNo = document.getElementById("receteNo");
+
+
+function kontrolEt(){
+
+    /* ELEKTRİK */
+
+    if(elektrik.checked){
+
+        elektrikBox.classList.add("active");
+        elektrikAbone.required = true;
+
+    }else{
+
+        elektrikBox.classList.remove("active");
+        elektrikAbone.required = false;
+        elektrikAbone.value = "";
+
+    }
+
+
+    /* SU */
+
+    if(su.checked){
+
+        suBox.classList.add("active");
+        suAbone.required = true;
+
+    }else{
+
+        suBox.classList.remove("active");
+        suAbone.required = false;
+        suAbone.value = "";
+
+    }
+
+
+    /* İLAÇ */
+
+    if(ilac.checked){
+
+        ilacBox.classList.add("active");
+
+        ilacAdi.required = true;
+        receteNo.required = true;
+
+    }else{
+
+        ilacBox.classList.remove("active");
+
+        ilacAdi.required = false;
+        receteNo.required = false;
+
+        ilacAdi.value = "";
+        receteNo.value = "";
+
+    }
+
+
+    /* HASTANE */
+
+    if(hastane.checked){
+
+        hastaneBox.classList.add("active");
+
+    }else{
+
+        hastaneBox.classList.remove("active");
+
+    }
+
+
+    /* EĞİTİM */
+
+    if(egitim.checked){
+
+        egitimBox.classList.add("active");
+
+    }else{
+
+        egitimBox.classList.remove("active");
+
+    }
+
+}
+
+
+/* TÜM SEÇİMLERİ DİNLE */
+
+document
+.querySelectorAll('input[name="ihtiyac"]')
+.forEach(function(element){
+
+    element.addEventListener("change",kontrolEt);
+
+});
+
+
+/* FORM */
+
+document
+.getElementById("acilYardimForm")
+.addEventListener("submit",function(e){
 
     e.preventDefault();
 
     alert(
-        "Başvurunuz alınmak üzere hazırlandı. Form gönderim sistemi bağlandığında başvurunuz ESERKON'a iletilecektir."
+        "Başvurunuz gönderim sistemine hazırlandı. " +
+        "E-posta bağlantısı eklendiğinde başvurunuz ESERKON'a iletilecektir."
     );
 
 });
 
 </script>
+
 
 </body>
 </html>
