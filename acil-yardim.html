@@ -259,6 +259,11 @@ textarea{
     background:#991b1b;
 }
 
+.submit-btn:disabled{
+    opacity:.7;
+    cursor:not-allowed;
+}
+
 /* UYARI */
 
 .warning{
@@ -270,6 +275,31 @@ textarea{
     color:#7c2d12;
     line-height:1.6;
     font-size:14px;
+}
+
+/* SONUÇ MESAJI */
+
+.form-message{
+    display:none;
+    margin-top:20px;
+    padding:18px;
+    border-radius:12px;
+    line-height:1.6;
+    font-size:15px;
+}
+
+.form-message.success{
+    display:block;
+    background:#ecfdf5;
+    border:1px solid #a7f3d0;
+    color:#065f46;
+}
+
+.form-message.error{
+    display:block;
+    background:#fef2f2;
+    border:1px solid #fecaca;
+    color:#991b1b;
 }
 
 /* MOBİL */
@@ -341,7 +371,12 @@ textarea{
 </p>
 
 
-<form id="acilYardimForm">
+<form
+    id="acilYardimForm"
+    action="https://formspree.io/f/xdenekdv"
+    method="POST"
+    enctype="multipart/form-data"
+>
 
 
 <!-- AD SOYAD -->
@@ -423,9 +458,7 @@ Hangi konuda desteğe ihtiyacınız var?
 <span class="required">*</span>
 </label>
 
-
 <div class="options">
-
 
 <div class="option">
 <input
@@ -437,7 +470,6 @@ value="Elektrik"
 <label for="elektrik">💡 Elektrik</label>
 </div>
 
-
 <div class="option">
 <input
 type="checkbox"
@@ -447,7 +479,6 @@ value="Su"
 >
 <label for="su">💧 Su</label>
 </div>
-
 
 <div class="option">
 <input
@@ -459,7 +490,6 @@ value="Gıda"
 <label for="gida">🍞 Gıda</label>
 </div>
 
-
 <div class="option">
 <input
 type="checkbox"
@@ -469,7 +499,6 @@ value="Eğitim / Öğrenci"
 >
 <label for="egitim">🎒 Eğitim / Öğrenci</label>
 </div>
-
 
 <div class="option">
 <input
@@ -481,7 +510,6 @@ value="Hastane"
 <label for="hastane">🏥 Hastane</label>
 </div>
 
-
 <div class="option">
 <input
 type="checkbox"
@@ -491,7 +519,6 @@ value="İlaç"
 >
 <label for="ilac">💊 İlaç</label>
 </div>
-
 
 <div class="option">
 <input
@@ -503,7 +530,6 @@ value="Konaklama / Barınma"
 <label for="konaklama">🛏️ Konaklama / Barınma</label>
 </div>
 
-
 <div class="option">
 <input
 type="checkbox"
@@ -514,7 +540,6 @@ value="Diğer Acil İhtiyaç"
 <label for="diger">➕ Diğer Acil İhtiyaç</label>
 </div>
 
-
 </div>
 
 </div>
@@ -522,10 +547,7 @@ value="Diğer Acil İhtiyaç"
 
 <!-- ELEKTRİK -->
 
-<div
-id="elektrikBox"
-class="extra-box"
->
+<div id="elektrikBox" class="extra-box">
 
 <h3>💡 Elektrik Bilgileri</h3>
 
@@ -549,10 +571,7 @@ placeholder="Elektrik abone numaranız"
 
 <!-- SU -->
 
-<div
-id="suBox"
-class="extra-box"
->
+<div id="suBox" class="extra-box">
 
 <h3>💧 Su Bilgileri</h3>
 
@@ -576,10 +595,7 @@ placeholder="Su abone numaranız"
 
 <!-- İLAÇ -->
 
-<div
-id="ilacBox"
-class="extra-box"
->
+<div id="ilacBox" class="extra-box">
 
 <h3>💊 İlaç / Reçete Bilgileri</h3>
 
@@ -640,10 +656,7 @@ fotoğraf ya da PDF olarak ekleyebilirsiniz.
 
 <!-- HASTANE -->
 
-<div
-id="hastaneBox"
-class="extra-box"
->
+<div id="hastaneBox" class="extra-box">
 
 <h3>🏥 Hastane Bilgileri</h3>
 
@@ -666,10 +679,7 @@ placeholder="Hastane veya sağlık kuruluşunun adı"
 
 <!-- EĞİTİM -->
 
-<div
-id="egitimBox"
-class="extra-box"
->
+<div id="egitimBox" class="extra-box">
 
 <h3>🎒 Öğrenci / Eğitim Bilgileri</h3>
 
@@ -843,6 +853,8 @@ Lütfen yalnızca doğru ve gerekli bilgileri paylaşınız.
 <input
 type="checkbox"
 id="onay"
+name="onay"
+value="Başvuru bilgilerinin doğruluğunu ve değerlendirme onayını kabul ediyorum."
 required
 >
 
@@ -860,9 +872,20 @@ ESERKON tarafından değerlendirilmesini kabul ediyorum.
 <button
 type="submit"
 class="submit-btn"
+id="submitBtn"
 >
 🚨 ACİL YARDIM BAŞVURUSU GÖNDER
 </button>
+
+
+<!-- SONUÇ MESAJI -->
+
+<div
+id="formMessage"
+class="form-message"
+role="alert"
+aria-live="polite"
+></div>
 
 
 </form>
@@ -1005,18 +1028,111 @@ document
 });
 
 
-/* FORM */
+/* FORM GÖNDERİMİ */
 
-document
-.getElementById("acilYardimForm")
-.addEventListener("submit",function(e){
+const form = document.getElementById("acilYardimForm");
+const submitBtn = document.getElementById("submitBtn");
+const formMessage = document.getElementById("formMessage");
+
+
+form.addEventListener("submit", async function(e){
+
+    /*
+       Formspree'ye AJAX ile gönderiyoruz.
+       Böylece kullanıcı başka bir sayfaya
+       yönlendirilmeden aynı sayfada kalıyor.
+    */
 
     e.preventDefault();
 
-    alert(
-        "Başvurunuz gönderim sistemine hazırlandı. " +
-        "E-posta bağlantısı eklendiğinde başvurunuz ESERKON'a iletilecektir."
-    );
+    formMessage.className = "form-message";
+    formMessage.textContent = "";
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "⏳ Başvurunuz gönderiliyor...";
+
+
+    try{
+
+        const response = await fetch(
+            form.action,
+            {
+                method:"POST",
+                body:new FormData(form),
+                headers:{
+                    "Accept":"application/json"
+                }
+            }
+        );
+
+
+        if(response.ok){
+
+            formMessage.className =
+                "form-message success";
+
+            formMessage.innerHTML =
+                "✅ <strong>Başvurunuz başarıyla gönderildi.</strong><br>" +
+                "Bilgileriniz ESERKON'a ulaştırılmıştır. " +
+                "Başvurunuz değerlendirmeye alınacaktır.";
+
+            form.reset();
+
+            /*
+               Form reset sonrasında açık olan
+               ek bilgi kutularını kapat.
+            */
+
+            kontrolEt();
+
+            window.scrollTo({
+                top:formMessage.offsetTop - 100,
+                behavior:"smooth"
+            });
+
+        }else{
+
+            let data = {};
+
+            try{
+                data = await response.json();
+            }catch(error){
+                data = {};
+            }
+
+            formMessage.className =
+                "form-message error";
+
+            formMessage.innerHTML =
+                "❌ <strong>Başvurunuz gönderilemedi.</strong><br>" +
+                (
+                    data.errors &&
+                    data.errors.length
+                    ?
+                    data.errors
+                        .map(error => error.message)
+                        .join("<br>")
+                    :
+                    "Lütfen internet bağlantınızı kontrol edip tekrar deneyiniz."
+                );
+
+        }
+
+    }catch(error){
+
+        formMessage.className =
+            "form-message error";
+
+        formMessage.innerHTML =
+            "❌ <strong>Bağlantı sırasında bir hata oluştu.</strong><br>" +
+            "Lütfen birkaç saniye sonra tekrar deneyiniz.";
+
+    }
+
+
+    submitBtn.disabled = false;
+    submitBtn.textContent =
+        "🚨 ACİL YARDIM BAŞVURUSU GÖNDER";
 
 });
 
