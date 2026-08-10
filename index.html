@@ -1177,7 +1177,274 @@ ESERKON SİSTEM BİLEŞENLERİ & MODÜLLER
 ========================== -->
 <script type="module" src="ESERKON_Ziyaretci_Sayaci/counter.js" async></script>
 
+<!-- ===== ESERKON KARŞILAMA KİTABI BAŞLANGIÇ ===== -->
+<style>
+  #eserkon-book-overlay {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    background: rgba(0, 0, 0, 0.93) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 999999 !important;
+    transition: opacity 0.7s ease, visibility 0.7s;
+  }
 
+  #eserkon-book-overlay.hidden {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  #eserkon-close-btn {
+    position: absolute;
+    top: 20px;
+    right: 25px;
+    width: 46px;
+    height: 46px;
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.5);
+    border-radius: 50%;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000000;
+    transition: all 0.3s;
+  }
+
+  #eserkon-close-btn:hover {
+    background: rgba(220, 50, 50, 0.8);
+    border-color: #ff4444;
+    transform: scale(1.1);
+  }
+
+  #eserkon-book {
+    width: 90vw;
+    max-width: 880px;
+    height: 78vh;
+    max-height: 620px;
+  }
+
+  .eserkon-page {
+    background: linear-gradient(to right, #f8f1e3 0%, #f5ecd8 95%, #e8d9b8 100%) !important;
+    border: 1px solid #d4c4a8;
+  }
+
+  .eserkon-page-content {
+    padding: 35px 45px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    color: #2c2c2c;
+    line-height: 1.65;
+    font-size: 17px;
+    position: relative;
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+
+  .eserkon-page-content h2 {
+    font-size: 22px;
+    margin-bottom: 16px;
+    color: #333;
+  }
+
+  .eserkon-page-content p {
+    margin-bottom: 12px;
+    text-align: justify;
+  }
+
+  .eserkon-page-content ul {
+    list-style: none;
+    margin: 14px 0;
+    padding: 0;
+  }
+
+  .eserkon-page-content ul li {
+    margin-bottom: 9px;
+    font-size: 15.5px;
+  }
+
+  .eserkon-highlight {
+    background: rgba(255, 240, 200, 0.55);
+    border-left: 4px solid #c9a227;
+    padding: 11px 15px;
+    margin: 14px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 15.5px;
+  }
+
+  .eserkon-cover {
+    background: linear-gradient(135deg, #1e3a5f, #0f2744) !important;
+    color: #f5ecd8 !important;
+  }
+
+  .eserkon-cover .eserkon-page-content {
+    color: #f5ecd8;
+    text-align: center;
+  }
+
+  .eserkon-cover h1 {
+    font-size: 34px;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    color: #f5ecd8;
+  }
+
+  @media (max-width: 768px) {
+    #eserkon-book { width: 95vw; height: 72vh; }
+    .eserkon-page-content { padding: 22px 18px; font-size: 15px; }
+    #eserkon-close-btn { top: 12px; right: 12px; width: 42px; height: 42px; }
+  }
+</style>
+
+<div id="eserkon-book-overlay">
+  <button id="eserkon-close-btn" title="Kapat">×</button>
+
+  <div id="eserkon-book">
+    <!-- KAPAK -->
+    <div class="eserkon-page eserkon-cover" data-density="hard">
+      <div class="eserkon-page-content">
+        <h1>ESERKON</h1>
+        <p style="font-size:19px; margin-top:8px;">Hoş Geldiniz</p>
+        <p style="margin-top:30px; font-size:14.5px; opacity:0.85;">Sayfalarımızı yavaşça çevirerek<br>hizmetlerimizi keşfedin</p>
+      </div>
+    </div>
+
+    <!-- SAYFA 1 -->
+    <div class="eserkon-page">
+      <div class="eserkon-page-content">
+        <h2 style="color:#b33;">🚨 ESERKON ACİL YARDIM</h2>
+        <p>Acil bir ihtiyacınız varsa durumunuzu bize anlatın. Başvurunuz ESERKON’un imkânları ve faaliyet alanları doğrultusunda değerlendirilir.</p>
+        
+        <div class="eserkon-highlight">
+          🤝 <strong>Acil bir ihtiyacınız mı var?</strong><br>
+          Elektrik veya suyunuz kesildiyse, sağlık veya ilaç konusunda acil bir ihtiyacınız varsa, çocuğunuzun eğitim giderleri nedeniyle ciddi bir mağduriyet yaşıyorsanız, gıda veya barınma konusunda acil desteğe ihtiyacınız varsa bize ulaşabilirsiniz.
+        </div>
+
+        <ul>
+          <li>⚡ Elektrik kesintisi veya elektrik aboneliği ile ilgili acil durumlar</li>
+          <li>💧 Su kesintisi veya su aboneliği ile ilgili acil durumlar</li>
+          <li>💊 Acil ilaç ve sağlık ihtiyaçları</li>
+          <li>🏥 Hastane veya sağlık kuruluşlarıyla ilgili acil destek ihtiyaçları</li>
+          <li>🎓 Öğrencilerin eğitim giderleri nedeniyle yaşanan ciddi mağduriyetler</li>
+          <li>🍞 Acil gıda ihtiyaçları</li>
+          <li>🏠 Acil barınma ihtiyaçları</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- SAYFA 2 -->
+    <div class="eserkon-page">
+      <div class="eserkon-page-content">
+        <h2>👋 ESERKON YAŞAM MERKEZİ’NE<br>HOŞ GELDİNİZ</h2>
+        
+        <p>Düğününüz mü var, nişanınız mı? Sünnet, toplantı, konferans veya seminer mi düzenleyeceksiniz?</p>
+        
+        <p><strong>ESERKON</strong>, bünyesindeki salonlarını etkinliğinize uygun şekilde hazırlayarak hizmetinize sunuyor.</p>
+        
+        <div class="eserkon-highlight">
+          Amacımız kazanç değil, sizlere destek olmak.<br>
+          Piyasa fiyatlarının <strong>1/3 altında</strong>, uygun ve ekonomik hizmet sunuyoruz.
+        </div>
+
+        <p style="margin-top:18px; font-size:14.5px; color:#555;">
+          Detaylı bilgi ve rezervasyon için bizimle iletişime geçebilirsiniz.
+        </p>
+      </div>
+    </div>
+
+    <!-- SON KAPAK -->
+    <div class="eserkon-page eserkon-cover" data-density="hard">
+      <div class="eserkon-page-content">
+        <h1 style="font-size:26px;">TEŞEKKÜRLER</h1>
+        <p style="margin-top:12px;">Siteye devam etmek için<br>sağ üstteki <strong>×</strong> işaretine tıklayın</p>
+        <p style="margin-top:35px; font-size:13.5px; opacity:0.75;">ESERKON ile yanınızdayız</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
+<script>
+  (function() {
+    // Sayfa yüklenir yüklenmez çalışsın
+    function initEserkonBook() {
+      const overlay = document.getElementById('eserkon-book-overlay');
+      const closeBtn = document.getElementById('eserkon-close-btn');
+      const bookEl = document.getElementById('eserkon-book');
+
+      if (!overlay || !bookEl) return;
+
+      // Kitabı başlat
+      const pageFlip = new St.PageFlip(bookEl, {
+        width: 440,
+        height: 580,
+        size: "stretch",
+        minWidth: 280,
+        maxWidth: 900,
+        minHeight: 380,
+        maxHeight: 680,
+        drawShadow: true,
+        flippingTime: 1100,
+        usePortrait: true,
+        startPage: 0,
+        autoSize: true,
+        maxShadowOpacity: 0.55,
+        showCover: true,
+        mobileScrollSupport: false
+      });
+
+      pageFlip.loadFromHTML(document.querySelectorAll('.eserkon-page'));
+
+      // Otomatik çevirme
+      let currentPage = 0;
+      const totalPages = pageFlip.getPageCount();
+      let autoFlipInterval;
+
+      setTimeout(function() {
+        autoFlipInterval = setInterval(function() {
+          if (currentPage < totalPages - 1) {
+            pageFlip.flipNext();
+            currentPage++;
+          } else {
+            clearInterval(autoFlipInterval);
+          }
+        }, 4500);
+      }, 2800);
+
+      pageFlip.on('flip', function(e) {
+        currentPage = e.data;
+      });
+
+      // Kapatma
+      function closeBook() {
+        clearInterval(autoFlipInterval);
+        overlay.classList.add('hidden');
+      }
+
+      closeBtn.addEventListener('click', closeBook);
+
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeBook();
+      });
+    }
+
+    // Sayfa hazır olunca hemen başlat
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initEserkonBook);
+    } else {
+      initEserkonBook();
+    }
+  })();
+</script>
+<!-- ===== ESERKON KARŞILAMA KİTABI BİTİŞ ===== -->
 
        
 
