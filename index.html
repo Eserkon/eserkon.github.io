@@ -1168,7 +1168,201 @@ Devamını Oku
         padding: 0 10px;
     }
 }
+/* =====================================
+ESERKON DİJİTAL KİTAP KAPAĞI
+===================================== */
 
+
+#eserkonFlipbook{
+
+position:fixed;
+
+top:0;
+left:0;
+
+width:100%;
+height:100%;
+
+display:flex;
+
+align-items:center;
+justify-content:center;
+
+background:rgba(0,0,0,.65);
+
+z-index:999999;
+
+}
+
+
+
+.book-cover-new{
+
+width:380px;
+
+min-height:560px;
+
+background:
+
+linear-gradient(
+145deg,
+#0b1f3a,
+#123d6b
+);
+
+border-radius:18px;
+
+padding:45px 30px;
+
+text-align:center;
+
+color:white;
+
+box-shadow:
+
+0 30px 70px rgba(0,0,0,.7);
+
+position:relative;
+
+overflow:hidden;
+
+}
+
+
+
+.book-cover-new::before{
+
+content:"";
+
+position:absolute;
+
+inset:10px;
+
+border:2px solid rgba(212,175,55,.7);
+
+border-radius:14px;
+
+pointer-events:none;
+
+}
+
+
+
+.book-cover-new img{
+
+width:180px;
+
+height:180px;
+
+object-fit:contain;
+
+margin-bottom:25px;
+
+}
+
+
+
+.book-cover-new h1{
+
+font-size:42px;
+
+letter-spacing:5px;
+
+margin:10px 0;
+
+color:#d4af37;
+
+}
+
+
+
+.book-cover-new h2{
+
+font-size:24px;
+
+margin-bottom:20px;
+
+}
+
+
+
+.book-cover-new p{
+
+font-size:17px;
+
+line-height:1.6;
+
+}
+
+
+
+#openDigitalBook{
+
+margin-top:40px;
+
+padding:15px 35px;
+
+border:none;
+
+border-radius:30px;
+
+background:#d4af37;
+
+color:#0b1f3a;
+
+font-size:18px;
+
+font-weight:bold;
+
+cursor:pointer;
+
+transition:.3s;
+
+}
+
+
+
+#openDigitalBook:hover{
+
+transform:scale(1.08);
+
+box-shadow:0 10px 25px rgba(0,0,0,.4);
+
+}
+
+
+
+/* Mobil */
+
+@media(max-width:600px){
+
+
+.book-cover-new{
+
+width:90%;
+
+min-height:500px;
+
+}
+
+
+.book-cover-new img{
+
+width:140px;
+
+height:140px;
+
+}
+
+
+.book-cover-new h1{
+
+font-size:32px;
+
+}
+
+
+}
 
 </style>
 
@@ -1177,9 +1371,171 @@ ESERKON SİSTEM BİLEŞENLERİ & MODÜLLER
 ========================== -->
 <script type="module" src="ESERKON_Ziyaretci_Sayaci/counter.js" async></script>
 
+<!-- ==========================
+ESERKON DİJİTAL KİTAP KAPAĞI
+========================== -->
+
+<div id="eserkonFlipbook">
+
+    <div class="book-cover-new">
+
+        <img src="images/eserkon-kitap-logo.png" 
+             alt="ESERKON Yaşam Merkezi Logo">
+
+        <h1>
+            ESERKON
+        </h1>
+
+        <h2>
+            YAŞAM MERKEZİ
+        </h2>
+
+
+        <p>
+            Eğitim • Sosyal • Etkinlik • Rehberlik
+        </p>
+
+
+        <button id="openDigitalBook">
+            📖 Kitabı Aç
+        </button>
+
+
+    </div>
+
+</div>
+
+<script>
+
+/* =====================================
+ESERKON DİJİTAL KİTAP AÇILIŞI
+===================================== */
+
+
+document.getElementById("openDigitalBook").onclick = function(){
+
+
+    let cover = document.querySelector(".book-cover-new");
+
+
+    cover.style.transform = "rotateY(-90deg)";
+
+
+    cover.style.transition = "1s";
+
+
+    setTimeout(function(){
+
+
+        cover.style.display="none";
+
+
+        document.getElementById("eserkonFlipbook").innerHTML = `
+
+        <div class="first-page">
+
+
+            <img src="images/eserkon-kitap-logo.png">
+
+
+            <h1>
+            ESERKON YAŞAM MERKEZİ
+            </h1>
+
+
+            <p>
+            Eğitim • Sosyal • Etkinlik • Rehberlik
+            </p>
+
+
+            <hr>
+
+
+            <h2>
+            Topluma değer katan hizmetler
+            </h2>
+
+
+            <p>
+            ESERKON; eğitim, sosyal dayanışma,
+            etkinlik ve rehberlik alanlarında
+            vatandaşlarımızın yanında olmak amacıyla
+            çalışmalar yürütmektedir.
+            </p>
+
+
+            <button onclick="nextBookPage()">
+            Sonraki Sayfa ▶
+            </button>
+
+
+        </div>
+
+        `;
+
+
+    },1000);
+
+
+};
 
 
 
+
+function nextBookPage(){
+
+
+document.getElementById("eserkonFlipbook").innerHTML = `
+
+
+<div class="first-page">
+
+
+<h1>
+🚨 ESERKON ACİL YARDIM
+</h1>
+
+
+<p>
+Acil bir ihtiyacınız varsa durumunuzu bize anlatın.
+Başvurular ESERKON'un imkanları ve faaliyet alanları
+doğrultusunda değerlendirilir.
+</p>
+
+
+<ul>
+
+<li>⚡ Elektrik desteği</li>
+
+<li>💧 Su desteği</li>
+
+<li>💊 Acil ilaç ihtiyaçları</li>
+
+<li>🏥 Sağlık destekleri</li>
+
+<li>🎓 Eğitim mağduriyetleri</li>
+
+<li>🍞 Gıda desteği</li>
+
+<li>🏠 Barınma desteği</li>
+
+</ul>
+
+
+<button onclick="nextBookPage()">
+Sonraki Sayfa ▶
+</button>
+
+
+</div>
+
+
+`;
+
+}
+
+
+</script>
 
        
        
