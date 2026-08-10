@@ -26,10 +26,10 @@
   <meta charset="UTF-8">
   <title>ESERKON Yaşam Derneği</title>
 
- <!-- Page-Flip Kütüphanesi -->
+ <!-- Page-Flip Kütüphanesi CDN -->
   <script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.js"></script>
 
-  <!-- Defter Tasarım Kodları -->
+  <!-- Gelişmiş Defter Tasarım Kodları -->
   <style>
     .overlay {
       position: fixed;
@@ -37,60 +37,160 @@
       left: 0;
       width: 100vw;
       height: 100vh;
-      background: rgba(0, 0, 0, 0.8);
+      background: rgba(0, 0, 0, 0.85);
       display: flex;
       justify-content: center;
       align-items: center;
       z-index: 9999;
+      backdrop-filter: blur(5px);
     }
+
     .book-container {
       position: relative;
-      width: 800px;
-      height: 500px;
+      width: 900px;
+      height: 600px;
     }
+
     .close-btn {
       position: absolute;
-      top: -40px;
+      top: -45px;
       right: 0;
-      background: transparent;
+      background: #e74c3c;
       border: none;
       color: #fff;
-      font-size: 18px;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 14px;
       cursor: pointer;
       font-weight: bold;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      transition: transform 0.2s;
     }
+
+    .close-btn:hover {
+      transform: scale(1.05);
+    }
+
+    /* Defter Sayfa Temel Stilleri */
     .page {
-      padding: 30px;
-      background-color: #fdfbf7;
-      border: 1px solid #c2b59b;
+      padding: 25px 30px;
+      background: #fffdf9;
+      border: 1px solid #dcd3c1;
       overflow: hidden;
-      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.05);
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.06);
       box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
+
     .page-content {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       height: 100%;
     }
-    .page h2, .page h3 {
-      color: #4a3b32;
-      border-bottom: 2px solid #d4c5b0;
-      padding-bottom: 8px;
-      margin-top: 0;
+
+    .page-body {
+      overflow-y: auto;
+      padding-right: 5px;
     }
-    .page p { color: #555; line-height: 1.6; }
-    .page-cover { background-color: #5c3a21; color: #f3e5ab; }
-    .page-cover h2 { color: #f3e5ab; border-bottom-color: #8c5a32; }
-    .page-footer { text-align: center; font-size: 12px; color: #888; }
-    .start-btn {
-      padding: 10px 20px;
-      background-color: #4a3b32;
-      color: #fff;
-      border: none;
+
+    /* Başlıklar ve Metinler */
+    .page h2, .page h3 {
+      color: #2c3e50;
+      margin-top: 0;
+      margin-bottom: 12px;
+      border-bottom: 2px solid #e8d8c3;
+      padding-bottom: 6px;
+    }
+
+    .page h2 { font-size: 20px; }
+    .page h3 { font-size: 17px; }
+
+    .page p, .page ul {
+      color: #444;
+      line-height: 1.5;
+      font-size: 13.5px;
+      margin-bottom: 10px;
+    }
+
+    .page ul {
+      padding-left: 18px;
+      margin-top: 5px;
+    }
+
+    .page li {
+      margin-bottom: 6px;
+    }
+
+    /* Kapak Tasarımı */
+    .page-cover {
+      background: linear-gradient(135deg, #1e272e 0%, #2f3640 100%);
+      color: #f5f6fa;
+      text-align: center;
+    }
+
+    .cover-logo {
+      width: 110px;
+      height: auto;
+      margin: 15px auto 10px auto;
+      display: block;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+    }
+
+    .page-cover h2 {
+      color: #fbc531;
+      border-bottom-color: #485460;
+      font-size: 22px;
+    }
+
+    .page-cover p {
+      color: #dcdde1;
+      font-size: 14px;
+    }
+
+    /* Vurgulu Kutular */
+    .alert-box {
+      background-color: #fff0f0;
+      border-left: 4px solid #e74c3c;
+      padding: 10px;
+      margin-bottom: 12px;
       border-radius: 4px;
-      cursor: pointer;
-      align-self: center;
+    }
+
+    .highlight-box {
+      background-color: #f0f9ff;
+      border-left: 4px solid #0984e3;
+      padding: 10px;
+      margin-bottom: 12px;
+      border-radius: 4px;
+    }
+
+    /* Yönlendirme Butonları */
+    .page-btn {
+      display: inline-block;
+      padding: 10px 18px;
+      background: #27ae60;
+      color: #ffffff !important;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 13px;
+      text-align: center;
+      margin-top: 8px;
+      box-shadow: 0 3px 6px rgba(39, 174, 96, 0.3);
+      transition: background 0.2s;
+    }
+
+    .page-btn:hover {
+      background: #219150;
+    }
+
+    .page-footer {
+      text-align: center;
+      font-size: 11px;
+      color: #95a5a6;
+      border-top: 1px dashed #e0e0e0;
+      padding-top: 6px;
     }
   </style>
 </head>
@@ -1240,67 +1340,155 @@ Devamını Oku
 ESERKON SİSTEM BİLEŞENLERİ & MODÜLLER
 ========================== -->
 <script type="module" src="ESERKON_Ziyaretci_Sayaci/counter.js" async></script>
- <!-- Karşılama Defteri Ekranı -->
+ <!-- Karşılama Defteri Modalı -->
   <div id="book-overlay" class="overlay">
     <div class="book-container">
       <button class="close-btn" onclick="closeBook()">Kapat ✕</button>
 
       <div id="demo-book" class="flip-book">
         
-        <!-- Kapak -->
+        <!-- Kapak Sayfası -->
         <div class="page page-cover page-cover-top">
           <div class="page-content">
-            <h2>Eserkon'a Hoş Geldiniz</h2>
-            <p>Devam etmek için sayfayı çevirin...</p>
+            <div>
+              <!-- LOGO ALANI: logo.png yerini kendi logo görsel yolunuzla değiştirin -->
+              <img src="logo.png" alt="ESERKON Logo" class="cover-logo">
+              <h2>ESERKON</h2>
+              <p>Kurumsal Bilgilendirme ve Hizmet Rehberi</p>
+            </div>
+            <div style="margin-bottom: 30px;">
+              <p style="font-size: 12px; color: #aaa;">Devam etmek için sayfayı çevirin ➔</p>
+            </div>
+            <span class="page-footer" style="color: #7f8c8d;">ESERKON Bilgi Portalı</span>
           </div>
         </div>
 
-        <!-- Sayfa 1 -->
+        <!-- Sayfa 1: Acil Yardım -->
         <div class="page">
           <div class="page-content">
-            <h3>Hakkımızda</h3>
-            <p>Eserkon bünyesindeki projeleri inceleyebilirsiniz.</p>
-            <span class="page-footer">Sayfa 1</span>
+            <div class="page-body">
+              <h2>🚨 ESERKON ACİL YARDIM</h2>
+              <p>Acil bir ihtiyacınız varsa durumunuzu bize anlatın. Başvurunuz ESERKON'un imkânları ve faaliyet alanları doğrultusunda değerlendirilir.</p>
+              
+              <div class="alert-box">
+                <strong>🤝 Acil bir ihtiyacınız mı var?</strong><br>
+                Elektrik veya suyunuz kesildiyse, sağlık veya ilaç konusunda acil bir ihtiyacınız varsa, çocuğunuzun eğitim giderleri nedeniyle ciddi bir mağduriyet yaşıyorsanız, gıda veya barınma konusunda acil desteğe ihtiyacınız varsa aşağıdaki form üzerinden bize ulaşabilirsiniz.
+              </div>
+
+              <ul>
+                <li>⚡ Elektrik kesintisi veya abonelik acil durumları</li>
+                <li>💧 Su kesintisi veya abonelik acil durumları</li>
+                <li>💊 Acil ilaç ve sağlık ihtiyaçları</li>
+                <li>🏥 Hastane ve sağlık kuruluşu acil destekleri</li>
+                <li>🎓 Öğrencilerin eğitim gideri mağduriyetleri</li>
+                <li>🍞 Acil gıda ve 🏠 barınma ihtiyaçları</li>
+              </ul>
+            </div>
+            <div>
+              <!-- LİNK EKLEME ALANI -->
+              <a href="https://example.com/acil-yardim-formu" target="_blank" class="page-btn">🚨 Acil Yardım Formuna Git</a>
+              <span class="page-footer">Sayfa 1</span>
+            </div>
           </div>
         </div>
 
-        <!-- Sayfa 2 -->
+        <!-- Sayfa 2: Yaşam Merkezi Giriş -->
+        <div class="page">
+          <div class="page-content">
+            <div class="page-body">
+              <h2>🎉 ESERKON YAŞAM MERKEZİ</h2>
+              <p><strong>Özel Günleriniz ve Etkinlikleriniz İçin Yanınızdayız</strong></p>
+              <p>Düğününüz mü var? Nişanınız mı var? Sünnet töreni mi düzenleyeceksiniz? Toplantı, konferans, seminer veya özel bir organizasyon mu planlıyorsunuz?</p>
+              
+              <div class="highlight-box">
+                ESERKON Yaşam Merkezi, bünyesinde bulunan uygun ve konforlu salonlarını; özel günleriniz, sosyal etkinlikleriniz ve kurumsal organizasyonlarınız için sizlerin hizmetine sunmaktadır.
+              </div>
+
+              <p><strong>Salonlarımızda Düzenlenen Etkinlikler:</strong></p>
+              <ul>
+                <li>💍 Düğün ve nişan organizasyonları</li>
+                <li>🎈 Sünnet merasimleri</li>
+                <li>🏢 Toplantılar & 🎤 Konferanslar</li>
+                <li>📚 Seminerler & 🤝 Sosyal etkinlikler</li>
+              </ul>
+            </div>
+            <div>
+              <!-- LİNK EKLEME ALANI -->
+              <a href="https://example.com/yasam-merkezi" target="_blank" class="page-btn">🏛️ Salonlarımızı İnceleyin</a>
+              <span class="page-footer">Sayfa 2</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sayfa 3: Amacımız & Destek -->
+        <div class="page">
+          <div class="page-content">
+            <div class="page-body">
+              <h2>🤝 Amacımız Destek Olmak</h2>
+              <p>ESERKON olarak önceliğimiz yalnızca ticari kazanç değildir. Vatandaşlarımızın özel günlerinde ve önemli organizasyonlarında yanlarında olmak, kaliteli hizmeti daha ulaşılabilir hale getirmek amacıyla çalışıyoruz.</p>
+              
+              <div class="highlight-box">
+                Bu anlayışla, salon hizmetlerimizi piyasa koşullarına göre daha uygun fiyatlarla sizlere sunarak destek olmayı hedefliyoruz.
+              </div>
+
+              <h3>❤️ Siz Hayalinizi Planlayın, Biz Hazırlayalım</h3>
+              <p>Özel günlerinizi, toplantılarınızı ve etkinliklerinizi güvenli, düzenli ve ekonomik bir ortamda gerçekleştirmek için ESERKON Yaşam Merkezi yanınızda.</p>
+              <p>Mutluluğunuza, toplantılarınıza ve organizasyonlarınıza değer katmak için buradayız.</p>
+            </div>
+            <div>
+              <!-- LİNK EKLEME ALANI -->
+              <a href="https://example.com/salon-basvuru" target="_blank" class="page-btn">📅 Salon Rezervasyonu / Başvuru</a>
+              <span class="page-footer">Sayfa 3</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Son Kapak -->
         <div class="page page-cover page-cover-bottom">
           <div class="page-content">
-            <h3>Teşekkürler!</h3>
-            <p>Ana web sitemize geçiş yapmak için kapatabilirsiniz.</p>
-            <button class="start-btn" onclick="closeBook()">Siteye Giriş Yap</button>
+            <div>
+              <h2>Teşekkür Ederiz</h2>
+              <p>Sitemizi keşfetmeye başlamak için aşağıdaki butondan giriş yapabilirsiniz.</p>
+            </div>
+            <div>
+              <button class="page-btn" style="background:#e67e22; border:none; cursor:pointer;" onclick="closeBook()">Web Sitesine Giriş Yap ➔</button>
+            </div>
+            <span class="page-footer" style="color: #7f8c8d;">ESERKON © 2026</span>
           </div>
         </div>
 
       </div>
     </div>
   </div>
-          <script>
+        <script>
     document.addEventListener('DOMContentLoaded', () => {
+      // PageFlip Kütüphanesini Başlatma
       const pageFlip = new St.PageFlip(
         document.getElementById('demo-book'),
         {
-          width: 400,
-          height: 500,
+          width: 450, // Sayfa genişliği
+          height: 600, // Sayfa yüksekliği
           size: "fixed",
-          minWidth: 300,
+          minWidth: 320,
           maxWidth: 500,
-          minHeight: 400,
-          maxHeight: 600,
-          maxShadowOpacity: 0.5,
+          minHeight: 450,
+          maxHeight: 650,
+          maxShadowOpacity: 0.6,
           showCover: true,
           mobileScrollSupport: false
         }
       );
 
+      // Sayfaları yükle
       pageFlip.loadFromHTML(document.querySelectorAll('.page'));
 
+      // Ziyaretçiye sayfanın kıvrıldığını hissettirmek için 1.5 sn sonra kapağı otomatik açar
       setTimeout(() => {
         pageFlip.flipNext();
       }, 1500);
     });
 
+    // Defter kapatma fonksiyonu
     function closeBook() {
       const overlay = document.getElementById('book-overlay');
       overlay.style.display = 'none';
