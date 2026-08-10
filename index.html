@@ -1831,7 +1831,191 @@ FLIPBOOK
     </div>
 
 </div>
+<script>
 
+/* ==================================
+ESERKON FLIPBOOK JAVASCRIPT
+================================== */
+
+
+window.addEventListener("load",function(){
+
+
+let kitapGosterildi = sessionStorage.getItem("eserkonKitap");
+
+
+if(!kitapGosterildi){
+
+
+setTimeout(function(){
+
+document.getElementById("eserkonBookOverlay").style.display="flex";
+
+
+},1000);
+
+
+
+sessionStorage.setItem(
+"eserkonKitap",
+"gosterildi"
+);
+
+
+}
+
+
+
+});
+
+
+
+
+
+// Kitabı aç
+
+document.getElementById("openBook").onclick=function(){
+
+
+document.querySelector(".book-cover").style.display="none";
+
+
+document.querySelector(".pages").style.display="block";
+
+
+};
+
+
+
+
+
+
+// Sayfa sistemi
+
+
+let sayfa=0;
+
+
+let pages=document.querySelectorAll(".page");
+
+
+const ses = new Audio("sounds/sayfa.mp3");
+
+
+
+
+
+function sayfaGoster(){
+
+
+pages.forEach(function(p){
+
+p.classList.remove("active");
+
+});
+
+
+pages[sayfa].classList.add("active");
+
+
+}
+
+
+
+
+
+document.getElementById("nextPage").onclick=function(){
+
+
+if(sayfa < pages.length-1){
+
+
+sayfa++;
+
+
+sayfaGoster();
+
+
+ses.currentTime=0;
+
+ses.play();
+
+
+}
+
+
+};
+
+
+
+
+
+
+document.getElementById("prevPage").onclick=function(){
+
+
+if(sayfa>0){
+
+
+sayfa--;
+
+
+sayfaGoster();
+
+
+ses.currentTime=0;
+
+ses.play();
+
+
+}
+
+
+};
+
+
+
+
+
+
+
+// Kapatma
+
+
+document.getElementById("closeBook").onclick=function(){
+
+
+document.getElementById("eserkonBookOverlay").style.display="none";
+
+
+};
+
+
+
+
+
+
+// Arka plana tıklayınca kapat
+
+
+document.getElementById("eserkonBookOverlay").onclick=function(e){
+
+
+if(e.target==this){
+
+
+this.style.display="none";
+
+
+}
+
+
+};
+
+
+
+
+</script>
        
 
 
