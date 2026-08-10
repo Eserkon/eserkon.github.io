@@ -1,320 +1,667 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ESERKON - Karşılama Kitabı</title>
-  
-  <!-- StPageFlip Kütüphanesi -->
-  <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
-  
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+<div id="loading">Kitap açılıyor...</div>
 
-    body {
-      font-family: 'Georgia', 'Times New Roman', serif;
-      background: #1a1a1a;
-      overflow: hidden;
-      height: 100vh;
-    }
+<div id="book">
 
-    #book-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.92);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      transition: opacity 0.8s ease, visibility 0.8s;
-    }
-
-    #book-overlay.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    #close-btn {
-      position: absolute;
-      top: 25px;
-      right: 30px;
-      width: 48px;
-      height: 48px;
-      background: rgba(255, 255, 255, 0.15);
-      border: 2px solid rgba(255, 255, 255, 0.4);
-      border-radius: 50%;
-      color: white;
-      font-size: 28px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 10000;
-      transition: all 0.3s;
-      backdrop-filter: blur(4px);
-    }
-
-    #close-btn:hover {
-      background: rgba(255, 80, 80, 0.7);
-      border-color: #ff5050;
-      transform: scale(1.1);
-    }
-
-    #book {
-      width: 90vw;
-      max-width: 900px;
-      height: 80vh;
-      max-height: 650px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
-    }
-
-    .page {
-      background: linear-gradient(to right, #f8f1e3 0%, #f5ecd8 95%, #e8d9b8 100%);
-      border: 1px solid #d4c4a8;
-      box-shadow: inset 0 0 30px rgba(0,0,0,0.05);
-    }
-
-    .page-content {
-      padding: 40px 50px;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      color: #2c2c2c;
-      line-height: 1.7;
-      font-size: 18px;
-      position: relative;
-    }
-
-    .page-content h1 {
-      font-size: 32px;
-      margin-bottom: 25px;
-      color: #1a1a1a;
-      text-align: center;
-      font-weight: normal;
-    }
-
-    .page-content h2 {
-      font-size: 24px;
-      margin-bottom: 20px;
-      color: #333;
-    }
-
-    .page-content p {
-      margin-bottom: 14px;
-      text-align: justify;
-    }
-
-    .page-content ul {
-      list-style: none;
-      margin: 18px 0;
-      padding: 0;
-    }
-
-    .page-content ul li {
-      margin-bottom: 10px;
-      padding-left: 8px;
-      font-size: 16px;
-      line-height: 1.5;
-    }
-
-    .page-number {
-      position: absolute;
-      bottom: 18px;
-      right: 28px;
-      font-size: 13px;
-      color: #888;
-    }
-
-    .highlight-box {
-      background: rgba(255, 240, 200, 0.5);
-      border-left: 4px solid #c9a227;
-      padding: 12px 16px;
-      margin: 16px 0;
-      border-radius: 0 6px 6px 0;
-      font-size: 16px;
-    }
-
-    .cover {
-      background: linear-gradient(135deg, #1e3a5f, #0f2744) !important;
-      color: #f5ecd8 !important;
-    }
-
-    .cover .page-content {
-      color: #f5ecd8;
-      text-align: center;
-      justify-content: center;
-    }
-
-    .cover h1 {
-      font-size: 36px;
-      letter-spacing: 2px;
-      margin-bottom: 12px;
-      color: #f5ecd8;
-    }
-
-    .cover p {
-      font-size: 17px;
-      opacity: 0.9;
-      letter-spacing: 0.5px;
-    }
-
-    #loading {
-      position: absolute;
-      color: white;
-      font-size: 18px;
-      letter-spacing: 2px;
-    }
-
-    @media (max-width: 768px) {
-      #book { width: 95vw; height: 75vh; }
-      .page-content { padding: 25px 20px; font-size: 15px; }
-      .page-content h1 { font-size: 24px; }
-      #close-btn { top: 15px; right: 15px; width: 42px; height: 42px; }
-    }
-  </style>
-</head>
-<body>
-
-  <div id="book-overlay">
-    <button id="close-btn" title="Kitabı Kapat">×</button>
-    
-    <div id="loading">Kitap açılıyor...</div>
-    
-    <div id="book">
-      <!-- KAPAK -->
-      <div class="page cover" data-density="hard">
-        <div class="page-content">
-          <h1>ESERKON</h1>
-          <p style="font-size:20px; margin-top:10px;">Hoş Geldiniz</p>
-          <p style="margin-top:35px; font-size:15px; opacity:0.8;">Sayfalarımızı yavaşça çevirerek<br>hizmetlerimizi keşfedin</p>
-        </div>
-      </div>
-
-      <!-- SAYFA 1 - ACİL YARDIM -->
-      <div class="page">
-        <div class="page-content">
-          <h2 style="color:#b33; font-size:22px;">🚨 ESERKON ACİL YARDIM</h2>
-          <p>Acil bir ihtiyacınız varsa durumunuzu bize anlatın. Başvurunuz ESERKON’un imkânları ve faaliyet alanları doğrultusunda değerlendirilir.</p>
-          
-          <div class="highlight-box">
-            🤝 <strong>Acil bir ihtiyacınız mı var?</strong><br>
-            Elektrik veya suyunuz kesildiyse, sağlık veya ilaç konusunda acil bir ihtiyacınız varsa, çocuğunuzun eğitim giderleri nedeniyle ciddi bir mağduriyet yaşıyorsanız, gıda veya barınma konusunda acil desteğe ihtiyacınız varsa bize ulaşabilirsiniz.
-          </div>
-
-          <ul>
-            <li>⚡ Elektrik kesintisi veya elektrik aboneliği ile ilgili acil durumlar</li>
-            <li>💧 Su kesintisi veya su aboneliği ile ilgili acil durumlar</li>
-            <li>💊 Acil ilaç ve sağlık ihtiyaçları</li>
-            <li>🏥 Hastane veya sağlık kuruluşlarıyla ilgili acil destek ihtiyaçları</li>
-            <li>🎓 Öğrencilerin eğitim giderleri nedeniyle yaşanan ciddi mağduriyetler</li>
-            <li>🍞 Acil gıda ihtiyaçları</li>
-            <li>🏠 Acil barınma ihtiyaçları</li>
-          </ul>
-          <div class="page-number">1</div>
-        </div>
-      </div>
-
-      <!-- SAYFA 2 - YAŞAM MERKEZİ -->
-      <div class="page">
-        <div class="page-content">
-          <h2 style="font-size:21px;">👋 ESERKON YAŞAM MERKEZİ’NE<br>HOŞ GELDİNİZ</h2>
-          
-          <p>Düğününüz mü var, nişanınız mı? Sünnet, toplantı, konferans veya seminer mi düzenleyeceksiniz?</p>
-          
-          <p><strong>ESERKON</strong>, bünyesindeki salonlarını etkinliğinize uygun şekilde hazırlayarak hizmetinize sunuyor.</p>
-          
-          <div class="highlight-box">
-            Amacımız kazanç değil, sizlere destek olmak.<br>
-            Piyasa fiyatlarının <strong>1/3 altında</strong>, uygun ve ekonomik hizmet sunuyoruz.
-          </div>
-
-          <p style="margin-top:20px; font-size:15px; color:#555;">
-            Detaylı bilgi ve rezervasyon için bizimle iletişime geçebilirsiniz.
-          </p>
-          <div class="page-number">2</div>
-        </div>
-      </div>
-
-      <!-- SON KAPAK -->
-      <div class="page cover" data-density="hard">
-        <div class="page-content">
-          <h1 style="font-size:28px;">TEŞEKKÜRLER</h1>
-          <p style="margin-top:15px;">Siteye devam etmek için<br>sağ üstteki <strong>×</strong> işaretine tıklayın</p>
-          <p style="margin-top:40px; font-size:14px; opacity:0.7;">ESERKON ile yanınızdayız</p>
-        </div>
-      </div>
+  <!-- KAPAK -->
+  <div class="page cover" data-density="hard">
+    <div class="page-content">
+      <h1>ESERKON</h1>
+      <p style="font-size:20px; margin-top:10px;">Hoş Geldiniz</p>
+      <p style="margin-top:35px; font-size:15px; opacity:0.8;">
+        Sayfalarımızı yavaşça çevirerek<br>
+        hizmetlerimizi keşfedin
+      </p>
     </div>
   </div>
 
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      const overlay = document.getElementById('book-overlay');
-      const closeBtn = document.getElementById('close-btn');
-      const loading = document.getElementById('loading');
-      const bookEl = document.getElementById('book');
 
-      const pageFlip = new St.PageFlip(bookEl, {
-        width: 450,
-        height: 600,
-        size: "stretch",
-        minWidth: 280,
-        maxWidth: 900,
-        minHeight: 400,
-        maxHeight: 700,
-        drawShadow: true,
-        flippingTime: 1200,
-        usePortrait: true,
-        startPage: 0,
-        autoSize: true,
-        maxShadowOpacity: 0.6,
-        showCover: true,
-        mobileScrollSupport: false
-      });
+  <!-- SAYFA 1 - ACİL YARDIM -->
+  <div class="page">
+    <div class="page-content">
 
-      pageFlip.loadFromHTML(document.querySelectorAll('.page'));
+      <h2 style="color:#b33; font-size:22px;">
+        🚨 ESERKON ACİL YARDIM
+      </h2>
 
-      setTimeout(() => {
-        loading.style.display = 'none';
-      }, 600);
+      <p>
+        Acil bir ihtiyacınız varsa durumunuzu bize anlatın.
+        Başvurunuz ESERKON’un imkânları ve faaliyet alanları
+        doğrultusunda değerlendirilir.
+      </p>
 
-      let currentPage = 0;
-      const totalPages = pageFlip.getPageCount();
-      let autoFlipInterval;
+      <div class="highlight-box">
+        🤝 <strong>Acil bir ihtiyacınız mı var?</strong><br>
 
-      function startAutoFlip() {
-        setTimeout(() => {
-          autoFlipInterval = setInterval(() => {
-            if (currentPage < totalPages - 1) {
-              pageFlip.flipNext();
-              currentPage++;
-            } else {
-              clearInterval(autoFlipInterval);
-            }
-          }, 4500);
-        }, 3000);
-      }
+        Elektrik veya suyunuz kesildiyse, sağlık veya ilaç konusunda
+        acil bir ihtiyacınız varsa, çocuğunuzun eğitim giderleri
+        nedeniyle ciddi bir mağduriyet yaşıyorsanız, gıda veya
+        barınma konusunda acil desteğe ihtiyacınız varsa bize
+        ulaşabilirsiniz.
+      </div>
 
-      pageFlip.on('init', () => {
-        startAutoFlip();
-      });
+      <ul>
+        <li>⚡ Elektrik kesintisi veya elektrik aboneliği ile ilgili acil durumlar</li>
+        <li>💧 Su kesintisi veya su aboneliği ile ilgili acil durumlar</li>
+        <li>💊 Acil ilaç ve sağlık ihtiyaçları</li>
+        <li>🏥 Hastane veya sağlık kuruluşlarıyla ilgili acil destek ihtiyaçları</li>
+        <li>🎓 Öğrencilerin eğitim giderleri nedeniyle yaşanan ciddi mağduriyetler</li>
+        <li>🍞 Acil gıda ihtiyaçları</li>
+        <li>🏠 Acil barınma ihtiyaçları</li>
+      </ul>
 
-      pageFlip.on('flip', (e) => {
-        currentPage = e.data;
-      });
+      <div class="page-number">1</div>
 
-      closeBtn.addEventListener('click', () => {
-        clearInterval(autoFlipInterval);
-        overlay.classList.add('hidden');
-      });
+    </div>
+  </div>
 
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          closeBtn.click();
-        }
-      });
-    });
-  </script>
-</body>
-</html>
+
+  <!-- SAYFA 2 - YAŞAM MERKEZİ -->
+  <div class="page">
+    <div class="page-content">
+
+      <h2 style="font-size:21px;">
+        👋 ESERKON YAŞAM MERKEZİ’NE<br>
+        HOŞ GELDİNİZ
+      </h2>
+
+      <p>
+        Düğününüz mü var, nişanınız mı?
+        Sünnet, toplantı, konferans veya seminer mi düzenleyeceksiniz?
+      </p>
+
+      <p>
+        <strong>ESERKON</strong>, bünyesindeki salonlarını etkinliğinize
+        uygun şekilde hazırlayarak hizmetinize sunuyor.
+      </p>
+
+      <div class="highlight-box">
+        Amacımız kazanç değil, sizlere destek olmak.<br>
+        Piyasa fiyatlarının <strong>1/3 altında</strong>,
+        uygun ve ekonomik hizmet sunuyoruz.
+      </div>
+
+      <p style="margin-top:20px; font-size:15px; color:#555;">
+        Detaylı bilgi ve rezervasyon için bizimle iletişime geçebilirsiniz.
+      </p>
+
+      <div class="page-number">2</div>
+
+    </div>
+  </div>
+
+
+  <!-- SAYFA 3 - KAMU KURUMLARI, EĞİTİM, İSTİHDAM VE ÇÖZÜM MERKEZİ -->
+  <div class="page">
+    <div class="page-content">
+
+      <h2 style="font-size:20px;">
+        🏛️ ESERKON KAMU KURUMLARI,
+        EĞİTİM, İSTİHDAM VE
+        TOPLUMSAL ÇÖZÜM MERKEZİ
+      </h2>
+
+      <p>
+        ESERKON olarak amacımız; vatandaşlarımızın karşılaştığı
+        sorunların çözümüne katkı sağlamak, ihtiyaç duydukları
+        alanlarda doğru kurumlarla iletişim kurmalarına yardımcı
+        olmak ve toplum ile devlet kurumları arasında güçlü,
+        güvenilir ve çözüm odaklı bir iletişim köprüsü oluşturmaktır.
+      </p>
+
+      <div class="highlight-box">
+
+        <strong>
+          ESERKON’un en önemli güçlerinden biri; 37 yıllık kamu
+          kurumları, yerel yönetimler, eğitim kuruluşları, sivil
+          toplum kuruluşları ve toplumun farklı kesimleriyle kurulan
+          iletişimden elde edilen tecrübe, bilgi birikimi ve saha
+          deneyimidir.
+        </strong>
+
+        <br><br>
+
+        Bu yıllara dayanan tecrübe sayesinde; vatandaşlarımızın
+        taleplerini doğru anlamak, ilgili kurumlarla etkili iletişim
+        kurmak, çözüm bekleyen konuları uygun mercilere ulaştırmak
+        ve çözüm süreçlerine katkı sunmak temel çalışma anlayışımızın
+        önemli bir parçasıdır.
+
+      </div>
+
+      <p>
+        ESERKON olarak; vatandaşlarımızın taleplerini dinlemek,
+        ilgili kurumlara ulaştırmak, takip etmek ve çözüm süreçlerine
+        katkı sunmak temel çalışma alanlarımız arasında yer almaktadır.
+      </p>
+
+      <h3>İstihdam ve Çalışma Hayatına Destek</h3>
+
+      <ul>
+        <li>
+          Kamu ve özel sektör iş ilanlarının takip edilmesi ve
+          vatandaşlarımızla paylaşılması
+        </li>
+
+        <li>
+          İş arayan gençlerimizin ve vatandaşlarımızın uygun iş
+          imkanlarına yönlendirilmesi
+        </li>
+
+        <li>
+          İşverenler ile çalışanlar arasında iletişim kurulmasına
+          yardımcı olunması
+        </li>
+
+        <li>
+          Çalışma hayatında yaşanan sorunların çözümü için ilgili
+          kurumlarla görüşmeler yapılması
+        </li>
+
+        <li>
+          Mesleki eğitim ve kariyer gelişimi konusunda rehberlik
+          sağlanması
+        </li>
+      </ul>
+
+      <div class="page-number">3</div>
+
+    </div>
+  </div>
+
+
+  <!-- SAYFA 4 - KAMU KURUMLARI -->
+  <div class="page">
+    <div class="page-content">
+
+      <h2 style="font-size:21px;">
+        🏛️ KAMU KURUMLARI İLE VATANDAŞ
+        ARASINDA İLETİŞİM VE ÇÖZÜM
+      </h2>
+
+      <p>
+        ESERKON; vatandaşlarımızın kamu kurumlarıyla olan
+        süreçlerinde yol gösterici ve destekleyici bir yapı
+        olarak hareket eder.
+      </p>
+
+      <h3>Yasama Kurumları</h3>
+
+      <ul>
+        <li>Türkiye Büyük Millet Meclisi</li>
+        <li>Milletvekilleri</li>
+        <li>TBMM Komisyonları</li>
+        <li>Kamu kurumlarıyla ilgili araştırma ve takip birimleri</li>
+      </ul>
+
+      <p>
+        Vatandaşlarımızın taleplerinin, önerilerinin ve çözüm
+        bekleyen konularının ilgili milletvekilleri ve TBMM
+        birimleriyle paylaşılmasına katkı sağlanması amaçlanmaktadır.
+      </p>
+
+      <h3>
+        Cumhurbaşkanlığı ve Merkezi Yönetim Kurumları
+      </h3>
+
+      <ul>
+        <li>Cumhurbaşkanlığı ilgili birimleri</li>
+        <li>Bakanlıklar</li>
+        <li>Bakanlıklara bağlı genel müdürlükler</li>
+        <li>Başkanlıklar</li>
+        <li>Kurullar ve bağlı kamu kuruluşları</li>
+      </ul>
+
+      <div class="page-number">4</div>
+
+    </div>
+  </div>
+
+
+  <!-- SAYFA 5 - BAKANLIKLAR -->
+  <div class="page">
+    <div class="page-content">
+
+      <h2 style="font-size:21px;">
+        🏢 BAKANLIKLAR VE MERKEZİ
+        YÖNETİM KURUMLARI
+      </h2>
+
+      <p>
+        ESERKON, vatandaşlarımızın ihtiyaçları doğrultusunda
+        ilgili bakanlıklar ve bağlı kamu kurumlarıyla iletişim
+        kurulmasına ve çözüm bekleyen konuların ilgili mercilere
+        ulaştırılmasına katkı sağlamayı hedeflemektedir.
+      </p>
+
+      <ul>
+        <li>İçişleri Bakanlığı</li>
+        <li>Adalet Bakanlığı</li>
+        <li>Milli Eğitim Bakanlığı</li>
+        <li>Sağlık Bakanlığı</li>
+        <li>Çalışma ve Sosyal Güvenlik Bakanlığı</li>
+        <li>Aile ve Sosyal Hizmetler Bakanlığı</li>
+        <li>Gençlik ve Spor Bakanlığı</li>
+        <li>Sanayi ve Teknoloji Bakanlığı</li>
+        <li>Çevre, Şehircilik ve İklim Değişikliği Bakanlığı</li>
+        <li>Ulaştırma ve Altyapı Bakanlığı</li>
+        <li>Tarım ve Orman Bakanlığı</li>
+        <li>Ticaret Bakanlığı</li>
+        <li>Enerji ve Tabii Kaynaklar Bakanlığı</li>
+        <li>Hazine ve Maliye Bakanlığı</li>
+        <li>Kültür ve Turizm Bakanlığı</li>
+        <li>Dışişleri Bakanlığı</li>
+        <li>Milli Savunma Bakanlığı</li>
+      </ul>
+
+      <p>
+        Ve diğer tüm kamu kurumlarıyla vatandaşlarımızın ihtiyaçları
+        doğrultusunda iletişim kurulması hedeflenmektedir.
+      </p>
+
+      <div class="page-number">5</div>
+
+    </div>
+  </div>
+
+
+  <!-- SAYFA 6 - EĞİTİM KURUMLARI -->
+  <div class="page">
+    <div class="page-content">
+
+      <h2 style="font-size:21px;">
+        🎓 EĞİTİM KURUMLARI İLE İŞ BİRLİĞİ
+      </h2>
+
+      <p>
+        ESERKON olarak eğitim alanında öğrencilerimizin eğitim
+        süreçlerinde karşılaşabilecekleri sorunların çözümüne
+        katkı sağlamak ve ilgili kurumlarla iletişim kurulmasına
+        destek olmak amacıyla çalışmalar yürütmeyi hedefliyoruz.
+      </p>
+
+      <ul>
+        <li>Yükseköğretim Kurulu (YÖK)</li>
+        <li>Üniversiteler</li>
+        <li>Üniversite Rektörlükleri</li>
+        <li>Fakülteler</li>
+        <li>Dekanlıklar</li>
+        <li>Enstitüler</li>
+        <li>Meslek Yüksekokulları</li>
+        <li>Öğrenci İşleri Birimleri</li>
+        <li>Üniversite Öğrenci Toplulukları</li>
+      </ul>
+
+      <h3>Milli Eğitim Alanı</h3>
+
+      <ul>
+        <li>Milli Eğitim Bakanlığı</li>
+        <li>Özel Eğitim Kurumları Genel Müdürlüğü</li>
+        <li>İl Milli Eğitim Müdürlükleri</li>
+        <li>İlçe Milli Eğitim Müdürlükleri</li>
+        <li>Okul Yönetimleri</li>
+        <li>Özel Okullar ve Eğitim Kuruluşları</li>
+      </ul>
+
+      <div class="page-number">6</div>
+
+    </div>
+  </div>
+
+
+  <!-- PARÇA 1 BURADA BİTİYOR -->
+
+  <!-- SAYFA 7 - YARGI KURUMLARI -->
+
+<div class="page">
+<div class="page-content">
+
+<h2 style="font-size:21px;">
+⚖️ YARGI KURUMLARI VE HUKUKİ SÜREÇLERDE YÖNLENDİRME
+</h2>
+
+
+<p>
+ESERKON hukuki karar veren veya yargısal işlem yapan bir kurum değildir.
+Ancak vatandaşlarımızın hukuki süreçlerde doğru mercilere ulaşabilmesi,
+hak arama yolları konusunda bilgi sahibi olması ve ilgili kurumlara
+yönlendirilmesi amacıyla iletişim desteği sağlamayı hedeflemektedir.
+</p>
+
+
+<ul>
+
+<li>Adalet Bakanlığı</li>
+<li>Mahkemeler</li>
+<li>Cumhuriyet Başsavcılıkları</li>
+<li>Bölge Adliye Mahkemeleri</li>
+<li>Bölge İdare Mahkemeleri</li>
+<li>Yargıtay</li>
+<li>Danıştay</li>
+<li>Sayıştay</li>
+<li>Anayasa Mahkemesi</li>
+<li>Arabuluculuk Merkezleri</li>
+<li>Barolar ve hukuk kuruluşları</li>
+
+</ul>
+
+
+<div class="page-number">7</div>
+
+</div>
+</div>
+
+
+
+
+<!-- SAYFA 8 - YEREL YÖNETİMLER -->
+
+<div class="page">
+<div class="page-content">
+
+<h2 style="font-size:21px;">
+🏢 YEREL YÖNETİMLER VE BELEDİYELER
+</h2>
+
+
+<p>
+Vatandaşlarımızın yaşadığı yerel sorunların çözümüne katkı sağlamak
+amacıyla belediyeler ve yerel yönetim birimleriyle iletişim kurulması
+ve vatandaş taleplerinin ilgili mercilere ulaştırılması hedeflenmektedir.
+</p>
+
+
+<ul>
+
+<li>Büyükşehir Belediyeleri</li>
+<li>İl Belediyeleri</li>
+<li>İlçe Belediyeleri</li>
+<li>Belediye Meclisleri</li>
+<li>Belediyelerin sosyal hizmet birimleri</li>
+<li>Kültür, eğitim, gençlik ve sosyal destek müdürlükleri</li>
+
+</ul>
+
+
+<div class="page-number">8</div>
+
+</div>
+</div>
+
+
+
+
+<!-- SAYFA 9 - DİĞER KAMU KURUMLARI -->
+
+<div class="page">
+<div class="page-content">
+
+
+<h2 style="font-size:21px;">
+🏛️ DİĞER KAMU KURUMLARI VE KURULUŞLARI
+</h2>
+
+
+<p>
+ESERKON; toplum yararına çalışmalar yürütmek, vatandaşlarımızın
+ihtiyaç duyduğu konularda doğru kurumlara ulaşmasına yardımcı olmak
+amacıyla çeşitli kamu kurumları ve kuruluşlarıyla iletişim içerisinde
+olmayı hedeflemektedir.
+</p>
+
+
+<ul>
+
+<li>Valilikler</li>
+<li>Kaymakamlıklar</li>
+<li>İl ve İlçe Müdürlükleri</li>
+<li>Sosyal Yardımlaşma ve Dayanışma Vakıfları</li>
+<li>Sosyal Güvenlik Kurumu (SGK)</li>
+<li>Türkiye İş Kurumu (İŞKUR)</li>
+<li>KOSGEB</li>
+<li>TÜBİTAK</li>
+<li>AFAD</li>
+<li>Türk Kızılay</li>
+<li>Kamu Bankaları</li>
+<li>Meslek Odaları</li>
+<li>Esnaf ve Sanatkâr Kuruluşları</li>
+<li>Sendikalar</li>
+<li>Sivil Toplum Kuruluşları</li>
+
+</ul>
+
+
+<div class="page-number">9</div>
+
+
+</div>
+</div>
+
+
+
+
+
+<!-- SAYFA 10 - ÇOCUK GİYİM DESTEK PROGRAMI -->
+
+<div class="page">
+<div class="page-content">
+
+
+<h2 style="font-size:21px;">
+👕 ESERKON ÇOCUK GİYİM DESTEK PROGRAMI
+</h2>
+
+
+<p>
+ESERKON olarak; ihtiyaç sahibi ailelerimizin yanında olmak,
+çocuklarımızın temel ihtiyaçlarına destek sağlamak ve onların daha
+mutlu bir geleceğe hazırlanmasına katkı sunmak amacıyla
+Çocuk Giyim Destek Programı yürütüyoruz.
+</p>
+
+
+<p>
+Ekonomik imkânsızlıklar nedeniyle çocuklarının giyim ihtiyaçlarını
+karşılamakta zorlanan ailelerimize destek olmak, çocuklarımızın
+kendilerini değerli hissetmelerini sağlamak ve dayanışma kültürünü
+güçlendirmek temel hedeflerimiz arasındadır.
+</p>
+
+
+
+<div class="highlight-box">
+
+<strong>
+ESERKON tarafından sağlanan destek kapsamında, ihtiyaç sahibi
+ailelerimiz anlaşmalı mağazalardan çocuklarının ihtiyaç duyduğu
+kıyafetleri herhangi bir ücret ödemeden temin edebilmektedir.
+</strong>
+
+<br><br>
+
+Kıyafet bedelleri ESERKON tarafından karşılanmakta, ailelerimiz
+hiçbir maddi yük altına girmeden çocuklarının ihtiyaçlarını
+karşılayabilmektedir.
+
+</div>
+
+
+
+<h3>
+Destek Süreci
+</h3>
+
+
+<ul>
+
+<li>
+İhtiyaç sahibi ailelerin değerlendirilmesi
+</li>
+
+<li>
+Çocukların yaş ve beden ihtiyaçlarının belirlenmesi
+</li>
+
+<li>
+Anlaşmalı mağazalarla koordinasyon sağlanması
+</li>
+
+<li>
+Kıyafet alışveriş bedellerinin ESERKON tarafından karşılanması
+</li>
+
+<li>
+Destek sürecinin düzenli olarak takip edilmesi
+</li>
+
+</ul>
+
+
+
+<div class="page-number">10</div>
+
+
+</div>
+</div>
+
+
+
+
+
+
+<!-- SAYFA 11 - YENİ MAKALE ALANI -->
+
+<div class="page">
+<div class="page-content">
+
+<h2>
+📌 ESERKON YENİ MAKALE ALANI
+</h2>
+
+
+<div class="highlight-box">
+
+<strong>
+Bu bölüm ilerleyen dönemlerde yeni sosyal destek projeleri,
+duyurular veya ESERKON faaliyetleri için kullanılacaktır.
+</strong>
+
+</div>
+
+
+<p>
+Yeni çalışmalarımız bu sayfada sizlerle paylaşılacaktır.
+</p>
+
+
+<div class="page-number">11</div>
+
+
+</div>
+</div>
+
+
+
+
+
+
+<!-- SAYFA 12 - YENİ MAKALE ALANI -->
+
+<div class="page">
+<div class="page-content">
+
+<h2>
+📌 ESERKON YENİ MAKALE ALANI
+</h2>
+
+
+<div class="highlight-box">
+
+<strong>
+Yeni proje ve hizmetlerimiz için ayrılmıştır.
+</strong>
+
+</div>
+
+
+<p>
+ESERKON'un toplumsal hizmet anlayışı doğrultusunda
+yeni çalışmalar burada yayınlanacaktır.
+</p>
+
+
+<div class="page-number">12</div>
+
+
+</div>
+</div>
+
+
+
+
+
+
+<!-- SAYFA 13 - YENİ MAKALE ALANI -->
+
+<div class="page">
+<div class="page-content">
+
+<h2>
+📌 ESERKON YENİ MAKALE ALANI
+</h2>
+
+
+<div class="highlight-box">
+
+<strong>
+İlerleyen dönemlerde eklenecek yeni içerikler için ayrılmıştır.
+</strong>
+
+</div>
+
+
+<p>
+Yeni sosyal sorumluluk projeleri ve faaliyetlerimiz
+bu bölümde yer alacaktır.
+</p>
+
+
+<div class="page-number">13</div>
+
+
+</div>
+</div>
+
+
+
+
+
+
+<!-- SON KAPAK -->
+
+<div class="page cover" data-density="hard">
+
+<div class="page-content">
+
+<h1 style="font-size:28px;">
+TEŞEKKÜRLER
+</h1>
+
+
+<p style="margin-top:15px;">
+Siteye devam etmek için<br>
+sağ üstteki <strong>×</strong> işaretine tıklayın
+</p>
+
+
+<p style="margin-top:40px; font-size:14px; opacity:0.7;">
+ESERKON ile yanınızdayız
+</p>
+
+
+</div>
+
+</div>
+
+
+
+</div>
