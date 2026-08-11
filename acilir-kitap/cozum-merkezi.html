@@ -1,231 +1,407 @@
-<article class="eserkon-makale">
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESERKON - Kamu Kurumları, Eğitim, İstihdam ve Toplumsal Çözüm Merkezi</title>
 
-  <!-- BAŞLIK VE GİRİŞ -->
-  <h1>ESERKON KAMU KURUMLARI, EĞİTİM, İSTİHDAM VE TOPLUMSAL ÇÖZÜM MERKEZİ</h1>
+  <!-- Google Fonts: Seçkin ve Okunabilir Fontlar (Inter, Playfair Display, Cinzel) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 
-  <p>ESERKON olarak temel amacımız; vatandaşlarımızın karşılaştıkları sorunların çözümüne katkı sağlamak, ihtiyaç duydukları alanlarda doğru kurum ve kuruluşlarla iletişim kurmalarına yardımcı olmak ve vatandaşlarımız ile kamu kurumları arasında güvenilir, güçlü ve çözüm odaklı bir iletişim köprüsü oluşturmaktır.</p>
+  <!-- Page-Flip Kütüphanesi -->
+  <script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.js"></script>
 
-  <p>37 yıllık bu alandaki tecrübemiz, bilgi birikimimiz ve yıllar içerisinde oluşturduğumuz iletişim çevremizle; vatandaşlarımızın taleplerini dinlemeyi, sorunlarını doğru anlamayı, ilgili kurum ve yetkililere ulaştırmayı ve çözüm sürecini takip etmeyi önemli bir sorumluluk olarak görüyoruz.</p>
+  <style>
+    /* Genel Tipografi ve Renk Ayarları */
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #f4f6f9;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #2c3a47;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
 
-  <p>Yıllar içerisinde kamu kurumları, yerel yönetimler, siyasi temsilciler, eğitim kurumları, özel sektör ve toplumun farklı kesimleriyle kurulan iletişimin sağladığı tecrübenin, vatandaşlarımızın sorunlarının doğru mercilere ulaştırılmasında önemli bir katkı sağlayacağına inanıyoruz.</p>
+    /* Karşılama Ekranı (Modal Overlay) */
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(15, 23, 42, 0.85);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      backdrop-filter: blur(4px);
+    }
 
-  <hr>
+    .book-container {
+      position: relative;
+      width: 900px;
+      height: 600px;
+    }
 
-  <!-- İSTİHDAM -->
-  <h2>İSTİHDAM VE ÇALIŞMA HAYATINA DESTEK</h2>
+    .close-btn {
+      position: absolute;
+      top: -45px;
+      right: 0;
+      background: #e74c3c;
+      border: none;
+      color: #ffffff;
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      transition: all 0.2s ease;
+    }
 
-  <p>ESERKON olarak iş arayan gençlerimizin ve vatandaşlarımızın istihdam olanaklarına ulaşabilmelerine katkı sağlamayı hedefliyoruz.</p>
+    .close-btn:hover {
+      background: #c0392b;
+      transform: scale(1.05);
+    }
 
-  <p>Bu kapsamda;</p>
-  <ul>
-    <li><p>Kamu kurumları ve özel sektörde yayımlanan iş ilanlarının takip edilmesi ve güncel ilanların vatandaşlarımızla paylaşılması,</p></li>
-    <li><p>İş arayan gençlerimizin ve vatandaşlarımızın sahip oldukları eğitim, meslek ve deneyimlerine uygun iş imkanlarına yönlendirilmesi,</p></li>
-    <li><p>İşverenler ile iş arayan vatandaşlarımız arasında iletişim kurulmasına yardımcı olunması,</p></li>
-    <li><p>Çalışma hayatında işçi ve işveren arasında yaşanan iletişim ve anlaşmazlıkların çözümüne katkı sağlanması,</p></li>
-    <li><p>Çalışanların karşılaştıkları sorunların ilgili kurumlara ve yetkili mercilere ulaştırılmasına yardımcı olunması,</p></li>
-    <li><p>Mesleki eğitim, kariyer planlaması ve iş hayatına hazırlık konusunda rehberlik sağlanması,</p></li>
-  </ul>
-  <p>amaçlanmaktadır.</p>
+    /* Defter Sayfalarının Genel Yapısı */
+    .page {
+      padding: 30px;
+      background-color: #fdfbf7;
+      border: 1px solid #dcd3c1;
+      overflow: hidden;
+      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.04);
+      box-sizing: border-box;
+    }
 
-  <p>ESERKON olarak hedefimiz yalnızca iş ilanı paylaşmak değil; iş arayan vatandaşlarımız ile çalışan arayan işverenleri bir araya getiren, çalışma hayatındaki sorunların çözümüne katkı sağlayan bir iletişim ve dayanışma merkezi oluşturmaktır.</p>
+    .page-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
 
-  <hr>
+    .page-body {
+      overflow-y: auto;
+      padding-right: 8px;
+    }
 
-  <!-- KAMU KURUMLARI VE İLETİŞİM -->
-  <h2>KAMU KURUMLARI İLE VATANDAŞ ARASINDA İLETİŞİM VE ÇÖZÜM</h2>
+    /* Okunabilir Paragraf ve Başlık Kuralları */
+    .page h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 18px;
+      color: #1e272e;
+      margin-top: 0;
+      margin-bottom: 12px;
+      border-bottom: 2px solid #eccc68;
+      padding-bottom: 6px;
+    }
 
-  <p>Vatandaşlarımızın karşılaştıkları sorunların önemli bir bölümü, doğru kuruma ulaşamama veya başvuru ve takip süreçlerinde yaşanan iletişim sorunlarından kaynaklanabilmektedir.</p>
+    .page h3 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 15px;
+      color: #27ae60;
+      margin-top: 14px;
+      margin-bottom: 6px;
+    }
 
-  <p>ESERKON bu noktada vatandaşlarımızın taleplerini dinleyerek, konunun ilgili olduğu kurum ve kuruluşların belirlenmesine, doğru mercilere ulaşılmasına ve çözüm sürecinin takip edilmesine katkı sağlamayı amaçlamaktadır.</p>
+    .page p {
+      font-family: 'Inter', sans-serif;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #34495e;
+      margin-top: 0;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
 
-  <hr>
+    .page ul {
+      padding-left: 18px;
+      margin-top: 4px;
+      margin-bottom: 10px;
+    }
 
-  <!-- TBMM -->
-  <h2>TÜRKİYE BÜYÜK MİLLET MECLİSİ VE MİLLETVEKİLLERİ</h2>
+    .page li {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #2c3e50;
+      margin-bottom: 6px;
+    }
 
-  <p>ESERKON olarak vatandaşlarımızın çözüm bekleyen taleplerinin ve toplumun ihtiyaçlarının Türkiye Büyük Millet Meclisi ve milletvekillerine ulaştırılması konusunda iletişim desteği sağlamayı hedefliyoruz.</p>
+    /* Kapak Tasarımı */
+    .page-cover {
+      background: linear-gradient(135deg, #1e272e 0%, #2f3640 100%);
+      color: #f5f6fa;
+      text-align: center;
+    }
 
-  <p>Bu kapsamda;</p>
-  <ul>
-    <li><p>Türkiye Büyük Millet Meclisi,</p></li>
-    <li><p>Milletvekilleri,</p></li>
-    <li><p>TBMM komisyonları,</p></li>
-    <li><p>İlgili siyasi temsilciler ve kamu görevlileri</p></li>
-  </ul>
-  <p>ile vatandaşlarımız arasında iletişim kurulmasına katkı sağlanması amaçlanmaktadır.</p>
+    .cover-logo {
+      width: 100px;
+      height: auto;
+      margin: 20px auto 10px auto;
+      display: block;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+    }
 
-  <p>Vatandaşlarımızın bireysel veya toplumsal sorunlarının ilgili milletvekillerine aktarılması, gerekli durumlarda konunun ilgili kurumlara iletilmesi ve çözüm sürecinin takip edilmesine destek olunması hedeflenmektedir.</p>
+    .page-cover h2 {
+      font-family: 'Cinzel', serif;
+      font-size: 22px;
+      color: #fbc531;
+      border-bottom: 1px solid #485460;
+      letter-spacing: 0.05em;
+    }
 
-  <hr>
+    .page-cover p {
+      color: #dcdde1;
+      font-size: 13.5px;
+    }
 
-  <!-- BAKANLIKLAR -->
-  <h2>BAKANLIKLAR VE MERKEZİ YÖNETİM KURUMLARI</h2>
+    /* Sayfa İçi Butonlar */
+    .page-btn {
+      display: inline-block;
+      padding: 9px 16px;
+      background: #27ae60;
+      color: #ffffff !important;
+      text-decoration: none;
+      border-radius: 6px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 12.5px;
+      text-align: center;
+      margin-top: 8px;
+      box-shadow: 0 3px 6px rgba(39, 174, 96, 0.25);
+      transition: background 0.2s;
+    }
 
-  <p>Vatandaşlarımızın bakanlıklar ve merkezi kamu kurumları nezdinde çözüm bekleyen talepleri bulunması halinde, konunun ilgili kuruma ulaştırılması ve gerekli iletişim kanallarının kullanılmasına yardımcı olunması amaçlanmaktadır.</p>
+    .page-btn:hover {
+      background: #219150;
+    }
 
-  <p>Bu kapsamda;</p>
-  <ul>
-    <li><p>Cumhurbaşkanlığı ilgili birimleri,</p></li>
-    <li><p>Bakanlıklar,</p></li>
-    <li><p>Bakanlıklara bağlı genel müdürlükler,</p></li>
-    <li><p>Başkanlıklar,</p></li>
-    <li><p>Kurullar,</p></li>
-    <li><p>Merkezi ve taşra teşkilatları,</p></li>
-    <li><p>İl ve ilçe müdürlükleri</p></li>
-  </ul>
-  <p>ile iletişim kurulması hedeflenmektedir.</p>
+    .page-footer {
+      text-align: center;
+      font-size: 11px;
+      color: #95a5a6;
+      border-top: 1px dashed #e0e0e0;
+      padding-top: 6px;
+    }
 
-  <p>Çalışma alanlarımız kapsamında;</p>
-  <p>İçişleri Bakanlığı, Adalet Bakanlığı, Millî Eğitim Bakanlığı, Sağlık Bakanlığı, Çalışma ve Sosyal Güvenlik Bakanlığı, Aile ve Sosyal Hizmetler Bakanlığı, Gençlik ve Spor Bakanlığı, Sanayi ve Teknoloji Bakanlığı, Çevre, Şehircilik ve İklim Değişikliği Bakanlığı, Ulaştırma ve Altyapı Bakanlığı, Tarım ve Orman Bakanlığı, Ticaret Bakanlığı, Enerji ve Tabii Kaynaklar Bakanlığı, Hazine ve Maliye Bakanlığı, Kültür ve Turizm Bakanlığı, Dışişleri Bakanlığı, Millî Savunma Bakanlığı ve diğer tüm kamu kurumlarıyla vatandaşlarımızın ihtiyaçları doğrultusunda iletişim kurulması amaçlanmaktadır.</p>
+    /* Ana Sayfa İçeriği Stili */
+    .main-wrapper {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 40px;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
 
-  <hr>
+    .main-wrapper h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 24px;
+      color: #1e272e;
+      border-bottom: 2px solid #eccc68;
+      padding-bottom: 10px;
+    }
 
-  <!-- GENEL MÜDÜRLÜKLER VE YEREL -->
-  <h2>GENEL MÜDÜRLÜKLER, İL VE İLÇE MÜDÜRLÜKLERİ</h2>
+    .main-wrapper h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 18px;
+      color: #2c3e50;
+      margin-top: 24px;
+    }
 
-  <p>Merkezi kurumların yanı sıra vatandaşlarımızın günlük hayatını doğrudan etkileyen il ve ilçe düzeyindeki kamu kurumlarıyla da iletişim kurulması hedeflenmektedir.</p>
+    .main-wrapper p {
+      font-size: 15px;
+      line-height: 1.7;
+    }
 
-  <p>Vatandaşlarımızın;</p>
-  <ul>
-    <li><p>İl müdürlükleri,</p></li>
-    <li><p>İlçe müdürlükleri,</p></li>
-    <li><p>Genel müdürlükler,</p></li>
-    <li><p>Bölge müdürlükleri,</p></li>
-    <li><p>Kamu kuruluşlarının yerel birimleri</p></li>
-  </ul>
-  <p>ile yaşadıkları sorunların ilgili mercilere aktarılmasına ve çözüm sürecinin takip edilmesine yardımcı olunması amaçlanmaktadır.</p>
+    .main-wrapper hr {
+      border: 0;
+      height: 1px;
+      background: #e2e8f0;
+      margin: 24px 0;
+    }
+  </style>
+</head>
+<body>
 
-  <hr>
+  <!-- Karşılama Defteri Modalı -->
+  <div id="book-overlay" class="overlay">
+    <div class="book-container">
+      <button class="close-btn" onclick="closeBook()">Kapat ✕</button>
 
-  <!-- EĞİTİM -->
-  <h2>EĞİTİM VE YÜKSEKÖĞRETİM KURUMLARI</h2>
+      <div id="demo-book" class="flip-book">
+        
+        <!-- Kapak Sayfası -->
+        <div class="page page-cover page-cover-top">
+          <div class="page-content">
+            <div>
+              <!-- LOGO ALANI -->
+              <img src="logo.png" alt="ESERKON Logo" class="cover-logo">
+              <h2>ESERKON</h2>
+              <p>Kamu Kurumları, Eğitim, İstihdam ve Toplumsal Çözüm Merkezi</p>
+            </div>
+            <div style="margin-bottom: 20px;">
+              <p style="font-size: 12px; color: #fbc531;">Okumak için sayfayı çevirin ➔</p>
+            </div>
+            <span class="page-footer" style="color: #7f8c8d;">37 Yıllık Tecrübe ve Güven</span>
+          </div>
+        </div>
 
-  <p>Eğitim alanında öğrencilerimizin, ailelerimizin ve eğitim çalışanlarının karşılaşabilecekleri sorunların çözümüne katkı sağlamak amacıyla eğitim kurumlarıyla iletişim kurulması hedeflenmektedir.</p>
+        <!-- Sayfa 1: Kurumsal Giriş -->
+        <div class="page">
+          <div class="page-content">
+            <div class="page-body">
+              <h2>🏛️ ESERKON ÇÖZÜM MERKEZİ</h2>
+              <p>ESERKON olarak temel amacımız; vatandaşlarımızın karşılaştıkları sorunların çözümüne katkı sağlamak, ihtiyaç duydukları alanlarda doğru kurum ve kuruluşlarla iletişim kurmalarına yardımcı olmaktır.</p>
+              <p>Vatandaşlarımız ile kamu kurumları arasında güvenilir, güçlü ve çözüm odaklı bir iletişim köprüsü oluşturuyoruz.</p>
+              <p>37 yıllık tecrübemiz, bilgi birikimimiz ve yıllar içerisinde oluşturduğumuz iletişim çevremizle; vatandaşlarımızın taleplerini dinlemeyi, sorunlarını doğru anlamayı ve çözüm sürecini takip etmeyi önemli bir sorumluluk olarak görüyoruz.</p>
+            </div>
+            <div>
+              <a href="#" class="page-btn">Bizimle İletişime Geçin ➔</a>
+              <span class="page-footer">Sayfa 1</span>
+            </div>
+          </div>
+        </div>
 
-  <p>Bu kapsamda;</p>
-  <ul>
-    <li><p>Yükseköğretim Kurulu (YÖK),</p></li>
-    <li><p>Üniversiteler,</p></li>
-    <li><p>Üniversite rektörlükleri,</p></li>
-    <li><p>Rektörlüklerin ilgili birimleri,</p></li>
-    <li><p>Fakülteler,</p></li>
-    <li><p>Dekanlıklar,</p></li>
-    <li><p>Enstitüler,</p></li>
-    <li><p>Meslek yüksekokulları,</p></li>
-    <li><p>Öğrenci işleri birimleri,</p></li>
-    <li><p>Üniversite öğrenci toplulukları</p></li>
-  </ul>
-  <p>ile iletişim ve iş birliği yapılması amaçlanmaktadır.</p>
+        <!-- Sayfa 2: İstihdam ve Çalışma Hayatı -->
+        <div class="page">
+          <div class="page-content">
+            <div class="page-body">
+              <h2>💼 İSTİHDAM VE ÇALIŞMA HAYATI</h2>
+              <p>İş arayan gençlerimizin ve vatandaşlarımızın istihdam olanaklarına ulaşabilmelerine katkı sağlamayı hedefliyoruz.</p>
+              <p><strong>Çalışma Alanlarımız:</strong></p>
+              <ul>
+                <li>Kamu ve özel sektör güncel iş ilanlarının takibi.</li>
+                <li>Eğitim, meslek ve deneyimlere uygun iş yönlendirmesi.</li>
+                <li>İşverenler ile iş arayanlar arasında iletişim desteği.</li>
+                <li>İşçi ve işveren arasındaki anlaşmazlıkların çözümüne katkı.</li>
+                <li>Mesleki eğitim ve kariyer rehberliği.</li>
+              </ul>
+            </div>
+            <div>
+              <a href="#" class="page-btn">💼 İş/İstihdam Başvuru Formu</a>
+              <span class="page-footer">Sayfa 2</span>
+            </div>
+          </div>
+        </div>
 
-  <p>Ayrıca Millî Eğitim Bakanlığı, İl Millî Eğitim Müdürlükleri, İlçe Millî Eğitim Müdürlükleri, okul yönetimleri ve özel eğitim kurumlarıyla öğrencilerimizin eğitim süreçlerinde karşılaşabilecekleri sorunların çözümüne katkı sağlanması hedeflenmektedir.</p>
+        <!-- Sayfa 3: TBMM ve Bakanlıklar -->
+        <div class="page">
+          <div class="page-content">
+            <div class="page-body">
+              <h2>🏛️ TBMM VE BAKANLIKLAR İLE İLETİŞİM</h2>
+              <p>Vatandaşlarımızın çözüm bekleyen taleplerinin ve toplumun ihtiyaçlarının ilgili mercilere ulaştırılmasında iletişim desteği sağlıyoruz.</p>
+              <p><strong>İletişim Kurulan Alanlar:</strong></p>
+              <ul>
+                <li>Türkiye Büyük Millet Meclisi, Milletvekilleri ve Komisyonlar.</li>
+                <li>Cumhurbaşkanlığı birimleri ve Genel Müdürlükler.</li>
+                <li>İçişleri, Adalet, MEB, Sağlık, Çalışma, Aile ve Sosyal Hizmetler dahil tüm Bakanlıklar.</li>
+                <li>Valilikler, Kaymakamlıklar ve Yerel Yönetimler.</li>
+              </ul>
+            </div>
+            <div>
+              <a href="#" class="page-btn">📋 Kamu Talep Oluştur</a>
+              <span class="page-footer">Sayfa 3</span>
+            </div>
+          </div>
+        </div>
 
-  <hr>
+        <!-- Sayfa 4: Yargı Süreçleri ve Çözüm Yaklaşımı -->
+        <div class="page">
+          <div class="page-content">
+            <div class="page-body">
+              <h2>⚖️ YARGI YÖNLENDİRME VE YAKLAŞIMIMIZ</h2>
+              <p>ESERKON bir hukuk bürosu veya yargı mercii değildir. Mahkemelerin yetkilerini üstlenmez; ancak vatandaşların doğru hukuki mercilere, arabuluculuk merkezlerine ve barolara ulaşmasına yönlendirme desteği sağlar.</p>
+              <h3>❤️ Vatandaşımızın Sorunu Bizim Meselemizdir</h3>
+              <p>Birçok sorunun doğru iletişim, doğru yönlendirme ve sabırlı takip sayesinde çözülebileceğine inanıyoruz. 37 yıllık tecrübemizi toplum yararına kullanıyoruz.</p>
+            </div>
+            <div>
+              <a href="#" class="page-btn">🤝 Detaylı Bilgi Alın</a>
+              <span class="page-footer">Sayfa 4</span>
+            </div>
+          </div>
+        </div>
 
-  <!-- YEREL YÖNETİMLER -->
-  <h2>YEREL YÖNETİMLER VE BELEDİYELER</h2>
+        <!-- Son Kapak -->
+        <div class="page page-cover page-cover-bottom">
+          <div class="page-content">
+            <div>
+              <h2>Teşekkür Ederiz</h2>
+              <p>Web sitemizi detaylı incelemek için defteri kapatıp ana sayfaya geçebilirsiniz.</p>
+            </div>
+            <div>
+              <button class="page-btn" style="background:#e67e22; border:none; cursor:pointer;" onclick="closeBook()">Web Sitemize Giriş Yap ➔</button>
+            </div>
+            <span class="page-footer" style="color: #7f8c8d;">ESERKON © 2026</span>
+          </div>
+        </div>
 
-  <p>Vatandaşlarımızın yaşadıkları şehir, ilçe ve mahallelerde karşılaştıkları sorunların çözümüne katkı sağlamak amacıyla yerel yönetimlerle iletişim kurulması da çalışma alanlarımız arasında yer almaktadır.</p>
+      </div>
+    </div>
+  </div>
 
-  <p>Bu kapsamda;</p>
-  <ul>
-    <li><p>Büyükşehir belediyeleri,</p></li>
-    <li><p>İl belediyeleri,</p></li>
-    <li><p>İlçe belediyeleri,</p></li>
-    <li><p>Belediye başkanlıkları,</p></li>
-    <li><p>Belediye meclisleri,</p></li>
-    <li><p>Sosyal hizmet birimleri,</p></li>
-    <li><p>Kültür ve sosyal işler müdürlükleri,</p></li>
-    <li><p>Gençlik ve spor birimleri,</p></li>
-    <li><p>Eğitim ve sosyal destek birimleri,</p></li>
-    <li><p>Diğer belediye müdürlükleri</p></li>
-  </ul>
-  <p>ile vatandaşlarımızın talepleri doğrultusunda iletişim kurulması amaçlanmaktadır.</p>
+  <!-- Defter Kapanınca Arka Planda Görünecek Ana Sayfa Metni -->
+  <main class="main-wrapper">
+    <article>
+      <h1>ESERKON KAMU KURUMLARI, EĞİTİM, İSTİHDAM VE TOPLUMSAL ÇÖZÜM MERKEZİ</h1>
 
-  <hr>
+      <p>ESERKON olarak temel amacımız; vatandaşlarımızın karşılaştıkları sorunların çözümüne katkı sağlamak, ihtiyaç duydukları alanlarda doğru kurum ve kuruluşlarla iletişim kurmalarına yardımcı olmak ve vatandaşlarımız ile kamu kurumları arasında güvenilir, güçlü ve çözüm odaklı bir iletişim köprüsü oluşturmaktır.</p>
 
-  <!-- VALİLİKLER -->
-  <h2>VALİLİKLER VE KAYMAKAMLIKLAR</h2>
+      <p>37 yıllık bu alandaki tecrübemiz, bilgi birikimimiz ve yıllar içerisinde oluşturduğumuz iletişim çevremizle; vatandaşlarımızın taleplerini dinlemeyi, sorunlarını doğru anlamayı, ilgili kurum ve yetkililere ulaştırmayı ve çözüm sürecini takip etmeyi önemli bir sorumluluk olarak görüyoruz.</p>
 
-  <p>Vatandaşlarımızın il ve ilçelerde yaşadıkları sorunların çözümünde;</p>
-  <ul>
-    <li><p>Valilikler,</p></li>
-    <li><p>Kaymakamlıklar,</p></li>
-    <li><p>İl müdürlükleri,</p></li>
-    <li><p>İlçe müdürlükleri,</p></li>
-    <li><p>Sosyal Yardımlaşma ve Dayanışma Vakıfları</p></li>
-  </ul>
-  <p>gibi kurumlarla iletişim kurulmasına yardımcı olunması hedeflenmektedir.</p>
+      <hr>
 
-  <hr>
+      <h2>İSTİHDAM VE ÇALIŞMA HAYATINA DESTEK</h2>
+      <p>ESERKON olarak iş arayan gençlerimizin ve vatandaşlarımızın istihdam olanaklarına ulaşabilmelerine katkı sağlamayı hedefliyoruz.</p>
+      <ul>
+        <li>Kamu kurumları ve özel sektörde yayımlanan iş ilanlarının takip edilmesi ve güncel ilanların vatandaşlarımızla paylaşılması,</li>
+        <li>İş arayan vatandaşlarımızın meslek ve deneyimlerine uygun iş imkanlarına yönlendirilmesi,</li>
+        <li>İşverenler ile iş arayan vatandaşlarımız arasında iletişim kurulmasına yardımcı olunması.</li>
+      </ul>
 
-  <!-- YARGI KURUMLARI -->
-  <h2>YARGI KURUMLARI VE HUKUKİ SÜREÇLER</h2>
+      <hr>
 
-  <p>ESERKON bir hukuk bürosu veya yargı mercii değildir. Hiçbir şekilde mahkemelerin, savcılıkların veya diğer yargı makamlarının görev ve yetkilerini üstlenmez.</p>
+      <h2>KAMU KURUMLARI İLE VATANDAŞ ARASINDA İLETİŞİM VE ÇÖZÜM</h2>
+      <p>Vatandaşlarımızın karşılaştıkları sorunların önemli bir bölümü, doğru kuruma ulaşamama veya başvuru süreçlerinde yaşanan iletişim sorunlarından kaynaklanabilmektedir. ESERKON, konunun ilgili olduğu kurumların belirlenmesine ve sürecin takip edilmesine katkı sağlar.</p>
+    </article>
+  </main>
 
-  <p>Ancak vatandaşlarımızın hukuki konularda doğru mercilere ulaşabilmeleri ve süreçleri hakkında bilgi sahibi olabilmeleri amacıyla ilgili kurum ve kuruluşlara yönlendirme ve iletişim desteği sağlanması amaçlanmaktadır.</p>
+  <!-- JavaScript Kodları -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const pageFlip = new St.PageFlip(
+        document.getElementById('demo-book'),
+        {
+          width: 450,
+          height: 600,
+          size: "fixed",
+          minWidth: 320,
+          maxWidth: 500,
+          minHeight: 450,
+          maxHeight: 650,
+          maxShadowOpacity: 0.5,
+          showCover: true,
+          mobileScrollSupport: false
+        }
+      );
 
-  <p>Bu kapsamda;</p>
-  <ul>
-    <li><p>Adalet Bakanlığı,</p></li>
-    <li><p>Mahkemeler,</p></li>
-    <li><p>Cumhuriyet Başsavcılıkları,</p></li>
-    <li><p>Bölge Adliye Mahkemeleri,</p></li>
-    <li><p>Bölge İdare Mahkemeleri,</p></li>
-    <li><p>Yargıtay,</p></li>
-    <li><p>Danıştay,</p></li>
-    <li><p>Sayıştay,</p></li>
-    <li><p>Anayasa Mahkemesi,</p></li>
-    <li><p>Arabuluculuk merkezleri,</p></li>
-    <li><p>Barolar ve hukuk kuruluşları</p></li>
-  </ul>
-  <p>ile ilgili süreçlerde vatandaşlarımızın doğru mercilere ulaşmasına yardımcı olunması hedeflenmektedir.</p>
+      pageFlip.loadFromHTML(document.querySelectorAll('.page'));
 
-  <hr>
+      // Sayfa açıldıktan 1.5 saniye sonra ilk sayfayı otomatik kıvırır
+      setTimeout(() => {
+        pageFlip.flipNext();
+      }, 1500);
+    });
 
-  <!-- DİĞER KURUMLAR -->
-  <h2>DİĞER KAMU KURUMLARI VE KURULUŞLARI</h2>
-
-  <p>ESERKON; vatandaşlarımızın ihtiyaçları doğrultusunda kamu kurumları ve kamu niteliğindeki kuruluşlarla da iletişim ve iş birliği içerisinde olmayı hedeflemektedir.</p>
-
-  <p>Bunlar arasında;</p>
-  <ul>
-    <li><p>Sosyal Güvenlik Kurumu (SGK),</p></li>
-    <li><p>Türkiye İş Kurumu (İŞKUR),</p></li>
-    <li><p>KOSGEB,</p></li>
-    <li><p>TÜBİTAK,</p></li>
-    <li><p>AFAD,</p></li>
-    <li><p>Türk Kızılay,</p></li>
-    <li><p>Kamu bankaları,</p></li>
-    <li><p>Meslek odaları,</p></li>
-    <li><p>Esnaf ve sanatkâr kuruluşları,</p></li>
-    <li><p>Sendikalar,</p></li>
-    <li><p>Sivil toplum kuruluşları</p></li>
-  </ul>
-  <p>ve diğer ilgili kurum ve kuruluşlar yer almaktadır.</p>
-
-  <hr>
-
-  <!-- ÇÖZÜM ODAKLI YAKLAŞIM -->
-  <h2>ESERKON'UN ÇÖZÜM ODAKLI YAKLAŞIMI</h2>
-
-  <p>ESERKON olarak vatandaşlarımızın sorunlarını yalnızca dinlemekle kalmayıp, mümkün olduğu ölçüde sorunun ilgili olduğu kurumun belirlenmesine, doğru iletişim kanallarının kullanılmasına ve sürecin takip edilmesine katkı sağlamayı amaçlıyoruz.</p>
-
-  <p>37 yıllık tecrübemizin bize kazandırdığı bilgi, birikim ve iletişim deneyimini toplum yararına kullanmak; vatandaşlarımızın sorunlarına çözüm ararken onları doğru kurum ve kuruluşlarla buluşturmak temel anlayışımızdır.</p>
-
-  <p>Her vatandaşımızın sorununa aynı şekilde yaklaşmak yerine, sorunun niteliğine göre ilgili kamu kurumu, yerel yönetim, eğitim kuruluşu, özel sektör temsilcisi veya diğer yetkili mercilerle iletişim kurulmasını hedefliyoruz.</p>
-
-  <p>ESERKON için önemli olan yalnızca bir başvuruyu ilgili yere iletmek değil; vatandaşımızın sorununu doğru anlamak, doğru yere ulaştırmak ve çözüm sürecine mümkün olduğunca katkı sunmaktır.</p>
-
-  <hr>
-
-  <!-- BİTİŞ KISMI -->
-  <h2>BİZİM İÇİN VATANDAŞIMIZIN SORUNU, ÇÖZÜM ARANMASI GEREKEN BİR MESELEDİR</h2>
-
-  <p>Yıllar içerisinde edindiğimiz tecrübenin bize öğrettiği en önemli şeylerden biri; birçok sorunun doğru iletişim, doğru yönlendirme ve sabırlı takip sayesinde çözüme ulaşabileceğidir.</p>
-
-  <p>ESERKON olarak 37 yıllık tecrübemizi, bilgi birikimimizi ve iletişim gücümüzü vatandaşlarımızın yanında olmak ve toplum yararına kullanmak için değerlendirmeyi amaçlıyoruz.</p>
-
-  <p>Vatandaşlarımızın sesi olmak, onları doğru kurumlarla buluşturmak ve çözüm bekleyen konularında yanlarında olmak ESERKON'un temel çalışma anlayışlarından biridir.</p>
-
-</article>
+    function closeBook() {
+      const overlay = document.getElementById('book-overlay');
+      overlay.style.display = 'none';
+    }
+  </script>
+</body>
+</html>
