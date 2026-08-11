@@ -1,501 +1,171 @@
-<style>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acil Yardım Başvurusu | ESERKON</title>
+    <style>
+        .page {
+            max-width: 950px;
+            margin: 30px auto;
+            padding: 10px 25px 50px;
+            color: #303942;
+            font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+            font-size: 18px;
+            line-height: 1.85;
+        }
 
-.card{
-    max-width:950px;
-    margin:30px auto;
-    padding:30px 25px 45px;
-    background:#ffffff;
-    color:#303942;
-    font-family:"Segoe UI",Arial,Helvetica,sans-serif;
-    font-size:18px;
-    line-height:1.85;
-}
+        .page-content h2 {
+            font-size: 25px;
+            line-height: 1.35;
+            color: #0b3d91;
+            font-weight: 750;
+            margin: 10px 0 25px;
+            padding-left: 16px;
+            border-left: 5px solid #f2b705;
+        }
 
-/* İKON */
-.card .icon{
-    text-align:center;
-    font-size:42px;
-    margin-bottom:5px;
-}
+        .form-container {
+            background: #f5f8fc;
+            border-radius: 10px;
+            padding: 30px 25px;
+            margin-top: 35px;
+            border-top: 4px solid #f2b705;
+        }
 
-/* ANA BAŞLIK */
-.card h1{
-    font-size:34px;
-    line-height:1.25;
-    text-align:center;
-    color:#0b3d91;
-    font-weight:800;
-    margin:10px 0 25px;
-}
+        .form-container h2 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            border: none;
+            padding-left: 0;
+        }
 
-/* ALT BAŞLIKLAR */
-.card h2{
-    font-size:25px;
-    line-height:1.35;
-    color:#0b3d91;
-    font-weight:750;
-    margin:28px 0 15px;
-}
+        .form-aciklama {
+            text-align: center;
+            margin-bottom: 25px;
+        }
 
-/* GİRİŞ */
-.card .intro{
-    color:#303942;
-    font-size:19px;
-    line-height:1.85;
-    text-align:center;
-    margin:0 auto 30px;
-    max-width:850px;
-}
+        .form-container label {
+            display: block;
+            color: #303942;
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0 0 7px;
+        }
 
-/* BİLGİ KUTUSU */
-.card .info-box{
-    background:#f5f8fc;
-    border-left:5px solid #f2b705;
-    padding:20px 22px;
-    border-radius:8px;
-    margin:25px 0;
-}
+        .form-container input,
+        .form-container textarea,
+        .form-container select {
+            width: 100%;
+            padding: 13px 14px;
+            margin-bottom: 18px;
+            border: 1px solid #cfd6df;
+            border-radius: 7px;
+            background: #ffffff;
+            color: #303942;
+            font-family: inherit;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
 
-.card .info-box p{
-    color:#303942;
-    font-size:18px;
-    line-height:1.8;
-}
+        .form-container textarea {
+            min-height: 130px;
+            resize: vertical;
+        }
 
-/* DESTEK LİSTESİ */
-.card .support-list{
-    margin:15px 0 5px;
-    padding-left:25px;
-}
+        .form-container input:focus,
+        .form-container textarea:focus,
+        .form-container select:focus {
+            outline: none;
+            border-color: #0b3d91;
+            box-shadow: 0 0 0 2px rgba(11, 61, 145, .10);
+        }
 
-.card .support-list li{
-    color:#303942;
-    font-size:18px;
-    line-height:1.75;
-    margin-bottom:9px;
-}
+        .form-submit {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            margin-top: 5px;
+            background: #d9534f;
+            color: #ffffff;
+            border: 2px solid #f2b705;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
 
-.card .support-list li::marker{
-    color:#0b3d91;
-}
+        .form-submit:hover {
+            background: #c9302c;
+            transform: translateY(-1px);
+        }
 
-/* GİZLİLİK */
-.card .privacy{
-    background:#f7faf7;
-    border-left:5px solid #2e7d32;
-    padding:18px 22px;
-    border-radius:8px;
-    margin:25px 0;
-}
+        .privacy-note {
+            text-align: center;
+            color: #59636e;
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 18px 0 0;
+        }
 
-.card .privacy h3{
-    color:#2e7d32;
-    font-size:21px;
-    margin:0 0 8px;
-}
+        @media (max-width: 768px) {
+            .page {
+                margin: 15px auto;
+                padding: 10px 17px 40px;
+                font-size: 17px;
+            }
+            .form-container {
+                padding: 23px 17px;
+            }
+        }
+    </style>
+</head>
+<body>
 
-.card .privacy p{
-    color:#303942;
-    font-size:18px;
-    line-height:1.8;
-    margin:0;
-}
+<div class="page">
+    <div class="page-content">
+        <h2>🚨 Acil Yardım Başvurusu</h2>
+        <p>Aşağıdaki form üzerinden acil durum talebinizi iletebilirsiniz. Ekibimiz en kısa sürede sizinle iletişime geçecektir.</p>
 
-/* UYARI */
-.card .warning{
-    background:#fff9ed;
-    border-left:5px solid #f2b705;
-    padding:18px 22px;
-    border-radius:8px;
-    margin:25px 0;
-}
+        <div class="form-container">
+            <h2>🆘 Acil Yardım Talep Formu</h2>
+            <p class="form-aciklama">Lütfen durumunuzu net ve anlaşılır bir şekilde ifade ediniz.</p>
 
-.card .warning h3{
-    color:#8a6200;
-    font-size:21px;
-    margin:0 0 10px;
-}
+            <form action="https://formspree.io/f/mppaddly" method="POST">
+                <!-- Teşekkür Sayfası Yönlendirmesi -->
+                <input type="hidden" name="_next" value="https://www.eserkon.com.tr/acilir-kitap/tesekkurler.html">
+                <!-- E-posta Konusu -->
+                <input type="hidden" name="konu" value="ESERKON - Acil Yardım Başvurusu">
 
-.card .warning p{
-    color:#303942;
-    font-size:18px;
-    line-height:1.8;
-    margin:0;
-}
+                <label for="ad_soyad">Ad Soyad</label>
+                <input type="text" id="ad_soyad" name="ad_soyad" placeholder="Ad Soyadınız" required>
 
-/* FORM ALANI */
-.card .form-area{
-    background:#f5f8fc;
-    padding:25px 20px 30px;
-    border-radius:10px;
-    margin-top:30px;
-}
+                <label for="telefon">Telefon Numaranız</label>
+                <input type="tel" id="telefon" name="telefon" placeholder="05XX XXX XX XX" required>
 
-.card .form-area h2{
-    margin-top:0;
-    text-align:center;
-}
+                <label for="adres">Açık Adres / Konum Bilgisi</label>
+                <input type="text" id="adres" name="adres" placeholder="İl, İlçe, Mahalle ve Açık Adresiniz" required>
 
-.card .form-area > p{
-    color:#303942;
-    font-size:18px;
-    line-height:1.8;
-    text-align:center;
-    margin-bottom:25px;
-}
+                <label for="yardim_turu">İhtiyaç Duyulan Acil Yardım Türü</label>
+                <select id="yardim_turu" name="yardim_turu" required>
+                    <option value="">Seçiniz</option>
+                    <option value="Gıda / Erzak">Gıda / Erzak</option>
+                    <option value="Medikal / Sağlık">Medikal / Sağlık</option>
+                    <option value="Barınma / Isınma">Barınma / Isınma</option>
+                    <option value="Diğer Acil Durum">Diğer Acil Durum</option>
+                </select>
 
-/* FORM */
-.card .acil-form{
-    max-width:700px;
-    margin:0 auto;
-}
+                <label for="durum_detayi">Acil Durum Açıklaması</label>
+                <textarea id="mesaj" name="durum_detayi" placeholder="İhtiyacınızı ve durumun aciliyetini detaylıca yazınız..." required></textarea>
 
-.card .acil-form label{
-    display:block;
-    color:#0b3d91;
-    font-size:16px;
-    font-weight:700;
-    margin:0 0 7px;
-    text-align:left;
-}
+                <button type="submit" class="form-submit">🚨 Talebi Acil Olarak Gönder</button>
 
-.card .acil-form input,
-.card .acil-form textarea{
-    width:100%;
-    box-sizing:border-box;
-    padding:14px 15px;
-    margin:0 0 18px;
-    border:1px solid #cbd5e1;
-    border-radius:7px;
-    background:#ffffff;
-    color:#303942;
-    font-family:"Segoe UI",Arial,Helvetica,sans-serif;
-    font-size:16px;
-    outline:none;
-    transition:border-color .2s ease, box-shadow .2s ease;
-}
-
-.card .acil-form input:focus,
-.card .acil-form textarea:focus{
-    border-color:#0b3d91;
-    box-shadow:0 0 0 3px rgba(11,61,145,.10);
-}
-
-.card .acil-form textarea{
-    min-height:150px;
-    resize:vertical;
-}
-
-/* GÖNDER BUTONU */
-.card .basvuru-btn{
-    display:block;
-    width:100%;
-    box-sizing:border-box;
-    margin-top:8px;
-    padding:15px 25px;
-    background:#0b3d91;
-    color:#ffffff;
-    text-decoration:none;
-    font-size:17px;
-    font-weight:700;
-    border-radius:8px;
-    border:2px solid #f2b705;
-    cursor:pointer;
-    text-align:center;
-    transition:all .2s ease;
-}
-
-.card .basvuru-btn:hover{
-    background:#f2b705;
-    color:#0b3d91;
-    transform:translateY(-1px);
-}
-
-/* FORM ALT BİLGİ */
-.card .form-note{
-    color:#5f6b76;
-    font-size:14px;
-    line-height:1.6;
-    text-align:center;
-    margin:15px 0 0;
-}
-
-/* ALT BİLGİ */
-.card .footer-note{
-    text-align:center;
-    color:#4b5563;
-    font-size:16px;
-    line-height:1.7;
-    margin-top:30px;
-    padding-top:20px;
-    border-top:1px solid #d6dce5;
-}
-
-/* MOBİL */
-@media (max-width:768px){
-
-    .card{
-        margin:15px auto;
-        padding:20px 17px 35px;
-        font-size:17px;
-    }
-
-    .card .icon{
-        font-size:36px;
-    }
-
-    .card h1{
-        font-size:27px;
-        line-height:1.3;
-        margin-bottom:22px;
-    }
-
-    .card h2{
-        font-size:22px;
-        line-height:1.4;
-    }
-
-    .card .intro{
-        font-size:17px;
-        line-height:1.8;
-    }
-
-    .card .info-box,
-    .card .privacy,
-    .card .warning{
-        padding:17px 16px;
-    }
-
-    .card .info-box p,
-    .card .privacy p,
-    .card .warning p,
-    .card .form-area > p{
-        font-size:17px;
-        line-height:1.8;
-    }
-
-    .card .support-list{
-        padding-left:22px;
-    }
-
-    .card .support-list li{
-        font-size:17px;
-        line-height:1.75;
-        margin-bottom:8px;
-    }
-
-    .card .privacy h3,
-    .card .warning h3{
-        font-size:20px;
-    }
-
-    .card .acil-form input,
-    .card .acil-form textarea{
-        font-size:16px;
-        padding:13px 12px;
-    }
-
-    .card .basvuru-btn{
-        padding:14px 12px;
-        font-size:16px;
-        line-height:1.4;
-    }
-
-    .card .footer-note{
-        font-size:15px;
-    }
-
-}
-
-</style>
-
-<div class="card">
-
-```
-<div class="icon">🚨</div>
-
-<h1>ESERKON ACİL YARDIM</h1>
-
-<p class="intro">
-    Acil bir ihtiyacınız varsa durumunuzu bize anlatın.
-    Başvurunuz ESERKON'un imkânları ve faaliyet alanları
-    doğrultusunda değerlendirilir.
-</p>
-
-
-<div class="info-box">
-
-    <h2>🤝 Acil bir ihtiyacınız mı var?</h2>
-
-    <p>
-        Elektrik veya suyunuz kesildiyse, sağlık veya ilaç
-        konusunda acil bir ihtiyacınız varsa, çocuğunuzun
-        eğitim giderleri nedeniyle ciddi bir mağduriyet
-        yaşıyorsanız, gıda veya barınma konusunda acil
-        desteğe ihtiyacınız varsa aşağıdaki form üzerinden
-        bize ulaşabilirsiniz.
-    </p>
-
-    <ul class="support-list">
-
-        <li>⚡ Elektrik kesintisi veya elektrik aboneliği ile ilgili acil durumlar</li>
-
-        <li>💧 Su kesintisi veya su aboneliği ile ilgili acil durumlar</li>
-
-        <li>💊 Acil ilaç ve sağlık ihtiyaçları</li>
-
-        <li>🏥 Hastane veya sağlık kuruluşlarıyla ilgili acil destek ihtiyaçları</li>
-
-        <li>🎓 Öğrencilerin eğitim giderleri nedeniyle yaşanan ciddi mağduriyetler</li>
-
-        <li>🍞 Acil gıda ihtiyaçları</li>
-
-        <li>🏠 Acil barınma ihtiyaçları</li>
-
-    </ul>
-
+                <p class="privacy-note">Bilgileriniz öncelikli olarak değerlendirilmek üzere gizli tutulur.</p>
+            </form>
+        </div>
+    </div>
 </div>
 
-
-<div class="privacy">
-
-    <h3>🔒 Gizlilik</h3>
-
-    <p>
-        Başvuruda paylaşılan bilgiler yalnızca başvurunun
-        değerlendirilmesi amacıyla kullanılacaktır.
-        Lütfen yalnızca doğru ve gerekli bilgileri paylaşınız.
-    </p>
-
-</div>
-
-
-<div class="warning">
-
-    <h3>⚠️ Önemli Bilgilendirme</h3>
-
-    <p>
-        Bu form yalnızca acil veya bekletilmesi halinde
-        mağduriyeti artırabilecek durumlar için kullanılmalıdır.
-    </p>
-
-    <br>
-
-    <p>
-        Acil olmayan başvuruların değerlendirilmesi daha
-        uzun sürebilir.
-    </p>
-
-    <br>
-
-    <p>
-        Başvuru yapılması yardım sağlanacağı anlamına gelmez.
-        Her başvuru ESERKON'un mevcut imkânları ve faaliyet
-        alanları doğrultusunda değerlendirilir.
-    </p>
-
-</div>
-
-
-<!-- AYNI SAYFADA ACİL YARDIM FORMU -->
-
-<div class="form-area">
-
-    <h2>📋 Acil Yardım Başvurusu</h2>
-
-    <p>
-        Bilgilendirmeleri okuduktan sonra aşağıdaki formu
-        doldurarak acil durumunuzu doğrudan ESERKON'a iletebilirsiniz.
-    </p>
-
-
-    <form
-        class="acil-form"
-        action="https://formspree.io/f/mqpzqqya"
-        method="POST"
-    >
-
-        <label for="ad_soyad">
-            Ad Soyad
-        </label>
-
-        <input
-            type="text"
-            id="ad_soyad"
-            name="ad_soyad"
-            placeholder="Ad Soyad"
-            autocomplete="name"
-            required
-        >
-
-
-        <label for="email">
-            E-posta Adresi
-        </label>
-
-        <input
-            type="email"
-            id="email"
-            name="email"
-            placeholder="E-posta Adresiniz"
-            autocomplete="email"
-            required
-        >
-
-
-        <label for="telefon">
-            Telefon Numarası
-        </label>
-
-        <input
-            type="tel"
-            id="telefon"
-            name="telefon"
-            placeholder="Telefon Numaranız"
-            autocomplete="tel"
-            required
-        >
-
-
-        <label for="mesaj">
-            Acil Durumunuzu Açıklayın
-        </label>
-
-        <textarea
-            id="mesaj"
-            name="mesaj"
-            placeholder="Yaşadığınız acil durumu mümkün olduğunca açık şekilde anlatınız."
-            required
-        ></textarea>
-
-
-        <button
-            type="submit"
-            class="basvuru-btn"
-        >
-            🚨 ACİL YARDIM BAŞVURUSUNU GÖNDER
-        </button>
-
-
-        <p class="form-note">
-            <h4>Başvuruda paylaşılan bilgiler yalnızca başvurunun değerlendirilmesi ve  size geri dönüş sağlanması amacıyla kullanılacaktır.</h4>
-        </p>
-
-    </form>
-
-</div>
-
-
-<div class="footer-note">
-
-   <h2>ESERKON</h2>  
-    <br>
-
-    <h4>Her başvuru, ESERKON’un faaliyet alanları ve başvurunun niteliği doğrultusunda değerlendirilir. 
-        Uygun görülen başvurular için gerekli yönlendirme ve destek süreci başlatılır.
-</h4>
-
-</div>
-```
-
-</div>
+</body>
+</html>
