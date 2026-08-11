@@ -1,186 +1,192 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Başvurunuz Başarıyla Alındı | ESERKON</title>
-
+<meta name="robots" content="noindex, nofollow">
+<title>Başvurunuz Alındı | ESERKON</title>
 <style>
+  :root {
+    --blue: #0057b7;
+    --blue-dark: #003d82;
+    --green: #198754;
+    --text: #1f2937;
+    --muted: #667085;
+    --bg: #f3f6fa;
+    --white: #fff;
+  }
 
-*{
-    box-sizing:border-box;
-    margin:0;
-    padding:0;
-}
+  * { box-sizing: border-box; }
 
-body{
-    font-family:"Segoe UI",Arial,Helvetica,sans-serif;
-    background:#f5f8fc;
-    color:#263238;
-    min-height:100vh;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    padding:20px;
-}
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    background:
+      radial-gradient(circle at top, rgba(0,87,183,.10), transparent 38%),
+      var(--bg);
+    color: var(--text);
+  }
 
-.thank-you{
-    width:100%;
-    max-width:700px;
-    background:#ffffff;
-    border-radius:14px;
-    padding:45px 35px;
-    text-align:center;
-    box-shadow:0 8px 30px rgba(11,61,145,0.10);
-    border-top:5px solid #f2b705;
-}
+  .thankyou-card {
+    width: min(680px, 100%);
+    background: var(--white);
+    border-radius: 24px;
+    padding: 42px 34px;
+    text-align: center;
+    box-shadow: 0 18px 45px rgba(15, 35, 60, .12);
+    border: 1px solid #e5eaf0;
+  }
 
-.check{
-    width:70px;
-    height:70px;
-    margin:0 auto 22px;
-    border-radius:50%;
-    background:#0b3d91;
-    color:#ffffff;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:38px;
-    font-weight:bold;
-}
+  .logo-wrap {
+    width: 88px;
+    height: 88px;
+    margin: 0 auto 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eef5ff;
+    border: 1px solid #d6e5fb;
+    overflow: hidden;
+  }
 
-h1{
-    color:#0b3d91;
-    font-size:30px;
-    line-height:1.3;
-    margin-bottom:20px;
-}
+  .logo-wrap img {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+  }
 
-p{
-    font-size:18px;
-    line-height:1.8;
-    color:#37474f;
-    margin-bottom:18px;
-}
+  .success-icon {
+    width: 72px;
+    height: 72px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 22px;
+    border-radius: 50%;
+    background: #eaf7ef;
+    color: var(--green);
+    font-size: 40px;
+    font-weight: 800;
+  }
 
-.info{
-    background:#f5f8fc;
-    border-left:5px solid #f2b705;
-    border-radius:8px;
-    padding:18px 20px;
-    margin:25px 0;
-    text-align:left;
-}
+  h1 {
+    margin: 0 0 12px;
+    color: var(--blue-dark);
+    font-size: clamp(28px, 5vw, 40px);
+  }
 
-.info strong{
-    color:#0b3d91;
-}
+  .lead {
+    margin: 0 auto;
+    max-width: 560px;
+    color: #344054;
+    font-size: 18px;
+    line-height: 1.7;
+  }
 
-.home-btn{
-    display:inline-block;
-    margin-top:10px;
-    padding:14px 28px;
-    background:#0b3d91;
-    color:#ffffff;
-    text-decoration:none;
-    border-radius:8px;
-    font-size:17px;
-    font-weight:700;
-}
+  .info-box {
+    margin: 26px 0;
+    padding: 18px;
+    text-align: left;
+    border-radius: 14px;
+    background: #f8fafc;
+    border: 1px solid #e6ebf1;
+  }
 
-.home-btn:hover{
-    background:#f2b705;
-    color:#0b3d91;
-}
+  .info-box p {
+    margin: 0 0 9px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
 
-.footer{
-    margin-top:28px;
-    padding-top:20px;
-    border-top:1px solid #d6dce5;
-    color:#68737d;
-    font-size:14px;
-}
+  .info-box p:last-child { margin-bottom: 0; }
+  .info-box strong { color: var(--text); }
 
-@media(max-width:768px){
+  .actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
 
-    .thank-you{
-        padding:35px 20px;
-    }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 180px;
+    padding: 13px 20px;
+    border-radius: 11px;
+    text-decoration: none;
+    font-weight: 700;
+    transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+  }
 
-    h1{
-        font-size:25px;
-    }
+  .btn:hover {
+    transform: translateY(-2px);
+  }
 
-    p{
-        font-size:17px;
-        line-height:1.75;
-    }
+  .btn-primary {
+    color: #fff;
+    background: var(--blue);
+    box-shadow: 0 8px 18px rgba(0,87,183,.18);
+  }
 
-    .home-btn{
-        width:100%;
-        font-size:16px;
-    }
+  .btn-primary:hover { background: var(--blue-dark); }
 
-}
+  .btn-secondary {
+    color: var(--blue-dark);
+    background: #eef4fb;
+    border: 1px solid #d8e3f0;
+  }
 
+  .footer {
+    margin-top: 26px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  @media (max-width: 600px) {
+    .thankyou-card { padding: 32px 20px; border-radius: 20px; }
+    .lead { font-size: 16px; }
+    .actions { flex-direction: column; }
+    .btn { width: 100%; }
+  }
 </style>
-
 </head>
-
 <body>
-
-<div class="thank-you">
-
-    <div class="check">
-        ✓
+  <main class="thankyou-card">
+    <!-- Logo Alanı (Logo adınızı img src kısmına ekleyebilirsiniz) -->
+    <div class="logo-wrap">
+      <img src="logo.png" alt="ESERKON Logo">
     </div>
 
-    <h1>
-        Başvurunuz Başarıyla Alındı
-    </h1>
+    <div class="success-icon" aria-hidden="true">✓</div>
 
-    <p>
-        İlginiz ve güveniniz için teşekkür ederiz. 💙
+    <h1>Başvurunuz Başarıyla Alındı</h1>
+
+    <p class="lead">
+      Formunuz ESERKON Yaşam Merkezi'ne ulaştı. İlginiz ve güveniniz için teşekkür ederiz.
     </p>
 
-    <p>
-        Mesajınız ESERKON’a başarıyla ulaştı.
-    </p>
-
-    <div class="info">
-
-        <strong>
-            Bilgilendirme:
-        </strong>
-
-        <p>
-            Başvurunuz, ilgili çalışma alanımız kapsamında
-            değerlendirilecektir.
-        </p>
-
-        <p>
-            Gerekli görülmesi halinde, formda belirttiğiniz
-            iletişim bilgileri üzerinden sizinle iletişime
-            geçilecektir.
-        </p>
-
+    <div class="info-box">
+      <p><strong>Bilgilendirme:</strong> Başvurunuz ilgili birimimiz tarafından değerlendirilecektir.</p>
+      <p>Gerekli görülmesi halinde, formda belirttiğiniz iletişim bilgileri üzerinden sizinle iletişime geçilecektir.</p>
+      <p>Lütfen başvurunuzla ilgili dönüş yapılmasını bekleyiniz.</p>
     </div>
 
-    <p>
-        Lütfen başvurunuzla ilgili dönüş yapılmasını bekleyiniz.
-    </p>
-
-    <a href="https://www.eserkon.com.tr/acilir-kitap/tesekkurler.html" class="home-btn">
-        Ana Sayfaya Dön
-    </a>
+    <div class="actions">
+      <a href="/" class="btn btn-primary">Ana Sayfaya Dön</a>
+      <a href="/bize-ulasin.html" class="btn btn-secondary">Bize Ulaşın</a>
+    </div>
 
     <div class="footer">
-        © ESERKON Yaşam Derneği · Eğitim, sosyal destek ve dayanışma
+      © ESERKON Yaşam Derneği · Eğitim, sosyal destek ve dayanışma
     </div>
-
-</div>
-
+  </main>
 </body>
 </html>
