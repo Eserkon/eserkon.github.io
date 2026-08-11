@@ -5,15 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Başvurunuz Alındı | ESERKON</title>
+
+<!-- Sayfa Sekmesi İkonu (Favicon) -->
+<link rel="icon" type="images/dur30.png" href="images/dur30.png">
+
 <style>
   :root {
-    --blue: #0057b7;
-    --blue-dark: #003d82;
-    --green: #198754;
-    --text: #1f2937;
-    --muted: #667085;
-    --bg: #f3f6fa;
-    --white: #fff;
+    --gold: #d4af37;
+    --gold-glow: #f5d77f;
+    --red: #c91818;
+    --red-dark: #8b0000;
+    --dark-bg: #0f1318;
+    --card-bg: #161b22;
+    --text-light: #f0f4f8;
+    --text-muted: #9da8b6;
+    --green: #2e7d32;
   }
 
   * { box-sizing: border-box; }
@@ -26,92 +32,99 @@
     justify-content: center;
     padding: 24px;
     font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-    background:
-      radial-gradient(circle at top, rgba(0,87,183,.10), transparent 38%),
-      var(--bg);
-    color: var(--text);
+    background: 
+      radial-gradient(circle at top, rgba(201, 24, 24, 0.25), transparent 50%),
+      radial-gradient(circle at bottom, rgba(212, 175, 55, 0.15), transparent 50%),
+      var(--dark-bg);
+    color: var(--text-light);
   }
 
   .thankyou-card {
     width: min(680px, 100%);
-    background: var(--white);
+    background: var(--card-bg);
     border-radius: 24px;
     padding: 42px 34px;
     text-align: center;
-    box-shadow: 0 18px 45px rgba(15, 35, 60, .12);
-    border: 1px solid #e5eaf0;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    position: relative;
   }
 
+  /* dur1.png İçin Özel Çerçeve */
   .logo-wrap {
-    width: 88px;
-    height: 88px;
-    margin: 0 auto 22px;
+    width: 95px;
+    height: 95px;
+    margin: 0 auto 20px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #eef5ff;
-    border: 1px solid #d6e5fb;
+    background: #000000;
+    border: 2px solid var(--gold);
+    box-shadow: 0 0 20px rgba(201, 24, 24, 0.4), 0 0 10px rgba(212, 175, 55, 0.3);
     overflow: hidden;
   }
 
   .logo-wrap img {
-    width: 72px;
-    height: 72px;
+    width: 85px;
+    height: 85px;
     object-fit: contain;
+    border-radius: 50%;
   }
 
   .success-icon {
-    width: 72px;
-    height: 72px;
+    width: 54px;
+    height: 54px;
     display: grid;
     place-items: center;
-    margin: 0 auto 22px;
+    margin: -10px auto 20px;
     border-radius: 50%;
-    background: #eaf7ef;
-    color: var(--green);
-    font-size: 40px;
+    background: rgba(46, 125, 50, 0.2);
+    border: 1px solid var(--green);
+    color: #4caf50;
+    font-size: 26px;
     font-weight: 800;
   }
 
   h1 {
     margin: 0 0 12px;
-    color: var(--blue-dark);
-    font-size: clamp(28px, 5vw, 40px);
+    color: var(--gold-glow);
+    font-size: clamp(26px, 5vw, 36px);
   }
 
   .lead {
     margin: 0 auto;
     max-width: 560px;
-    color: #344054;
-    font-size: 18px;
+    color: var(--text-light);
+    font-size: 17px;
     line-height: 1.7;
   }
 
   .info-box {
     margin: 26px 0;
-    padding: 18px;
+    padding: 20px;
     text-align: left;
     border-radius: 14px;
-    background: #f8fafc;
-    border: 1px solid #e6ebf1;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(201, 24, 24, 0.3);
   }
 
   .info-box p {
     margin: 0 0 9px;
-    color: var(--muted);
+    color: var(--text-muted);
     line-height: 1.6;
+    font-size: 15px;
   }
 
   .info-box p:last-child { margin-bottom: 0; }
-  .info-box strong { color: var(--text); }
+  .info-box strong { color: var(--gold); }
 
   .actions {
     display: flex;
     justify-content: center;
     gap: 12px;
     flex-wrap: wrap;
-    margin-top: 24px;
+    margin-top: 26px;
   }
 
   .btn {
@@ -119,11 +132,11 @@
     align-items: center;
     justify-content: center;
     min-width: 180px;
-    padding: 13px 20px;
+    padding: 13px 22px;
     border-radius: 11px;
     text-decoration: none;
     font-weight: 700;
-    transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    transition: all .2s ease;
   }
 
   .btn:hover {
@@ -131,28 +144,36 @@
   }
 
   .btn-primary {
-    color: #fff;
-    background: var(--blue);
-    box-shadow: 0 8px 18px rgba(0,87,183,.18);
+    color: #ffffff;
+    background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%);
+    border: 1px solid var(--gold);
+    box-shadow: 0 6px 20px rgba(201, 24, 24, 0.4);
   }
 
-  .btn-primary:hover { background: var(--blue-dark); }
+  .btn-primary:hover {
+    box-shadow: 0 8px 25px rgba(201, 24, 24, 0.6);
+  }
 
   .btn-secondary {
-    color: var(--blue-dark);
-    background: #eef4fb;
-    border: 1px solid #d8e3f0;
+    color: var(--text-light);
+    background: transparent;
+    border: 1px solid rgba(212, 175, 55, 0.4);
+  }
+
+  .btn-secondary:hover {
+    background: rgba(212, 175, 55, 0.1);
+    color: var(--gold);
   }
 
   .footer {
-    margin-top: 26px;
-    color: var(--muted);
+    margin-top: 28px;
+    color: var(--text-muted);
     font-size: 13px;
   }
 
   @media (max-width: 600px) {
     .thankyou-card { padding: 32px 20px; border-radius: 20px; }
-    .lead { font-size: 16px; }
+    .lead { font-size: 15px; }
     .actions { flex-direction: column; }
     .btn { width: 100%; }
   }
@@ -160,25 +181,28 @@
 </head>
 <body>
   <main class="thankyou-card">
-  
+    
+    <!-- Güncellenen Logo Yolu -->
+    <div class="logo-wrap">
+      <img src="images/dur30.png" alt="images/dur30.png">
+    </div>
 
     <div class="success-icon" aria-hidden="true">✓</div>
 
     <h1>Başvurunuz Başarıyla Alındı</h1>
 
     <p class="lead">
-      Formunuz ESERKON Yaşam Merkezi'ne ulaştı. İlginiz ve güveniniz için teşekkür ederiz.
+      Formunuz ESERKON Yaşam Merkezi'ne ulaşmıştır. İlginiz ve güveniniz için teşekkür ederiz.
     </p>
 
     <div class="info-box">
       <p><strong>Bilgilendirme:</strong> Başvurunuz ilgili birimimiz tarafından değerlendirilecektir.</p>
-      <p>Gerekli görülmesi halinde, formda belirttiğiniz iletişim bilgileri üzerinden sizinle iletişime geçilecektir.</p>
-      <p>Lütfen başvurunuzla ilgili dönüş yapılmasını bekleyiniz.</p>
+      <p>Gerekli görülmesi halinde, belirttiğiniz iletişim bilgileri üzerinden sizinle iletişime geçilecektir.</p>
+      <p>Lütfen değerlendirme sürecini bekleyiniz.</p>
     </div>
 
-
     <div class="footer">
-      © ESERKON Yaşam Derneği · Eğitim, sosyal destek ve dayanışma
+      © ESERKON Yaşam Merkezi  
     </div>
   </main>
 </body>
