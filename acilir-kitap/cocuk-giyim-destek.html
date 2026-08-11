@@ -1,461 +1,166 @@
-<style>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Çocuk Giyim Destek Başvurusu | ESERKON</title>
+    <style>
+        .page {
+            max-width: 950px;
+            margin: 30px auto;
+            padding: 10px 25px 50px;
+            color: #303942;
+            font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+            font-size: 18px;
+            line-height: 1.85;
+        }
 
-.page{
-    max-width:950px;
-    margin:30px auto;
-    padding:10px 25px 50px;
-    color:#303942;
-    font-family:"Segoe UI",Arial,Helvetica,sans-serif;
-    font-size:18px;
-    line-height:1.85;
-}
+        .page-content h2 {
+            font-size: 25px;
+            line-height: 1.35;
+            color: #0b3d91;
+            font-weight: 750;
+            margin: 10px 0 25px;
+            padding-left: 16px;
+            border-left: 5px solid #f2b705;
+        }
 
-.page-content{
-    width:100%;
-}
+        .form-container {
+            background: #f5f8fc;
+            border-radius: 10px;
+            padding: 30px 25px;
+            margin-top: 35px;
+            border-top: 4px solid #f2b705;
+        }
 
-.page-content h2{
-    font-size:25px;
-    line-height:1.35;
-    color:#0b3d91;
-    font-weight:750;
-    margin:10px 0 25px;
-    padding-left:16px;
-    border-left:5px solid #f2b705;
-}
+        .form-container h2 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            border: none;
+            padding-left: 0;
+        }
 
-.page-content h3{
-    font-size:22px;
-    line-height:1.4;
-    color:#0b3d91;
-    font-weight:750;
-    margin:32px 0 15px;
-}
+        .form-aciklama {
+            text-align: center;
+            margin-bottom: 25px;
+        }
 
-.page-content p{
-    margin:0 0 18px;
-    color:#303942;
-    font-size:18px;
-    line-height:1.85;
-}
+        .form-container label {
+            display: block;
+            color: #303942;
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0 0 7px;
+        }
 
-.page-content .highlight-box{
-    background:#f5f8fc;
-    border-left:5px solid #f2b705;
-    padding:20px 22px;
-    border-radius:8px;
-    margin:25px 0;
-    color:#303942;
-    font-size:18px;
-    line-height:1.8;
-}
+        .form-container input,
+        .form-container textarea,
+        .form-container select {
+            width: 100%;
+            padding: 13px 14px;
+            margin-bottom: 18px;
+            border: 1px solid #cfd6df;
+            border-radius: 7px;
+            background: #ffffff;
+            color: #303942;
+            font-family: inherit;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
 
-.page-content ul{
-    margin:10px 0 25px;
-    padding-left:30px;
-    color:#303942;
-}
+        .form-container textarea {
+            min-height: 130px;
+            resize: vertical;
+        }
 
-.page-content li{
-    margin-bottom:9px;
-    padding-left:5px;
-    color:#303942;
-    font-size:18px;
-    line-height:1.75;
-}
+        .form-container input:focus,
+        .form-container textarea:focus,
+        .form-container select:focus {
+            outline: none;
+            border-color: #0b3d91;
+            box-shadow: 0 0 0 2px rgba(11, 61, 145, .10);
+        }
 
-.page-content li::marker{
-    color:#0b3d91;
-    font-size:1.1em;
-}
+        .form-submit {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            margin-top: 5px;
+            background: #0b3d91;
+            color: #ffffff;
+            border: 2px solid #f2b705;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
 
-.page-content strong{
-    color:#252d35;
-}
+        .form-submit:hover {
+            background: #f2b705;
+            color: #0b3d91;
+            transform: translateY(-1px);
+        }
 
-/* BAŞVURU FORMU */
+        .privacy-note {
+            text-align: center;
+            color: #59636e;
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 18px 0 0;
+        }
 
-.cocuk-form{
-    background:#f5f8fc;
-    border-radius:10px;
-    padding:30px 25px;
-    margin-top:35px;
-    border-top:4px solid #f2b705;
-}
-
-.cocuk-form h2{
-    margin-top:0;
-    margin-bottom:10px;
-    padding-left:14px;
-}
-
-.cocuk-form .form-aciklama{
-    text-align:center;
-    margin-bottom:25px;
-}
-
-.cocuk-form label{
-    display:block;
-    color:#303942;
-    font-size:16px;
-    font-weight:700;
-    margin:0 0 7px;
-}
-
-.cocuk-form input,
-.cocuk-form textarea,
-.cocuk-form select{
-    width:100%;
-    padding:13px 14px;
-    margin-bottom:18px;
-    border:1px solid #cfd6df;
-    border-radius:7px;
-    background:#ffffff;
-    color:#303942;
-    font-family:inherit;
-    font-size:16px;
-    box-sizing:border-box;
-}
-
-.cocuk-form textarea{
-    min-height:130px;
-    resize:vertical;
-}
-
-.cocuk-form input:focus,
-.cocuk-form textarea:focus,
-.cocuk-form select:focus{
-    outline:none;
-    border-color:#0b3d91;
-    box-shadow:0 0 0 2px rgba(11,61,145,.10);
-}
-
-.cocuk-form .form-submit{
-    display:block;
-    width:100%;
-    padding:15px 20px;
-    margin-top:5px;
-    background:#0b3d91;
-    color:#ffffff;
-    border:2px solid #f2b705;
-    border-radius:8px;
-    font-size:17px;
-    font-weight:700;
-    cursor:pointer;
-    transition:all .2s ease;
-}
-
-.cocuk-form .form-submit:hover{
-    background:#f2b705;
-    color:#0b3d91;
-    transform:translateY(-1px);
-}
-
-.cocuk-form .privacy-note{
-    text-align:center;
-    color:#59636e;
-    font-size:14px;
-    line-height:1.6;
-    margin:18px 0 0;
-}
-
-.footer-note{
-    text-align:center;
-    color:#4b5563;
-    font-size:16px;
-    line-height:1.7;
-    margin-top:30px;
-    padding-top:20px;
-    border-top:1px solid #d6dce5;
-}
-
-
-/* MOBİL */
-
-@media (max-width:768px){
-
-    .page{
-        margin:15px auto;
-        padding:10px 17px 40px;
-        font-size:17px;
-    }
-
-    .page-content h2{
-        font-size:22px;
-        line-height:1.4;
-        margin-bottom:22px;
-        padding-left:12px;
-    }
-
-    .page-content h3{
-        font-size:20px;
-        line-height:1.4;
-        margin-top:28px;
-    }
-
-    .page-content p{
-        font-size:17px;
-        line-height:1.8;
-        margin-bottom:16px;
-    }
-
-    .page-content .highlight-box{
-        padding:17px 16px;
-        font-size:17px;
-        line-height:1.8;
-    }
-
-    .page-content ul{
-        padding-left:25px;
-    }
-
-    .page-content li{
-        font-size:17px;
-        line-height:1.75;
-        margin-bottom:8px;
-    }
-
-    .cocuk-form{
-        padding:23px 17px;
-        margin-top:30px;
-    }
-
-    .cocuk-form h2{
-        font-size:21px;
-    }
-
-    .cocuk-form input,
-    .cocuk-form textarea,
-    .cocuk-form select{
-        font-size:16px;
-    }
-
-    .footer-note{
-        font-size:15px;
-    }
-
-}
-
-</style>
+        @media (max-width: 768px) {
+            .page {
+                margin: 15px auto;
+                padding: 10px 17px 40px;
+                font-size: 17px;
+            }
+            .form-container {
+                padding: 23px 17px;
+            }
+        }
+    </style>
+</head>
+<body>
 
 <div class="page">
+    <div class="page-content">
+        <h2>👕 Çocuk Giyim Destek Projesi</h2>
+        <p>İhtiyaç sahibi çocuklarımızın kıyafet gereksinimlerini karşılamak ve dayanışmayı büyütmek amacıyla destek başvurularını alıyoruz.</p>
 
-<div class="page-content">
+        <div class="form-container">
+            <h2>🎁 Çocuk Giyim Destek Başvuru Formu</h2>
+            <p class="form-aciklama">Giyim desteği talebinizi aşağıdaki form üzerinden iletebilirsiniz.</p>
 
-<h2>
-👕 ESERKON ÇOCUK GİYİM DESTEK PROGRAMI
-</h2>
+            <form action="https://formspree.io/f/xljrbbwg" method="POST">
+                <!-- Teşekkür Sayfası Yönlendirmesi -->
+                <input type="hidden" name="_next" value="https://www.eserkon.com.tr/acilir-kitap/tesekkurler.html">
+                <!-- E-posta Konusu -->
+                <input type="hidden" name="konu" value="ESERKON - Çocuk Giyim Destek Talebi">
 
-<p>
-ESERKON olarak; ihtiyaç sahibi ailelerimizin yanında olmak,
-çocuklarımızın temel ihtiyaçlarına destek sağlamak ve onların
-daha mutlu, güvenli ve umut dolu bir geleceğe hazırlanmasına
-katkı sunmak amacıyla Çocuk Giyim Destek Programı yürütüyoruz.
-</p>
+                <label for="ad_soyad">Veli / Başvuran Ad Soyad</label>
+                <input type="text" id="ad_soyad" name="ad_soyad" placeholder="Ad Soyadınız" required>
 
-<div class="highlight-box">
+                <label for="telefon">Telefon Numaranız</label>
+                <input type="tel" id="telefon" name="telefon" placeholder="05XX XXX XX XX" required>
 
-<strong>
-Çocuklarımızın ihtiyaç duyduğu kıyafetler ESERKON tarafından
-karşılanmakta, ailelerimiz belirlenen anlaşmalı mağazalardan
-herhangi bir ücret ödemeden alışveriş yapabilmektedir.
-</strong>
+                <label for="email">E-posta Adresiniz</label>
+                <input type="email" id="email" name="email" placeholder="E-posta Adresiniz" required>
 
+                <label for="cocuk_sayisi">Çocuk Sayısı ve Yaş Bilgileri</label>
+                <input type="text" id="cocuk_sayisi" name="cocuk_sayisi" placeholder="Örn: 2 Çocuk (5 ve 8 yaşlarında)" required>
+
+                <label for="ihtiyac_detayi">Beden Bilgisi ve Özel İhtiyaç Detayı</label>
+                <textarea id="mesaj" name="ihtiyac_detayi" placeholder="Çocukların ayakkabı/kıyafet bedenlerini ve ek belirtmek istediğiniz durumları yazınız..." required></textarea>
+
+                <button type="submit" class="form-submit">👕 Başvuruyu Gönder</button>
+
+                <p class="privacy-note">Paylaştığınız bilgiler sadece değerlendirme ve teslimat amacıyla kullanılacaktır.</p>
+            </form>
+        </div>
+    </div>
 </div>
 
-<p>
-Ekonomik imkânsızlıklar nedeniyle çocuklarının giyim ihtiyaçlarını
-karşılamakta zorlanan ailelerimiz için hazırlanan bu destek modeliyle;
-çocuklarımızın kendilerini değerli hissetmeleri ve ihtiyaçlarının
-karşılanması amaçlanmaktadır.
-</p>
-
-<h3>
-Destek Süreci
-</h3>
-
-<ul>
-
-<li>
-İhtiyaç sahibi ailelerin belirlenmesi
-</li>
-
-<li>
-Çocukların yaş ve beden ihtiyaçlarının değerlendirilmesi
-</li>
-
-<li>
-ESERKON tarafından belirlenen anlaşmalı mağazalarla iletişim kurulması
-</li>
-
-<li>
-Kıyafet alışveriş bedellerinin ESERKON tarafından karşılanması
-</li>
-
-<li>
-Ailelerin çocukları için gerekli kıyafetleri ücretsiz olarak temin edebilmesi
-</li>
-
-</ul>
-
-<p>
-
-<strong>
-ESERKON olarak hedefimiz; çocuklarımızın temel ihtiyaçlarını
-karşılamaya destek olmak ve dayanışma kültürünü güçlendirmektir.
-</strong>
-
-</p>
-
-<!-- AYNI SAYFADA BAŞVURU FORMU -->
-
-<div class="cocuk-form">
-
-<h2>
-👕 Çocuk Giyim Destek Başvurusu
-</h2>
-
-<p class="form-aciklama">
-Çocuğunuzun giyim ihtiyacı için destek talebinde bulunmak
-istiyorsanız aşağıdaki formu doldurarak ESERKON'a iletebilirsiniz.
-</p>
-
-<form
-    action="https://formspree.io/f/xljrbbwg"
-    method="POST"
->
-
-<label for="ad_soyad">
-Ad Soyad
-</label>
-
-<input
-type="text"
-id="ad_soyad"
-name="ad_soyad"
-placeholder="Ad Soyad"
-required
-
->
-
-<label for="telefon">
-Telefon Numaranız
-</label>
-
-<input
-type="tel"
-id="telefon"
-name="telefon"
-placeholder="Telefon Numaranız"
-required
-
->
-
-<label for="email">
-E-posta Adresiniz
-</label>
-
-<input
-type="email"
-id="email"
-name="email"
-placeholder="E-posta Adresiniz"
-required
-
->
-
-<label for="cocuk_sayisi">
-Destek Talep Edilen Çocuk Sayısı
-</label>
-
-<select
-id="cocuk_sayisi"
-name="cocuk_sayisi"
-required
-
->
-
-<option value="">
-Seçiniz
-</option>
-
-<option value="1">
-1 çocuk
-</option>
-
-<option value="2">
-2 çocuk
-</option>
-
-<option value="3">
-3 çocuk
-</option>
-
-<option value="4 veya daha fazla">
-4 veya daha fazla çocuk
-</option>
-
-</select>
-
-<label for="cocuk_bilgileri">
-Çocukların Yaşı ve Beden Bilgileri
-</label>
-
-<textarea
-    id="cocuk_bilgileri"
-    name="cocuk_bilgileri"
-    placeholder="Örneğin: 7 yaş - 32 beden, 10 yaş - 36 beden"
-    required
-></textarea>
-
-<label for="mesaj">
-Eklemek İstediğiniz Bilgi
-</label>
-
-<textarea
-    id="mesaj"
-    name="mesaj"
-    placeholder="Destek talebinizle ilgili paylaşmak istediğiniz bilgileri yazabilirsiniz."
-></textarea>
-
-<input
-type="hidden"
-name="konu"
-value="ESERKON Çocuk Giyim Destek Başvurusu"
-
->
-
-<button
-type="submit"
-class="form-submit"
-
->
-
-```
-👕 Çocuk Giyim Destek Başvurumu Gönder
-```
-
-</button>
-
-<p class="privacy-note">
-<h4>Başvuruda paylaştığınız bilgiler yalnızca başvurunun
-değerlendirilmesi ve size geri dönüş sağlanması amacıyla kullanılacaktır.
-</p></h4>
-
-</form>
-
-</div>
-
-<div class="footer-note">
-
-<h2>ESERKON Yaşam Merkezi</h2>  
-
-<br>
-<h4>Her başvuru, ESERKON’un faaliyet alanları doğrultusunda değerlendirilir ve uygun görülen başvurular için gerekli süreç başlatılır.
-</h4>
-
-</div>
-
-</div>
-
-</div>
+</body>
+</html>
