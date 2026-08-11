@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ESERKON | İş ve İstihdam Başvurusu</title>
+
+<style>
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body{
+    font-family:"Segoe UI",Arial,Helvetica,sans-serif;
+    background:linear-gradient(135deg,#f4f7fb,#ffffff);
+    color:#303942;
+    padding:25px 15px 50px;
+}
+
+.container{
+    max-width:900px;
+    margin:0 auto;
+}
+
+.header{
+    text-align:center;
+    margin-bottom:25px;
+}
+
+.header .icon{
+    font-size:48px;
+    margin-bottom:10px;
+}
+
+.header h1{
+    color:#0b3d91;
+    font-size:30px;
+    line-height:1.3;
+    margin-bottom:12px;
+}
+
+.header p{
+    font-size:17px;
+    line-height:1.7;
+    color:#4b5560;
+}
+
+.form-card{
+    background:#fff;
+    border-radius:16px;
+    padding:30px;
+    box-shadow:0 8px 30px rgba(0,0,0,.08);
+    border:1px solid #e5eaf0;
+}
+
+.info-box{
+    background:#f5f8fc;
+    border-left:5px solid #f2b705;
+    padding:18px 20px;
+    border-radius:8px;
+    margin-bottom:28px;
+}
+
+.info-box h2{
+    color:#0b3d91;
+    font-size:20px;
+    margin-bottom:8px;
+}
+
+.info-box p{
+    font-size:16px;
+    line-height:1.7;
+}
+
+.section{
+    margin-bottom:30px;
+}
+
+.section-title{
+    color:#0b3d91;
+    font-size:21px;
+    font-weight:750;
+    margin-bottom:15px;
+    padding-bottom:8px;
+    border-bottom:2px solid #eef2f6;
+}
+
+label{
+    display:block;
+    font-size:16px;
+    font-weight:650;
+    color:#303942;
+    margin-bottom:7px;
+}
+
+.required{
+    color:#c62828;
+}
+
+input,
+select,
+textarea{
+    width:100%;
+    padding:13px 14px;
+    border:1px solid #cfd7df;
+    border-radius:8px;
+    background:#fff;
+    color:#303942;
+    font-family:inherit;
+    font-size:16px;
+    outline:none;
+    transition:.2s;
+}
+
+input:focus,
+select:focus,
+textarea:focus{
+    border-color:#0b3d91;
+    box-shadow:0 0 0 3px rgba(11,61,145,.08);
+}
+
+textarea{
+    min-height:140px;
+    resize:vertical;
+}
+
+.row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+    margin-bottom:18px;
+}
+
+.options{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+.option{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    border:1px solid #d9e0e7;
+    border-radius:9px;
+    padding:13px;
+    background:#fafbfd;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.option:hover{
+    border-color:#0b3d91;
+    background:#f5f8fc;
+}
+
+.option input{
+    width:auto;
+    margin:0;
+    accent-color:#0b3d91;
+}
+
+.option span{
+    font-size:15px;
+    line-height:1.4;
+}
+
+.privacy{
+    background:#f7f9fb;
+    border-radius:9px;
+    padding:16px;
+    margin-top:10px;
+}
+
+.privacy label{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    font-weight:500;
+    font-size:14px;
+    line-height:1.6;
+}
+
+.privacy input{
+    width:auto;
+    margin-top:4px;
+    flex-shrink:0;
+}
+
+.submit-btn{
+    width:100%;
+    border:0;
+    border-radius:9px;
+    padding:16px;
+    background:#0b3d91;
+    color:#fff;
+    font-family:inherit;
+    font-size:18px;
+    font-weight:750;
+    cursor:pointer;
+    margin-top:22px;
+    transition:.2s;
+}
+
+.submit-btn:hover{
+    background:#082f70;
+    transform:translateY(-1px);
+}
+
+.footer-note{
+    text-align:center;
+    margin-top:22px;
+    color:#68737e;
+    font-size:14px;
+    line-height:1.6;
+}
+
+@media(max-width:700px){
+
+    body{
+        padding:15px 10px 35px;
+    }
+
+    .header h1{
+        font-size:24px;
+    }
+
+    .header p{
+        font-size:16px;
+    }
+
+    .form-card{
+        padding:20px 16px;
+        border-radius:12px;
+    }
+
+    .row{
+        grid-template-columns:1fr;
+        gap:16px;
+    }
+
+    .options{
+        grid-template-columns:1fr;
+    }
+
+    .section-title{
+        font-size:19px;
+    }
+
+    input,
+    select,
+    textarea{
+        font-size:16px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+
+<div class="header">
+
+<div class="icon">💼</div>
+
+<h1>ESERKON İŞ VE İSTİHDAM BAŞVURUSU</h1>
+
+<p>
+İş arayan vatandaşlarımızı, çalışan arayan işverenleri
+ve çalışma hayatında sorun yaşayan vatandaşlarımızı
+doğru iletişim ve yönlendirme kanallarıyla buluşturmayı amaçlıyoruz.
+</p>
+
+</div>
+
+
+<div class="form-card">
+
+
+<div class="info-box">
+
+<h2>🤝 İş Arayan ile İşvereni Buluşturuyoruz</h2>
+
+<p>
+ESERKON; kamu ve özel sektördeki iş imkânlarının
+vatandaşlarımıza ulaştırılmasına, iş arayanlarla işverenler
+arasında iletişim kurulmasına ve çalışma hayatında yaşanan
+sorunların ilgili mercilere ulaştırılmasına katkı sağlamayı amaçlar.
+</p>
+
+</div>
+
+
+<form action="https://formspree.io/f/mqpzqqya" method="POST">
+
+
+<!-- BAŞVURU TÜRÜ -->
+
+<div class="section">
+
+<div class="section-title">
+📌 Başvuru Türünüz
+</div>
+
+<label>
+Hangi konuda başvuru yapmak istiyorsunuz?
+<span class="required">*</span>
+</label>
+
+<div class="options">
+
+<label class="option">
+<input
+type="radio"
+name="basvuru_turu"
+value="İş arıyorum"
+required>
+<span>🔎 İş Arıyorum</span>
+</label>
+
+<label class="option">
+<input
+type="radio"
+name="basvuru_turu"
+value="Personel arıyorum">
+<span>👥 Personel Arıyorum</span>
+</label>
+
+<label class="option">
+<input
+type="radio"
+name="basvuru_turu"
+value="İş ilanı vermek istiyorum">
+<span>📢 İş İlanı Vermek İstiyorum</span>
+</label>
+
+<label class="option">
+<input
+type="radio"
+name="basvuru_turu"
+value="Çalışma hayatında sorun yaşıyorum">
+<span>⚖️ Çalışma Hayatında Sorun Yaşıyorum</span>
+</label>
+
+</div>
+
+</div>
+
+
+<!-- KİŞİSEL BİLGİLER -->
+
+<div class="section">
+
+<div class="section-title">
+👤 İletişim Bilgileriniz
+</div>
+
+<div class="row">
+
+<div>
+
+<label>
+Ad Soyad / Yetkili Adı
+<span class="required">*</span>
+</label>
+
+<input
+type="text"
+name="ad_soyad"
+placeholder="Adınız ve soyadınız"
+required>
+
+</div>
+
+<div>
+
+<label>
+Telefon
+<span class="required">*</span>
+</label>
+
+<input
+type="tel"
+name="telefon"
+placeholder="05XX XXX XX XX"
+required>
+
+</div>
+
+</div>
+
+<div>
+
+<label>
+E-posta Adresi
+</label>
+
+<input
+type="email"
+name="email"
+placeholder="ornek@email.com">
+
+</div>
+
+</div>
+
+
+<!-- İŞ ARAYAN BİLGİLERİ -->
+
+<div class="section">
+
+<div class="section-title">
+🔎 İş Arayan Bilgileri
+</div>
+
+<div class="row">
+
+<div>
+
+<label>
+Meslek / Uzmanlık Alanı
+</label>
+
+<input
+type="text"
+name="meslek"
+placeholder="Örneğin: Elektrik teknisyeni">
+
+</div>
+
+<div>
+
+<label>
+Eğitim Durumu
+</label>
+
+<select name="egitim_durumu">
+
+<option value="">
+Seçiniz
+</option>
+
+<option value="İlkokul">
+İlkokul
+</option>
+
+<option value="Ortaokul">
+Ortaokul
+</option>
+
+<option value="Lise">
+Lise
+</option>
+
+<option value="Meslek Lisesi">
+Meslek Lisesi
+</option>
+
+<option value="Ön Lisans">
+Ön Lisans
+</option>
+
+<option value="Lisans">
+Lisans
+</option>
+
+<option value="Lisansüstü">
+Lisansüstü
+</option>
+
+</select>
+
+</div>
+
+</div>
+
+<div>
+
+<label>
+İş Deneyimi
+</label>
+
+<textarea
+name="is_deneyimi"
+placeholder="Daha önce yaptığınız işler, deneyimleriniz ve sahip olduğunuz mesleki tecrübeleri yazabilirsiniz."></textarea>
+
+</div>
+
+</div>
+
+
+<!-- İŞ TERCİHLERİ -->
+
+<div class="section">
+
+<div class="section-title">
+🏢 Çalışmak İstediğiniz İş
+</div>
+
+<div class="row">
+
+<div>
+
+<label>
+Çalışmak İstediğiniz Şehir
+</label>
+
+<input
+type="text"
+name="calisma_sehri"
+placeholder="Örneğin: Konya">
+
+</div>
+
+<div>
+
+<label>
+Çalışma Şekli
+</label>
+
+<select name="calisma_sekli">
+
+<option value="">
+Seçiniz
+</option>
+
+<option value="Tam zamanlı">
+Tam Zamanlı
+</option>
+
+<option value="Yarı zamanlı">
+Yarı Zamanlı
+</option>
+
+<option value="Vardiyalı">
+Vardiyalı
+</option>
+
+<option value="Geçici">
+Geçici
+</option>
+
+<option value="Fark etmez">
+Fark Etmez
+</option>
+
+</select>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- İŞVEREN BİLGİLERİ -->
+
+<div class="section">
+
+<div class="section-title">
+🏢 İşveren / Personel Talebi
+</div>
+
+<div class="row">
+
+<div>
+
+<label>
+Firma / İşletme Adı
+</label>
+
+<input
+type="text"
+name="firma_adi"
+placeholder="Firma veya işletme adı">
+
+</div>
+
+<div>
+
+<label>
+Aranan Personel Sayısı
+</label>
+
+<select name="personel_sayisi">
+
+<option value="">
+Seçiniz
+</option>
+
+<option value="1 kişi">
+1 kişi
+</option>
+
+<option value="2-5 kişi">
+2 - 5 kişi
+</option>
+
+<option value="6-10 kişi">
+6 - 10 kişi
+</option>
+
+<option value="11-20 kişi">
+11 - 20 kişi
+</option>
+
+<option value="20 üzeri">
+20 üzeri
+</option>
+
+</select>
+
+</div>
+
+</div>
+
+<div>
+
+<label>
+Aranan Meslek / Pozisyon
+</label>
+
+<input
+type="text"
+name="aranan_pozisyon"
+placeholder="Örneğin: Muhasebe personeli">
+
+</div>
+
+<br>
+
+<div>
+
+<label>
+İş İlanı / Personel Talebi Açıklaması
+</label>
+
+<textarea
+name="personel_talebi"
+placeholder="Aradığınız personelin özelliklerini, çalışma koşullarını ve diğer bilgileri yazabilirsiniz."></textarea>
+
+</div>
+
+</div>
+
+
+<!-- ÇALIŞMA HAYATI SORUNU -->
+
+<div class="section">
+
+<div class="section-title">
+⚖️ Çalışma Hayatında Yaşanan Sorun
+</div>
+
+<label>
+Yaşadığınız sorunun türünü seçiniz.
+</label>
+
+<div class="options">
+
+<label class="option">
+<input
+type="checkbox"
+name="calisma_sorunu"
+value="İşveren ile iletişim sorunu">
+<span>🤝 İşveren ile iletişim sorunu</span>
+</label>
+
+<label class="option">
+<input
+type="checkbox"
+name="calisma_sorunu"
+value="Ücret / maaş sorunu">
+<span>💰 Ücret / Maaş Sorunu</span>
+</label>
+
+<label class="option">
+<input
+type="checkbox"
+name="calisma_sorunu"
+value="Çalışma koşulları">
+<span>🏢 Çalışma Koşulları</span>
+</label>
+
+<label class="option">
+<input
+type="checkbox"
+name="calisma_sorunu"
+value="İşten ayrılma / işten çıkarılma">
+<span>📄 İşten Ayrılma / Çıkarılma</span>
+</label>
+
+<label class="option">
+<input
+type="checkbox"
+name="calisma_sorunu"
+value="Diğer çalışma sorunu">
+<span>📌 Diğer</span>
+</label>
+
+</div>
+
+<br>
+
+<label>
+Sorununuzu açıklayınız.
+</label>
+
+<textarea
+name="calisma_sorunu_aciklama"
+placeholder="Çalışma hayatında yaşadığınız sorunu mümkün olduğunca açık şekilde anlatabilirsiniz."></textarea>
+
+</div>
+
+
+<!-- KARİYER -->
+
+<div class="section">
+
+<div class="section-title">
+📚 Kariyer ve Mesleki Destek
+</div>
+
+<label>
+Talep ettiğiniz desteği seçiniz.
+</label>
+
+<div class="options">
+
+<label class="option">
+<input
+type="checkbox"
+name="kariyer_destegi"
+value="Meslek yönlendirmesi">
+<span>🎯 Meslek Yönlendirmesi</span>
+</label>
+
+<label class="option">
+<input
+type="checkbox"
+name="kariyer_destegi"
+value="Kariyer planlaması">
+<span>📈 Kariyer Planlaması</span>
+</label>
+
+<label class="option">
+<input
+type="checkbox"
+name="kariyer_destegi"
+value="İş görüşmesine hazırlık">
+<span>📝 İş Görüşmesine Hazırlık</span>
+</label>
+
+<label class="option">
+<input
+type="checkbox"
+name="kariyer_destegi"
+value="Mesleki eğitim">
+<span>🎓 Mesleki Eğitim</span>
+</label>
+
+</div>
+
+</div>
+
+
+<!-- EK AÇIKLAMA -->
+
+<div class="section">
+
+<div class="section-title">
+📝 Ek Açıklama
+</div>
+
+<label>
+Başvurunuzla ilgili paylaşmak istediğiniz diğer bilgiler
+</label>
+
+<textarea
+name="ek_aciklama"
+placeholder="Size nasıl yardımcı olabileceğimizi daha iyi anlayabilmemiz için eklemek istediğiniz bilgileri yazabilirsiniz."></textarea>
+
+</div>
+
+
+<!-- İLETİŞİM -->
+
+<div class="section">
+
+<div class="section-title">
+📞 Size Nasıl Ulaşalım?
+</div>
+
+<label>
+Tercih ettiğiniz iletişim yöntemi
+</label>
+
+<select name="iletisim_tercihi">
+
+<option value="">
+Seçiniz
+</option>
+
+<option value="Telefon">
+📞 Telefon
+</option>
+
+<option value="WhatsApp">
+💬 WhatsApp
+</option>
+
+<option value="E-posta">
+📧 E-posta
+</option>
+
+</select>
+
+</div>
+
+
+<!-- GİZLİLİK -->
+
+<div class="privacy">
+
+<label>
+
+<input
+type="checkbox"
+name="gizlilik_onayi"
+value="Onaylandı"
+required>
+
+<span>
+Başvurumda verdiğim bilgilerin yalnızca başvurumun
+değerlendirilmesi ve benimle iletişim kurulması amacıyla
+kullanılmasını kabul ediyorum.
+<span class="required">*</span>
+</span>
+
+</label>
+
+</div>
+
+
+<button
+type="submit"
+class="submit-btn">
+
+💼 İŞ VE İSTİHDAM BAŞVURUSUNU GÖNDER
+
+</button>
+
+
+</form>
+
+</div>
+
+
+<div class="footer-note">
+
+ESERKON – Eğitim, Sosyal, Etkinlik ve Rehberlik Konseyi
+
+<br>
+
+Başvurular ESERKON'un mevcut imkânları ve faaliyet alanları
+doğrultusunda değerlendirilir.
+
+</div>
+
+
+</div>
+
+</body>
+</html>
