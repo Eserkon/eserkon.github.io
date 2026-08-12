@@ -1336,6 +1336,125 @@ Devamını Oku
 ESERKON SİSTEM BİLEŞENLERİ & MODÜLLER
 ========================== -->
 <script type="module" src="ESERKON_Ziyaretci_Sayaci/counter.js" async></script>
+<!-- Karşılama Defteri Modalı -->
+<div id="book-overlay" class="overlay">
+  <div class="book-container">
+    <button class="close-btn" onclick="closeBook()">Kapat ✕</button>
 
+    <div id="demo-book" class="flip-book">
+      
+      <!-- Kapak Sayfası -->
+      <div class="page page-cover page-cover-top">
+        <div class="page-content">
+          <img src="https://www.eserkon.com.tr/images/dede.png" alt="ESERKON Logo" class="cover-logo">
+          <h2>E S E R K O N</h2>
+          <p>Kurumsal Bilgilendirme ve Hizmet Rehberi</p>
+         
+          <div style="margin-bottom: 30px;">
+            <p style="font-size: 12px; color: #aaa;">AÇMAK İÇİN SAYFALARA DOKUNUN➔</p>
+          </div>
+          <span class="page-footer" style="color: #7f8c8d;">ESERKON Bilgi Portalı</span>
+        </div>
+      </div>
+
+      <!-- Sayfa 1: Acil Yardım -->
+      <div class="page">
+        <div class="page-content">
+          <div class="page-body">
+            <img src="https://www.eserkon.com.tr/images/dede.png" alt="ESERKON Logo" class="cover-logo">
+          </div>
+          <h2>🚨 ESERKON ACİL YARDIM</h2>
+          <p><strong>Acil bir ihtiyacınız varsa durumunuzu Hemen Eserkon'a iletin.</strong></p>
+          <a href="https://www.eserkon.com.tr/acilir-kitap/acil-yardim.html" target="_blank" class="page-btn">🚨 Detaylı Bilgi</a>
+          <span class="page-footer">Sayfa 1</span>
+        </div>
+      </div>
+
+      <!-- Sayfa 2: Düğün -->
+      <div class="page">
+        <div class="page-content">
+          <div class="page-body">
+            <img src="https://www.eserkon.com.tr/images/dede.png" alt="ESERKON Logo" class="cover-logo">
+          </div>
+          <h2>🎉 ESERKON HER ZAMAN YANINIZDA</h2>
+          <p><strong>Özel Günleriniz ve Etkinlikleriniz İçin Yanınızdayız</strong></p>
+          <a href="https://www.eserkon.com.tr/acilir-kitap/dugun.html" target="_blank" class="page-btn">🏛️ Detaylı Bilgi</a>
+          <span class="page-footer">Sayfa 2</span>
+        </div>
+      </div>
+
+      <!-- Sayfa 3: Çözüm Merkezi -->
+      <div class="page">
+        <div class="page-content">
+          <div class="page-body">
+            <img src="https://www.eserkon.com.tr/images/dede.png" alt="ESERKON Logo" class="cover-logo">
+          </div>
+          <h2>🤝 Amacımız Destek Olmak</h2>
+          <p><strong>Eserkon'dan istihdam ve çalışma hayatınıza destek</strong></p>
+          <a href="https://eserkon.com.tr/acilir-kitap/cozum-merkezi.html" target="_blank" class="page-btn">📅 Detaylı Bilgi</a>
+          <span class="page-footer">Sayfa 3</span>
+        </div>
+      </div>
+
+      <!-- Sayfa 4: Çocuk Giyim Destek -->
+      <div class="page">
+        <div class="page-content">
+          <div class="page-body">
+            <img src="https://www.eserkon.com.tr/images/dede.png" alt="ESERKON Logo" class="cover-logo">
+          </div>
+          <h2>🤝 Çocuk mutlu olur ve gülerse umutlar büyür.</h2>
+          <p><strong>ESERKON olarak; ihtiyaç sahibi ailelerimizin yanında olmak, çocuklarımızın temel ihtiyaçlarına destek sağlamak ve onların daha mutlu, daha güvenli bir geleceğe hazırlanmasına katkı sunmak amacıyla Çocuk Giyim Destek Programı yürütüyoruz.</strong></p>
+          <a href="https://eserkon.com.tr/acilir-kitap/cocuk-giyim-destek.html" target="_blank" class="page-btn">📅 Detaylı Bilgi</a>
+          <span class="page-footer">Sayfa 4</span>
+        </div>
+      </div>
+
+      <!-- Son Kapak --> 
+      <div class="page page-cover page-cover-bottom"> 
+        <div class="page-content"> 
+          <h2>Teşekkür Ederiz</h2>
+          <p>Sitemizi keşfetmeye başlamak için aşağıdaki butondan giriş yapabilirsiniz.</p> 
+          <button class="page-btn" style="background:#e67e22; border:none; cursor:pointer;" onclick="closeBook()">WEB SİTESİNE GİRİŞ➔</button> 
+          <span class="page-footer" style="color: #7f8c8d;">ESERKON © 2026</span> 
+        </div> 
+      </div>
+
+    </div>
+  </div>
+</div>
+
+          let pageFlip = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  const bookElement = document.getElementById('demo-book');
+
+  // Sayfalar gizli div içindeyse PageFlip boyutlandırma hatası verir.
+  // Bu nedenle başlatmayı güvenli şekilde yapıyoruz:
+  pageFlip = new St.PageFlip(bookElement, {
+    width: 450,
+    height: 600,
+    size: "stretch", // "fixed" yerine "stretch" mobil ve masaüstü uyumunu artırır
+    minWidth: 300,
+    maxWidth: 500,
+    minHeight: 400,
+    maxHeight: 650,
+    maxShadowOpacity: 0.6,
+    showCover: true,
+    mobileScrollSupport: true,
+    usePortrait: true // Mobil cihazlarda tek sayfa moda geçmesini sağlar
+  });
+
+  // DOM içindeki .page elementlerini yükle
+  pageFlip.loadFromHTML(document.querySelectorAll('#demo-book .page'));
+
+  setTimeout(() => {
+    if (pageFlip) pageFlip.flipNext();
+  }, 1500);
+});
+
+function closeBook() {
+  const overlay = document.getElementById('book-overlay');
+  overlay.style.display = 'none';
+}
 </body>
 </html>
