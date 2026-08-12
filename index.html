@@ -1559,7 +1559,40 @@ ESERKON SİSTEM BİLEŞENLERİ & MODÜLLER
          </div> 
 
          </div>
+ <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // PageFlip Kütüphanesini Başlatma
+      const pageFlip = new St.PageFlip(
+        document.getElementById('demo-book'),
+        {
+          width: 450, // Sayfa genişliği
+          height: 600, // Sayfa yüksekliği
+          size: "fixed",
+          minWidth: 320,
+          maxWidth: 500,
+          minHeight: 450,
+          maxHeight: 650,
+          maxShadowOpacity: 0.6,
+          showCover: true,
+          mobileScrollSupport: false
+        }
+      );
 
+      // Sayfaları yükle
+      pageFlip.loadFromHTML(document.querySelectorAll('.page'));
+
+      // Ziyaretçiye sayfanın kıvrıldığını hissettirmek için 1.5 sn sonra kapağı otomatik açar
+      setTimeout(() => {
+        pageFlip.flipNext();
+      }, 1500);
+    });
+
+    // Defter kapatma fonksiyonu
+    function closeBook() {
+      const overlay = document.getElementById('book-overlay');
+      overlay.style.display = 'none';
+    }
+  </script>
       
 </body>
 </html>
