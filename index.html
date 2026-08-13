@@ -2378,6 +2378,20 @@ localStorage.setItem('visitorCount', count.toString());
 console.log(`Eserkon'a ${count}. ziyaretçi geldi! Tarih: ${new Date().toLocaleString('tr-TR')}`);
 </script>
 
+<script>
+// Ziyaretçi bilgilerini topla
+const date = new Date().toLocaleString('tr-TR');
+const device = /iPad/.test(navigator.userAgent) ? 'Tablet' : /Mobile|Android/.test(navigator.userAgent) ? 'Mobil' : 'Masaüstü';
+const log = `[${date}] Cihaz: ${device}`;
+
+// Konsola yaz
+console.log(log);
+
+// İstersen, bu bilgiyi bir yerde sakla (örneğin localStorage)
+let logs = localStorage.getItem('eserkon_visits') || '';
+logs += log + '\n';
+localStorage.setItem('eserkon_visits', logs);
+</script>
 
 
 
