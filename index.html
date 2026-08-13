@@ -2361,20 +2361,36 @@ function closeBook() {
         font-size: 12px;
     }
 
-}</style>   
- <script>
-fetch('https://formspree.io/f/mjybrlnp', {
+}
+  </style>   
+<script>
+fetch('
+ .then(res => res.json())
+ .then(ipData => {
+ const userAgent = navigator.userAgent;
+ let cihaz = 'Bilinmiyor';
+ if (/iPad/.test(userAgent)) {
+ cihaz = 'Tablet';
+ } else if (/Android.*Mobile|Mobile/.test(userAgent)) {
+ cihaz = 'Mobil';
+ } else if (/Android/.test(userAgent)) {
+ cihaz = 'Tablet';
+ } else {
+ cihaz = 'Masaüstü';
+ }
+
+ const mesaj = `Yeni ziyaretçi!\nTarih: ${new Date().toLocaleString('tr-TR')}\nIP: ${ipData.ip}\nKonum: ${ipData.city || 'Bilinmiyor'}, ${ipData.country_name}\nCihaz: ${cihaz}`;
+
+ return fetch(' {
  method: 'POST',
- headers: {
- 'Content-Type': 'application/json'
- },
- body: JSON.stringify({
- message: `Yeni ziyaretçi!\nTarih: ${new Date().toLocaleString('tr-TR')}\nCihaz: ${/Mobile|Android|iPhone|iPad/.test(navigator.userAgent) ? 'Mobil' : 'Masaüstü'}`
+ headers: { 'Content-Type': 'application/json' },
+ body: JSON.stringify({ message: mesaj })
+ });
  })
-})
-.then(() => console.log("Ziyaretçi bildirimi gönderildi"))
-.catch(err => console.error("Gönderim hatası:", err));
+ .then(() => console.log("Bildirim gönderildi"))
+ .catch(err => console.error("Hata:", err));
 </script>
+
          
 </body>
 </html>
