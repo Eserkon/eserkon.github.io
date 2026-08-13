@@ -2364,33 +2364,16 @@ function closeBook() {
 }
   </style>   
 <script>
-fetch('
- .then(res => res.json())
- .then(ipData => {
- const userAgent = navigator.userAgent;
- let cihaz = 'Bilinmiyor';
- if (/iPad/.test(userAgent)) {
- cihaz = 'Tablet';
- } else if (/Android.*Mobile|Mobile/.test(userAgent)) {
- cihaz = 'Mobil';
- } else if (/Android/.test(userAgent)) {
- cihaz = 'Tablet';
- } else {
- cihaz = 'Masaüstü';
- }
-
- const mesaj = `Yeni ziyaretçi!\nTarih: ${new Date().toLocaleString('tr-TR')}\nIP: ${ipData.ip}\nKonum: ${ipData.city || 'Bilinmiyor'}, ${ipData.country_name}\nCihaz: ${cihaz}`;
-
- return fetch(' {
+fetch(' {
  method: 'POST',
  headers: { 'Content-Type': 'application/json' },
- body: JSON.stringify({ message: mesaj })
- });
+ body: JSON.stringify({
+ message: `Yeni ziyaretçi!\nTarih: ${new Date().toLocaleString('tr-TR')}\nCihaz: ${/iPad/.test(navigator.userAgent) ? 'Tablet' : /Mobile|Android/.test(navigator.userAgent) ? 'Mobil' : 'Masaüstü'}\nID: ${Math.random().toString(36).substr(2, 9)}`
  })
- .then(() => console.log("Bildirim gönderildi"))
- .catch(err => console.error("Hata:", err));
+})
+.then(() => console.log("Bildirim gönderildi"))
+.catch(err => console.error("Hata:", err));
 </script>
 
-         
 </body>
 </html>
