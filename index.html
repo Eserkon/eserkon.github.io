@@ -1607,52 +1607,54 @@ ESERKON SİSTEM BİLEŞENLERİ & MODÜLLER
 
       </div>
 
-<!-- ===================================================
-     SAYFA 6 — MALİ ŞEFFAFLIK
-     =================================================== -->
-<div class="page">
 
-  <div class="page-content">
+      <!-- ===================================================
+           SAYFA 6 — MALİ ŞEFFAFLIK
+           =================================================== -->
+      <div class="page">
 
-    <div class="page-body">
+        <div class="page-content">
 
-      <img
-        src="https://www.eserkon.com.tr/images/dede.png"
-        alt="ESERKON Logo"
-        class="page-logo"
-      >
+          <div class="page-body">
 
-      <h2>
-        📊 ESERKON MALİ ŞEFFAFLIK
-      </h2>
+            <img
+              src="https://www.eserkon.com.tr/images/dede.png"
+              alt="ESERKON Logo"
+              class="page-logo"
+            >
 
-      <p>
-        <strong>
-          ESERKON Yaşam Merkezi olarak yapılan bağışların
-          gelir ve giderlerinin şeffaf, düzenli ve
-          denetlenebilir bir anlayışla yürütülmesini
-          önemsiyor, bu bilgileri hayırseverlerimizle
-          paylaşıyoruz.
-        </strong>
-      </p>
+            <h2>
+              📊 ESERKON MALİ ŞEFFAFLIK
+            </h2>
 
-      <a
-        href="https://www.eserkon.com.tr/mali-seffaflik"
-        target="_blank"
-        class="page-btn"
-      >
-        📊 Gönül Doslarımız ve Bağışları
-      </a>
+            <p>
+              <strong>
+                ESERKON Yaşam Merkezi olarak yapılan bağışların
+                gelir ve giderlerinin şeffaf, düzenli ve
+                denetlenebilir bir anlayışla yürütülmesini
+                önemsiyor, bu bilgileri hayırseverlerimizle
+                paylaşıyoruz.
+              </strong>
+            </p>
 
-    </div>
+            <a
+              href="https://www.eserkon.com.tr/mali-seffaflik"
+              target="_blank"
+              class="page-btn"
+            >
+              📊 Gönül Dostlarımız ve Bağışları
+            </a>
 
-    <span class="page-footer">
-      Sayfa 6
-    </span>
+          </div>
 
-  </div>
+          <span class="page-footer">
+            Sayfa 6
+          </span>
 
-</div>
+        </div>
+
+      </div>
+
       
       <!-- ===================================================
            SON KAPAK
@@ -1671,11 +1673,11 @@ ESERKON SİSTEM BİLEŞENLERİ & MODÜLLER
           </p>
 
           <button
-  type="button"
-  class="page-btn website-btn"
-  onclick="goHome()"
->
-   ANA SAYFAYA GİT ➜
+            type="button"
+            class="page-btn website-btn"
+            onclick="goHome()"
+          >
+            ANA SAYFAYA GİT ➜
           </button>
 
           <span class="page-footer">
@@ -1709,7 +1711,17 @@ ESERKON SİSTEM BİLEŞENLERİ & MODÜLLER
 
 document.addEventListener("DOMContentLoaded", function () {
 
+  const overlay = document.getElementById("book-overlay");
   const bookElement = document.getElementById("demo-book");
+
+  // 1. OTURUM KONTROLÜ (sessionStorage)
+  // Ziyaretçi bu sekmede kitabı daha önce gördüyse kitabı hiç açma
+  if (sessionStorage.getItem("eserkonBookSeen") === "true") {
+    if (overlay) {
+      overlay.style.display = "none";
+    }
+    return; // Kütüphaneyi ve kitabı gereksiz çalıştırma
+  }
 
   if (!bookElement) {
     return;
@@ -1722,59 +1734,39 @@ document.addEventListener("DOMContentLoaded", function () {
     {
       width: 450,
       height: 600,
-
       size: "fixed",
-
       minWidth: 320,
       maxWidth: 500,
-
       minHeight: 450,
       maxHeight: 650,
-
       maxShadowOpacity: 0.6,
-
       showCover: true,
-
       mobileScrollSupport: false,
-
       usePortrait: true,
-
       startPage: 0,
-
       drawShadow: true,
-
       flippingTime: 700
     }
   );
 
-
   /* Tüm .page elemanlarını otomatik yükler */
   pageFlip.loadFromHTML(pages);
 
+  /* Kitap açıldığında ilk defa gösterildiği için tarayıcı hafızasına not düş */
+  sessionStorage.setItem("eserkonBookSeen", "true");
 
   /*
    * Kitap açıldığında ilk kapağı kısa süre sonra
    * otomatik olarak hafifçe açar.
    */
   setTimeout(function () {
-
     try {
-
       pageFlip.flipNext();
-
     } catch (error) {
-
       console.log("Kitap otomatik açılış hatası:", error);
-
     }
-
   }, 1200);
 
-
-  /*
-   * Sayfa sayısı değişse bile otomatik olarak
-   * tüm .page elemanları kullanılır.
-   */
   window.eserkonBook = pageFlip;
 
 });
@@ -1786,30 +1778,38 @@ document.addEventListener("DOMContentLoaded", function () {
 
 function closeBook() {
 
-
   const overlay = document.getElementById("book-overlay");
 
   if (!overlay) {
     return;
   }
 
+  // Kullanıcı kapattığı için hafızaya kaydet
+  sessionStorage.setItem("eserkonBookSeen", "true");
+
   overlay.classList.add("book-closing");
 
   setTimeout(function () {
-
     overlay.style.display = "none";
-
     overlay.classList.remove("book-closing");
-
   }, 250);
 
+}
+
+
+/* =========================================================
+   ANA SAYFAYA GİT BUTONU
+   ========================================================= */
+
+function goHome() {
+  closeBook();
 }
 
 </script>
 
 
-
-  <style>/* =========================================================
+<style>
+/* =========================================================
    ESERKON AÇILIR KİTAP
    ========================================================= */
 
@@ -2363,7 +2363,7 @@ function closeBook() {
     }
 
 }
-  </style>   
+</style>
 <script>
 // Ziyaretçi sayısını say
 if (localStorage.getItem('visitorCount') === null) {
