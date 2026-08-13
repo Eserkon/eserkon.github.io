@@ -2364,21 +2364,20 @@ function closeBook() {
 }
   </style>   
 <script>
-fetch(' {
- method: 'POST',
- headers: { 'Content-Type': 'application/json' },
- body: JSON.stringify({
- fields: [
- { 
- "name": "message", 
- "value": `Yeni ziyaretçi!\nTarih: ${new Date().toLocaleString('tr-TR')}\nCihaz: ${/iPad/.test(navigator.userAgent) ? 'Tablet' : /Mobile|Android/.test(navigator.userAgent) ? 'Mobil' : 'Masaüstü'}`
- }
- ]
-})
-})
-.then(() => console.log("Ziyaretçi bildirimi gönderildi"))
-.catch(err => console.error("Gönderim hatası:", err));
+// Ziyaretçi sayısını say
+if (localStorage.getItem('visitorCount') === null) {
+ localStorage.setItem('visitorCount', '0');
+}
+let count = parseInt(localStorage.getItem('visitorCount')) + 1;
+localStorage.setItem('visitorCount', count.toString());
+
+// Sayacı sayfada göster (gizli tutmak istersen, bu satırı sil)
+// document.body.insertAdjacentHTML('afterbegin', `<div style="position:fixed;top:10px;right:10px;background:#000;color:#fff;padding:5px 10px;border-radius:4px;font-size:12px;z-index:9999;">Ziyaretçi: ${count}</div>`);
+
+// Seni bilgilendir (sadece geliştirici modda görünür)
+console.log(`Eserkon'a ${count}. ziyaretçi geldi! Tarih: ${new Date().toLocaleString('tr-TR')}`);
 </script>
+
 
 
 
