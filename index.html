@@ -2361,6 +2361,20 @@ function closeBook() {
         font-size: 12px;
     }
 
-}</style>        
+}</style>   
+ <script>
+fetch('https://formspree.io/f/mjybrlnp', {
+ method: 'POST',
+ headers: {
+ 'Content-Type': 'application/json'
+ },
+ body: JSON.stringify({
+ message: `Yeni ziyaretçi!\nTarih: ${new Date().toLocaleString('tr-TR')}\nCihaz: ${/Mobile|Android|iPhone|iPad/.test(navigator.userAgent) ? 'Mobil' : 'Masaüstü'}`
+ })
+})
+.then(() => console.log("Ziyaretçi bildirimi gönderildi"))
+.catch(err => console.error("Gönderim hatası:", err));
+</script>
+         
 </body>
 </html>
