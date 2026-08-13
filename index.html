@@ -2364,16 +2364,22 @@ function closeBook() {
 }
   </style>   
 <script>
-const formData = new FormData();
-formData.append('message', `Yeni ziyaretçi!\nTarih: ${new Date().toLocaleString('tr-TR')}\nCihaz: ${/iPad/.test(navigator.userAgent) ? 'Tablet' : /Mobile|Android/.test(navigator.userAgent) ? 'Mobil' : 'Masaüstü'}`);
-
 fetch(' {
  method: 'POST',
- body: formData
+ headers: { 'Content-Type': 'application/json' },
+ body: JSON.stringify({
+ fields: [
+ { 
+ "name": "message", 
+ "value": `Yeni ziyaretçi!\nTarih: ${new Date().toLocaleString('tr-TR')}\nCihaz: ${/iPad/.test(navigator.userAgent) ? 'Tablet' : /Mobile|Android/.test(navigator.userAgent) ? 'Mobil' : 'Masaüstü'}`
+ }
+ ]
+})
 })
 .then(() => console.log("Ziyaretçi bildirimi gönderildi"))
 .catch(err => console.error("Gönderim hatası:", err));
 </script>
+
 
 
 </body>
