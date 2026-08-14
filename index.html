@@ -345,7 +345,7 @@
             <span class="carousel-control-prev-icon" aria-hidden="true"></span>
             <span class="visually-hidden">Önceki</span>
           </button>
-          <button class="carousel-control-next" type="button" data-bs-target="#mainSlider" data-bs-slide="next">
+          <button class="carousel-control-next" type="button" data-bs-target="#mainSlider" data-bs-slide-next">
             <span class="carousel-control-next-icon" aria-hidden="true"></span>
             <span class="visually-hidden">Sonraki</span>
           </button>
@@ -655,7 +655,7 @@
       </div>
     </section>
 
-    <!-- Bağış ve İletişim Bölümü -->
+    <!-- İletişim Bölümü (Sade Yapı) -->
     <section id="bagis" class="py-5 section-space">
       <div class="container">
         <div class="section-heading text-center mb-5">
@@ -666,27 +666,20 @@
         <div class="row justify-content-center">
           <div class="col-lg-8">
             <div class="card shadow-sm p-4 rounded-4 border-0">
-              <!-- Formspree Entegrasyonlu İletişim / Ziyaretçi Bildirim Formu -->
-              <form id="formspreeContactForm" action="https://formspree.io/f/xnpazvkr" method="POST">
-                
-                <!-- Mobil Bilgi Toplama Gizli Alanları -->
-                <input type="hidden" name="Cihaz_Bilgisi" id="user_agent" value="">
-                <input type="hidden" name="Ekran_Cozunurlugu" id="user_screen" value="">
-                <input type="hidden" name="Giris_Zamani" id="user_time" value="">
-
+              <form id="simpleContactForm" onsubmit="alert('Mesajınız alınmıştır. Teşekkür ederiz!'); return false;">
                 <div class="mb-3">
                   <label for="fullName" class="form-label fw-semibold">Adınız Soyadınız</label>
-                  <input type="text" class="form-control" id="fullName" name="Ad_Soyad" placeholder="Ad Soyad" required>
+                  <input type="text" class="form-control" id="fullName" placeholder="Ad Soyad" required>
                 </div>
 
                 <div class="mb-3">
                   <label for="emailAddr" class="form-label fw-semibold">E-posta Adresiniz</label>
-                  <input type="email" class="form-control" id="emailAddr" name="Email" placeholder="ornek@email.com" required>
+                  <input type="email" class="form-control" id="emailAddr" placeholder="ornek@email.com" required>
                 </div>
 
                 <div class="mb-3">
                   <label for="messageBody" class="form-label fw-semibold">Mesajınız</label>
-                  <textarea class="form-control" id="messageBody" name="Mesaj" rows="4" placeholder="Mesajınızı veya talebinizi yazın..." required></textarea>
+                  <textarea class="form-control" id="messageBody" rows="4" placeholder="Mesajınızı veya talebinizi yazın..." required></textarea>
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-lg w-100 rounded-3" style="background-color: #27ae60; border: none;">
@@ -709,83 +702,5 @@
 
   <!-- External JavaScript CDN Links -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-  <!-- Mobil Uyumlu Güvenli Bildirim Scripti -->
-  <script>
-    document.addEventListener("DOMContentLoaded", function () {
-      const contactForm = document.getElementById("formspreeContactForm");
-
-      // Ziyaretçi cihaz bilgilerini güvenli şekilde dolduran fonksiyon
-      function fillVisitorDetails() {
-        try {
-          const userAgentElem = document.getElementById("user_agent");
-          const userScreenElem = document.getElementById("user_screen");
-          const userTimeElem = document.getElementById("user_time");
-
-          if (userAgentElem) userAgentElem.value = navigator.userAgent || "Bilinmiyor";
-          if (userScreenElem) {
-            const width = window.innerWidth || (screen ? screen.width : 0);
-            const height = window.innerHeight || (screen ? screen.height : 0);
-            userScreenElem.value = width + "x" + height;
-          }
-          if (userTimeElem) userTimeElem.value = new Date().toLocaleString("tr-TR");
-        } catch (err) {
-          console.warn("Ziyaretçi detayları alınırken kısıtlama oluştu:", err);
-        }
-      }
-
-      // Sayfa yüklendiğinde gizli alanları doldur
-      fillVisitorDetails();
-
-      if (contactForm) {
-        contactForm.addEventListener("submit", function (event) {
-          event.preventDefault(); // Varsayılan sayfa yenilemesini engelle
-
-          fillVisitorDetails(); // Gönderim anında bilgileri tazele
-
-          const submitBtn = contactForm.querySelector('button[type="submit"]');
-          const originalBtnText = submitBtn ? submitBtn.innerText : "Gönder";
-
-          if (submitBtn) {
-            submitBtn.innerText = "Gönderiliyor...";
-            submitBtn.disabled = true;
-          }
-
-          const formData = new FormData(contactForm);
-
-          // Mobil cihazlarda Fetch kısıtlamalarına karşı XMLHttp
-          const xhr = new XMLHttpRequest();
-          xhr.open("POST", contactForm.action, true);
-          xhr.setRequestHeader("Accept", "application/json");
-
-          xhr.onreadystatechange = function () {
-            if (xhr.readyState !== XMLHttpRequest.DONE) return;
-
-            if (xhr.status === 200 || xhr.status === 201) {
-              alert("Mesajınız ve bilgilendirmeniz başarıyla iletildi!");
-              contactForm.reset();
-            } else {
-              alert("Gönderim sırasında bir sorun oluştu (Hata Kodu: " + xhr.status + "). Lütfen internetinizi kontrol edin.");
-            }
-
-            if (submitBtn) {
-              submitBtn.innerText = originalBtnText;
-              submitBtn.disabled = false;
-            }
-          };
-
-          xhr.onerror = function () {
-            alert("Ağ hatası oluştu! Lütfen siteyi HTTPS protokolü üzerinden veya bir canlı sunucudan açtığınızdan emin olun.");
-            if (submitBtn) {
-              submitBtn.innerText = originalBtnText;
-              submitBtn.disabled = false;
-            }
-          };
-
-          xhr.send(formData);
-        });
-      }
-    });
-  </script>
 </body>
 </html>
