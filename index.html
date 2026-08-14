@@ -548,7 +548,7 @@
           <div class="sponsor-item"><img src="images/dur1.png" alt="Sponsor 3 tekrar" loading="lazy"></div>
           <div class="sponsor-item"><img src="assets/sponsors/sponsor-4.png" alt="Sponsor 4 tekrar" loading="lazy"></div>
           <div class="sponsor-item"><img src="images/dur1.png" alt="Sponsor 5 tekrar" loading="lazy"></div>
-          <div class="sponsor-item"><img src="assets/sponsors/sponsor-6.png" alt="Sponsor 6 tekrar" loading="lazy"></div>
+          <div class="sponsor-item"><img src="assets/sponsors/sponsor-6tekrar" loading="lazy"></div>
         </div>
       </div>
     </section>
@@ -655,36 +655,80 @@
       </div>
     </section>
 
+    <!-- Bağış ve İletişim Bölümü -->
     <section id="bagis" class="py-5 section-space">
       <div class="container">
         <div class="section-heading text-center mb-5">
-          <span class="section-badge">DESTEK OLUN</span>
-          <h2>Geleceğe Umut Olun</h2>
-          <p>Eğitime yapılan her katkı, bir gencin hayatına dokunur.</p>
+          <span class="section-badge">İLETİŞİM & BAĞIŞ</span>
+          <h2>Bize Ulaşın ve Destek Olun</h2>
+        </div>
+        <div class="row g-4 justify-content-center">
+          <div class="col-lg-8">
+            <div class="card shadow-sm p-4 rounded-4 border-0">
+              <!-- Formspree Entegre Edilmiş Form -->
+              <form id="formspreeContactForm" action="https://formspree.io/f/xnpazvkr" method="POST">
+                
+                <!-- Ziyaretçi Detaylarını Yakalayan Gizli Inputlar -->
+                <input type="hidden" id="user_agent" name="Ziyaretci_Cihaz_Bilgisi">
+                <input type="hidden" id="user_screen" name="Ziyaretci_Ekran_Cozunurlugu">
+                <input type="hidden" id="user_time" name="Ziyaretci_Gonderim_Zamani">
+
+                <div class="mb-3">
+                  <label for="name" class="form-label fw-semibold">Adınız Soyadınız</label>
+                  <input type="text" class="form-control" id="name" name="Ad Soyad" placeholder="Adınızı yazınız" required>
+                </div>
+                <div class="mb-3">
+                  <label for="email" class="form-label fw-semibold">E-posta Adresiniz</label>
+                  <input type="email" class="form-control" id="email" name="E-Posta" placeholder="ornek@email.com" required>
+                </div>
+                <div class="mb-3">
+                  <label for="message" class="form-label fw-semibold">Mesajınız</label>
+                  <textarea class="form-control" id="message" name="Mesaj" rows="4" placeholder="Mesajınızı buraya girin..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-dark-main w-100 py-2 fw-bold">Gönder</button>
+              </form>
+            </div>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
   <!-- Footer -->
-  <footer class="site-footer bg-dark text-light py-4">
-    <div class="container text-center">
-      <p class="mb-0">&copy; 2026 ESERKON Yaşam Merkezi. Tüm hakları saklıdır.</p>
+  <footer class="bg-dark text-light py-4 text-center">
+    <div class="container">
+      <p class="mb-0">&copy; 2026 ESERKON | Yaşam Merkezi. Tüm hakları saklıdır.</p>
     </div>
   </footer>
 
   <!-- JS Kütüphaneleri -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-  <!-- Formspree Kesintisiz Sınırsız Gönderim AJAX Scripti -->
+  <!-- Formspree AJAX ve Ziyaretçi Bilgisi Toplama Scripti -->
   <script>
     document.addEventListener("DOMContentLoaded", function () {
-      // Sayfadaki Formspree formunu yakalar (id'si 'formspreeContactForm' veya standart 'form' etiketleri)
-      const contactForm = document.getElementById("formspreeContactForm") || document.querySelector("form[action*='formspree.io']");
+      const contactForm = document.getElementById("formspreeContactForm");
+
+      // Ziyaretçi cihaz bilgilerini dolduran fonksiyon
+      function fillVisitorDetails() {
+        const userAgentElem = document.getElementById("user_agent");
+        const userScreenElem = document.getElementById("user_screen");
+        const userTimeElem = document.getElementById("user_time");
+
+        if (userAgentElem) userAgentElem.value = navigator.userAgent;
+        if (userScreenElem) userScreenElem.value = window.screen.width + "x" + window.screen.height;
+        if (userTimeElem) userTimeElem.value = new Date().toLocaleString("tr-TR");
+      }
+
+      // Sayfa yüklendiğinde gizli alanları doldur
+      fillVisitorDetails();
 
       if (contactForm) {
         contactForm.addEventListener("submit", async function (event) {
-          event.preventDefault(); // Tarayıcının sayfayı yenilemesini ve cihaz çerez kilidini engeller
+          event.preventDefault(); // Sayfa yenilenmesini engeller
+
+          // Gönderimden hemen önce güncel saati tekrar yakala
+          fillVisitorDetails();
 
           const submitBtn = contactForm.querySelector('button[type="submit"]');
           const originalBtnText = submitBtn ? submitBtn.innerText : "Gönder";
@@ -697,7 +741,7 @@
           const formData = new FormData(contactForm);
 
           try {
-            const response = await fetch(contactForm.action, {
+            const response = await fetch("https://formspree.io/f/xnpazvkr", {
               method: "POST",
               body: formData,
               headers: {
@@ -707,16 +751,7 @@
 
             if (response.ok) {
               alert("Mesajınız ve ziyaretçi detaylarınız başarıyla iletildi!");
-              contactForm.reset(); // Formu tamamen temizler, aynı cihazdan yeni gönderime hazır eder
-              
-              // Ziyaretçi zaman ve cihaz verilerini tekrarlı gönderimler için günceller
-              const userAgentElem = document.getElementById("user_agent");
-              const userScreenElem = document.getElementById("user_screen");
-              const userTimeElem = document.getElementById("user_time");
-
-              if (userAgentElem) userAgentElem.value = navigator.userAgent;
-              if (userScreenElem) userScreenElem.value = window.screen.width + "x" + window.screen.height;
-              if (userTimeElem) userTimeElem.value = new Date().toLocaleString("tr-TR");
+              contactForm.reset();
             } else {
               alert("Mesaj gönderilirken bir sorun oluştu. Lütfen tekrar deneyin.");
             }
