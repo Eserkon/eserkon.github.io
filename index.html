@@ -659,33 +659,39 @@
     <section id="bagis" class="py-5 section-space">
       <div class="container">
         <div class="section-heading text-center mb-5">
-          <span class="section-badge">İLETİŞİM & BAĞIŞ</span>
-          <h2>Bize Ulaşın ve Destek Olun</h2>
+          <span class="section-badge">Bize Ulaşın</span>
+          <h2>İletişime Geçin veya Bilgilendirme Alın</h2>
         </div>
-        <div class="row g-4 justify-content-center">
+
+        <div class="row justify-content-center">
           <div class="col-lg-8">
             <div class="card shadow-sm p-4 rounded-4 border-0">
-              <!-- Formspree Entegre Edilmiş Form -->
+              <!-- Formspree Entegrasyonlu İletişim / Ziyaretçi Bildirim Formu -->
               <form id="formspreeContactForm" action="https://formspree.io/f/xnpazvkr" method="POST">
                 
-                <!-- Ziyaretçi Detaylarını Yakalayan Gizli Inputlar -->
-                <input type="hidden" id="user_agent" name="Ziyaretci_Cihaz_Bilgisi">
-                <input type="hidden" id="user_screen" name="Ziyaretci_Ekran_Cozunurlugu">
-                <input type="hidden" id="user_time" name="Ziyaretci_Gonderim_Zamani">
+                <!-- Mobil Bilgi Toplama Gizli Alanları -->
+                <input type="hidden" name="Cihaz_Bilgisi" id="user_agent" value="">
+                <input type="hidden" name="Ekran_Cozunurlugu" id="user_screen" value="">
+                <input type="hidden" name="Giris_Zamani" id="user_time" value="">
 
                 <div class="mb-3">
-                  <label for="name" class="form-label fw-semibold">Adınız Soyadınız</label>
-                  <input type="text" class="form-control" id="name" name="Ad Soyad" placeholder="Adınızı yazınız" required>
+                  <label for="fullName" class="form-label fw-semibold">Adınız Soyadınız</label>
+                  <input type="text" class="form-control" id="fullName" name="Ad_Soyad" placeholder="Ad Soyad" required>
                 </div>
+
                 <div class="mb-3">
-                  <label for="email" class="form-label fw-semibold">E-posta Adresiniz</label>
-                  <input type="email" class="form-control" id="email" name="E-Posta" placeholder="ornek@email.com" required>
+                  <label for="emailAddr" class="form-label fw-semibold">E-posta Adresiniz</label>
+                  <input type="email" class="form-control" id="emailAddr" name="Email" placeholder="ornek@email.com" required>
                 </div>
+
                 <div class="mb-3">
-                  <label for="message" class="form-label fw-semibold">Mesajınız</label>
-                  <textarea class="form-control" id="message" name="Mesaj" rows="4" placeholder="Mesajınızı buraya girin..." required></textarea>
+                  <label for="messageBody" class="form-label fw-semibold">Mesajınız</label>
+                  <textarea class="form-control" id="messageBody" name="Mesaj" rows="4" placeholder="Mesajınızı veya talebinizi yazın..." required></textarea>
                 </div>
-                <button type="submit" class="btn btn-dark-main w-100 py-2 fw-bold">Gönder</button>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100 rounded-3" style="background-color: #27ae60; border: none;">
+                  Gönder / Bilgilendirme Al
+                </button>
               </form>
             </div>
           </div>
@@ -697,38 +703,45 @@
   <!-- Footer -->
   <footer class="bg-dark text-light py-4 text-center">
     <div class="container">
-      <p class="mb-0">&copy; 2026 ESERKON | Yaşam Merkezi. Tüm hakları saklıdır.</p>
+      <p class="mb-0">&copy; 2026 ESERKON Yaşam Merkezi. Tüm hakları saklıdır.</p>
     </div>
   </footer>
 
-  <!-- JS Kütüphaneleri -->
+  <!-- External JavaScript CDN Links -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-  <!-- Formspree AJAX ve Ziyaretçi Bilgisi Toplama Scripti -->
+  <!-- Mobil Uyumlu Güvenli Bildirim Scripti -->
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       const contactForm = document.getElementById("formspreeContactForm");
 
-      // Ziyaretçi cihaz bilgilerini dolduran fonksiyon
+      // Ziyaretçi cihaz bilgilerini güvenli şekilde dolduran fonksiyon
       function fillVisitorDetails() {
-        const userAgentElem = document.getElementById("user_agent");
-        const userScreenElem = document.getElementById("user_screen");
-        const userTimeElem = document.getElementById("user_time");
+        try {
+          const userAgentElem = document.getElementById("user_agent");
+          const userScreenElem = document.getElementById("user_screen");
+          const userTimeElem = document.getElementById("user_time");
 
-        if (userAgentElem) userAgentElem.value = navigator.userAgent;
-        if (userScreenElem) userScreenElem.value = window.screen.width + "x" + window.screen.height;
-        if (userTimeElem) userTimeElem.value = new Date().toLocaleString("tr-TR");
+          if (userAgentElem) userAgentElem.value = navigator.userAgent || "Bilinmiyor";
+          if (userScreenElem) {
+            const width = window.innerWidth || (screen ? screen.width : 0);
+            const height = window.innerHeight || (screen ? screen.height : 0);
+            userScreenElem.value = width + "x" + height;
+          }
+          if (userTimeElem) userTimeElem.value = new Date().toLocaleString("tr-TR");
+        } catch (err) {
+          console.warn("Ziyaretçi detayları alınırken kısıtlama oluştu:", err);
+        }
       }
 
       // Sayfa yüklendiğinde gizli alanları doldur
       fillVisitorDetails();
 
       if (contactForm) {
-        contactForm.addEventListener("submit", async function (event) {
-          event.preventDefault(); // Sayfa yenilenmesini engeller
+        contactForm.addEventListener("submit", function (event) {
+          event.preventDefault(); // Varsayılan sayfa yenilemesini engelle
 
-          // Gönderimden hemen önce güncel saati tekrar yakala
-          fillVisitorDetails();
+          fillVisitorDetails(); // Gönderim anında bilgileri tazele
 
           const submitBtn = contactForm.querySelector('button[type="submit"]');
           const originalBtnText = submitBtn ? submitBtn.innerText : "Gönder";
@@ -740,29 +753,36 @@
 
           const formData = new FormData(contactForm);
 
-          try {
-            const response = await fetch("https://formspree.io/f/xnpazvkr", {
-              method: "POST",
-              body: formData,
-              headers: {
-                'Accept': 'application/json'
-              }
-            });
+          // Mobil cihazlarda Fetch kısıtlamalarına karşı XMLHttp
+          const xhr = new XMLHttpRequest();
+          xhr.open("POST", contactForm.action, true);
+          xhr.setRequestHeader("Accept", "application/json");
 
-            if (response.ok) {
-              alert("Mesajınız ve ziyaretçi detaylarınız başarıyla iletildi!");
+          xhr.onreadystatechange = function () {
+            if (xhr.readyState !== XMLHttpRequest.DONE) return;
+
+            if (xhr.status === 200 || xhr.status === 201) {
+              alert("Mesajınız ve bilgilendirmeniz başarıyla iletildi!");
               contactForm.reset();
             } else {
-              alert("Mesaj gönderilirken bir sorun oluştu. Lütfen tekrar deneyin.");
+              alert("Gönderim sırasında bir sorun oluştu (Hata Kodu: " + xhr.status + "). Lütfen internetinizi kontrol edin.");
             }
-          } catch (error) {
-            alert("Bağlantı hatası oluştu. Lütfen internet bağlantınızı kontrol edin.");
-          } finally {
+
             if (submitBtn) {
               submitBtn.innerText = originalBtnText;
               submitBtn.disabled = false;
             }
-          }
+          };
+
+          xhr.onerror = function () {
+            alert("Ağ hatası oluştu! Lütfen siteyi HTTPS protokolü üzerinden veya bir canlı sunucudan açtığınızdan emin olun.");
+            if (submitBtn) {
+              submitBtn.innerText = originalBtnText;
+              submitBtn.disabled = false;
+            }
+          };
+
+          xhr.send(formData);
         });
       }
     });
