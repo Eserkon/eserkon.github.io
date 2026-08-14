@@ -658,44 +658,79 @@
     <section id="bagis" class="py-5 section-space">
       <div class="container">
         <div class="section-heading text-center mb-5">
-          <span class="section-badge">👇 BAĞIŞTA BULUNMAK İSTER MİSİNİZ 👇</span>
-          <h2>Eğitime Destek, Geleceğe Yatırım</h2>
-          <p>Yapacağınız her bağış; öğrencilere burs, eğitim desteği, sosyal yardım ve toplumsal dayanışma projelerine katkı sağlamaktadır. Siz de iyiliğin bir parçası olun.</p>
-        </div>
-
-        <div class="row g-4" id="donationGrid">
-          <!-- Öğrenci Burs Fonu -->
-          <div class="col-md-6 col-xl-3">
-            <article class="donation-card shadow-sm h-100" data-collected="45000" data-target="200000">
-              <img src="assets/donations/donation-1.jpg" alt="Bağış Projesi 1" class="card-cover" loading="lazy">
-              <div class="p-4">
-                <h3>Öğrenci Burs Fonu</h3>
-                <p>Başarılı ve desteğe ihtiyaç duyan öğrenciler için sürdürülebilir burs havuzu.</p>
-                <div class="money-meta">
-                  <span>Toplanan: <strong class="collected-amount">0 ₺</strong></span>
-                  <span>Hedef: <strong class="target-amount">0 ₺</strong></span>
-                  <span>Kalan: <strong class="remaining-amount">0 ₺</strong></span>
-                </div>
-                <div class="progress donation-progress mt-3" role="progressbar" aria-label="Bağış ilerleme durumu" aria-valuemin="0" aria-valuemax="100">
-                  <div class="progress-bar"></div>
-                </div>
-                <div class="percentage mt-2 text-end text-muted small"></div>
-              </div>
-            </article>
-          </div>
+          <span class="section-badge">DESTEK OLUN</span>
+          <h2>Geleceğe Umut Olun</h2>
+          <p>Eğitime yapılan her katkı, bir gencin hayatına dokunur.</p>
         </div>
       </div>
     </section>
   </main>
 
   <!-- Footer -->
-  <footer class="bg-dark text-white text-center py-4 mt-5">
-    <div class="container">
+  <footer class="site-footer bg-dark text-light py-4">
+    <div class="container text-center">
       <p class="mb-0">&copy; 2026 ESERKON Yaşam Merkezi. Tüm hakları saklıdır.</p>
     </div>
   </footer>
 
-  <!-- Bootstrap JS CDN -->
+  <!-- JS Kütüphaneleri -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Formspree Kesintisiz Sınırsız Gönderim AJAX Scripti -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      // Sayfadaki Formspree formunu yakalar (id'si 'formspreeContactForm' veya standart 'form' etiketleri)
+      const contactForm = document.getElementById("formspreeContactForm") || document.querySelector("form[action*='formspree.io']");
+
+      if (contactForm) {
+        contactForm.addEventListener("submit", async function (event) {
+          event.preventDefault(); // Tarayıcının sayfayı yenilemesini ve cihaz çerez kilidini engeller
+
+          const submitBtn = contactForm.querySelector('button[type="submit"]');
+          const originalBtnText = submitBtn ? submitBtn.innerText : "Gönder";
+
+          if (submitBtn) {
+            submitBtn.innerText = "Gönderiliyor...";
+            submitBtn.disabled = true;
+          }
+
+          const formData = new FormData(contactForm);
+
+          try {
+            const response = await fetch(contactForm.action, {
+              method: "POST",
+              body: formData,
+              headers: {
+                'Accept': 'application/json'
+              }
+            });
+
+            if (response.ok) {
+              alert("Mesajınız ve ziyaretçi detaylarınız başarıyla iletildi!");
+              contactForm.reset(); // Formu tamamen temizler, aynı cihazdan yeni gönderime hazır eder
+              
+              // Ziyaretçi zaman ve cihaz verilerini tekrarlı gönderimler için günceller
+              const userAgentElem = document.getElementById("user_agent");
+              const userScreenElem = document.getElementById("user_screen");
+              const userTimeElem = document.getElementById("user_time");
+
+              if (userAgentElem) userAgentElem.value = navigator.userAgent;
+              if (userScreenElem) userScreenElem.value = window.screen.width + "x" + window.screen.height;
+              if (userTimeElem) userTimeElem.value = new Date().toLocaleString("tr-TR");
+            } else {
+              alert("Mesaj gönderilirken bir sorun oluştu. Lütfen tekrar deneyin.");
+            }
+          } catch (error) {
+            alert("Bağlantı hatası oluştu. Lütfen internet bağlantınızı kontrol edin.");
+          } finally {
+            if (submitBtn) {
+              submitBtn.innerText = originalBtnText;
+              submitBtn.disabled = false;
+            }
+          }
+        });
+      }
+    });
+  </script>
 </body>
 </html>
