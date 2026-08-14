@@ -4,57 +4,148 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Bize Ulaşın - ESERKON</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: system-ui, sans-serif;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background: #f1f5f9;
       margin: 0;
-      padding: 40px 15px;
+      padding: 0 0 40px 0;
+      color: #334155;
     }
+
+    /* ---------------------------------------------------------
+       ÜST MENÜ (STANDART AÇIK KAHVERENGİ HEADER & RENKLİ LOGO)
+       --------------------------------------------------------- */
+    .topbar {
+      width: 100%;
+      background: #5a3a22;
+      padding: 14px 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      margin-bottom: 30px;
+    }
+
+    .topbar-inner {
+      max-width: 1076px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+    }
+
+    /* RENKLİ LOGO VE BELİRGİN SİYAH HARF */
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .brand-logo .e1 { color: #ef4444; } /* Kırmızı E */
+    .brand-logo .s  { color: #000000; text-shadow: 0 0 2px rgba(255,255,255,0.2); } /* Siyah S */
+    .brand-logo .e2 { color: #3b82f6; } /* Mavi E */
+    .brand-logo .r  { color: #ffffff; } /* Beyaz R */
+    .brand-logo .k  { color: #22c55e; } /* Yeşil K */
+    .brand-logo .o  { color: #22c55e; } /* Yeşil O */
+    .brand-logo .n  { color: #ffffff; } /* Beyaz N */
+
+    /* MAVİ ANA SAYFA BUTONU */
+    .topbar-home-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #2563eb;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 10px 24px;
+      border-radius: 25px;
+      font-size: 14px;
+      font-weight: 700;
+      transition: all .2s ease;
+    }
+
+    .topbar-home-btn:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+    }
+
+    /* ---------------------------------------------------------
+       ANA İÇERİK KART YAPISI
+       --------------------------------------------------------- */
     .container {
       max-width: 1076px;
-      margin: auto;
+      margin: 0 auto;
       background: white;
       border-radius: 18px;
       overflow: hidden;
-      box-shadow: 0 15px 40px rgba(0,0,0,0.15);
-      padding: 20px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+      padding: 0;
     }
+
     .header {
       background: #7c5c3e;
       color: white;
       text-align: center;
       padding: 22px;
-      font-size: 26px;
-      font-weight: bold;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
     }
+
     .marquee-container {
-      background: #7c5c3e;
-      color: white;
+      background: #624830;
+      color: #fde68a;
       overflow: hidden;
       white-space: nowrap;
-      height: 48px;
-      line-height: 48px;
+      height: 44px;
+      line-height: 44px;
       font-weight: 600;
-      font-size: 18px;
+      font-size: 15px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
     }
+
     .marquee {
       display: inline-block;
       padding-left: 100%;
-      animation: kay 25s linear infinite;
+      animation: kay 22s linear infinite;
     }
+
     @keyframes kay {
       0% { transform: translateX(0); }
       100% { transform: translateX(-100%); }
     }
+
     .form-body {
-      padding: 30px;
+      padding: 35px;
     }
+
     label {
       font-weight: 600;
-      margin-top: 15px;
+      margin-top: 18px;
       display: block;
+      color: #1e293b;
+      font-size: 14px;
     }
+
     input, select, textarea {
       width: 100%;
       padding: 14px;
@@ -62,116 +153,142 @@
       border-radius: 10px;
       border: 1px solid #cbd5e1;
       background: #f8fafc;
-      font-size: 16px;
+      font-size: 15px;
+      color: #0f172a;
+      transition: border-color 0.2s, background-color 0.2s;
     }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #7c5c3e;
+      background: #ffffff;
+    }
+
     button {
-      margin-top: 25px;
+      margin-top: 30px;
       width: 100%;
       padding: 16px;
       border: none;
       border-radius: 10px;
       background: #7c5c3e;
       color: white;
-      font-size: 18px;
-      font-weight: bold;
+      font-size: 16px;
+      font-weight: 700;
       cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
     }
+
     button:hover {
       background: #5d432c;
     }
+
     #thankyou {
       display: none;
       text-align: center;
-      padding: 30px;
+      padding: 40px 20px;
       background: #f8fafc;
       border-radius: 12px;
-      margin-top: 20px;
+      margin-top: 10px;
     }
+
     #thankyou h2 {
-      color: #333;
-      font-size: 24px;
+      color: #1e293b;
+      font-size: 22px;
+      margin-bottom: 20px;
     }
+
     #thankyou a {
       display: inline-block;
-      margin-top: 15px;
-      padding: 12px 20px;
+      padding: 12px 24px;
       background: #7c5c3e;
       color: white;
       border-radius: 8px;
       text-decoration: none;
-      font-weight: bold;
-      font-size: 16px;
+      font-weight: 700;
+      font-size: 15px;
     }
+
     #thankyou a:hover {
       background: #5d432c;
     }
+
+    /* MOBİL UYARLAMALARI */
     @media (max-width: 768px) {
-      .container {
-        padding: 15px;
-        margin: 10px;
-      }
-      .form-body {
-        padding: 20px;
-      }
-      .header {
-        font-size: 22px;
-        padding: 15px;
-      }
-      .marquee-container {
-        font-size: 16px;
-        height: 40px;
-        line-height: 40px;
-      }
+      .topbar { padding: 12px 16px; margin-bottom: 15px; }
+      .brand-logo { font-size: 20px; }
+      .topbar-home-btn { padding: 8px 16px; font-size: 13px; }
+      .container { margin: 0 12px; border-radius: 12px; }
+      .form-body { padding: 20px; }
+      .header { font-size: 20px; padding: 16px; }
+      .marquee-container { font-size: 14px; height: 38px; line-height: 38px; }
     }
-    .home-btn {
+
+    /* YÜZEN MOBİL SAYFA BUTONU */
+    .floating-home-btn {
       position: fixed;
       bottom: 20px;
       right: 20px;
       background: linear-gradient(135deg, #00b4d8, #0077b6);
       color: white;
-      padding: 12px 18px;
+      padding: 12px 20px;
       border-radius: 30px;
       text-decoration: none;
       font-weight: 600;
       font-size: 14px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
-      z-index: 9999;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+      z-index: 999;
+      transition: transform 0.2s;
     }
-    .home-btn:hover {
-      transform: scale(1.08);
+
+    .floating-home-btn:hover {
+      transform: scale(1.05);
     }
   </style>
 </head>
 <body>
-  <!-- ANA SAYFAYA DÖN -->
-  <a class="home-btn" href="https://www.eserkon.com.tr/">🏠 Ana Sayfa</a>
 
-  <!-- İÇERİK -->
+  <!-- STANDART HEADER -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">
+          <span class="e1">E</span><span class="s">S</span><span class="e2">E</span><span class="r">R</span><span class="k">K</span><span class="o">O</span><span class="n">N</span>
+        </div>
+      </div>
+      <a href="index.html" class="topbar-home-btn">
+        <i class="fa-solid fa-house" style="margin-right: 6px;"></i> Ana Sayfa
+      </a>
+    </div>
+  </header>
+
+  <!-- SAĞ ALT KÖŞE ANA SAYFA BUTONU -->
+  <a class="floating-home-btn" href="https://www.eserkon.com.tr/">🏠 Ana Sayfa</a>
+
+  <!-- ANA İÇERİK KARTI -->
   <div class="container">
     <div class="header">BİZE ULAŞIN</div>
     
-    <!-- Güncellenmiş Marquee -->
+    <!-- Marquee Duyuru -->
     <div class="marquee-container">
       <div class="marquee">
-        📢 ESERKON YAŞAM MERKEZİ İÇİN TALEPLERİNİZİ,ŞİKAYETLERİNİZİ VE ÖNERİLERİNİZİ BİZE YAZABİLİRSİNİZ ✉️ 
-        BİZİM İÇİN GÖRÜŞLERİNİZ ÇOK ÖNEMLİDİR. 
-        
+        📢 ESERKON YAŞAM MERKEZİ İÇİN TALEPLERİNİZİ, ŞİKAYETLERİNİZİ VE ÖNERİLERİNİZİ BİZE YAZABİLİRSİNİZ ✉️ BİZİM İÇİN GÖRÜŞLERİNİZ ÇOK ÖNEMLİDİR.
       </div>
     </div>
 
     <div class="form-body">
-    <form action="https://formspree.io/f/xdenekdv" method="POST" onsubmit="sendForm(event)">
-        <label>Adınız Soyadınız</label>
-        <input type="text" name="name" placeholder="Ad Soyad" required />
+      <!-- ID EKLENDİ VE SEND FORM SİSTEMİ DÜZELTİLDİ -->
+      <form id="bizeUlasinForm" action="https://formspree.io/f/xdenekdv" method="POST">
+        <label for="name">Adınız Soyadınız</label>
+        <input type="text" id="name" name="name" placeholder="Ad Soyad" required />
 
-        <label>Telefon Numaranız</label>
-        <input type="tel" name="phone" placeholder="05XXX XXX XX XX" />
+        <label for="phone">Telefon Numaranız</label>
+        <input type="tel" id="phone" name="phone" placeholder="05XXX XXX XX XX" />
 
-        <label>E-posta Adresiniz</label>
-        <input type="email" name="email" placeholder="ornek@email.com" required />
+        <label for="email">E-posta Adresiniz</label>
+        <input type="email" id="email" name="email" placeholder="ornek@email.com" required />
 
-        <label>Konu / Tür</label>
-        <select name="subject" required>
+        <label for="subject">Konu / Tür</label>
+        <select id="subject" name="subject" required>
           <option value="">Seçiniz...</option>
           <option>Öneri</option>
           <option>Şikayet</option>
@@ -179,10 +296,10 @@
           <option>Yardım</option>
         </select>
 
-        <label>Mesajınız</label>
-        <textarea name="message" placeholder="Mesajınızı yazın..." rows="6" required></textarea>
+        <label for="message">Mesajınız</label>
+        <textarea id="message" name="message" placeholder="Mesajınızı yazın..." rows="6" required></textarea>
 
-        <button type="submit">GÖNDER</button>
+        <button type="submit" id="submitBtn">GÖNDER</button>
       </form>
 
       <div id="thankyou">
@@ -193,35 +310,41 @@
   </div>
 
   <script>
-    const form = document.getElementById('bizeUlasinForm');
-    const thankyou = document.getElementById('thankyou');
+    document.addEventListener('DOMContentLoaded', function() {
+      const form = document.getElementById('bizeUlasinForm');
+      const thankyou = document.getElementById('thankyou');
+      const submitBtn = document.getElementById('submitBtn');
 
-    form.addEventListener('submit', async function(e) {
-      const submitButton = form.querySelector('button');
-      const originalText = submitButton.textContent;
+      if (form) {
+        form.addEventListener('submit', async function(e) {
+          e.preventDefault();
 
-      submitButton.textContent = "Gönderiliyor...";
-      submitButton.disabled = true;
+          const originalText = submitBtn.textContent;
+          submitBtn.textContent = "Gönderiliyor...";
+          submitBtn.disabled = true;
 
-      try {
-        const response = await fetch(form.action, {
-          method: "POST",
-          body: new FormData(form),
-          headers: { 'Accept': 'application/json' }
+          try {
+            const response = await fetch(form.action, {
+              method: "POST",
+              body: new FormData(form),
+              headers: { 'Accept': 'application/json' }
+            });
+
+            if (response.ok) {
+              form.style.display = "none";
+              thankyou.style.display = "block";
+            } else {
+              alert("Mesaj gönderilemedi. Lütfen tekrar deneyin.");
+              submitBtn.textContent = originalText;
+              submitBtn.disabled = false;
+            }
+          } catch (error) {
+            alert("Bağlantı hatası. Lütfen internet bağlantınızı kontrol edin.");
+            submitBtn.textContent = originalText;
+            submitBtn.disabled = false;
+          }
         });
-
-        if (response.ok) {
-          form.style.display = "none";
-          thankyou.style.display = "block";
-        } else {
-          alert("Mesaj gönderilemedi. Lütfen tekrar deneyin.");
-        }
-      } catch (error) {
-        alert("Bağlantı hatası. Lütfen internet bağlantınızı kontrol edin.");
       }
-
-      submitButton.textContent = originalText;
-      submitButton.disabled = false;
     });
   </script>
 </body>
