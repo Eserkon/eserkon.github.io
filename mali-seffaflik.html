@@ -7,16 +7,8 @@
 
 <title>ESERKON Mali Şeffaflık Paneli</title>
 
-<meta
-  name="description"
-  content="ESERKON üyeleri için gelir-gider ve mali şeffaflık paneli."
->
-<header class="bg-white shadow-xl sticky top-0 z-50">
+<meta name="description" content="ESERKON üyeleri için gelir-gider ve mali şeffaflık paneli.">
 
-    <div class="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
-
-</header> 
-   
 <style>
 *{
   box-sizing:border-box;
@@ -266,7 +258,7 @@ tr:last-child td{
 
 .balance{
   font-weight:900;
-  color:#0284c7; /* Mavi/Cian Bakiye Rengi */
+  color:#0284c7;
 }
 
 /* BADGE */
@@ -547,10 +539,6 @@ tr:last-child td{
     grid-column:auto
   }
 
-  .brand h1{
-    font-size:17px
-  }
-
   .login-buttons{
     flex-direction:column
   }
@@ -592,6 +580,7 @@ tr:last-child td{
 
   </div>
 </header> 
+
 <main class="wrapper">
 
   <!-- BİLGİ -->
@@ -789,7 +778,7 @@ tr:last-child td{
                 </div>
               </div>
 
-          </div>
+            </div>
 
             <div class="button-row">
               <button class="btn btn-primary" type="submit" id="saveButton">Kaydı Ekle</button>
@@ -1298,32 +1287,31 @@ document.getElementById("downloadButton2")?.addEventListener("click", exportCSV)
 
 
 /* =========================================================
-   TÜM KAYITLARI SİL
+   TÜM KAYITLARI SİL (GÜVENLİ)
    ========================================================= */
 
-document.getElementById("clearButton").addEventListener("click", async () => {
+document.getElementById("clearButton")?.addEventListener("click", async () => {
   if(!auth.currentUser){
-    alert("Önce yetkili girişi yapmalısınız.");
+    alert("Bu işlem için yetkili girişi yapmalısınız.");
     return;
   }
 
-  const confirmDelete = confirm("TÜM MALİ KAYITLAR veritabanından silinsin mi? Bu işlem geri alınamaz!");
-  if(!confirmDelete) return;
-
-  try{
-    saveStatus.textContent = "Kayıtlar siliniyor...";
-    const snapshot = await getDocs(transactionsRef);
-
-    for(const item of snapshot.docs){
-      await deleteDoc(doc(db, "mali_hareketler", item.id));
+  if(confirm("DİKKAT: Veritabanındaki TÜM mali kayıtlar silinecek. Emin misiniz?")) {
+    try {
+      const snapshot = await getDocs(transactionsRef);
+      const deletePromises = [];
+      snapshot.forEach(itemDoc => {
+        deletePromises.push(deleteDoc(doc(db, "mali_hareketler", itemDoc.id)));
+      });
+      
+      await Promise.all(deletePromises);
+      alert("Tüm kayıtlar başarıyla temizlendi.");
+      resetFormState();
+      await loadTransactions();
+    } catch(error) {
+      console.error(error);
+      alert("Kayıtlar silinirken bir hata oluştu.");
     }
-
-    resetFormState();
-    await loadTransactions();
-    saveStatus.textContent = "Tüm kayıtlar silindi.";
-  } catch(error){
-    console.error(error);
-    saveStatus.textContent = "Kayıtlar silinemedi.";
   }
 });
 
