@@ -21,26 +21,80 @@
             radial-gradient(circle at 80% 80%, rgba(245, 158, 11, .12), transparent 30%),
             #f4f7fb;
         color: #172033;
-        padding: 30px 16px;
+        padding-bottom: 40px;
     }
 
-    .page {
-        width: min(1100px, 100%);
-        margin: auto;
+    /* ---------------------------------------------------------
+       ÜST MENÜ (STANDART AÇIK KAHVERENGİ HEADER & RENKLİ LOGO)
+       --------------------------------------------------------- */
+    .topbar {
+        width: 100%;
+        background: #5a3a22; /* Diğer sayfalarla uyumlu açık kahverengi */
+        padding: 14px 24px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        position: sticky;
+        top: 0;
+        z-index: 50;
     }
 
-    .back-link {
+    .topbar-inner {
+        max-width: 1100px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .brand {
+        display: flex;
+        align-items: center;
+    }
+
+    /* RENKLİ LOGO VE BELİRGİN SİYAH HARF */
+    .brand-logo {
+        display: flex;
+        align-items: center;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 26px;
+        font-weight: 900;
+        letter-spacing: 1px;
+    }
+
+    .brand-logo .e1 { color: #ef4444; } /* Kırmızı E */
+    .brand-logo .s  { color: #000000; text-shadow: 0 0 2px rgba(255,255,255,0.2); } /* Net Siyah S */
+    .brand-logo .e2 { color: #3b82f6; } /* Mavi E */
+    .brand-logo .r  { color: #ffffff; } /* Beyaz R */
+    .brand-logo .k  { color: #22c55e; } /* Yeşil K */
+    .brand-logo .o  { color: #22c55e; } /* Yeşil O */
+    .brand-logo .n  { color: #ffffff; } /* Beyaz N */
+
+    /* MAVİ ANA SAYFA BUTONU */
+    .home-button {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        color: #2563eb;
+        justify-content: center;
+        background: #2563eb;
+        color: #ffffff;
         text-decoration: none;
+        padding: 10px 24px;
+        border-radius: 25px;
+        font-size: 14px;
         font-weight: 700;
-        margin-bottom: 20px;
+        transition: all .2s ease;
     }
 
-    .back-link:hover {
-        text-decoration: underline;
+    .home-button:hover {
+        background: #1d4ed8;
+        transform: translateY(-1px);
+    }
+
+    /* ---------------------------------------------------------
+       SAYFA İÇERİĞİ VE KART TASARIMI
+       --------------------------------------------------------- */
+    .page {
+        width: min(1100px, 100%);
+        margin: 30px auto 0 auto;
+        padding: 0 16px;
     }
 
     .message-card {
@@ -109,8 +163,7 @@
         border-radius: 30px;
         padding: 3px;
         background: linear-gradient(135deg, #ffffff, #f59e0b, #60a5fa, #ffffff);
-        -webkit-mask: linear-gradient(#000 0 0) content-box,
-                      linear-gradient(#000 0 0);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
         -webkit-mask-composite: xor;
         mask-composite: exclude;
         z-index: -1;
@@ -144,9 +197,7 @@
         object-fit: contain;
         z-index: 3;
         mix-blend-mode: darken;
-        filter: brightness(1.18)
-                saturate(1.12)
-                drop-shadow(0 0 7px rgba(255,255,255,.22));
+        filter: brightness(1.18) saturate(1.12) drop-shadow(0 0 7px rgba(255,255,255,.22));
     }
 
     .eyebrow {
@@ -162,10 +213,7 @@
         position: relative;
         overflow: hidden;
         color: #fff;
-        text-shadow:
-            0 0 5px rgba(255,255,255,.95),
-            0 0 12px rgba(56,189,248,.9),
-            0 0 20px rgba(245,158,11,.55);
+        text-shadow: 0 0 5px rgba(255,255,255,.95), 0 0 12px rgba(56,189,248,.9), 0 0 20px rgba(245,158,11,.55);
         animation: galaxyPulse 3.6s ease-in-out infinite;
     }
 
@@ -177,51 +225,21 @@
         width: 38%;
         height: 150%;
         transform: rotate(18deg);
-        background: linear-gradient(
-            90deg,
-            transparent,
-            rgba(255,255,255,.98),
-            rgba(56,189,248,.95),
-            transparent
-        );
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,.98), rgba(56,189,248,.95), transparent);
         filter: blur(2px);
         animation: galaxySweep 2.9s ease-in-out infinite;
     }
 
     @keyframes galaxySweep {
-        0%, 25% {
-            left: -45%;
-            opacity: 0;
-        }
-
-        40% {
-            opacity: 1;
-        }
-
-        70% {
-            left: 115%;
-            opacity: 1;
-        }
-
-        100% {
-            left: 125%;
-            opacity: 0;
-        }
+        0%, 25% { left: -45%; opacity: 0; }
+        40% { opacity: 1; }
+        70% { left: 115%; opacity: 1; }
+        100% { left: 125%; opacity: 0; }
     }
 
     @keyframes galaxyPulse {
-        0%, 100% {
-            text-shadow:
-                0 0 5px rgba(255,255,255,.7),
-                0 0 12px rgba(56,189,248,.7);
-        }
-
-        50% {
-            text-shadow:
-                0 0 8px rgba(255,255,255,1),
-                0 0 18px rgba(56,189,248,1),
-                0 0 28px rgba(245,158,11,.65);
-        }
+        0%, 100% { text-shadow: 0 0 5px rgba(255,255,255,.7), 0 0 12px rgba(56,189,248,.7); }
+        50% { text-shadow: 0 0 8px rgba(255,255,255,1), 0 0 18px rgba(56,189,248,1), 0 0 28px rgba(245,158,11,.65); }
     }
 
     .president-content h1 {
@@ -282,9 +300,7 @@
         color: #334155;
     }
 
-    input,
-    textarea,
-    select {
+    input, textarea, select {
         width: 100%;
         border: 1px solid #dbe3ee;
         background: #f8fafc;
@@ -297,9 +313,7 @@
         transition: .2s ease;
     }
 
-    input:focus,
-    textarea:focus,
-    select:focus {
+    input:focus, textarea:focus, select:focus {
         border-color: #2563eb;
         background: #fff;
         box-shadow: 0 0 0 4px rgba(37,99,235,.10);
@@ -311,7 +325,6 @@
     }
 
     /* DOSYA ALANI */
-
     .file-box {
         padding: 15px;
         border: 1px dashed #b8c7da;
@@ -427,9 +440,7 @@
         color: white;
         font-size: 42px;
         font-weight: 800;
-        box-shadow:
-            0 12px 28px rgba(37,99,235,.25),
-            0 0 0 8px rgba(37,99,235,.08);
+        box-shadow: 0 12px 28px rgba(37,99,235,.25), 0 0 0 8px rgba(37,99,235,.08);
     }
 
     .success-screen h2 {
@@ -458,7 +469,6 @@
             opacity: 0;
             transform: translateY(12px);
         }
-
         to {
             opacity: 1;
             transform: translateY(0);
@@ -493,8 +503,12 @@
     }
 
     @media (max-width: 560px) {
-        body {
-            padding: 15px 10px;
+        .brand-logo { font-size: 20px; }
+        .home-button { padding: 8px 16px; font-size: 13px; }
+
+        .page {
+            margin-top: 15px;
+            padding: 0 10px;
         }
 
         .president-panel {
@@ -552,28 +566,33 @@
 
 <body>
 
-<div class="page">
+<!-- HEADER (STANDART ÜST MENÜ) -->
+<header class="topbar">
+    <div class="topbar-inner">
+        <!-- Logo -->
+        <div class="brand">
+            <div class="brand-logo">
+                <span class="e1">E</span><span class="s">S</span><span class="e2">E</span><span class="r">R</span><span class="k">K</span><span class="o">O</span><span class="n">N</span>
+            </div>
+        </div>
+        <!-- Ana Sayfa Butonu -->
+        <a href="index.html" class="home-button">
+            Ana Sayfa
+        </a>
+    </div>
+</header>
 
-    <a class="back-link" href="index.html">
-        ← ESERKON Ana Sayfa
-    </a>
+<div class="page">
 
     <div class="message-card">
 
         <section class="president-panel">
 
             <div class="photo-wrap">
-                <img
-                    src="images/ben3.png"
-                    alt="ESERKON Başkanı"
-                >
+                <img src="images/ben3.png" alt="ESERKON Başkanı">
             </div>
 
-            <img
-                src="images/haha1.png"
-                alt="ESERKON Logo"
-                class="president-logo"
-            >
+            <img src="images/haha1.png" alt="ESERKON Logo" class="president-logo">
 
             <div class="president-content">
 
@@ -586,8 +605,7 @@
                 </h1>
 
                 <p>
-                    Görüş, öneri, talep veya düşüncelerinizi
-                    doğrudan ESERKON Başkanına iletebilirsiniz.
+                    Görüş, öneri, talep veya düşüncelerinizi doğrudan ESERKON Başkanına iletebilirsiniz.
                 </p>
 
             </div>
@@ -597,10 +615,7 @@
 
         <section class="form-panel">
 
-            <div
-                class="form-header"
-                id="formHeader"
-            >
+            <div class="form-header" id="formHeader">
 
                 <span>
                     Doğrudan İletişim
@@ -611,284 +626,122 @@
                 </h2>
 
                 <p>
-                    ESERKON'un çalışmaları, öğrencilerimiz,
-                    projelerimiz veya derneğimizle ilgili
-                    iletmek istediğiniz mesajınızı aşağıdaki
-                    forma yazabilirsiniz.
+                    ESERKON'un çalışmaları, öğrencilerimiz, projelerimiz veya derneğimizle ilgili iletmek istediğiniz mesajınızı aşağıdaki forma yazabilirsiniz.
                 </p>
 
             </div>
 
 
-            <form
-                id="presidentMessageForm"
-               action="https://formsubmit.co/eserkon@protonmail.com"               
-               method="POST"
-                enctype="multipart/form-data"
-            >
+            <form id="presidentMessageForm" action="https://formsubmit.co/eserkon@protonmail.com" method="POST" enctype="multipart/form-data">
 
                 <!-- FORMSUBMIT AYARLARI -->
-
-                <input
-                    type="hidden"
-                    name="_subject"
-                    value="ESERKON Başkanına Yeni Mesaj"
-                >
-
-                <input
-                    type="hidden"
-                    name="_template"
-                    value="table"
-                >
-
-                <input
-                    type="hidden"
-                    name="_captcha"
-                    value="false"
-                >
-
-                <input
-                    type="hidden"
-                    name="_url"
-                    id="formUrl"
-                    value=""
-                >
-
-                <input
-                    type="hidden"
-                    name="_next"
-                    id="formNext"
-                    value=""
-                >
-
+                <input type="hidden" name="_subject" value="ESERKON Başkanına Yeni Mesaj">
+                <input type="hidden" name="_template" value="table">
+                <input type="hidden" name="_captcha" value="false">
+                <input type="hidden" name="_url" id="formUrl" value="">
+                <input type="hidden" name="_next" id="formNext" value="">
 
                 <div class="form-grid">
 
-
                     <div class="field">
-
                         <label for="name">
                             Ad Soyad
                         </label>
-
-                        <input
-                            id="name"
-                            name="name"
-                            type="text"
-                            placeholder="Adınız ve soyadınız"
-                            required
-                        >
-
+                        <input id="name" name="name" type="text" placeholder="Adınız ve soyadınız" required>
                     </div>
 
-
                     <div class="field">
-
                         <label for="email">
                             E-posta
                         </label>
-
-                        <input
-                            id="email"
-                            name="email"
-                            type="email"
-                            placeholder="ornek@mail.com"
-                            required
-                        >
-
+                        <input id="email" name="email" type="email" placeholder="ornek@mail.com" required>
                     </div>
 
-
                     <div class="field">
-
                         <label for="phone">
                             Telefon
                         </label>
-
-                        <input
-                            id="phone"
-                            name="phone"
-                            type="tel"
-                            placeholder="05XX XXX XX XX"
-                        >
-
+                        <input id="phone" name="phone" type="tel" placeholder="05XX XXX XX XX">
                     </div>
 
-
                     <div class="field">
-
                         <label for="subject">
                             Mesaj Konusu
                         </label>
-
-                        <select
-                            id="subject"
-                            name="subject"
-                            required
-                        >
-
-                            <option value="">
-                                Konu seçiniz
-                            </option>
-
-                            <option value="Öğrenci">
-                                Öğrenci
-                            </option>
-
-                            <option value="Dernek faaliyetleri">
-                                Dernek faaliyetleri
-                            </option>
-
-                            <option value="Proje ve öneri">
-                                Proje ve öneri
-                            </option>
-
-                            <option value="İş birliği">
-                                İş birliği
-                            </option>
-
-                            <option value="Genel görüş">
-                                Genel görüş
-                            </option>
-
-                            <option value="Diğer">
-                                Diğer
-                            </option>
-
+                        <select id="subject" name="subject" required>
+                            <option value="">Konu seçiniz</option>
+                            <option value="Öğrenci">Öğrenci</option>
+                            <option value="Dernek faaliyetleri">Dernek faaliyetleri</option>
+                            <option value="Proje ve öneri">Proje ve öneri</option>
+                            <option value="İş birliği">İş birliği</option>
+                            <option value="Genel görüş">Genel görüş</option>
+                            <option value="Diğer">Diğer</option>
                         </select>
-
                     </div>
 
-
                     <div class="field full">
-
                         <label for="message">
                             Mesajınız
                         </label>
-
-                        <textarea
-                            id="message"
-                            name="message"
-                            placeholder="Başkana iletmek istediğiniz mesajı buraya yazınız..."
-                            required
-                        ></textarea>
-
+                        <textarea id="message" name="message" placeholder="Başkana iletmek istediğiniz mesajı buraya yazınız..." required></textarea>
                     </div>
 
-
                     <!-- RESİM / BELGE EKLEME -->
-
                     <div class="field full">
-
                         <label for="attachment">
                             Resim / Belge Ekle
                         </label>
-
                         <div class="file-box">
-
-                            <input
-                                id="attachment"
-                                name="attachment"
-                                type="file"
-                                accept=".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx"
-                            >
-
+                            <input id="attachment" name="attachment" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx">
                             <small class="file-note">
-                                JPG, PNG, WEBP, PDF, DOC veya DOCX
-                                dosyası ekleyebilirsiniz.
-                                Toplam dosya boyutu en fazla 10 MB.
+                                JPG, PNG, WEBP, PDF, DOC veya DOCX dosyası ekleyebilirsiniz. Toplam dosya boyutu en fazla 10 MB.
                             </small>
-
-                            <div
-                                id="fileWarning"
-                                class="file-warning"
-                            >
-                                Seçtiğiniz dosya 10 MB sınırını aşıyor.
-                                Lütfen daha küçük bir dosya seçiniz.
+                            <div id="fileWarning" class="file-warning">
+                                Seçtiğiniz dosya 10 MB sınırını aşıyor. Lütfen daha küçük bir dosya seçiniz.
                             </div>
-
                         </div>
-
                     </div>
 
                 </div>
 
-
                 <div class="privacy-options">
-
                     <p class="privacy-title">
                         Mesajınızla ilgili geri dönüş tercihiniz:
                     </p>
 
-
                     <label class="privacy-choice">
-
-                        <input
-                            type="radio"
-                            name="returnPreference"
-                            value="yes"
-                        >
-
+                        <input type="radio" name="returnPreference" value="yes">
                         <span>
-                            Gönderdiğim mesajın değerlendirilip
-                            tarafıma geri dönüş sağlanmasını istiyorum.
+                            Gönderdiğim mesajın değerlendirilip tarafıma geri dönüş sağlanmasını istiyorum.
                         </span>
-
                     </label>
 
-
                     <label class="privacy-choice">
-
-                        <input
-                            type="radio"
-                            name="returnPreference"
-                            value="no"
-                        >
-
+                        <input type="radio" name="returnPreference" value="no">
                         <span>
-                            Gönderdiğim mesajın değerlendirilip
-                            tarafıma geri dönüş sağlanmasını istemiyorum.
+                            Gönderdiğim mesajın değerlendirilip tarafıma geri dönüş sağlanmasını istemiyorum.
                         </span>
-
                     </label>
-
                 </div>
 
-
                 <div class="submit-row">
-
                     <div class="submit-note">
                         Mesajınız ESERKON'a iletilmek üzere gönderilir.
                     </div>
 
-
-                    <button
-                        class="submit-btn"
-                        type="submit"
-                    >
+                    <button class="submit-btn" type="submit">
                         📨 Mesajımı Gönder
                     </button>
-
                 </div>
 
-
-                <div
-                    id="errorMessage"
-                    class="error-message"
-                >
+                <div id="errorMessage" class="error-message">
                     Mesajınız gönderilemedi. Lütfen tekrar deneyiniz.
                 </div>
 
             </form>
 
-
             <!-- TEŞEKKÜR EKRANI -->
-
-            <div
-                id="successScreen"
-                class="success-screen"
-            >
-
+            <div id="successScreen" class="success-screen">
                 <div class="success-icon">
                     ✓
                 </div>
@@ -898,16 +751,12 @@
                 </h2>
 
                 <p>
-                    Teşekkür ederiz.
-                    Mesajınız ESERKON Başkanına başarıyla iletilmiştir.
-                    İlginiz, güveniniz ve değerli görüşleriniz için
-                    teşekkür ederiz.
+                    Teşekkür ederiz. Mesajınız ESERKON Başkanına başarıyla iletilmiştir. İlginiz, güveniniz ve değerli görüşleriniz için teşekkür ederiz.
                 </p>
 
                 <div class="success-brand">
                     ESERKON YAŞAM MERKEZİ
                 </div>
-
             </div>
 
         </section>
@@ -916,217 +765,75 @@
 
 </div>
 
-
 <script>
-
-const presidentForm =
-    document.getElementById(
-        "presidentMessageForm"
-    );
-
-const formHeader =
-    document.getElementById(
-        "formHeader"
-    );
-
-const successScreen =
-    document.getElementById(
-        "successScreen"
-    );
-
-const errorMessage =
-    document.getElementById(
-        "errorMessage"
-    );
-
-const attachment =
-    document.getElementById(
-        "attachment"
-    );
-
-const fileWarning =
-    document.getElementById(
-        "fileWarning"
-    );
-
-const formUrl =
-    document.getElementById(
-        "formUrl"
-    );
-
-const formNext =
-    document.getElementById(
-        "formNext"
-    );
-
+const presidentForm = document.getElementById("presidentMessageForm");
+const formHeader = document.getElementById("formHeader");
+const successScreen = document.getElementById("successScreen");
+const errorMessage = document.getElementById("errorMessage");
+const attachment = document.getElementById("attachment");
+const fileWarning = document.getElementById("fileWarning");
+const formUrl = document.getElementById("formUrl");
+const formNext = document.getElementById("formNext");
 
 /* MAKSİMUM 10 MB */
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
-const MAX_FILE_SIZE =
-    10 * 1024 * 1024;
+/* SAYFA ADRESİNİ AYARLA */
+const currentPageUrl = window.location.origin + window.location.pathname;
+formUrl.value = currentPageUrl;
+formNext.value = currentPageUrl + "?gonderildi=1";
 
+/* DOSYA KONTROLÜ */
+attachment.addEventListener("change", function () {
+    fileWarning.style.display = "none";
 
-/*
-    SAYFA ADRESİNİ AYARLA
-*/
-
-const currentPageUrl =
-    window.location.origin +
-    window.location.pathname;
-
-formUrl.value =
-    currentPageUrl;
-
-formNext.value =
-    currentPageUrl +
-    "?gonderildi=1";
-
-
-/*
-    DOSYA KONTROLÜ
-*/
-
-attachment.addEventListener(
-    "change",
-    function () {
-
-        fileWarning.style.display =
-            "none";
-
-        if (
-            !attachment.files ||
-            attachment.files.length === 0
-        ) {
-            return;
-        }
-
-        let totalSize = 0;
-
-        for (
-            let i = 0;
-            i < attachment.files.length;
-            i++
-        ) {
-
-            totalSize +=
-                attachment.files[i].size;
-
-        }
-
-
-        if (
-            totalSize >
-            MAX_FILE_SIZE
-        ) {
-
-            fileWarning.style.display =
-                "block";
-
-            attachment.value =
-                "";
-
-        }
-
+    if (!attachment.files || attachment.files.length === 0) {
+        return;
     }
-);
 
-
-/*
-    GÖNDERME ÖNCESİ KONTROL
-*/
-
-presidentForm.addEventListener(
-    "submit",
-    function (event) {
-
-        errorMessage.style.display =
-            "none";
-
-        let totalSize = 0;
-
-        for (
-            let i = 0;
-            i < attachment.files.length;
-            i++
-        ) {
-
-            totalSize +=
-                attachment.files[i].size;
-
-        }
-
-
-        if (
-            totalSize >
-            MAX_FILE_SIZE
-        ) {
-
-            event.preventDefault();
-
-            fileWarning.style.display =
-                "block";
-
-            return;
-
-        }
-
-
-        /*
-            BUTONUN GÖNDERİLİYOR GÖRÜNÜMÜ
-        */
-
-        const button =
-            presidentForm.querySelector(
-                ".submit-btn"
-            );
-
-        button.innerHTML =
-            "⏳ Gönderiliyor...";
-
-        button.disabled =
-            true;
-
+    let totalSize = 0;
+    for (let i = 0; i < attachment.files.length; i++) {
+        totalSize += attachment.files[i].size;
     }
-);
 
+    if (totalSize > MAX_FILE_SIZE) {
+        fileWarning.style.display = "block";
+        attachment.value = "";
+    }
+});
 
-/*
-    BAŞARILI GÖNDERİ SONRASI
-*/
+/* GÖNDERME ÖNCESİ KONTROL */
+presidentForm.addEventListener("submit", function (event) {
+    errorMessage.style.display = "none";
 
-const urlParams =
-    new URLSearchParams(
-        window.location.search
-    );
+    let totalSize = 0;
+    for (let i = 0; i < attachment.files.length; i++) {
+        totalSize += attachment.files[i].size;
+    }
 
+    if (totalSize > MAX_FILE_SIZE) {
+        event.preventDefault();
+        fileWarning.style.display = "block";
+        return;
+    }
 
-if (
-    urlParams.get("gonderildi") === "1"
-) {
+    /* BUTONUN GÖNDERİLİYOR GÖRÜNÜMÜ */
+    const button = presidentForm.querySelector(".submit-btn");
+    button.innerHTML = "⏳ Gönderiliyor...";
+    button.disabled = true;
+});
 
-    formHeader.style.display =
-        "none";
+/* BAŞARILI GÖNDERİ SONRASI */
+const urlParams = new URLSearchParams(window.location.search);
 
-    presidentForm.style.display =
-        "none";
+if (urlParams.get("gonderildi") === "1") {
+    formHeader.style.display = "none";
+    presidentForm.style.display = "none";
+    successScreen.style.display = "block";
 
-    successScreen.style.display =
-        "block";
-
-
-    /*
-        URL'deki gonderildi=1
-        bilgisini temizle
-    */
-
-    window.history.replaceState(
-        {},
-        document.title,
-        currentPageUrl
-    );
-
+    /* URL'deki gonderildi=1 bilgisini temizle */
+    window.history.replaceState({}, document.title, currentPageUrl);
 }
-
 </script>
 
 </body>
