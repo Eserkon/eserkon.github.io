@@ -2740,5 +2740,50 @@ window.addEventListener("pageshow", function () {
 
 </script>
 
+<!-- =========================================================
+     ZİYARETÇİ SAYACI (Sağ Alt Köşe)
+     ========================================================= -->
+<div id="eserkonVisitorCounter" style="
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: linear-gradient(135deg, #1e3a8a, #172554);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  z-index: 99998;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Inter', sans-serif;
+  border: 1px solid rgba(255,255,255,0.15);
+">
+  <span style="font-size:16px;">👥</span>
+  <span>Ziyaretçi: <strong id="visitorCountNumber">752</strong></span>
+</div>
+
+<script>
+(function () {
+  const KEY = "eserkon-com-tr-visits";
+  const countEl = document.getElementById("visitorCountNumber");
+
+  // Her ziyarette sayacı 1 artır ve güncel değeri göster
+  fetch("https://countapi.mileshilliard.com/api/v1/hit/" + KEY)
+    .then(function (res) { return res.json(); })
+    .then(function (data) {
+      if (data && data.value !== undefined) {
+        countEl.textContent = Number(data.value).toLocaleString("tr-TR");
+      }
+    })
+    .catch(function () {
+      // API çalışmazsa 752 göstersin
+      countEl.textContent = "752";
+    });
+})();
+</script>
+
 </body>
 </html>
