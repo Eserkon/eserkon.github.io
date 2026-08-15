@@ -2244,17 +2244,37 @@ document.addEventListener("DOMContentLoaded", function () {
    * =========================================================
    * KİTAP DAHA ÖNCE OKUNDU MU?
    *
-   * sessionStorage kullanıldığı için:
+   * localStorage kullanılır.
    *
-   * Aynı ziyaret sırasında kitap tekrar açılmaz.
-   *
-   * Tarayıcı sekmesi / oturum kapatıldığında yeni ziyaret
-   * olarak kabul edilir.
+   * Böylece ziyaretçi kitabı bir kez gördükten sonra
+   * ana sayfaya dönse veya sayfayı yenilese bile
+   * kitap tekrar açılmaz.
    * =========================================================
    */
 
-  const bookRead =
-    sessionStorage.getItem("eserkonKitapOkundu");
+  function isBookRead() {
+
+    return localStorage.getItem(
+      "eserkonKitapOkundu"
+    ) === "1";
+
+  }
+
+
+  /*
+   * =========================================================
+   * KİTABI OKUNDU OLARAK İŞARETLE
+   * =========================================================
+   */
+
+  function markBookAsRead() {
+
+    localStorage.setItem(
+      "eserkonKitapOkundu",
+      "1"
+    );
+
+  }
 
 
   /*
@@ -2266,14 +2286,17 @@ document.addEventListener("DOMContentLoaded", function () {
   function closeBook(markAsRead) {
 
     if (markAsRead) {
-      sessionStorage.setItem(
-        "eserkonKitapOkundu",
-        "1"
-      );
+
+      markBookAsRead();
+
     }
 
     overlay.classList.remove("active");
-    overlay.setAttribute("aria-hidden", "true");
+
+    overlay.setAttribute(
+      "aria-hidden",
+      "true"
+    );
 
     document.body.style.overflow = "";
 
@@ -2288,14 +2311,24 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function openBook() {
 
-    if (
-      sessionStorage.getItem("eserkonKitapOkundu")
-    ) {
+    if (isBookRead()) {
+
       return;
+
+    }
+
+    if (!overlay || !bookElement) {
+
+      return;
+
     }
 
     overlay.classList.add("active");
-    overlay.setAttribute("aria-hidden", "false");
+
+    overlay.setAttribute(
+      "aria-hidden",
+      "false"
+    );
 
     document.body.style.overflow = "hidden";
 
@@ -2304,7 +2337,11 @@ document.addEventListener("DOMContentLoaded", function () {
      * PageFlip yalnızca bir kez oluşturulur.
      */
 
-    if (!pageFlip && bookElement) {
+    if (!pageFlip) {
+
+      const pages =
+        bookElement.querySelectorAll(".book-page");
+
 
       pageFlip = new St.PageFlip(
         bookElement,
@@ -2331,9 +2368,6 @@ document.addEventListener("DOMContentLoaded", function () {
       );
 
 
-      const pages =
-        bookElement.querySelectorAll(".book-page");
-
       pageFlip.loadFromHTML(pages);
 
     }
@@ -2344,12 +2378,10 @@ document.addEventListener("DOMContentLoaded", function () {
   /*
    * =========================================================
    * İLK GİRİŞTE KİTABI AÇ
-   *
-   * Küçük gecikme, sayfanın tamamen yüklenmesini sağlar.
    * =========================================================
    */
 
-  if (!bookRead) {
+  if (!isBookRead()) {
 
     setTimeout(function () {
 
@@ -2363,9 +2395,6 @@ document.addEventListener("DOMContentLoaded", function () {
   /*
    * =========================================================
    * KAPAT BUTONU
-   *
-   * Kapatıldığı anda ziyaret tamamlanmış kabul edilir.
-   * Böylece tekrar tekrar açılmaz.
    * =========================================================
    */
 
@@ -2417,7 +2446,7 @@ document.addEventListener("DOMContentLoaded", function () {
    * =========================================================
    * HEADER ANA SAYFA
    *
-   * Kitap daha önce kapatılmışsa hiçbir şey yapmaz.
+   * Ana Sayfa'ya basıldığında kitap okunmuş kabul edilir.
    * =========================================================
    */
 
@@ -2493,7 +2522,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 function eserkonBookVisitDone() {
 
-  sessionStorage.setItem(
+  localStorage.setItem(
     "eserkonKitapOkundu",
     "1"
   );
@@ -2504,7 +2533,7 @@ function eserkonBookVisitDone() {
 /*
  * =========================================================
  * SAYFA YENİLENDİĞİNDE / ANA SAYFAYA GELİNDİĞİNDE
- * KİTABIN TEKRAR AÇILMASINI ENGELLEME
+ * KİTABIN TEKRAR AÇILMASINI ENGELLE
  * =========================================================
  */
 
@@ -2513,7 +2542,7 @@ window.addEventListener(
   function () {
 
     if (
-      sessionStorage.getItem("eserkonKitapOkundu")
+      localStorage.getItem("eserkonKitapOkundu")
     ) {
 
       const overlay =
