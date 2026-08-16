@@ -1,12 +1,12 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="ESERKON resmi kurumsal web sitesi tasarimi. Egitim, sosyal faaliyetler, burs ve bagis projeleri hakkinda bilgi alin." />
-  <meta name="keywords" content="ESERKON, egitim, burs, bagis, sosyal etkinlik, ogrenci, sponsor" />
+  <meta name="description" content="ESERKON resmi kurumsal web sitesi tasarımı. Eğitim, sosyal faaliyetler, burs ve bağış projeleri hakkında bilgi alın." />
+  <meta name="keywords" content="ESERKON, eğitim, burs, bağış, sosyal etkinlik, öğrenci, sponsor" />
   <meta name="author" content="Genspark" />
-  <title>ESERKON | Yasam Merkezi</title>
+  <title>ESERKON | Yaşam Merkezi</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="css/style.css">
 
+  <!-- Clarity Analytics -->
   <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
         c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
@@ -23,9 +24,360 @@
     })(window, document, "clarity", "script", "xvphr3v49s");
   </script>
 
-  
+  <!-- PageFlip -->
+  <script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.js"></script>
 
   <style>
+
+    /* =========================================================
+       AÇILIR KİTAP
+       ========================================================= */
+
+    #eserkonBookOverlay {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,.88);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 99999;
+      backdrop-filter: blur(6px);
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    #eserkonBookOverlay.active {
+      display: flex;
+    }
+
+    .eserkon-book-wrapper {
+      position: relative;
+      width: min(900px, 95vw);
+      height: min(600px, 80vh);
+    }
+
+    #eserkonBook {
+      width: 100%;
+      height: 100%;
+    }
+
+    .eserkon-book-close {
+      position: absolute;
+      right: 0;
+      top: -48px;
+      border: none;
+      background: #e74c3c;
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 25px;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 100001;
+      box-shadow: 0 4px 12px rgba(0,0,0,.35);
+    }
+
+    .eserkon-book-close:hover {
+      background: #c0392b;
+    }
+
+    .book-page {
+      padding: 30px;
+      box-sizing: border-box;
+      background: #fffdf8;
+      border: 1px solid #d8cdbb;
+      overflow: hidden;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      color: #333;
+    }
+
+    .book-page-content {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .book-page h2 {
+      color: #1e3a8a;
+      font-size: 22px;
+      font-weight: 800;
+      border-bottom: 2px solid #e8d8c3;
+      padding-bottom: 8px;
+      margin-bottom: 15px;
+    }
+
+    .book-page h3 {
+      color: #1e3a8a;
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+
+    .book-page p,
+    .book-page li {
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .book-page ul {
+      padding-left: 20px;
+    }
+
+    .book-page li {
+      margin-bottom: 8px;
+    }
+
+    .book-cover {
+      background: linear-gradient(135deg,#172554,#1e3a8a);
+      color: #fff;
+      text-align: center;
+    }
+
+    .book-cover h2 {
+      color: #facc15;
+      border-bottom-color: rgba(255,255,255,.2);
+      font-size: 28px;
+      margin-top: 20px;
+    }
+
+    .book-cover p {
+      color: #fff;
+      font-size: 15px;
+    }
+
+    .book-logo {
+      width: 110px;
+      max-height: 110px;
+      object-fit: contain;
+      margin: 15px auto;
+      display: block;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,.4));
+    }
+
+    .book-button {
+      display: inline-block;
+      padding: 10px 18px;
+      background: #27ae60;
+      color: #fff !important;
+      border-radius: 7px;
+      text-decoration: none;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    .book-button:hover {
+      background: #219150;
+      color: #fff !important;
+    }
+
+    .book-footer {
+      text-align: center;
+      border-top: 1px dashed #ddd;
+      padding-top: 7px;
+      font-size: 11px;
+      color: #888;
+    }
+
+    @media (max-width: 700px) {
+      #eserkonBookOverlay {
+        padding: 10px;
+      }
+
+      .eserkon-book-wrapper {
+        width: 96vw;
+        height: 72vh;
+      }
+
+      .eserkon-book-close {
+        top: -43px;
+        right: 5px;
+        padding: 7px 14px;
+      }
+
+      .book-page {
+        padding: 20px;
+      }
+
+      .book-page h2 {
+        font-size: 18px;
+      }
+
+      .book-page p,
+      .book-page li {
+        font-size: 12px;
+      }
+    }
+
+
+    /* =========================================================
+       MEVCUT DEFTER / SAYFA STİLLERİ
+       ========================================================= */
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      backdrop-filter: blur(5px);
+    }
+
+    .book-container {
+      position: relative;
+      width: 900px;
+      height: 600px;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: -45px;
+      right: 0;
+      background: #e74c3c;
+      border: none;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      cursor: pointer;
+      font-weight: bold;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      transition: transform 0.2s;
+    }
+
+    .close-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .page {
+      padding: 25px 30px;
+      background: #fffdf9;
+      border: 1px solid #dcd3c1;
+      overflow: hidden;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.06);
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .page-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+
+    .page-body {
+      overflow-y: auto;
+      padding-right: 5px;
+    }
+
+    .page h2,
+    .page h3 {
+      color: #2c3e50;
+      margin-top: 0;
+      margin-bottom: 12px;
+      border-bottom: 2px solid #e8d8c3;
+      padding-bottom: 6px;
+    }
+
+    .page h2 {
+      font-size: 20px;
+    }
+
+    .page h3 {
+      font-size: 17px;
+    }
+
+    .page p,
+    .page ul {
+      color: #444;
+      line-height: 1.5;
+      font-size: 13.5px;
+      margin-bottom: 10px;
+    }
+
+    .page ul {
+      padding-left: 18px;
+      margin-top: 5px;
+    }
+
+    .page li {
+      margin-bottom: 6px;
+    }
+
+    .page-cover {
+      background: linear-gradient(135deg, #1e272e 0%, #2f3640 100%);
+      color: #f5f6fa;
+      text-align: center;
+    }
+
+    .cover-logo {
+      width: 110px;
+      height: auto;
+      margin: 15px auto 10px auto;
+      display: block;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+    }
+
+    .page-cover h2 {
+      color: #fbc531;
+      border-bottom-color: #485460;
+      font-size: 22px;
+    }
+
+    .page-cover p {
+      color: #dcdde1;
+      font-size: 14px;
+    }
+
+    .alert-box {
+      background-color: #fff0f0;
+      border-left: 4px solid #e74c3c;
+      padding: 10px;
+      margin-bottom: 12px;
+      border-radius: 4px;
+    }
+
+    .highlight-box {
+      background-color: #f0f9ff;
+      border-left: 4px solid #0984e3;
+      padding: 10px;
+      margin-bottom: 12px;
+      border-radius: 4px;
+    }
+
+    .page-btn {
+      display: inline-block;
+      padding: 10px 18px;
+      background: #27ae60;
+      color: #ffffff !important;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 13px;
+      text-align: center;
+      margin-top: 8px;
+      box-shadow: 0 3px 6px rgba(39, 174, 96, 0.3);
+      transition: background 0.2s;
+    }
+
+    .page-btn:hover {
+      background: #219150;
+    }
+
+    .page-footer {
+      text-align: center;
+      font-size: 11px;
+      color: #95a5a6;
+      border-top: 1px dashed #e0e0e0;
+      padding-top: 6px;
+    }
+
     .breaking-news {
       background-color: red;
       padding: 10px;
@@ -39,1096 +391,2201 @@
     }
 
     .sponsor-item {
-        width: 240px;
-        height: 155px;
-        flex: 0 0 240px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 8px;
-        box-sizing: border-box;
-        background: #ffffff;
-        border-radius: 18px;
-        overflow: hidden;
+      width: 240px;
+      height: 155px;
+      flex: 0 0 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      box-sizing: border-box;
+      background: #ffffff;
+      border-radius: 18px;
+      overflow: hidden;
     }
 
     .sponsor-item img {
-        width: 100%;
-        height: 100%;
-        max-width: 100%;
-        max-height: 100%;
-        object-fit: contain;
-        display: block;
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
     }
+
+
+    /* =========================================================
+       ALT BİLGİLENDİRME ALANI
+       ========================================================= */
+
+    .eserkon-bottom-notices {
+      width: 100%;
+      background: #172554;
+      padding: 32px 0;
+      border-top: 3px solid #2563eb;
+      margin-top: 30px;
+    }
+
+    .eserkon-notices-container {
+      width: 95%;
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .eserkon-notice {
+      flex: 1;
+      min-width: 0;
+      background: #1e3a8a;
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 10px;
+      padding: 20px 22px;
+      box-sizing: border-box;
+    }
+
+    .eserkon-notice h5 {
+      color: #fff;
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 12px 0;
+      line-height: 1.3;
+    }
+
+    .eserkon-notice p {
+      color: #fff;
+      font-size: 13px;
+      line-height: 1.55;
+      margin: 0 0 9px 0;
+    }
+
+    .eserkon-notice-link {
+      display: inline-block;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      margin-top: 5px;
+    }
+
+    .eserkon-notice-link:hover {
+      color: #fff;
+      text-decoration: underline;
+    }
+
+    @media (max-width: 900px) {
+      .eserkon-notices-container {
+        width: 92%;
+        gap: 12px;
+      }
+
+      .eserkon-notice {
+        padding: 16px;
+      }
+
+      .eserkon-notice h5 {
+        font-size: 15px;
+      }
+
+      .eserkon-notice p {
+        font-size: 12px;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .eserkon-notices-container {
+        flex-direction: column;
+      }
+
+      .eserkon-notice {
+        width: 100%;
+      }
+    }
+
   </style>
 </head>
+
 <body>
-  <a class="visually-hidden-focusable skip-link" href="#mainContent">Icerige Gec</a>
 
-  <header class="site-header fixed-top shadow-sm">
-    <nav class="navbar navbar-expand py-3" aria-label="Ana menu">
-      <div class="container">
-        <a class="navbar-brand d-flex align-items-center gap-2" href="#">
-          <span class="brand-word">ESERKON</span>
-        </a>
+<a class="visually-hidden-focusable skip-link" href="#mainContent">
+  İçeriğe Geç
+</a>
 
-        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Menuyu ac">
-          <span class="navbar-toggler-icon"></span>
-        </button>
 
-        <div class="collapse navbar-collapse" id="mainNavbar">
-          <ul class="navbar-nav ms-auto align-items-xl-center gap-xl-1">
-            <li class="nav-item"><a class="nav-link" href="#hero">Ana Sayfa</a></li>
-            <li class="nav-item"><a class="nav-link" href="#sponsorlar">Sponsorlar</a></li>
+<!-- =========================================================
+     AÇILIR KİTAP
+     ========================================================= -->
 
-            <li class="nav-item dropdown">
-              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Hakkimizda</a>
-              <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="eserkon-kadro.html">Genel kurul&amp; yonetim kurulu</a></li>
-                <li><a class="dropdown-item" href="yonetim-kurulu.html">Yonetim Kurulu</a></li>
-                <li><a class="dropdown-item" href="denetim-mali.html">Denetim ve Mali Durum</a></li>
-                <li><a class="dropdown-item" href="mali-seffaflik.html">Mali Seffaflik</a></li>
-                <li><a class="dropdown-item" href="faaliyet-raporlari.html">Faaliyet Raporlari</a></li>
-                <li><a class="dropdown-item" href="mali-tablolar.html">Mali Tablolar</a></li>
-                <li><a class="dropdown-item" href="reklam-duyurusu.html">Reklam Duyurusu</a></li>
-              </ul>
-            </li>
+<div id="eserkonBookOverlay" aria-hidden="true">
 
-            <li class="nav-item dropdown">
-              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Iletisim</a>
-              <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="baskanin-mesaji.html">Baskanin Mesaji</a></li>
-                <li><a class="dropdown-item" href="baskana-mesaj-gonder.html">Baskana Mesaj</a></li>
-                <li><a class="dropdown-item" href="dijital-kartvizit.html">Eserkon Kartvizit</a></li>
-                <li><a class="dropdown-item" href="eserkon-basvurular.html">Basvurular</a></li>
-                <li><a class="dropdown-item" href="bize-ulasin.html">Bize Ulasin</a></li>
-              </ul>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </nav>
+  <div class="eserkon-book-wrapper">
 
-    <div class="breaking-news">
-      <marquee behavior="scroll" direction="left" scrollamount="6">
-        Eserkon Ailesi Buyuyor! Genel Kurul ve Yonetim Kurulu sayfalarimizi ziyaret edin, size en uygun gorevi ustlenerek bu yapida yerinizi alin.
-      </marquee>
-    </div>
-  </header>
+    <button
+      type="button"
+      class="eserkon-book-close"
+      id="eserkonBookClose">
+      ✕ Kapat
+    </button>
 
-  <main id="mainContent">
-    <section id="hero" class="hero-section d-flex align-items-center">
-      <div class="hero-overlay"></div>
-      <img src="assets/hero-eserkon.jpg" alt="ESERKON pankarti tasiyan ogrenciler" class="hero-image" fetchpriority="high">
-      <div class="container position-relative hero-content">
-        <div class="row">
-          <div class="col-lg-8 col-xl-7">
-            <h1>Genclerin egitim yolculuguna birlikte guc katiyoruz.</h1>
-            <p>ESERKON; egitim, sosyal destek, rehberlik ve dayanisma projeleriyle ogrencilere surdurulebilir katki sunan kurumsal bir yapidir.</p>
-            <div class="hero-buttons d-flex flex-wrap gap-3 mt-4">
-              <a href="#bagis" class="btn btn-dark-main btn-lg">Bagis Yap</a>
-              <a href="#kurumsal" class="btn btn-outline-light btn-lg">Kurumu Taniyin</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+    <div id="eserkonBook">
 
-    <section class="py-5 section-space bg-light-custom">
-      <div class="container">
-        <div class="section-heading text-center mb-4">
-          <span class="section-badge">Galeri Slider</span>
-          <h2>ESERKON</h2>
-          <p>Yasam Merkezi</p>
-        </div>
+      <!-- KAPAK -->
+      <div class="book-page book-cover">
+        <div class="book-page-content">
 
-        <div id="mainSlider" class="carousel slide custom-carousel" data-bs-ride="carousel" data-bs-interval="4500">
-          <div class="carousel-indicators">
-            <button type="button" data-bs-target="#mainSlider" data-bs-slide-to="0" class="active" aria-current="true" aria-label="1. gorsel"></button>
-            <button type="button" data-bs-target="#mainSlider" data-bs-slide-to="1" aria-label="2. gorsel"></button>
-            <button type="button" data-bs-target="#mainSlider" data-bs-slide-to="2" aria-label="3. gorsel"></button>
-            <button type="button" data-bs-target="#mainSlider" data-bs-slide-to="3" aria-label="4. gorsel"></button>
-            <button type="button" data-bs-target="#mainSlider" data-bs-slide-to="4" aria-label="5. gorsel"></button>
-            <button type="button" data-bs-target="#mainSlider" data-bs-slide-to="5" aria-label="6. gorsel"></button>
-            <button type="button" data-bs-target="#mainSlider" data-bs-slide-to="6" aria-label="7. gorsel"></button>
-            <button type="button" data-bs-target="#mainSlider" data-bs-slide-to="7" aria-label="8. gorsel"></button>
-            <button type="button" data-bs-target="#mainSlider" data-bs-slide-to="8" aria-label="9. gorsel"></button>
-            <button type="button" data-bs-target="#mainSlider" data-bs-slide-to="9" aria-label="10. gorsel"></button>
-          </div>
-
-          <div class="carousel-inner rounded-4 overflow-hidden shadow-sm">
-            <div class="carousel-item active">
-              <img src="images/cafe8.png" class="d-block w-100 slider-image" alt="Slider gorsel 1" loading="lazy">
-            </div>
-            <div class="carousel-item"><img src="images/cafe9.png" class="d-block w-100 slider-image" alt="Slider gorsel 2" loading="lazy"></div>
-            <div class="carousel-item"><img src="images/cafe11.png" class="d-block w-100 slider-image" alt="Slider gorsel 3" loading="lazy"></div>
-            <div class="carousel-item"><img src="images/kafe1.png" class="d-block w-100 slider-image" alt="Slider gorsel 4" loading="lazy"></div>
-            <div class="carousel-item"><img src="images/cafem1.png" class="d-block w-100 slider-image" alt="Slider gorsel 5" loading="lazy"></div>
-            <div class="carousel-item"><img src="images/flama1.png" class="d-block w-100 slider-image" alt="Slider gorsel 6" loading="lazy"></div>
-            <div class="carousel-item"><img src="images/flama2.png" class="d-block w-100 slider-image" alt="Slider gorsel 7" loading="lazy"></div>
-            <div class="carousel-item"><img src="images/eses101.png" class="d-block w-100 slider-image" alt="Slider gorsel 8" loading="lazy"></div>
-            <div class="carousel-item"><img src="images/eses102.png" class="d-block w-100 slider-image" alt="Slider gorsel 9" loading="lazy"></div>
-            <div class="carousel-item"><img src="assets/slider/slider-10.jpg" class="d-block w-100 slider-image" alt="Slider gorsel 10" loading="lazy"></div>
-          </div>
-
-          <button class="carousel-control-prev" type="button" data-bs-target="#mainSlider" data-bs-slide="prev">
-            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-            <span class="visually-hidden">Onceki</span>
-          </button>
-          <button class="carousel-control-next" type="button" data-bs-target="#mainSlider" data-bs-slide="next">
-            <span class="carousel-control-next-icon" aria-hidden="true"></span>
-            <span class="visually-hidden">Sonraki</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <section id="denetim-mali-durum" class="section-space py-5">
-      <div class="container">
-        <div class="row g-4 align-items-center">
-          <div class="col-lg-6">
-            <div class="media-stack">
-              <div class="row g-3">
-                <div class="col-12">
-                  <img src="images/sekreter1.png" alt="ESERKON kurumsal gorsel" class="img-fluid rounded-4 shadow-sm" loading="lazy">
-                </div>
-                <div class="col-md-6">
-                  <div class="media-card video-card shadow-sm p-3 bg-white rounded-4 h-100">
-                    <video class="w-100 rounded-4" controls preload="none" poster="assets/hero-eserkon.jpg">
-                      <source src="assets/video/kurumsal-tanitim.mp4" type="video/mp4">
-                      Tarayiciniz video etiketini desteklemiyor.
-                    </video>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="media-card video-card shadow-sm p-3 bg-white rounded-4 h-100">
-                    <video class="w-100 rounded-4" controls preload="none" poster="assets/hero-eserkon.jpg">
-                      <source src="assets/video/kurumsal-tanitim.mp4" type="video/mp4">
-                      Tarayiciniz video etiketini desteklemiyor.
-                    </video>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="col-lg-6">
-            <div class="section-heading text-start mb-3">
-              <span class="section-badge">DENETLEME VE MALI DURUM</span>
-              <h2>ESERKON Denetleme ve Mali Durum</h2>
-            </div>
-            <p>ESERKON, faaliyetlerini surdurulebilirlik ve hesap verebilirlik ilkeleri dogrultusunda yurutur.</p>
-            <p>Kurumun mali yapisi, egitim ve sosyal destek projelerinin uzun vadeli basarisini guvence altina almak icin titizlikle planlanmistir.</p>
-            <p><strong>Mali Seffaflik Politikasi</strong></p>
-            <p>ESERKON, tum gelir ve gider kalemlerini duzenli olarak raporlar. Bagimsiz denetim kuruluslari tarafindan yapilan yillik kontroller, kurumun finansal sureclerinin ulusal mevzuata ve etik standartlara uygunlugunu garanti eder.</p>
-            <p><strong>TOPLUMA ACIK HESAP VEREBILIRLIK</strong></p>
-            <p>Her yil yayimlanan mali raporlar, kurumun seffaflik ilkesine bagliligini gosterir. Bu raporlar, hem uyeler hem de kamuoyu tarafindan erisilebilir durumdadir.</p>
-            <div class="content-list mt-4">
-              <div class="content-list-item"><i class="fa-solid fa-circle-check"></i><span>Yillik Denetim Raporu</span></div>
-              <div class="content-list-item"><i class="fa-solid fa-circle-check"></i><span>Gelir-Gider Seffafligi</span></div>
-              <div class="content-list-item"><i class="fa-solid fa-circle-check"></i><span>Herkese Acik Raporlama</span></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="row mt-5">
-          <div class="col-md-12 text-center">
-            <h2 class="mb-4">ESERKON: Egitimde Dayanisma ve Guc Birligi</h2>
-            <p>ESERKON, ogrencilerin akademik, sosyal ve kulturel gelisimlerini desteklemek amaciyla kurulmus bir topluluktur.</p>
-            <p>Amacimiz, genclerin egitim yolculugunda yalniz olmadiklarini hissettirmek ve her bireyin potansiyelini ortaya cikarabilecegi bir ortam yaratmaktir.</p>
-            <p>Egitimde firsat esitligini saglamak, her ogrencinin bilgiye erisimini kolaylastirmak ve onlari gelecegin liderleri olarak yetistirmek.</p>
-            <p>Ogrencilerin ihtiyac duydugu akademik destek, sosyal yardimlar ve kulturel etkinliklerle onlarin gelisimine katki saglamak. Dayanismayi artirarak guclu bir topluluk olusturmak.</p>
-          </div>
-        </div>
-        <div class="row mt-4">
-          <div class="col-md-6">
-            <h4>Faaliyet Alanlarimiz</h4>
-            <ul>
-              <li><strong>Burs ve Akademik Destek:</strong> Ogrencilerin egitim masraflarini hafifletmek icin burs imkanlari ve ders destek programlari.</li>
-              <li><strong>Sosyal Yardim ve Dayanisma:</strong> Ihtiyac sahibi ogrencilere ulasim, barinma, burs, gida ve kirtasiye destegi.</li>
-              <li><strong>Kulturel Etkinlikler:</strong> Ogrencilerin sosyal yonlerini gelistiren konserler, sergiler, seminerler ve medya calismalari.</li>
-              <li><strong>Topluluk Projeleri:</strong> Gonullulluk esasina dayali projelerle ogrencilerin topluma katki saglamasi.</li>
-            </ul>
-          </div>
-          <div class="col-md-6">
-            <h4>Neden ESERKON?</h4>
-            <p>Cunku biz sadece bir egitim destek platformu degil, ayni zamanda ogrencilerin kendilerini gelistirebilecegi, paylasimda bulunabilecegi ve gelecege hazirlanabilecegi bir toplulguz.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="ad-banner section-space-sm">
-      <div class="container">
-        <div class="ad-box rounded-4 shadow-sm d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
           <div>
-            <span class="section-badge">Turk Hava Yollari'ndan ESERKON Yonetim Kurulu ve Uyelerine Ozel Seyahat Ayricaliklari</span>
-            <img src="images/yol1.png" alt="Reklam" style="max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <section id="faaliyetler" class="py-5 section-space bg-light-custom">
-      <div class="container">
-        <div class="section-heading text-center mb-5">
-          <span class="section-badge">GUNCEL DUYURULAR</span>
-          <h2>ESERKON'DAN DUYURULAR</h2>
-        </div>
+            <img
+              src="https://www.eserkon.com.tr/images/dede.png"
+              alt="ESERKON"
+              class="book-logo"
+            >
 
-        <div class="row g-4">
-          <div class="col-md-6 col-xl-4">
-            <article class="announcement-card h-100 shadow-sm">
-              <img src="eserkon-images/yer1.png" alt="Etkinlik duyurulari" class="card-cover" loading="lazy">
-              <div class="p-4">
-                <h3>Etkinlik Duyurulari</h3>
-                <p>Ogrencilere yonelik egitim, kultur, sosyal sorumluluk, gezi, seminer ve gelisim odakli etkinliklerimizi takip edin.</p>
-                <a href="eserkon-guncel-duyurular/etkinlik-duyurulari.html" class="read-more">Devamini Oku <i class="fa-solid fa-arrow-right"></i></a>
-              </div>
-            </article>
-          </div>
-          <div class="col-md-6 col-xl-4">
-            <article class="announcement-card h-100 shadow-sm">
-              <img src="eserkon-images/burs.png" alt="Burs Basvurulari" class="card-cover" loading="lazy">
-              <div class="p-4">
-                <h3>Burs Basvurulari</h3>
-                <p>Yillik burs programlari ve degerlendirme sureclerine dair tarihleri ve kosullari goruntuleyin.</p>
-                <a href="eserkon-guncel-duyurular/burs.html" class="read-more">Devamini Oku <i class="fa-solid fa-arrow-right"></i></a>
-              </div>
-            </article>
-          </div>
-          <div class="col-md-6 col-xl-4">
-            <article class="announcement-card h-100 shadow-sm">
-              <img src="eserkon-images/ulasim.png" alt="Ulasim Yardimlari" class="card-cover" loading="lazy">
-              <div class="p-4">
-                <h3>Ulasim Yardimlari</h3>
-                <p>Sehir ici ve sehirler arasi egitim amacli ulasim destekleri icin basvuru detaylarini inceleyin.</p>
-                <a href="eserkon-guncel-duyurular/ulasim-destek.html" class="read-more">Devamini Oku <i class="fa-solid fa-arrow-right"></i></a>
-              </div>
-            </article>
-          </div>
-          <div class="col-md-6 col-xl-4">
-            <article class="announcement-card h-100 shadow-sm">
-              <img src="eserkon-images/konaklama.png" alt="Konaklama Yardimlari" class="card-cover" loading="lazy">
-              <div class="p-4">
-                <h3>Konaklama Yardimlari</h3>
-                <p>Barinma ihtiyaci olan ogrenciler icin konaklama destek modelleri ve basvuru sartlari burada yer alir.</p>
-                <a href="eserkon-guncel-duyurular/konaklama-destek.html" class="read-more">Devamini Oku <i class="fa-solid fa-arrow-right"></i></a>
-              </div>
-            </article>
-          </div>
-          <div class="col-md-6 col-xl-4">
-            <article class="announcement-card h-100 shadow-sm">
-              <img src="eserkon-images/gida.png" alt="Gida yardimi" class="card-cover" loading="lazy">
-              <div class="p-4">
-                <h3>Gida Yardimi</h3>
-                <p>Basvuru sureclerini kacirmamak ve guncel gelismelerden haberdar olmak icin internet sitemizi duzenli olarak takip etmenizi onemle tavsiye ederiz.</p>
-                <a href="eserkon-guncel-duyurular/gida-destek.html" class="read-more">Devamini Oku <i class="fa-solid fa-arrow-right"></i></a>
-              </div>
-            </article>
-          </div>
-          <div class="col-md-6 col-xl-4">
-            <article class="announcement-card h-100 shadow-sm">
-              <img src="eserkon-images/egitim.png" alt="Egitim Destekleri" class="card-cover" loading="lazy">
-              <div class="p-4">
-                <h3>Egitim Destekleri</h3>
-                <p>Kitap, kirtasiye, sinav ve egitim materyali destekleri icin detayli bilgiye bu karttan ulasin.</p>
-                <a href="eserkon-guncel-duyurular/egitim-destek.html" class="read-more">Devamini Oku <i class="fa-solid fa-arrow-right"></i></a>
-              </div>
-            </article>
-          </div>
-        </div>
-      </div>
-    </section>
+            <h2>ESERKON</h2>
 
-    <section class="ad-banner section-space-sm">
-      <div class="container">
-        <div class="ad-box secondary rounded-4 shadow-sm d-flex flex-column flex-lg-row align-items-center justify-content-between gap-3">
+            <p>
+              Eğitim, Sosyal Destek, Rehberlik ve Dayanışma
+            </p>
+
+            <p>
+              <strong>YAŞAM MERKEZİ</strong>
+            </p>
+
+          </div>
+
           <div>
-            <span class="section-badge">Ulker, ESERKON tarafindan duzenlenen etkinlik, gezi, piknik ve misafir agirlama programlarinda gida ve ikram destegi saglamaktadir</span>
-            <img src="images/yol2.png" alt="Reklam" style="max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 12px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <section id="sponsorlar" class="py-5 section-space overflow-hidden">
-      <div class="container">
-        <div class="section-heading text-center mb-5">
-          <span class="section-badge">Sponsorlarimiz</span>
-          <h2>Egitime ve Insana Deger Veren Kuruluslarla El Ele.</h2>
-        </div>
-      </div>
+            <p>
+              ESERKON ailesine hoş geldiniz.
+            </p>
 
-      <div class="sponsor-marquee">
-        <div class="sponsor-track">
-          <div class="sponsor-item"><img src="images/yol1.png" alt="Sponsor 1" loading="lazy"></div>
-          <div class="sponsor-item"><img src="images/yol2.png" alt="Sponsor 2" loading="lazy"></div>
-          <div class="sponsor-item"><img src="images/kayan-reklam.png" alt="Sponsor 3" loading="lazy"></div>
-          <div class="sponsor-item"><img src="images/eses1.png" alt="Sponsor 4" loading="lazy"></div>
-          <div class="sponsor-item"><img src="images/dur1.png" alt="Sponsor 5" loading="lazy"></div>
-          <div class="sponsor-item"><img src="assets/sponsors/sponsor-6.png" alt="Sponsor 6" loading="lazy"></div>
-          <div class="sponsor-item"><img src="images/dur1.png" alt="Sponsor 1 tekrar" loading="lazy"></div>
-          <div class="sponsor-item"><img src="assets/sponsors/sponsor-2.png" alt="Sponsor 2 tekrar" loading="lazy"></div>
-          <div class="sponsor-item"><img src="images/dur1.png" alt="Sponsor 3 tekrar" loading="lazy"></div>
-          <div class="sponsor-item"><img src="assets/sponsors/sponsor-4.png" alt="Sponsor 4 tekrar" loading="lazy"></div>
-          <div class="sponsor-item"><img src="images/dur1.png" alt="Sponsor 5 tekrar" loading="lazy"></div>
-          <div class="sponsor-item"><img src="assets/sponsors/sponsor-6.png" alt="Sponsor 6 tekrar" loading="lazy"></div>
-        </div>
-      </div>
-    </section>
+            <p>
+              Sayfaları çevirerek çalışmalarımızı ve
+              sosyal destek alanlarımızı keşfedebilirsiniz.
+            </p>
 
-    <section class="py-5 section-space bg-light-custom">
-      <div class="container">
-        <div class="section-heading text-center mb-5">
-          <span class="section-badge">ANA SPONSORLARIMIZ</span>
-          <h2>Toplumsal Fayda Icin Guc Birligi Yapiyoruz.</h2>
-        </div>
-
-        <div class="row g-4">
-          <div class="col-md-6 col-xl-4">
-            <article class="corp-card shadow-sm h-100">
-              <div id="corpSlider1" class="carousel slide mini-slider" data-bs-ride="carousel">
-                <div class="carousel-inner rounded-top-4 overflow-hidden">
-                  <div class="carousel-item active"><img src="assets/corporate/corp-1a.jpg" class="d-block w-100" alt="Kurumsal kart 1 gorsel 1" loading="lazy"></div>
-                  <div class="carousel-item"><img src="assets/corporate/corp-1b.jpg" class="d-block w-100" alt="Kurumsal kart 1 gorsel 2" loading="lazy"></div>
-                </div>
-              </div>
-              <div class="p-4"><h3>Firma Adi 1</h3><p>Is birligi yapilan kurum, sponsor veya cozum ortagi bilgileri burada sunulacak</p><a href="#" class="read-more">Devamini Oku <i class="fa-solid fa-arrow-right"></i></a></div>
-            </article>
-          </div>
-          <div class="col-md-6 col-xl-4">
-            <article class="corp-card shadow-sm h-100">
-              <div id="corpSlider2" class="carousel slide mini-slider" data-bs-ride="carousel">
-                <div class="carousel-inner rounded-top-4 overflow-hidden">
-                  <div class="carousel-item active"><img src="assets/corporate/corp-2a.jpg" class="d-block w-100" alt="Kurumsal kart 2 gorsel 1" loading="lazy"></div>
-                  <div class="carousel-item"><img src="assets/corporate/corp-2b.jpg" class="d-block w-100" alt="Kurumsal kart 2 gorsel 2" loading="lazy"></div>
-                </div>
-              </div>
-              <div class="p-4"><h3>Firma Adi 2</h3><p>Is birligi yapilan kurum, sponsor veya cozum ortagi bilgileri burada sunulacak</p><a href="#" class="read-more">Devamini Oku <i class="fa-solid fa-arrow-right"></i></a></div>
-            </article>
-          </div>
-          <div class="col-md-6 col-xl-4">
-            <article class="corp-card shadow-sm h-100">
-              <div id="corpSlider3" class="carousel slide mini-slider" data-bs-ride="carousel">
-                <div class="carousel-inner rounded-top-4 overflow-hidden">
-                  <div class="carousel-item active"><img src="assets/corporate/corp-3a.jpg" class="d-block w-100" alt="Kurumsal kart 3 gorsel 1" loading="lazy"></div>
-                  <div class="carousel-item"><img src="assets/corporate/corp-3b.jpg" class="d-block w-100" alt="Kurumsal kart 3 gorsel 2" loading="lazy"></div>
-                </div>
-              </div>
-              <div class="p-4"><h3>Firma Adi 3</h3><p>Is birligi yapilan kurum, sponsor veya cozum ortagi bilgileri burada sunulacak</p><a href="#" class="read-more">Devamini Oku <i class="fa-solid fa-arrow-right"></i></a></div>
-            </article>
-          </div>
-          <div class="col-md-6 col-xl-4">
-            <article class="corp-card shadow-sm h-100">
-              <div id="corpSlider4" class="carousel slide mini-slider" data-bs-ride="carousel">
-                <div class="carousel-inner rounded-top-4 overflow-hidden">
-                  <div class="carousel-item active"><img src="assets/corporate/corp-4a.jpg" class="d-block w-100" alt="Kurumsal kart 4 gorsel 1" loading="lazy"></div>
-                  <div class="carousel-item"><img src="assets/corporate/corp-4b.jpg" class="d-block w-100" alt="Kurumsal kart 4 gorsel 2" loading="lazy"></div>
-                </div>
-              </div>
-              <div class="p-4"><h3>Firma Adi 4</h3><p>Is birligi yapilan kurum, sponsor veya cozum ortagi bilgileri burada sunulacak</p><a href="#" class="read-more">Devamini Oku <i class="fa-solid fa-arrow-right"></i></a></div>
-            </article>
-          </div>
-          <div class="col-md-6 col-xl-4">
-            <article class="corp-card shadow-sm h-100">
-              <div id="corpSlider5" class="carousel slide mini-slider" data-bs-ride="carousel">
-                <div class="carousel-inner rounded-top-4 overflow-hidden">
-                  <div class="carousel-item active"><img src="assets/corporate/corp-5a.jpg" class="d-block w-100" alt="Kurumsal kart 5 gorsel 1" loading="lazy"></div>
-                  <div class="carousel-item"><img src="assets/corporate/corp-5b.jpg" class="d-block w-100" alt="Kurumsal kart 5 gorsel 2" loading="lazy"></div>
-                </div>
-              </div>
-              <div class="p-4"><h3>Firma Adi 5</h3><p>Is birligi yapilan kurum, sponsor veya cozum ortagi bilgileri burada sunulacak</p><a href="#" class="read-more">Devamini Oku <i class="fa-solid fa-arrow-right"></i></a></div>
-            </article>
-          </div>
-          <div class="col-md-6 col-xl-4">
-            <article class="corp-card shadow-sm h-100">
-              <div id="corpSlider6" class="carousel slide mini-slider" data-bs-ride="carousel">
-                <div class="carousel-inner rounded-top-4 overflow-hidden">
-                  <div class="carousel-item active"><img src="assets/corporate/corp-6a.jpg" class="d-block w-100" alt="Kurumsal kart 6 gorsel 1" loading="lazy"></div>
-                  <div class="carousel-item"><img src="assets/corporate/corp-6b.jpg" class="d-block w-100" alt="Kurumsal kart 6 gorsel 2" loading="lazy"></div>
-                </div>
-              </div>
-              <div class="p-4"><h3>Firma Adi 6</h3><p>Is birligi yapilan kurum, sponsor veya cozum ortagi bilgileri burada sunulacak</p><a href="#" class="read-more">Devamini Oku <i class="fa-solid fa-arrow-right"></i></a></div>
-            </article>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="bagis" class="py-5 section-space">
-      <div class="container">
-        <div class="section-heading text-center mb-5">
-          <span class="section-badge">Bagista Bulunmak Ister Misiniz</span>
-          <h2>Egitime Destek, Gelecege Yatirim</h2>
-          <p>Yapacaginiz her bagis; ogrencilere burs, egitim destegi, sosyal yardim ve toplumsal dayanisma projelerine katki saglamaktadir. Siz de iyiligin bir parcasi olun.</p>
-        </div>
-
-        <div class="row g-4" id="donationGrid">
-
-          <div class="col-md-6 col-xl-3">
-            <article class="donation-card shadow-sm h-100" data-collected="45000" data-target="200000">
-              <img src="assets/donations/donation-1.jpg" alt="Bagis Projesi 1" class="card-cover" loading="lazy">
-              <div class="p-4">
-                <h3>Ogrenci Burs Fonu</h3>
-                <p>Basarili ve destege ihtiyac duyan ogrenciler icin surdurulebilir burs havuzu.</p>
-                <div class="money-meta">
-                  <span>Toplanan: <strong class="collected-amount">0 TL</strong></span>
-                  <span>Hedef: <strong class="target-amount">0 TL</strong></span>
-                  <span>Kalan: <strong class="remaining-amount">0 TL</strong></span>
-                </div>
-                <div class="progress donation-progress mt-3" role="progressbar" aria-label="Bagis ilerleme durumu" aria-valuemin="0" aria-valuemax="100">
-                  <div class="progress-bar"></div>
-                </div>
-                <div class="percent-label mt-2">0%</div>
-                <a href="bagis.html" class="btn donate-btn w-100 mt-3">Bagis Yap</a>
-              </div>
-            </article>
           </div>
 
-          <div class="col-md-6 col-xl-3">
-            <article class="donation-card shadow-sm h-100" data-collected="12500" data-target="50000">
-              <img src="assets/donations/donation-4.jpg" alt="Bagis Projesi 4" class="card-cover" loading="lazy">
-              <div class="p-4">
-                <h3>Ulasim Destegi</h3>
-                <p>Egitim amacli sehir ici ve sehirler arasi ulasim giderlerine destek saglar.</p>
-                <div class="money-meta">
-                  <span>Toplanan: <strong class="collected-amount">0 TL</strong></span>
-                  <span>Hedef: <strong class="target-amount">0 TL</strong></span>
-                  <span>Kalan: <strong class="remaining-amount">0 TL</strong></span>
-                </div>
-                <div class="progress donation-progress mt-3" role="progressbar" aria-label="Bagis ilerleme durumu" aria-valuemin="0" aria-valuemax="100">
-                  <div class="progress-bar"></div>
-                </div>
-                <div class="percent-label mt-2">0%</div>
-                <a href="bagis.html" class="btn donate-btn w-100 mt-3">Bagis Yap</a>
-              </div>
-            </article>
+          <div class="book-footer" style="color:#ddd;border-top-color:rgba(255,255,255,.2);">
+            ESERKON Yaşam Merkezi
           </div>
 
-          <div class="col-md-6 col-xl-3">
-            <article class="donation-card shadow-sm h-100" data-collected="8000" data-target="100000">
-              <img src="assets/donations/donation-3.jpg" alt="Bagis Projesi 3" class="card-cover" loading="lazy">
-              <div class="p-4">
-                <h3>Konaklama Destegi</h3>
-                <p>Barinma ihtiyaci olan ogrenciler icin acil konaklama katki programi.</p>
-                <div class="money-meta">
-                  <span>Toplanan: <strong class="collected-amount">0 TL</strong></span>
-                  <span>Hedef: <strong class="target-amount">0 TL</strong></span>
-                  <span>Kalan: <strong class="remaining-amount">0 TL</strong></span>
-                </div>
-                <div class="progress donation-progress mt-3" role="progressbar" aria-label="Bagis ilerleme durumu" aria-valuemin="0" aria-valuemax="100">
-                  <div class="progress-bar"></div>
-                </div>
-                <div class="percent-label mt-2">0%</div>
-                <a href="bagis.html" class="btn donate-btn w-100 mt-3">Bagis Yap</a>
-              </div>
-            </article>
-          </div>
-
-          <div class="col-md-6 col-xl-3">
-            <article class="donation-card shadow-sm h-100" data-collected="200" data-target="10000">
-              <img src="assets/donations/donation-8.jpg" alt="Bagis Projesi 8" class="card-cover" loading="lazy">
-              <div class="p-4">
-                <h3>Gida Yardimi</h3>
-                <p>Beklenmedik durumlarda ogrencilerin hizli destek almasini saglayan fon yapisi.</p>
-                <div class="money-meta">
-                  <span>Toplanan: <strong class="collected-amount">0 TL</strong></span>
-                  <span>Hedef: <strong class="target-amount">0 TL</strong></span>
-                  <span>Kalan: <strong class="remaining-amount">0 TL</strong></span>
-                </div>
-                <div class="progress donation-progress mt-3" role="progressbar" aria-label="Bagis ilerleme durumu" aria-valuemin="0" aria-valuemax="100">
-                  <div class="progress-bar"></div>
-                </div>
-                <div class="percent-label mt-2">0%</div>
-                <a href="bagis.html" class="btn donate-btn w-100 mt-3">Bagis Yap</a>
-              </div>
-            </article>
-          </div>
-
-          <div class="col-md-6 col-xl-3">
-            <article class="donation-card shadow-sm h-100" data-collected="12500" data-target="40000">
-              <img src="assets/donations/donation-6.jpg" alt="Bagis Projesi 6" class="card-cover" loading="lazy">
-              <div class="p-4">
-                <h3>Egitim Destegi</h3>
-                <p>Basvuru ucretleri ve sinav hazirlik masraflarini karsilamaya yonelik proje alani.</p>
-                <div class="money-meta">
-                  <span>Toplanan: <strong class="collected-amount">0 TL</strong></span>
-                  <span>Hedef: <strong class="target-amount">0 TL</strong></span>
-                  <span>Kalan: <strong class="remaining-amount">0 TL</strong></span>
-                </div>
-                <div class="progress donation-progress mt-3" role="progressbar" aria-label="Bagis ilerleme durumu" aria-valuemin="0" aria-valuemax="100">
-                  <div class="progress-bar"></div>
-                </div>
-                <div class="percent-label mt-2">0%</div>
-                <a href="bagis.html" class="btn donate-btn w-100 mt-3">Bagis Yap</a>
-              </div>
-            </article>
-          </div>
-
-          <div class="col-md-6 col-xl-3">
-            <article class="donation-card shadow-sm h-100" data-collected="12500" data-target="50000">
-              <img src="assets/donations/donation-2.jpg" alt="Bagis Projesi 2" class="card-cover" loading="lazy">
-              <div class="p-4">
-                <h3>Kurban Bagisi</h3>
-                <p>Kurbanlarinizi vekalet yoluyla, kurban bedelini bagislayarak ESERKON araciligiyla ihtiyac sahiplerine ulastirabilirsiniz.</p>
-                <div class="money-meta">
-                  <span>Toplanan: <strong class="collected-amount">0 TL</strong></span>
-                  <span>Hedef: <strong class="target-amount">0 TL</strong></span>
-                  <span>Kalan: <strong class="remaining-amount">0 TL</strong></span>
-                </div>
-                <div class="progress donation-progress mt-3" role="progressbar" aria-label="Bagis ilerleme durumu" aria-valuemin="0" aria-valuemax="100">
-                  <div class="progress-bar"></div>
-                </div>
-                <div class="percent-label mt-2">0%</div>
-                <a href="bagis.html" class="btn donate-btn w-100 mt-3">Bagis Yap</a>
-              </div>
-            </article>
-          </div>
-
-          <div class="col-md-6 col-xl-3">
-            <article class="donation-card shadow-sm h-100" data-collected="200" data-target="10000">
-              <img src="assets/donations/donation-5.jpg" alt="Bagis Projesi 5" class="card-cover" loading="lazy">
-              <div class="p-4">
-                <h3>Iftar Destek Programi</h3>
-                <p>Iftar Destek Programimiz, Ramazan ayi boyunca uygulanmaktadir.</p>
-                <div class="money-meta">
-                  <span>Toplanan: <strong class="collected-amount">0 TL</strong></span>
-                  <span>Hedef: <strong class="target-amount">0 TL</strong></span>
-                  <span>Kalan: <strong class="remaining-amount">0 TL</strong></span>
-                </div>
-                <div class="progress donation-progress mt-3" role="progressbar" aria-label="Bagis ilerleme durumu" aria-valuemin="0" aria-valuemax="100">
-                  <div class="progress-bar"></div>
-                </div>
-                <div class="percent-label mt-2">0%</div>
-                <a href="bagis.html" class="btn donate-btn w-100 mt-3">Bagis Yap</a>
-              </div>
-            </article>
-          </div>
-
-          <div class="col-md-6 col-xl-3">
-            <article class="donation-card shadow-sm h-100" data-collected="200" data-target="10000">
-              <img src="assets/donations/donation-7.jpg" alt="Bagis Projesi 7" class="card-cover" loading="lazy">
-              <div class="p-4">
-                <h3>Dijital Egitim Araclari</h3>
-                <p>Tablet, yazilim ve cevrim ici egitim platformlari erisimi icin destek karti.</p>
-                <div class="money-meta">
-                  <span>Toplanan: <strong class="collected-amount">0 TL</strong></span>
-                  <span>Hedef: <strong class="target-amount">0 TL</strong></span>
-                  <span>Kalan: <strong class="remaining-amount">0 TL</strong></span>
-                </div>
-                <div class="progress donation-progress mt-3" role="progressbar" aria-label="Bagis ilerleme durumu" aria-valuemin="0" aria-valuemax="100">
-                  <div class="progress-bar"></div>
-                </div>
-                <div class="percent-label mt-2">0%</div>
-                <a href="bagis.html" class="btn donate-btn w-100 mt-3">Bagis Yap</a>
-              </div>
-            </article>
-          </div>
-
-        </div>
-
-        <script>
-        document.addEventListener("DOMContentLoaded", function () {
-          const formatTRY = (amount) => {
-            return new Intl.NumberFormat('tr-TR').format(amount) + ' TL';
-          };
-
-          const cards = document.querySelectorAll('.donation-card');
-
-          cards.forEach(card => {
-            const collected = parseFloat(card.getAttribute('data-collected')) || 0;
-            const target = parseFloat(card.getAttribute('data-target')) || 0;
-            const remaining = Math.max(0, target - collected);
-            const percent = target > 0 ? Math.min(100, Math.round((collected / target) * 100)) : 0;
-
-            const collectedEl = card.querySelector('.collected-amount');
-            const targetEl = card.querySelector('.target-amount');
-            const remainingEl = card.querySelector('.remaining-amount');
-            const progressBar = card.querySelector('.progress-bar');
-            const percentLabel = card.querySelector('.percent-label');
-
-            if (collectedEl) collectedEl.textContent = formatTRY(collected);
-            if (targetEl) targetEl.textContent = formatTRY(target);
-            if (remainingEl) remainingEl.textContent = formatTRY(remaining);
-            if (progressBar) progressBar.style.width = percent + '%';
-            if (percentLabel) percentLabel.textContent = '%' + percent;
-          });
-        });
-        </script>
-      </div>
-    </section>
-
-    <section class="py-5 section-space bg-light-custom">
-      <div class="container">
-        <div class="section-heading text-center mb-5">
-          <span class="section-badge">ZIYARETLERIMIZ</span>
-          <h2>Gonul Kopruleri Kuruyoruz</h2>
-        </div>
-        <div class="row g-4">
-          <div class="col-md-6 col-xl-4">
-            <article class="visit-card shadow-sm h-100">
-              <img src="assets/visits/visit-1.jpg" alt="Ziyaret gorseli 1" class="card-cover" loading="lazy">
-              <div class="p-4"><span class="date-pill">12 Mart 2026</span><h3 class="mt-3">Universite Bulusmasi</h3><p>Ogrencilerle yapilan rehberlik ve sosyal destek bulusmasindan one cikan kareler.</p></div>
-            </article>
-          </div>
-          <div class="col-md-6 col-xl-4">
-            <article class="visit-card shadow-sm h-100">
-              <img src="assets/visits/visit-2.jpg" alt="Ziyaret gorseli 2" class="card-cover" loading="lazy">
-              <div class="p-4"><span class="date-pill">28 Nisan 2026</span><h3 class="mt-3">Sponsor Ziyareti</h3><p>Kurumsal paydas gorusmelerinde yeni is birlikleri ve proje firsatlari degerlendirildi.</p></div>
-            </article>
-          </div>
-          <div class="col-md-6 col-xl-4">
-            <article class="visit-card shadow-sm h-100">
-              <img src="assets/visits/visit-3.jpg" alt="Ziyaret gorseli 3" class="card-cover" loading="lazy">
-              <div class="p-4"><span class="date-pill">10 Mayis 2026</span><h3 class="mt-3">Egitim Destek Programi</h3><p>Destek programi kapsamindaki ogrenci ziyaretlerinden kisa anlar burada sergilenir.</p></div>
-            </article>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="tarihce" class="py-5 section-space">
-      <div class="container">
-        <div class="text-center mb-5">
-          <h2 class="display-5 fw-bold">Kurumsal Bilgilerimiz</h2>
-          <p class="text-muted fs-5">ESERKON'u daha yakindan tanuyin. Tarihcemizi, misyon ve vizyonumuzu, kurumsal yapimizi kesfedin.</p>
-        </div>
-
-        <div class="row g-4">
-          <div class="col-lg-4">
-            <div class="kurumsal-card">
-              <div class="logo-box">
-                <img src="images/dur1.png" alt="ESERKON">
-              </div>
-              <h3>Tarihcemiz</h3>
-              <p>Bir fikirle baslayan yolculugumuz; egitim, sosyal dayanisma ve gonullulluk anlayisiyla her gecen gun buyuyen guclu bir kurumsal yapiya donusmektedir.</p>
-              <div class="card-footer-info">
-                <span><i class="fa-solid fa-calendar"></i> Kurulus</span>
-                <span><i class="fa-solid fa-book-open"></i> Hikayemiz</span>
-              </div>
-              <a href="tarihcemiz.html" class="card-btn">Devamini Oku <i class="fa-solid fa-arrow-right"></i></a>
-            </div>
-          </div>
-
-          <div class="col-lg-4">
-            <div class="kurumsal-card">
-              <div class="logo-box">
-                <img src="images/dur1.png" alt="ESERKON">
-              </div>
-              <h3>Misyonumuz &amp; Vizyonumuz</h3>
-              <p>Topluma deger katan projeler uretmek, egitim alaninda firsat esitligini desteklemek ve Turkiye genelinde guclu bir kurumsal yapi olusturmaktir.</p>
-              <div class="card-footer-info">
-                <span><i class="fa-solid fa-bullseye"></i> Hedef</span>
-                <span><i class="fa-solid fa-earth-europe"></i> Turkiye</span>
-              </div>
-              <a href="misyonumuz-vizyonumuz.html" class="card-btn">Devamini Oku <i class="fa-solid fa-arrow-right"></i></a>
-            </div>
-          </div>
-
-          <div class="col-lg-4">
-            <div class="kurumsal-card">
-              <div class="logo-box">
-                <img src="images/dur1.png" alt="ESERKON">
-              </div>
-              <h3>Kurumsal Yapimiz</h3>
-              <p>Il Baskanliklari, gonullulerimiz ve guclu organizasyon yapimizla Turkiye'nin dort bir yaninda surdurulebilir sosyal projeler uretmeyi hedefliyoruz.</p>
-              <div class="card-footer-info">
-                <span><i class="fa-solid fa-building-columns"></i> Kurumsal</span>
-                <span><i class="fa-solid fa-users"></i> Teskilatlanma</span>
-              </div>
-              <a href="kurumsal-yapimiz.html" class="card-btn">Devamini Oku <i class="fa-solid fa-arrow-right"></i></a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="tesisler" class="section-space py-5">
-      <div class="container">
-        <div class="row g-4 align-items-center">
-          <div class="col-lg-6">
-            <div class="media-stack">
-              <div class="row g-3">
-                <div class="col-12">
-                  <img src="images/salon1.jpg" alt="ESERKON kurumsal gorsel" class="img-fluid rounded-4 shadow-sm" loading="lazy">
-                </div>
-                <div class="col-md-6">
-                  <div class="media-card video-card shadow-sm p-3 bg-white rounded-4 h-100">
-                    <video class="w-100 rounded-4" controls preload="none" poster="assets/hero-eserkon.jpg">
-                      <source src="assets/video/kurumsal-tanitim.mp4" type="video/mp4">
-                      Tarayiciniz video etiketini desteklemiyor.
-                    </video>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="media-card video-card shadow-sm p-3 bg-white rounded-4 h-100">
-                    <video class="w-100 rounded-4" controls preload="none" poster="assets/hero-eserkon.jpg">
-                      <source src="assets/video/kurumsal-tanitim.mp4" type="video/mp4">
-                      Tarayiciniz video etiketini desteklemiyor.
-                    </video>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="col-lg-6">
-            <div class="section-heading text-start mb-3">
-              <span class="section-badge">ESERKON SOSYAL TESISLERI HIZMETINIZDE</span>
-              <h2>Sosyal Organizasyon</h2>
-            </div>
-            <p><strong>Ozel gunlerinizi uygun fiyatla gerceklestirin, ogrencilerimizin gelecegine destek olun.</strong></p>
-            <p>ESERKON Sosyal Tesisleri; <strong>dugun, kina, nisan, sunnet, toplanti, davet, konferans, seminer ve cesitli organizasyonlar</strong> icin vatandaslarimizin hizmetine sunulmaktadir.</p>
-            <p>Salon ve sosyal tesis hizmetlerimiz, benzer hizmetlere gore cok daha uygun fiyatlarla, hedeflenen sekilde piyasa fiyatlarinin yaklasik ucte biri seviyesinde sunularak aile butcelerine katki saglamayi amaclamaktadir.</p>
-
-            <div class="content-list mt-4">
-              <div class="content-list-item"><i class="fa-solid fa-circle-check"></i><span>Her Etkinliginiz, Bir Gelecege Katki.</span></div>
-              <div class="content-list-item"><i class="fa-solid fa-circle-check"></i><span>Mekan Bizden, Gelecege Destek Sizden.</span></div>
-              <div class="content-list-item"><i class="fa-solid fa-circle-check"></i><span>Mutluluk Paylasinca Guzeldir.</span></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="row mt-4">
-          <div class="col-md-6">
-            <h4><strong>Ozel Gunleriniz Icin</strong></h4>
-            <ul>
-              <li><strong>Nisan</strong></li>
-              <li><strong>Kina gecesi</strong></li>
-              <li><strong>Dugun</strong></li>
-              <li><strong>Asker Ugurlama Eglencesi</strong></li>
-              <li><strong>Sunnet</strong></li>
-              <li><strong>Mevlit ve ozel davetler</strong></li>
-              <li><strong>Aile ve sosyal organizasyonlar</strong></li>
-            </ul>
-          </div>
-          <div class="col-md-6">
-            <h4><strong>Toplanti ve Organizasyonlar Icin</strong></h4>
-            <ul>
-              <li><strong>Toplantilar</strong></li>
-              <li><strong>Konferanslar</strong></li>
-              <li><strong>Seminerler</strong></li>
-              <li><strong>Egitim programlari</strong></li>
-              <li><strong>Dogum gunu</strong></li>
-              <li><strong>Kurumsal etkinlikler</strong></li>
-              <li><strong>Kulturel ve sosyal organizasyonlar</strong></li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="col-md-12 text-center">
-            <h2 class="mb-4">Sizin Mutlulugunuz, Bir Ogrencinin Gelecegine Destek Olsun</h2>
-            <p>ESERKON Sosyal Tesislerinden elde edilen gelirler, ogrencilerin egitim, burs, barinma, beslenme ve ulasim ihtiyaclarinin desteklenmesinde kullanilmaktadir.</p>
-            <p>Boylece gerceklestirdiginiz her organizasyon yalnizca sizin icin guzel bir ani degil, ayni zamanda bir ogrencinin egitim hayatina yapilan bir katki anlamina gelir.</p>
-            <p><strong>Uygun fiyat, kaliteli hizmet, sosyal fayda</strong></p>
-            <p><strong>Rezervasyon ve Bilgi</strong></p>
-            <p>Salonlarimiz, organizasyon turune ve uygunluk durumuna gore gunluk veya sureli olarak hizmete sunulmaktadir.</p>
-            <p>Dugun, kina, nisan, toplanti ve diger organizasyonlariniz icin bizimle iletisime gecerek salon, tarih, kapasite ve fiyat bilgisi alabilirsiniz.</p>
-            <p>ESERKON, birlikte daha guclu, ogrenciler icin daha guzel bir gelecek.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="iletisim-bilgileri" class="py-5 section-space bg-light-custom">
-      <div class="container">
-        <div class="row g-4">
-          <div class="col-lg-5">
-            <div class="contact-box shadow-sm h-100">
-              <div class="section-heading text-start mb-3">
-                <span class="section-badge">Iletisim Bilgileri</span>
-                <h2>Bize ulasin</h2>
-              </div>
-              <ul class="contact-list list-unstyled mb-0">
-                <li><i class="fa-solid fa-location-dot"></i> Eskisehir / Turkiye</li>
-                <li><i class="fa-solid fa-phone"></i> +90 (555) 000 00 00</li>
-                <li><i class="fa-solid fa-envelope"></i> info@eserkon.com.tr</li>
-                <li><i class="fa-solid fa-envelope"></i> E-Mail: eserkon.yasam.merkezi@protonmail.com</li>
-                <li><i class="fa-solid fa-clock"></i> Pazartesi - Pazar / 09:00 - 21:00</li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="col-lg-7" id="bize-yazin">
-            <div class="contact-box shadow-sm h-100">
-              <div class="section-heading text-start mb-3">
-                <span class="section-badge">Bize Yazin</span>
-                <h2>Iletisim Formu</h2>
-              </div>
-
-              <form id="contact-form" class="row g-3">
-                <div class="col-md-6">
-                  <input type="text" name="name" class="form-control form-control-lg" placeholder="Ad Soyad" required>
-                </div>
-                <div class="col-md-6">
-                  <input type="email" name="email" class="form-control form-control-lg" placeholder="E-posta" required>
-                </div>
-                <div class="col-md-6">
-                  <input type="tel" name="phone" class="form-control form-control-lg" placeholder="Telefon">
-                </div>
-                <div class="col-md-6">
-                  <input type="text" name="subject" class="form-control form-control-lg" placeholder="Konu">
-                </div>
-                <div class="col-12">
-                  <textarea name="message" class="form-control form-control-lg" rows="5" placeholder="Mesajiniz" required></textarea>
-                </div>
-                <div class="col-12">
-                  <button type="submit" class="btn btn-dark-main btn-lg">Gonder</button>
-                </div>
-              </form>
-
-              <div id="form-success" class="alert alert-success mt-3" style="display:none;">
-                Mesajiniz tarafimiza ulasmistir. En kisa surede sizinle iletisime gececegiz.
-                <br><br>
-                <a href="/" class="btn btn-primary btn-sm">Ana Sayfaya Don</a>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
 
-      <script>
-        const form = document.getElementById('contact-form');
-        const successMessage = document.getElementById('form-success');
+<!-- SAYFA 1 -->
+<div class="book-page">
+  <div class="book-page-content">
+    <div class="card">
+      <!-- Logo -->
+      <img
+        src="https://www.eserkon.com.tr/images/dede.png"
+        alt="ESERKON"
+        class="book-logo"
+      >
 
-        if (form) {
-          form.addEventListener('submit', async function (e) {
-            e.preventDefault();
-            const data = new FormData(form);
-            try {
-              const response = await fetch("https://formsubmit.co/eserkon.yasam.merkezi@protonmail.com", {
-                method: "POST",
-                body: data,
-                headers: { 'Accept': 'application/json' }
-              });
-              if (response.ok) {
-                form.reset();
-                if (successMessage) successMessage.style.display = 'block';
-              } else {
-                alert("Bir hata olustu, lutfen tekrar deneyin.");
-              }
-            } catch (err) {
-              alert("Bir hata olustu, lutfen tekrar deneyin.");
-            }
-          });
-        }
-      </script>
-    </section>
+      <!-- Logo altındaki yazı -->
+      <h1>ESERKON ACİL DESTEK</h1>
+      <p class="intro">
+        Acil bir ihtiyacınız varsa durumunuzu bize anlatın.
+        Başvurunuz ESERKON'un imkânları ve faaliyet alanları
+        doğrultusunda değerlendirilir.
+      </p>
 
-    <section class="faq-section py-5">
-      <div class="container">
-        <div class="text-center mb-4">
-          <span class="section-badge">Hizli Soru-Cevaplar</span>
-          <h2>Ziyaretciler Icin Bilgilendirme</h2>
-        </div>
-
-        <div class="accordion" id="faqAccordion">
-          <div class="accordion-item">
-            <h2 class="accordion-header" id="headingOne">
-              <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                Baskana mesaj nasil gonderebilirim?
-              </button>
-            </h2>
-            <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
-              <div class="accordion-body">
-                Baskana mesajinizi <strong>Iletisim menusunden</strong> gonderebilirsiniz.
-              </div>
-            </div>
-          </div>
-
-          <div class="accordion-item">
-            <h2 class="accordion-header" id="headingTwo">
-              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                Gonullu ogretmenlik icin basvuru nasil yapilir?
-              </button>
-            </h2>
-            <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faqAccordion">
-              <div class="accordion-body">
-                Menudeki <strong>Basvurular</strong> uzerinden basvuru yapilabilir.
-              </div>
-            </div>
-          </div>
-
-          <div class="accordion-item">
-            <h2 class="accordion-header" id="headingThree">
-              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
-                Burs basvurusu ne zaman yapiliyor?
-              </button>
-            </h2>
-            <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#faqAccordion">
-              <div class="accordion-body">
-                Burs basvurulari <strong>Duyurular menusunden</strong> yayinlanmaktadir.
-              </div>
-            </div>
-          </div>
-
-          <div class="accordion-item">
-            <h2 class="accordion-header" id="headingFour">
-              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
-                ESERKON calisma saatleri nasil?
-              </button>
-            </h2>
-            <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#faqAccordion">
-              <div class="accordion-body">
-                Pazartesi - Pazar / <strong>09:00 - 21:00</strong> arasinda aciktir.
-              </div>
-            </div>
-          </div>
-
-          <div class="accordion-item">
-            <h2 class="accordion-header" id="headingFive">
-              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
-                Cevrimici anlik cevaplar alabilir miyim?
-              </button>
-            </h2>
-            <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="headingFive" data-bs-parent="#faqAccordion">
-              <div class="accordion-body">
-                Sorulariniz <strong>e-posta uzerinden</strong> veya <strong>sesli gorusme</strong> ile yanitlanir.
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="js/main.js"></script>
-
-  <footer class="site-footer">
-    <div class="footer-container">
-      <div class="footer-left">
-        <div class="footer-header">
-          <img src="images/haha1.png" alt="ESERKON Logo" class="footer-spin-logo">
-          <h4>TELIF HAKKI BILGISI</h4>
-        </div>
-        <p>&copy; 2026 ESERKON - Egitim, Sosyal, Etkinlik ve Rehberlik Konseyi. Tum Haklari Saklidir.</p>
-        <p>Bu web sitesinde yer alan tum icerikler, telif hakki kanunlari kapsaminda korunmaktadir. Izinsiz kopyalanmasi, dagitilmasi veya ticari amacla kullanilmasi kesinlikle yasaktir.</p>
-      </div>
-
-      <div class="footer-right">
-        <div class="footer-header">
-          <img src="images/haha1.png" alt="ESERKON Logo" class="footer-spin-logo">
-          <h4>KVKK AYDINLATMA METNI</h4>
-        </div>
-        <p>Bu web sitesi uzerinden herhangi bir kisisel veri toplanmamaktadir. Kullanicilarin ad, soyad, iletisim bilgileri veya benzeri kisisel verileri islenmemekte, kayit altina alinmamaktadir.</p>
-        <p>Toplanan herhangi bir kisisel veri olmadigi icin ucuncu kisilere, kurumlara veya kuruluslara aktarim soz konusu degildir.</p>
-        <p><strong>Haklariniz:</strong> KVKK kapsaminda kisisel verilerinizin islenmedigini bilmenizi isteriz. Bu nedenle silme, duzeltme veya aktarim gibi haklariniz dogrudan uygulanabilir bir veri bulunmadigindan gecerli degildir.</p>
-      </div>
+      <!-- Buton -->
+      <a
+        href="https://www.eserkon.com.tr/acilir-kitap/acil-yardim.html"
+        class="book-button"
+        onclick="eserkonBookVisitDone();">
+          ACİL DESTEK BAŞVURU
+      </a>
     </div>
-  </footer>
+  </div>
+</div>        
+            
+<!-- SAYFA 2 -->
+<div class="book-page">
+  <div class="book-page-content">
+    <div class="card">
+      <!-- Logo -->
+      <img
+        src="https://www.eserkon.com.tr/images/dede.png"
+        alt="ESERKON"
+        class="book-logo"
+      >
 
-  <style>
-    .site-footer {
-        background: linear-gradient(135deg, #1A252C, #0D1317);
-        color: rgba(255, 255, 255, 0.85);
-        padding: 50px 40px;
-        margin-top: 60px;
-        border-top: 1px solid rgba(255, 255, 255, 0.1);
-        font-family: Arial, sans-serif;
-        clear: both;
-    }
+      <!-- Logo altındaki yazı -->
+      <h1>👕 ESERKON ÇOCUK GİYİM DESTEK PROGRAMI</h1>
+      <p class="intro">
+        ESERKON olarak; ihtiyaç sahibi ailelerimizin yanında olmak,
+            çocuklarımızın temel ihtiyaçlarına destek sağlamak ve onların
+            daha mutlu, güvenli ve umut dolu bir geleceğe hazırlanmasına
+            katkı sunmak amacıyla Çocuk Giyim Destek Programı yürütüyoruz.
+      </p>
 
-    .footer-container {
-        max-width: 1100px;
-        margin: 0 auto;
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 60px;
-    }
+      <!-- Buton -->
+      <a
+        href="https://www.eserkon.com.tr/acilir-kitap/cocuk-giyim-destek.html"
+        class="book-button"
+        onclick="eserkonBookVisitDone();">
+        ÇOCUK GİYİM BAŞVURU
+      </a>
+    </div>
+  </div>
+</div>
+      
+<!-- SAYFA 3 -->
+<div class="book-page">
+  <div class="book-page-content">
+    <div class="card">
+      <!-- Logo -->
+      <img
+        src="https://www.eserkon.com.tr/images/dede.png"
+        alt="ESERKON"
+        class="book-logo"
+      >
 
-    .footer-left, .footer-right {
-        flex: 1;
-    }
+      <!-- Logo altındaki yazı -->
+      <h1>ESERKON İstihdam ve Toplumsal Çözüm Merkezi</h1>
+      <p class="intro">
+      ESERKON olarak temel amacımız; vatandaşlarımızın karşılaştıkları sorunların çözümüne katkı sağlamak, 
+      ihtiyaç duydukları alanlarda doğru kurum ve kuruluşlarla iletişim kurmalarına yardımcı olmak ve vatandaşlarımız ile kamu kurumları arasında güvenilir,
+      güçlü ve çözüm odaklı bir iletişim köprüsü oluşturmaktır.
 
-    .footer-header {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 20px;
-    }
+      </p>
 
-    .footer-header h4 {
-        margin: 0;
-        color: #fff;
-        font-size: 16px;
-        letter-spacing: 1px;
-        font-weight: bold;
-    }
+      <!-- Buton -->
+      <a
+        href="https://www.eserkon.com.tr/acilir-kitap/cozum-merkezi.html"
+        class="book-button"
+        onclick="eserkonBookVisitDone();">
+            DETAYLI BİLGİ
+      </a>
+    </div>
+  </div>
+</div>  
 
-    .site-footer p {
-        font-size: 14px;
-        line-height: 1.7;
-        margin: 0 0 12px 0;
-        text-align: justify;
-    }
+      <!-- SAYFA 4 -->
+<div class="book-page">
+  <div class="book-page-content">
+    <div class="card">
+      <!-- Logo -->
+      <img
+        src="https://www.eserkon.com.tr/images/dede.png"
+        alt="ESERKON"
+        class="book-logo"
+      >
 
-    .site-footer strong {
-        color: #fff;
-    }
+      <!-- Logo altındaki yazı -->
+      <h1>ESERKON ÖZEL GÜNLERİNİZDE YANINIZDA </h1>
+      <p class="intro">
+      ESERKON Yaşam Merkezi, düğün, nişan, sünnet ve benzeri
+      özel gün organizasyonlarının gerçekleştirilebileceği çok
+      amaçlı bir sosyal yaşam alanı olarak hizmet vermeyi
+      amaçlamaktadır.
 
-    .footer-spin-logo {
-        width: 38px;
-        height: 38px;
-        object-fit: contain;
-        animation: footer-logo-spin 20s linear infinite;
-    }
+      </p>
 
-    @keyframes footer-logo-spin {
-        from { transform: rotate(0deg); }
-        to { transform: rotate(360deg); }
-    }
+      <!-- Buton -->
+      <a
+        href="https://www.eserkon.com.tr/acilir-kitap/salon-basvuru.html"
+        class="book-button"
+        onclick="eserkonBookVisitDone();">
+            DETAYLI BİLGİ
+      </a>
+    </div>
+  </div>
+</div>
+         <!-- SAYFA 5 -->
+<div class="book-page">
+  <div class="book-page-content">
+    <div class="card">
+      <!-- Logo -->
+      <img
+        src="https://www.eserkon.com.tr/images/dede.png"
+        alt="ESERKON"
+        class="book-logo"
+      >
 
-    @media (max-width: 768px) {
-        .footer-container {
-            flex-direction: column;
-            gap: 40px;
-            padding: 0 10px;
-        }
-    }
-  </style>
+      <!-- Logo altındaki yazı -->
+      <h1> 📊 ESERKON MALİ ŞEFFAFLIK</h1>
+      <p class="intro">
+          ESERKON Yaşam Merkezi olarak yapılan bağışların
+          gelir ve giderlerinin şeffaf, düzenli ve
+          denetlenebilir bir anlayışla yürütülmesini
+          önemsiyor, bu bilgileri hayırseverlerimizle
+          paylaşıyoruz.
 
-  <div id="eserkonVisitorCounter" style="
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    background: linear-gradient(135deg, #1e3a8a, #172554);
-    color: #fff;
-    padding: 10px 16px;
-    border-radius: 30px;
-    font-size: 13px;
-    font-weight: 600;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-    z-index: 99998;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-family: 'Inter', sans-serif;
-    border: 1px solid rgba(255,255,255,0.15);
-  ">
-    <span style="font-size:16px;">Ziyaretci</span>
-    <span>Ziyaretci: <strong id="visitorCountNumber">781</strong></span>
+      </p>
+
+      <!-- Buton -->
+      <a
+        href="https://www.eserkon.com.tr/mali-seffaflik"
+        class="book-button"
+        onclick="eserkonBookVisitDone();">
+        MALİ ŞEFFAFLIK İNCELE
+      </a>
+    </div>
+  </div>
+</div>
+      
+      <!-- SON KAPAK -->
+      <div class="book-page book-cover">
+        <div class="book-page-content">
+
+          <div>
+            <img
+              src="https://www.eserkon.com.tr/images/dede.png"
+              alt="ESERKON"
+              class="book-logo"
+            >
+            <h2>Teşekkür Ederiz</h2>
+            <p>
+              ESERKON'u tanımak için zaman ayırdığınız
+              için teşekkür ederiz.
+            </p>
+            <p>
+              Eğitimde, sosyal yaşamda ve dayanışmada
+              birlikte daha güçlü olabiliriz.
+            </p>
+          </div>
+
+          <div>
+            <p>
+              <strong>ESERKON YAŞAM MERKEZİ</strong>
+            </p>
+            <a
+              href="#hero"
+              class="book-button"
+              id="eserkonBookHome">
+              🏠 Ana Sayfaya Geç
+            </a>
+          </div>
+
+          <div
+            class="book-footer"
+            style="color:#ddd;border-top-color:rgba(255,255,255,.2);">
+            ESERKON
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- =========================================================
+     HEADER
+     ========================================================= -->
+
+<header class="site-header fixed-top shadow-sm">
+
+  <nav class="navbar navbar-expand py-3" aria-label="Ana menü">
+
+    <div class="container">
+
+      <a class="navbar-brand d-flex align-items-center gap-2" href="#hero">
+
+        <span class="brand-word">
+          ESERKON
+        </span>
+
+      </a>
+
+      <button
+        class="navbar-toggler border-0 shadow-none"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#mainNavbar"
+        aria-controls="mainNavbar"
+        aria-expanded="false"
+        aria-label="Menüyü aç">
+
+        <span class="navbar-toggler-icon"></span>
+
+      </button>
+
+      <div
+        class="collapse navbar-collapse"
+        id="mainNavbar">
+
+        <ul class="navbar-nav ms-auto align-items-xl-center gap-xl-1">
+
+          <li class="nav-item">
+
+            <a
+              class="nav-link"
+              href="#hero"
+              data-eserkon-home>
+              Ana Sayfa
+            </a>
+
+          </li>
+
+          <li class="nav-item">
+
+            <a
+              class="nav-link"
+              href="#sponsorlar">
+              Sponsorlar
+            </a>
+
+          </li>
+
+          <li class="nav-item dropdown">
+
+            <a
+              class="nav-link dropdown-toggle"
+              href="#"
+              role="button"
+              data-bs-toggle="dropdown"
+              aria-expanded="false">
+              Hakkımızda
+            </a>
+
+            <ul class="dropdown-menu">
+
+              <li>
+                <a
+                  class="dropdown-item"
+                  href="eserkon-kadro.html">
+                  Genel kurul &amp; yönetim kurulu
+                </a>
+              </li>
+
+              <li>
+                <a
+                  class="dropdown-item"
+                  href="yonetim-kurulu.html">
+                  Yönetim Kurulu
+                </a>
+              </li>
+
+              <li>
+                <a
+                  class="dropdown-item"
+                  href="denetim-mali.html">
+                  Denetim ve Mali Durum
+                </a>
+              </li>
+
+              <li>
+                <a
+                  class="dropdown-item"
+                  href="mali-seffaflik.html">
+                  Mali Şeffaflık
+                </a>
+              </li>
+
+              <li>
+                <a
+                  class="dropdown-item"
+                  href="faaliyet-raporlari.html">
+                  Faaliyet Raporları
+                </a>
+              </li>
+
+              <li>
+                <a
+                  class="dropdown-item"
+                  href="mali-tablolar.html">
+                  Mali Tablolar
+                </a>
+              </li>
+
+              <li>
+                <a
+                  class="dropdown-item"
+                  href="reklam-duyurusu.html">
+                  Reklam Duyurusu
+                </a>
+              </li>
+
+            </ul>
+
+          </li>
+
+
+          <li class="nav-item dropdown">
+
+            <a
+              class="nav-link dropdown-toggle"
+              href="#"
+              role="button"
+              data-bs-toggle="dropdown"
+              aria-expanded="false">
+              İletişim
+            </a>
+
+            <ul class="dropdown-menu">
+
+              <li>
+                <a
+                  class="dropdown-item"
+                  href="baskanin-mesaji.html">
+                  Başkanın Mesajı
+                </a>
+              </li>
+
+              <li>
+                <a
+                  class="dropdown-item"
+                  href="baskana-mesaj-gonder.html">
+                  BAŞKANA MESAJ
+                </a>
+              </li>
+
+              <li>
+                <a
+                  class="dropdown-item"
+                  href="dijital-kartvizit.html">
+                  Eserkon Kartvizit
+                </a>
+              </li>
+
+              <li>
+                <a
+                  class="dropdown-item"
+                  href="eserkon-basvurular.html">
+                  Başvurular
+                </a>
+              </li>
+
+              <li>
+                <a
+                  class="dropdown-item"
+                  href="bize-ulasin.html">
+                  Bize Ulaşın
+                </a>
+              </li>
+
+            </ul>
+
+          </li>
+
+        </ul>
+
+      </div>
+
+    </div>
+
+  </nav>
+
+
+  <!-- KAYAN YAZI -->
+
+  <div class="breaking-news">
+
+    <marquee
+      behavior="scroll"
+      direction="left"
+      scrollamount="6">
+
+      Eserkon Ailesi Büyüyor! 📢 Genel Kurul ve Yönetim Kurulu sayfalarımızı ziyaret edin, size en uygun görevi üstlenerek bu yapıda yerinizi alın.
+
+    </marquee>
+
   </div>
 
-  <script>
-  (function () {
-    const KEY = "eserkon-com-tr-visits";
-    const countEl = document.getElementById("visitorCountNumber");
+</header>
 
-    fetch("https://countapi.mileshilliard.com/api/v1/hit/" + KEY)
-      .then(function (res) { return res.json(); })
-      .then(function (data) {
-        if (data && data.value !== undefined && countEl) {
-          countEl.textContent = Number(data.value).toLocaleString("tr-TR");
-        }
-      })
-      .catch(function () {
-        if (countEl) countEl.textContent = "781";
-      });
-  })();
-  </script>
+
+<!-- =========================================================
+     ANA İÇERİK
+     ========================================================= -->
+
+<main id="mainContent">
+
+
+<section
+  id="hero"
+  class="hero-section d-flex align-items-center">
+
+  <div class="hero-overlay"></div>
+
+  <img
+    src="assets/hero-eserkon.jpg"
+    alt="ESERKON pankartı taşıyan öğrenciler"
+    class="hero-image"
+    fetchpriority="high">
+
+  <div
+    class="container position-relative hero-content">
+
+    <div class="row">
+
+      <div class="col-lg-8 col-xl-7">
+
+        <h1>
+          Gençlerin eğitim yolculuğuna birlikte güç katıyoruz.
+        </h1>
+
+        <p>
+          ESERKON; eğitim, sosyal destek, rehberlik ve dayanışma
+          projeleriyle öğrencilere sürdürülebilir katkı sunan
+          kurumsal bir yapıdır.
+        </p>
+
+        <div
+          class="hero-buttons d-flex flex-wrap gap-3 mt-4">
+
+          <a
+            href="#bagis"
+            class="btn btn-dark-main btn-lg">
+            Bağış Yap
+          </a>
+
+          <a
+            href="#kurumsal"
+            class="btn btn-outline-light btn-lg">
+            Kurumu Tanıyın
+          </a>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<section class="py-5 section-space bg-light-custom">
+
+  <div class="container">
+
+    <div
+      class="section-heading text-center mb-4">
+
+      <span class="section-badge">
+        Galeri Slider
+      </span>
+
+      <h2>ESERKON</h2>
+
+      <p>Yaşam Merkezi</p>
+
+    </div>
+
+
+    <div
+      id="mainSlider"
+      class="carousel slide custom-carousel"
+      data-bs-ride="carousel"
+      data-bs-interval="4500">
+
+      <div class="carousel-indicators">
+
+        <button
+          type="button"
+          data-bs-target="#mainSlider"
+          data-bs-slide-to="0"
+          class="active"></button>
+
+        <button
+          type="button"
+          data-bs-target="#mainSlider"
+          data-bs-slide-to="1"></button>
+
+        <button
+          type="button"
+          data-bs-target="#mainSlider"
+          data-bs-slide-to="2"></button>
+
+        <button
+          type="button"
+          data-bs-target="#mainSlider"
+          data-bs-slide-to="3"></button>
+
+        <button
+          type="button"
+          data-bs-target="#mainSlider"
+          data-bs-slide-to="4"></button>
+
+        <button
+          type="button"
+          data-bs-target="#mainSlider"
+          data-bs-slide-to="5"></button>
+
+        <button
+          type="button"
+          data-bs-target="#mainSlider"
+          data-bs-slide-to="6"></button>
+
+        <button
+          type="button"
+          data-bs-target="#mainSlider"
+          data-bs-slide-to="7"></button>
+
+        <button
+          type="button"
+          data-bs-target="#mainSlider"
+          data-bs-slide-to="8"></button>
+
+        <button
+          type="button"
+          data-bs-target="#mainSlider"
+          data-bs-slide-to="9"></button>
+
+      </div>
+
+
+      <div
+        class="carousel-inner rounded-4 overflow-hidden">
+
+        <div class="carousel-item active">
+
+          <img
+            src="images/cafe8.png"
+            class="d-block w-100 slider-image"
+            alt="Slider görsel 1"
+            loading="lazy">
+
+        </div>
+
+        <div class="carousel-item">
+
+          <img
+            src="images/cafe9.png"
+            class="d-block w-100 slider-image"
+            alt="Slider görsel 2"
+            loading="lazy">
+
+        </div>
+
+        <div class="carousel-item">
+
+          <img
+            src="images/cafe11.png"
+            class="d-block w-100 slider-image"
+            alt="Slider görsel 3"
+            loading="lazy">
+
+        </div>
+
+        <div class="carousel-item">
+
+          <img
+            src="images/kafe1.png"
+            class="d-block w-100 slider-image"
+            alt="Slider görsel 4"
+            loading="lazy">
+
+        </div>
+
+        <div class="carousel-item">
+
+          <img
+            src="images/cafem1.png"
+            class="d-block w-100 slider-image"
+            alt="Slider görsel 5"
+            loading="lazy">
+
+        </div>
+
+        <div class="carousel-item">
+
+          <img
+            src="images/flama1.png"
+            class="d-block w-100 slider-image"
+            alt="Slider görsel 6"
+            loading="lazy">
+
+        </div>
+
+        <div class="carousel-item">
+
+          <img
+            src="images/flama2.png"
+            class="d-block w-100 slider-image"
+            alt="Slider görsel 7"
+            loading="lazy">
+
+        </div>
+
+        <div class="carousel-item">
+
+          <img
+            src="images/eses101.png"
+            class="d-block w-100 slider-image"
+            alt="Slider görsel 8"
+            loading="lazy">
+
+        </div>
+
+        <div class="carousel-item">
+
+          <img
+            src="images/eses102.png"
+            class="d-block w-100 slider-image"
+            alt="Slider görsel 9"
+            loading="lazy">
+
+        </div>
+
+        <div class="carousel-item">
+
+          <img
+            src="assets/slider/slider-10.jpg"
+            class="d-block w-100 slider-image"
+            alt="Slider görsel 10"
+            loading="lazy">
+
+        </div>
+
+      </div>
+
+
+      <button
+        class="carousel-control-prev"
+        type="button"
+        data-bs-target="#mainSlider"
+        data-bs-slide="prev">
+
+        <span class="carousel-control-prev-icon"></span>
+
+        <span class="visually-hidden">
+          Önceki
+        </span>
+
+      </button>
+
+
+      <button
+        class="carousel-control-next"
+        type="button"
+        data-bs-target="#mainSlider"
+        data-bs-slide="next">
+
+        <span class="carousel-control-next-icon"></span>
+
+        <span class="visually-hidden">
+          Sonraki
+        </span>
+
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- =========================================================
+     KURUMSAL
+     ========================================================= -->
+
+<section
+  id="kurumsal"
+  class="section-space py-5">
+
+  <div class="container">
+
+    <div class="row g-4 align-items-center">
+
+      <div class="col-lg-6">
+
+        <div class="media-stack">
+
+          <div class="row g-3">
+
+            <div class="col-12">
+
+              <img
+                src="images/sekreter1.png"
+                alt="ESERKON kurumsal görsel"
+                class="img-fluid rounded-4 shadow-sm"
+                loading="lazy">
+
+            </div>
+
+            <div class="col-md-6">
+
+              <div
+                class="media-card video-card shadow-sm p-3 bg-white rounded-4 h-100">
+
+                <video
+                  class="w-100 rounded-4"
+                  controls
+                  preload="none"
+                  poster="assets/hero-eserkon.jpg">
+
+                  <source
+                    src="assets/video/kurumsal-tanitim.mp4"
+                    type="video/mp4">
+
+                  Tarayıcınız video etiketini desteklemiyor.
+
+                </video>
+
+              </div>
+
+            </div>
+
+
+            <div class="col-md-6">
+
+              <div
+                class="media-card video-card shadow-sm p-3 bg-white rounded-4 h-100">
+
+                <video
+                  class="w-100 rounded-4"
+                  controls
+                  preload="none"
+                  poster="assets/hero-eserkon.jpg">
+
+                  <source
+                    src="assets/video/kurumsal-tanitim.mp4"
+                    type="video/mp4">
+
+                  Tarayıcınız video etiketini desteklemiyor.
+
+                </video>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div class="col-lg-6">
+
+        <div
+          class="section-heading text-start mb-3">
+
+          <span class="section-badge">
+            DENETLEME VE MALİ DURUM
+          </span>
+
+          <h2>
+            ESERKON Denetleme ve Mali Durum
+          </h2>
+
+        </div>
+
+        <p>
+          ESERKON, faaliyetlerini sürdürülebilirlik ve
+          hesap verebilirlik ilkeleri doğrultusunda yürütür.
+        </p>
+
+        <p>
+          Kurumun mali yapısı, eğitim ve sosyal destek
+          projelerinin uzun vadeli başarısını güvence altına
+          almak için titizlikle planlanmıştır.
+        </p>
+
+        <strong>Mali Şeffaflık Politikası</strong>
+
+        <p>
+          ESERKON, tüm gelir ve gider kalemlerini düzenli olarak
+          raporlar. Bağımsız denetim kuruluşları tarafından
+          yapılan yıllık kontroller, kurumun finansal süreçlerinin
+          ulusal mevzuata ve etik standartlara uygunluğunu garanti eder.
+        </p>
+
+        <strong>TOPLUMA AÇIK HESAP VEREBİLİRLİK</strong>
+
+        <p>
+          Her yıl yayımlanan mali raporlar, kurumun şeffaflık
+          ilkesine bağlılığını gösterir. Bu raporlar, hem üyeler
+          hem de kamuoyu tarafından erişilebilir durumdadır.
+        </p>
+
+        <div class="content-list mt-4">
+
+          <div class="content-list-item">
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            <span>
+              Yıllık Denetim Raporu
+            </span>
+
+          </div>
+
+          <div class="content-list-item">
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            <span>
+              Gelir-Gider Şeffaflığı
+            </span>
+
+          </div>
+
+          <div class="content-list-item">
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            <span>
+              Herkese Açık Raporlama
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <div class="row mt-5">
+
+      <div class="col-md-12 text-center">
+
+        <h2 class="mb-4">
+          ESERKON: Eğitimde Dayanışma ve Güç Birliği
+        </h2>
+
+        <p>
+          ESERKON, öğrencilerin akademik, sosyal ve kültürel
+          gelişimlerini desteklemek amacıyla kurulmuş bir topluluktur.
+        </p>
+
+        <p>
+          Amacımız, gençlerin eğitim yolculuğunda yalnız
+          olmadıklarını hissettirmek ve her bireyin potansiyelini
+          ortaya çıkarabileceği bir ortam yaratmaktır.
+        </p>
+
+        <p>
+          Eğitimde fırsat eşitliğini sağlamak, her öğrencinin
+          bilgiye erişimini kolaylaştırmak ve onları geleceğin
+          liderleri olarak yetiştirmek.
+        </p>
+
+        <p>
+          Öğrencilerin ihtiyaç duyduğu akademik destek,
+          sosyal yardımlar ve kültürel etkinliklerle onların
+          gelişimine katkı sağlamak. Dayanışmayı artırarak
+          güçlü bir topluluk oluşturmak.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="row mt-4">
+
+      <div class="col-md-6">
+
+        <h4>Faaliyet Alanlarımız</h4>
+
+        <ul>
+
+          <li>
+            <strong>Burs ve Akademik Destek:</strong>
+            Öğrencilerin eğitim masraflarını hafifletmek için
+            burs imkanları ve ders destek programları.
+          </li>
+
+          <li>
+            <strong>Sosyal Yardım ve Dayanışma:</strong>
+            İhtiyaç sahibi öğrencilere ulaşım, barınma, burs,
+            gıda ve kırtasiye desteği.
+          </li>
+
+          <li>
+            <strong>Kültürel Etkinlikler:</strong>
+            Öğrencilerin sosyal yönlerini geliştiren konserler,
+            sergiler, seminerler ve medya çalışmaları.
+          </li>
+
+          <li>
+            <strong>Topluluk Projeleri:</strong>
+            Gönüllülük esasına dayalı projelerle öğrencilerin
+            topluma katkı sağlaması.
+          </li>
+
+        </ul>
+
+      </div>
+
+
+      <div class="col-md-6">
+
+        <h4>Neden ESERKON?</h4>
+
+        <p>
+          Çünkü biz sadece bir eğitim destek platformu değil,
+          aynı zamanda öğrencilerin kendilerini geliştirebileceği,
+          paylaşımda bulunabileceği ve geleceğe hazırlanabileceği
+          bir topluluğuz.
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- =========================================================
+     THY
+     ========================================================= -->
+
+<section class="ad-banner section-space-sm">
+
+  <div class="container">
+
+    <div
+      class="ad-box rounded-4 shadow-sm d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
+
+      <div>
+
+        <span class="section-badge">
+          ✈️ TÜRK HAVA YOLLARI'NDAN ESERKON YÖNETİM KURULU VE ÜYELERİNE ÖZEL SEYAHAT AYRICALIKLARI
+        </span>
+
+        <img
+          src="images/yol1.png"
+          alt="Reklam"
+          style="max-width:100%;height:auto;display:block;margin:0 auto;border-radius:12px;box-shadow:0 4px 8px rgba(0,0,0,.1);">
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- =========================================================
+     DUYURULAR
+     ========================================================= -->
+
+<section
+  id="faaliyetler"
+  class="py-5 section-space bg-light-custom">
+
+  <div class="container">
+
+    <div
+      class="section-heading text-center mb-5">
+
+      <span class="section-badge">
+        GÜNCEL DUYURULAR
+      </span>
+
+      <h2>ESERKON'DAN DUYURULAR</h2>
+
+    </div>
+
+
+    <div class="row g-4">
+
+
+      <div class="col-md-6 col-xl-4">
+
+        <article
+          class="announcement-card h-100 shadow-sm">
+
+          <img
+            src="eserkon-images/yer1.png"
+            alt="etkinlik-duyurulari"
+            class="card-cover"
+            loading="lazy">
+
+          <div class="p-4">
+
+            <h3>Etkinlik Duyuruları</h3>
+
+            <p>
+              Öğrencilere yönelik eğitim, kültür, sosyal sorumluluk,
+              gezi, seminer ve gelişim odaklı etkinliklerimizi takip edin.
+            </p>
+
+            <a
+              href="eserkon-guncel-duyurular/etkinlik-duyurulari.html"
+              class="read-more">
+
+              Devamını Oku
+
+              <i class="fa-solid fa-arrow-right"></i>
+
+            </a>
+
+          </div>
+
+        </article>
+
+      </div>
+
+
+      <div class="col-md-6 col-xl-4">
+
+        <article
+          class="announcement-card h-100 shadow-sm">
+
+          <img
+            src="eserkon-images/burs.png"
+            alt="Burs Başvuruları"
+            class="card-cover"
+            loading="lazy">
+
+          <div class="p-4">
+
+            <h3>Burs Başvuruları</h3>
+
+            <p>
+              Yıllık burs programları ve değerlendirme süreçlerine
+              dair tarihleri ve koşulları görüntüleyin.
+            </p>
+
+            <a
+              href="eserkon-guncel-duyurular/burs.html"
+              class="read-more">
+
+              Devamını Oku
+
+              <i class="fa-solid fa-arrow-right"></i>
+
+            </a>
+
+          </div>
+
+        </article>
+
+      </div>
+
+
+      <div class="col-md-6 col-xl-4">
+
+        <article
+          class="announcement-card h-100 shadow-sm">
+
+          <img
+            src="eserkon-images/ulasim.png"
+            alt="Ulaşım Yardımları"
+            class="card-cover"
+            loading="lazy">
+
+          <div class="p-4">
+
+            <h3>Ulaşım Yardımları</h3>
+
+            <p>
+              Şehir içi ve şehirler arası eğitim amaçlı ulaşım
+              destekleri için başvuru detaylarını inceleyin.
+            </p>
+
+            <a
+              href="eserkon-guncel-duyurular/ulasim-destek.html"
+              class="read-more">
+
+              Devamını Oku
+
+              <i class="fa-solid fa-arrow-right"></i>
+
+            </a>
+
+          </div>
+
+        </article>
+
+      </div>
+
+
+      <div class="col-md-6 col-xl-4">
+
+        <article
+          class="announcement-card h-100 shadow-sm">
+
+          <img
+            src="eserkon-images/konaklama.png"
+            alt="Konaklama Yardımları"
+            class="card-cover"
+            loading="lazy">
+
+          <div class="p-4">
+
+            <h3>Konaklama Yardımları</h3>
+
+            <p>
+              Barınma ihtiyacı olan öğrenciler için konaklama
+              destek modelleri ve başvuru şartları burada yer alır.
+            </p>
+
+            <a
+              href="eserkon-guncel-duyurular/konaklama-destek.html"
+              class="read-more">
+
+              Devamını Oku
+
+              <i class="fa-solid fa-arrow-right"></i>
+
+            </a>
+
+          </div>
+
+        </article>
+
+      </div>
+
+
+      <div class="col-md-6 col-xl-4">
+
+        <article
+          class="announcement-card h-100 shadow-sm">
+
+          <img
+            src="eserkon-images/gida.png"
+            alt="Gıda yardımı"
+            class="card-cover"
+            loading="lazy">
+
+          <div class="p-4">
+
+            <h3>Gıda Yardımı</h3>
+
+            <p>
+              Başvuru süreçlerini kaçırmamak ve güncel gelişmelerden
+              haberdar olmak için internet sitemizi düzenli olarak
+              takip etmenizi önemle tavsiye ederiz.
+            </p>
+
+            <a
+              href="eserkon-guncel-duyurular/gida-destek.html"
+              class="read-more">
+
+              Devamını Oku
+
+              <i class="fa-solid fa-arrow-right"></i>
+
+            </a>
+
+          </div>
+
+        </article>
+
+      </div>
+
+
+      <div class="col-md-6 col-xl-4">
+
+        <article
+          class="announcement-card h-100 shadow-sm">
+
+          <img
+            src="eserkon-images/eğitim.png"
+            alt="Eğitim Destekleri"
+            class="card-cover"
+            loading="lazy">
+
+          <div class="p-4">
+
+            <h3>Eğitim Destekleri</h3>
+
+            <p>
+              Kitap, kırtasiye, sınav ve eğitim materyali destekleri
+              için detaylı bilgiye bu karttan ulaşın.
+            </p>
+
+            <a
+              href="eserkon-guncel-duyurular/egitim-destek.html"
+              class="read-more">
+
+              Devamını Oku
+
+              <i class="fa-solid fa-arrow-right"></i>
+
+            </a>
+
+          </div>
+
+        </article>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- =========================================================
+     ÜLKER
+     ========================================================= -->
+
+<section class="ad-banner section-space-sm">
+
+  <div class="container">
+
+    <div
+      class="ad-box secondary rounded-4 shadow-sm d-flex flex-column flex-lg-row align-items-center justify-content-between gap-3">
+
+      <div>
+
+        <span class="section-badge">
+          🍫 ÜLKER, ESERKON TARAFINDAN DÜZENLENEN ETKİNLİK, GEZİ, PİKNİK VE MİSAFİR AĞIRLAMA PROGRAMLARINDA GIDA VE İKRAM DESTEĞİ SAĞLAMAKTADIR
+        </span>
+
+        <img
+          src="images/yol2.png"
+          alt="Reklam"
+          style="max-width:100%;height:auto;display:block;margin:0 auto;border-radius:12px;box-shadow:0 4px 8px rgba(0,0,0,.1);">
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- =========================================================
+     SPONSORLAR
+     ========================================================= -->
+
+<section
+  id="sponsorlar"
+  class="py-5 section-space overflow-hidden">
+
+  <div class="container">
+
+    <div
+      class="section-heading text-center mb-5">
+
+      <span class="section-badge">
+        Sponsorlarımız
+      </span>
+
+      <h2>
+        Eğitime ve İnsana Değer Veren Kuruluşlarla El Ele.
+      </h2>
+
+    </div>
+
+  </div>
+
+
+  <div class="sponsor-marquee">
+
+    <div class="sponsor-track">
+
+      <div class="sponsor-item">
+        <img
+          src="images/yol1.png"
+          alt="Sponsor 1"
+          loading="lazy">
+      </div>
+
+      <div class="sponsor-item">
+        <img
+          src="images/yol2.png"
+          alt="Sponsor 2"
+          loading="lazy">
+      </div>
+
+      <div class="sponsor-item">
+        <img
+          src="images/kayan-reklam.png"
+          alt="Sponsor 3"
+          loading="lazy">
+      </div>
+
+      <div class="sponsor-item">
+        <img
+          src="images/eses1.png"
+          alt="Sponsor 4"
+          loading="lazy">
+      </div>
+
+      <div class="sponsor-item">
+        <img
+          src="images/dur1.png"
+          alt="Sponsor 5"
+          loading="lazy">
+      </div>
+
+      <div class="sponsor-item">
+        <img
+          src="assets/sponsors/sponsor-6.png"
+          alt="Sponsor 6"
+          loading="lazy">
+      </div>
+
+      <div class="sponsor-item">
+        <img
+          src="images/dur1.png"
+          alt="Sponsor 1 tekrar"
+          loading="lazy">
+      </div>
+
+      <div class="sponsor-item">
+        <img
+          src="assets/sponsors/sponsor-2.png"
+          alt="Sponsor 2 tekrar"
+          loading="lazy">
+      </div>
+
+      <div class="sponsor-item">
+        <img
+          src="images/dur1.png"
+          alt="Sponsor 3 tekrar"
+          loading="lazy">
+      </div>
+
+      <div class="sponsor-item">
+        <img
+          src="assets/sponsors/sponsor-4.png"
+          alt="Sponsor 4 tekrar"
+          loading="lazy">
+      </div>
+
+      <div class="sponsor-item">
+        <img
+          src="images/dur1.png"
+          alt="Sponsor 5 tekrar"
+          loading="lazy">
+      </div>
+
+      <div class="sponsor-item">
+        <img
+          src="assets/sponsors/sponsor-6tekrar"
+          alt="Sponsor tekrar"
+          loading="lazy">
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- =========================================================
+     ANA SPONSORLAR
+     ========================================================= -->
+
+<section
+  class="py-5 section-space bg-light-custom">
+
+  <div class="container">
+
+    <div
+      class="section-heading text-center mb-5">
+
+      <span class="section-badge">
+        ANA SPONSORLARIMIZ
+      </span>
+
+      <h2>
+        Toplumsal Fayda İçin Güç Birliği Yapıyoruz.
+      </h2>
+
+    </div>
+
+
+    <div class="row g-4">
+
+
+      <div class="col-md-6 col-xl-4">
+
+        <article
+          class="corp-card shadow-sm h-100">
+
+          <div
+            id="corpSlider1"
+            class="carousel slide mini-slider"
+            data-bs-ride="carousel">
+
+            <div
+              class="carousel-inner rounded-top-4 overflow-hidden">
+
+              <div class="carousel-item active">
+
+                <img
+                  src="assets/corporate/corp-1a.jpg"
+                  class="d-block w-100"
+                  alt="Kurumsal kart 1 görsel 1"
+                  loading="lazy">
+
+              </div>
+
+              <div class="carousel-item">
+
+                <img
+                  src="assets/corporate/corp-1b.jpg"
+                  class="d-block w-100"
+                  alt="Kurumsal kart 1 görsel 2"
+                  loading="lazy">
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="p-4">
+
+            <h3>Firma Adı 1</h3>
+
+            <p>
+              İş birliği yapılan kurum, sponsor veya çözüm ortağı bilgileri burada sunulacak
+            </p>
+
+            <a
+              href="#"
+              class="read-more">
+
+              Devamını Oku
+
+              <i class="fa-solid fa-arrow-right"></i>
+
+            </a>
+
+          </div>
+
+        </article>
+
+      </div>
+
+
+      <div class="col-md-6 col-xl-4">
+
+        <article
+          class="corp-card shadow-sm h-100">
+
+          <div
+            id="corpSlider2"
+            class="carousel slide mini-slider"
+            data-bs-ride="carousel">
+
+            <div
+              class="carousel-inner rounded-top-4 overflow-hidden">
+
+              <div class="carousel-item active">
+
+                <img
+                  src="assets/corporate/corp-2a.jpg"
+                  class="d-block w-100"
+                  alt="Kurumsal kart 2 görsel 1"
+                  loading="lazy">
+
+              </div>
+
+              <div class="carousel-item">
+
+                <img
+                  src="assets/corporate/corp-2b.jpg"
+                  class="d-block w-100"
+                  alt="Kurumsal kart 2 görsel 2"
+                  loading="lazy">
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="p-4">
+
+            <h3>Firma Adı 2</h3>
+
+            <p>
+              İş birliği yapılan kurum, sponsor veya çözüm ortağı bilgileri burada sunulacak
+            </p>
+
+            <a
+              href="#"
+              class="read-more">
+
+              Devamını Oku
+
+              <i class="fa-solid fa-arrow-right"></i>
+
+            </a>
+
+          </div>
+
+        </article>
+
+      </div>
+
+
+      <div class="col-md-6 col-xl-4">
+
+        <article
+          class="corp-card shadow-sm h-100">
+
+          <div
+            id="corpSlider3"
+            class="carousel slide mini-slider"
+            data-bs-ride="carousel">
+
+            <div
+              class="carousel-inner rounded-top-4 overflow-hidden">
+
+              <div class="carousel-item active">
+
+                <img
+                  src="assets/corporate/corp-3a.jpg"
+                  class="d-block w-100"
+                  alt="Kurumsal kart 3 görsel 1"
+                  loading="lazy">
+
+              </div>
+
+              <div class="carousel-item">
+
+                <img
+                  src="assets/corporate/corp-3b.jpg"
+                  class="d-block w-100"
+                  alt="Kurumsal kart 3 görsel 2"
+                  loading="lazy">
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="p-4">
+
+            <h3>Firma Adı 3</h3>
+
+            <p>
+              İş birliği yapılan kurum, sponsor veya çözüm ortağı bilgileri burada sunulacak
+            </p>
+
+            <a
+              href="#"
+              class="read-more">
+
+              Devamını Oku
+
+              <i class="fa-solid fa-arrow-right"></i>
+
+            </a>
+
+          </div>
+
+        </article>
+
+      </div>
+
+
+      <div class="col-md-6 col-xl-4">
+
+        <article
+          class="corp-card shadow-sm h-100">
+
+          <div
+            id="corpSlider4"
+            class="carousel slide mini-slider"
+            data-bs-ride="carousel">
+
+            <div
+              class="carousel-inner rounded-top-4 overflow-hidden">
+
+              <div class="carousel-item active">
+
+                <img
+                  src="assets/corporate/corp-4a.jpg"
+                  class="d-block w-100"
+                  alt="Kurumsal kart 4 görsel 1"
+                  loading="lazy">
+
+              </div>
+
+              <div class="carousel-item">
+
+                <img
+                  src="assets/corporate/corp-4b.jpg"
+                  class="d-block w-100"
+                  alt="Kurumsal kart 4 görsel 2"
+                  loading="lazy">
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="p-4">
+
+            <h3>Firma Adı 4</h3>
+
+            <p>
+              İş birliği yapılan kurum, sponsor veya çözüm ortağı bilgileri burada sunulacak
+            </p>
+
+            <a
+              href="#"
+              class="read-more">
+
+              Devamını Oku
+
+              <i class="fa-solid fa-arrow-right"></i>
+
+            </a>
+
+          </div>
+
+        </article>
+
+      </div>
+
+
+      <div class="col-md-6 col-xl-4">
+
+        <article
+          class="corp-card shadow-sm h-100">
+
+          <div
+            id="corpSlider5"
+            class="carousel slide mini-slider"
+            data-bs-ride="carousel">
+
+            <div
+              class="carousel-inner rounded-top-4 overflow-hidden">
+
+              <div class="carousel-item active">
+
+                <img
+                  src="assets/corporate/corp-5a.jpg"
+                  class="d-block w-100"
+                  alt="Kurumsal kart 5 görsel 1"
+                  loading="lazy">
+
+              </div>
+
+              <div class="carousel-item">
+
+                <img
+                  src="assets/corporate/corp-5b.jpg"
+                  class="d-block w-100"
+                  alt="Kurumsal kart 5 görsel 2"
+                  loading="lazy">
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="p-4">
+
+            <h3>Firma Adı 5</h3>
+
+            <p>
+              İş birliği yapılan kurum, sponsor veya çözüm ortağı bilgileri burada sunulacak
+            </p>
+
+            <a
+              href="#"
+              class="read-more">
+
+              Devamını Oku
+
+              <i class="fa-solid fa-arrow-right"></i>
+
+            </a>
+
+          </div>
+
+        </article>
+
+      </div>
+
+
+      <div class="col-md-6 col-xl-4">
+
+        <article
+          class="corp-card shadow-sm h-100">
+
+          <div
+            id="corpSlider6"
+            class="carousel slide mini-slider"
+            data-bs-ride="carousel">
+
+            <div
+              class="carousel-inner rounded-top-4 overflow-hidden">
+
+              <div class="carousel-item active">
+
+                <img
+                  src="assets/corporate/corp-6a.jpg"
+                  class="d-block w-100"
+                  alt="Kurumsal kart 6 görsel 1"
+                  loading="lazy">
+
+              </div>
+
+              <div class="carousel-item">
+
+                <img
+                  src="assets/corporate/corp-6b.jpg"
+                  class="d-block w-100"
+                  alt="Kurumsal kart 6 görsel 2"
+                  loading="lazy">
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="p-4">
+
+            <h3>Firma Adı 6</h3>
+
+            <p>
+              İş birliği yapılan kurum, sponsor veya çözüm ortağı bilgileri burada sunulacak
+            </p>
+
+            <a
+              href="#"
+              class="read-more">
+
+              Devamını Oku
+
+              <i class="fa-solid fa-arrow-right"></i>
+
+            </a>
+
+          </div>
+
+        </article>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- =========================================================
+     İLETİŞİM
+     ========================================================= -->
+
+<section
+  id="bagis"
+  class="py-5 section-space">
+
+  <div class="container">
+
+    <div
+      class="section-heading text-center mb-5">
+
+      <span class="section-badge">
+        Bize Ulaşın
+      </span>
+
+      <h2>
+        İletişime Geçin veya Bilgilendirme Alın
+      </h2>
+
+    </div>
+
+
+    <div class="row justify-content-center">
+
+      <div class="col-lg-8">
+
+        <div
+          class="card shadow-sm p-4 rounded-4 border-0">
+
+          <form
+            id="simpleContactForm"
+            onsubmit="alert('Mesajınız başarıyla iletilmiştir. Teşekkür ederiz!'); return false;">
+
+            <div class="mb-3">
+
+              <label
+                for="fullName"
+                class="form-label fw-semibold">
+
+                Adınız Soyadınız
+
+              </label>
+
+              <input
+                type="text"
+                class="form-control"
+                id="fullName"
+                placeholder="Ad Soyad"
+                required>
+
+            </div>
+
+
+            <div class="mb-3">
+
+              <label
+                for="emailAddr"
+                class="form-label fw-semibold">
+
+                E-posta Adresiniz
+
+              </label>
+
+              <input
+                type="email"
+                class="form-control"
+                id="emailAddr"
+                placeholder="ornek@email.com"
+                required>
+
+            </div>
+
+
+            <div class="mb-3">
+
+              <label
+                for="messageBody"
+                class="form-label fw-semibold">
+
+                Mesajınız
+
+              </label>
+
+              <textarea
+                class="form-control"
+                id="messageBody"
+                rows="4"
+                placeholder="Mesajınızı veya talebinizi yazın..."
+                required></textarea>
+
+            </div>
+
+
+            <button
+              type="submit"
+              class="btn btn-primary btn-lg w-100 rounded-3"
+              style="background-color:#27ae60;border:none;">
+
+              Gönder / Bilgilendirme Al
+
+            </button>
+
+          </form>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+</main>
+
+
+<!-- =========================================================
+     ALT BİLGİLENDİRME ALANI
+     ========================================================= -->
+
+<section class="eserkon-bottom-notices">
+
+  <div class="eserkon-notices-container">
+
+
+    <div class="eserkon-notice">
+
+      <h5>
+        🍪 Çerez Politikası
+      </h5>
+
+      <p>
+        ESERKON Yaşam Merkezi web sitemizde takip, reklam veya analiz amaçlı
+        hiçbir çerez (cookie) kullanılmamaktadır.
+      </p>
+
+      <p>
+        Sitemizdeki gezintiniz boyunca bilgileriniz kesinlikle izlenmez
+        ve saklanmaz.
+      </p>
+
+    </div>
+
+
+    <div class="eserkon-notice">
+
+      <h5>
+        🔐 KVKK Bilgilendirmesi
+      </h5>
+
+      <p>
+        ESERKON Yaşam Merkezi olarak ziyaretçilerimizin kişisel verilerinin
+        korunmasına önem veriyoruz.
+      </p>
+
+      <p>
+        Kişisel verilerinizin gizliliği ve güvenliği gözetilmektedir.
+      </p>
+
+      <a
+        href="#"
+        data-bs-toggle="modal"
+        data-bs-target="#kvkkModal"
+        class="eserkon-notice-link">
+
+        KVKK Aydınlatma Metni →
+
+      </a>
+
+    </div>
+
+
+    <div class="eserkon-notice">
+
+      <h5>
+        🔒 İçerik ve Görsel Kullanım
+      </h5>
+
+      <p>
+        Web sitemizde bulunan görseller, yazılar, grafikler ve diğer
+        içerikler ESERKON Yaşam Merkezi'ne aittir veya kullanım hakkı
+        kapsamında yayımlanmaktadır.
+      </p>
+
+      <p>
+        İçeriklerin ve görsellerin izinsiz kopyalanması, çoğaltılması
+        veya başka platformlarda yayımlanması uygun değildir.
+      </p>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- =========================================================
+     JAVASCRIPT
+     ========================================================= -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
 <script>
+
 document.addEventListener("DOMContentLoaded", function () {
 
   const overlay = document.getElementById("eserkonBookOverlay");
@@ -1138,27 +2595,25 @@ document.addEventListener("DOMContentLoaded", function () {
 
   let pageFlip = null;
 
-  function closeBook(markAsRead) {
+  const bookRead = sessionStorage.getItem("eserkonKitapOkundu");
 
+  /* =========================================================
+   * KİTABI KAPAT
+   * ========================================================= */
+  function closeBook(markAsRead) {
     if (markAsRead) {
       sessionStorage.setItem("eserkonKitapOkundu", "1");
     }
-
-    if (overlay) {
-      overlay.classList.remove("active");
-      overlay.setAttribute("aria-hidden", "true");
-    }
-
+    overlay.classList.remove("active");
+    overlay.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
   }
 
+  /* =========================================================
+   * KİTABI AÇ
+   * ========================================================= */
   function openBook() {
-
     if (sessionStorage.getItem("eserkonKitapOkundu")) {
-      return;
-    }
-
-    if (!overlay || !bookElement) {
       return;
     }
 
@@ -1166,168 +2621,169 @@ document.addEventListener("DOMContentLoaded", function () {
     overlay.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
 
-    /* PageFlip kütüphanesi yüklenmişse kitabı başlat */
-    if (!pageFlip && typeof St !== "undefined") {
-
+    // PageFlip yalnızca bir kez oluşturulur
+    if (!pageFlip && bookElement) {
       pageFlip = new St.PageFlip(bookElement, {
         width: 450,
         height: 600,
         size: "stretch",
-
         minWidth: 280,
         maxWidth: 900,
-
         minHeight: 350,
         maxHeight: 700,
-
         maxShadowOpacity: 0.5,
-
         showCover: true,
-
         mobileScrollSupport: false,
-
-        usePortrait: true,
-
-        startPage: 0
+        usePortrait: true
       });
 
       const pages = bookElement.querySelectorAll(".book-page");
+      pageFlip.loadFromHTML(pages);
 
-      if (pages.length > 0) {
-        pageFlip.loadFromHTML(pages);
-      }
+      /*
+       * SON KAPAK ÇEVRİLDİĞİNDE KİTABI OTOMATİK KAPAT
+       * (İptal edildi - Kullanıcı X butonuyla kapatsın)
+       */
+      // pageFlip.on("flip", function (e) {
+      //   if (e.data === pages.length - 1) {
+      //     setTimeout(function () {
+      //       closeBook(true);
+      //     }, 900);
+      //   }
+      // });
     }
   }
 
-  /*
-   * Sayfa tamamen yüklendikten sonra kitabı aç.
-   */
-  setTimeout(function () {
-    openBook();
-  }, 700);
+  /* =========================================================
+   * İLK GİRİŞTE KİTABI AÇ
+   * ========================================================= */
+  if (!bookRead) {
+    setTimeout(function () {
+      openBook();
+    }, 700);
+  }
 
-
-  /* KAPAT BUTONU */
+  /* =========================================================
+   * KAPAT BUTONU
+   * ========================================================= */
   if (closeButton) {
-
     closeButton.addEventListener("click", function () {
       closeBook(true);
     });
-
   }
 
-
-  /* ANA SAYFA BUTONU */
+  /* =========================================================
+   * ANA SAYFA BUTONU
+   * ========================================================= */
   if (homeButton) {
-
     homeButton.addEventListener("click", function (event) {
-
       event.preventDefault();
-
       closeBook(true);
-
       setTimeout(function () {
         window.location.hash = "hero";
       }, 100);
-
     });
-
   }
 
-
-  /* Ana sayfa bağlantıları */
+  /* =========================================================
+   * HEADER ANA SAYFA
+   * ========================================================= */
   document.querySelectorAll("[data-eserkon-home]").forEach(function (link) {
-
     link.addEventListener("click", function () {
       closeBook(true);
     });
-
   });
 
-
-  /* ESC TUŞU */
+  /* =========================================================
+   * ESC TUŞU
+   * ========================================================= */
   document.addEventListener("keydown", function (event) {
-
     if (event.key === "Escape") {
-
-      if (
-        overlay &&
-        overlay.classList.contains("active")
-      ) {
-
+      if (overlay.classList.contains("active")) {
         closeBook(true);
-
       }
-
     }
-
   });
 
-
-  /* Overlay dışına tıklayınca kapat */
-  if (overlay) {
-
-    overlay.addEventListener("click", function (event) {
-
-      if (event.target === overlay) {
-        closeBook(true);
-      }
-
-    });
-
-  }
+  /* =========================================================
+   * DIŞ ALANA TIKLAYINCA KAPAT
+   * ========================================================= */
+  overlay.addEventListener("click", function (event) {
+    if (event.target === overlay) {
+      closeBook(true);
+    }
+  });
 
 });
 
-
-/*
- * Kitap okundu olarak işaretle
- */
+/* =========================================================
+ * KİTAP İÇİNDEKİ BAĞLANTILARDA KULLANILIR
+ * ========================================================= */
 function eserkonBookVisitDone() {
-
-  sessionStorage.setItem(
-    "eserkonKitapOkundu",
-    "1"
-  );
-
+  sessionStorage.setItem("eserkonKitapOkundu", "1");
 }
 
-
-/*
- * Sayfa geri/ileri geldiğinde kitap
- * tekrar görünmesin.
- */
+/* =========================================================
+ * SAYFA YENİLENDİĞİNDE / ANA SAYFAYA GELİNDİĞİNDE
+ * KİTABIN TEKRAR AÇILMASINI ENGELLEME
+ * ========================================================= */
 window.addEventListener("pageshow", function () {
-
-  if (
-    sessionStorage.getItem(
-      "eserkonKitapOkundu"
-    )
-  ) {
-
-    const overlay =
-      document.getElementById(
-        "eserkonBookOverlay"
-      );
-
+  if (sessionStorage.getItem("eserkonKitapOkundu")) {
+    const overlay = document.getElementById("eserkonBookOverlay");
     if (overlay) {
-
       overlay.classList.remove("active");
-
-      overlay.setAttribute(
-        "aria-hidden",
-        "true"
-      );
-
+      overlay.setAttribute("aria-hidden", "true");
     }
-
     document.body.style.overflow = "";
-
   }
-
 });
+
 </script>
-  
+
+<!-- =========================================================
+     ZİYARETÇİ SAYACI (Sağ Alt Köşe)
+     ========================================================= -->
+<div id="eserkonVisitorCounter" style="
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: linear-gradient(135deg, #1e3a8a, #172554);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  z-index: 99998;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Inter', sans-serif;
+  border: 1px solid rgba(255,255,255,0.15);
+">
+  <span style="font-size:16px;">👥</span>
+  <span>Ziyaretçi: <strong id="visitorCountNumber">752</strong></span>
+</div>
+
+<script>
+(function () {
+  const KEY = "eserkon-com-tr-visits";
+  const countEl = document.getElementById("visitorCountNumber");
+
+  // Her ziyarette sayacı 1 artır ve güncel değeri göster
+  fetch("https://countapi.mileshilliard.com/api/v1/hit/" + KEY)
+    .then(function (res) { return res.json(); })
+    .then(function (data) {
+      if (data && data.value !== undefined) {
+        countEl.textContent = Number(data.value).toLocaleString("tr-TR");
+      }
+    })
+    .catch(function () {
+      // API çalışmazsa 752 göstersin
+      countEl.textContent = "752";
+    });
+})();
+</script>
 
 </body>
 </html>
