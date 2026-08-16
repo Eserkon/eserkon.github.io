@@ -2364,34 +2364,31 @@ function closeBook() {
 
 }
   </style>   
-<script>
-// Ziyaretçi sayısını say
-if (localStorage.getItem('visitorCount') === null) {
- localStorage.setItem('visitorCount', '0');
-}
-let count = parseInt(localStorage.getItem('visitorCount')) + 780;
-localStorage.setItem('visitorCount', count.toString());
-
-// Sayacı sayfada göster (gizli tutmak istersen, bu satırı sil)
-// document.body.insertAdjacentHTML('afterbegin', `<div style="position:fixed;top:10px;right:10px;background:#000;color:#fff;padding:5px 10px;border-radius:4px;font-size:12px;z-index:9999;">Ziyaretçi: ${count}</div>`);
-
-// Seni bilgilendir (sadece geliştirici modda görünür)
-console.log(`Eserkon'a ${count}. ziyaretçi geldi! Tarih: ${new Date().toLocaleString('tr-TR')}`);
-</script>
+<!-- Ziyaretçi Sayacı (Başlangıç Değeri: 781) -->
+<div id="visit-counter-container" style="font-size: 14px; font-weight: bold; color: #333; padding: 10px;">
+  👁️ Toplam Ziyaretçi: <span id="visit-count">752</span>
+</div>
 
 <script>
-// Ziyaretçi bilgilerini topla
-const date = new Date().toLocaleString('tr-TR');
-const device = /iPad/.test(navigator.userAgent) ? 'Tablet' : /Mobile|Android/.test(navigator.userAgent) ? 'Mobil' : 'Masaüstü';
-const log = `[${date}] Cihaz: ${device}`;
+  document.addEventListener("DOMContentLoaded", function() {
+    // Sitenize özel sayaç anahtarı
+    const counterKey = "eserkon-main-site";
+    const baseCount = 752; // Başlangıç taban sayısı
 
-// Konsola yaz
-console.log(log);
-
-// İstersen, bu bilgiyi bir yerde sakla (örneğin localStorage)
-let logs = localStorage.getItem('eserkon_visits') || '';
-logs += log + '\n';
-localStorage.setItem('eserkon_visits', logs);
+    // Sayacı 1 artırır ve güncel sayıyı alır
+    fetch(`https://api.counterapi.dev/v1/${counterKey}/visits/up`)
+      .then(response => response.json())
+      .then(data => {
+        if (data && data.count) {
+          // Gelen canlı sayı ile 752 başlangıç değerini topluyoruz
+          const totalVisits = baseCount + data.count;
+          document.getElementById("visit-count").innerText = totalVisits.toLocaleString("tr-TR");
+        }
+      })
+      .catch(error => {
+        console.error("Sayaç yüklenirken hata oluştu:", error);
+      });
+  });
 </script>
 
 
