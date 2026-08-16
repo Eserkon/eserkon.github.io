@@ -1178,171 +1178,233 @@
       </div>
     </div>
   </footer>
- <!-- =========================================================
-     JAVASCRIPT
-     ========================================================= -->
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-
-<script>
-
-document.addEventListener("DOMContentLoaded", function () {
-
-  const overlay = document.getElementById("eserkonBookOverlay");
-  const closeButton = document.getElementById("eserkonBookClose");
-  const homeButton = document.getElementById("eserkonBookHome");
-  const bookElement = document.getElementById("eserkonBook");
-
-  let pageFlip = null;
-
-  const bookRead = sessionStorage.getItem("eserkonKitapOkundu");
-
-  /* =========================================================
-   * KİTABI KAPAT
-   * ========================================================= */
-  function closeBook(markAsRead) {
-    if (markAsRead) {
-      sessionStorage.setItem("eserkonKitapOkundu", "1");
-    }
-    overlay.classList.remove("active");
-    overlay.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
-  }
-
-  /* =========================================================
-   * KİTABI AÇ
-   * ========================================================= */
-  function openBook() {
-    if (sessionStorage.getItem("eserkonKitapOkundu")) {
-      return;
+  <style>
+    .site-footer {
+        background: linear-gradient(135deg, #1A252C, #0D1317);
+        color: rgba(255, 255, 255, 0.85);
+        padding: 50px 40px;
+        margin-top: 60px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        font-family: Arial, sans-serif;
+        clear: both;
     }
 
-    overlay.classList.add("active");
-    overlay.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
+    .footer-container {
+        max-width: 1100px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 60px;
+    }
 
-    // PageFlip yalnızca bir kez oluşturulur
-    if (!pageFlip && bookElement) {
-      pageFlip = new St.PageFlip(bookElement, {
-        width: 450,
-        height: 600,
-        size: "stretch",
-        minWidth: 280,
-        maxWidth: 900,
-        minHeight: 350,
-        maxHeight: 700,
-        maxShadowOpacity: 0.5,
-        showCover: true,
-        mobileScrollSupport: false,
-        usePortrait: true
+    .footer-left, .footer-right {
+        flex: 1;
+    }
+
+    .footer-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .footer-header h4 {
+        margin: 0;
+        color: #fff;
+        font-size: 16px;
+        letter-spacing: 1px;
+        font-weight: bold;
+    }
+
+    .site-footer p {
+        font-size: 14px;
+        line-height: 1.7;
+        margin: 0 0 12px 0;
+        text-align: justify;
+    }
+
+    .site-footer strong {
+        color: #fff;
+    }
+
+    .footer-spin-logo {
+        width: 38px;
+        height: 38px;
+        object-fit: contain;
+        animation: footer-logo-spin 20s linear infinite;
+    }
+
+    @keyframes footer-logo-spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 768px) {
+        .footer-container {
+            flex-direction: column;
+            gap: 40px;
+            padding: 0 10px;
+        }
+    }
+  </style>
+
+  <div id="eserkonVisitorCounter" style="
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: linear-gradient(135deg, #1e3a8a, #172554);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    z-index: 99998;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Inter', sans-serif;
+    border: 1px solid rgba(255,255,255,0.15);
+  ">
+    <span style="font-size:16px;">Ziyaretci</span>
+    <span>Ziyaretci: <strong id="visitorCountNumber">781</strong></span>
+  </div>
+
+  <script>
+  (function () {
+    const KEY = "eserkon-com-tr-visits";
+    const countEl = document.getElementById("visitorCountNumber");
+
+    fetch("https://countapi.mileshilliard.com/api/v1/hit/" + KEY)
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (data && data.value !== undefined && countEl) {
+          countEl.textContent = Number(data.value).toLocaleString("tr-TR");
+        }
+      })
+      .catch(function () {
+        if (countEl) countEl.textContent = "781";
       });
+  })();
+  </script>
 
-      const pages = bookElement.querySelectorAll(".book-page");
-      pageFlip.loadFromHTML(pages);
+  <script>
+  document.addEventListener("DOMContentLoaded", function () {
 
-      /*
-       * SON KAPAK ÇEVRİLDİĞİNDE KİTABI OTOMATİK KAPAT
-       * (İptal edildi - Kullanıcı X butonuyla kapatsın)
-       */
-      // pageFlip.on("flip", function (e) {
-      //   if (e.data === pages.length - 1) {
-      //     setTimeout(function () {
-      //       closeBook(true);
-      //     }, 900);
-      //   }
-      // });
+    const overlay = document.getElementById("eserkonBookOverlay");
+    const closeButton = document.getElementById("eserkonBookClose");
+    const homeButton = document.getElementById("eserkonBookHome");
+    const bookElement = document.getElementById("eserkonBook");
+
+    let pageFlip = null;
+    const bookRead = sessionStorage.getItem("eserkonKitapOkundu");
+
+    function closeBook(markAsRead) {
+      if (markAsRead) {
+        sessionStorage.setItem("eserkonKitapOkundu", "1");
+      }
+      if (overlay) {
+        overlay.classList.remove("active");
+        overlay.setAttribute("aria-hidden", "true");
+      }
+      document.body.style.overflow = "";
     }
-  }
 
-  /* =========================================================
-   * İLK GİRİŞTE KİTABI AÇ
-   * ========================================================= */
-  if (!bookRead) {
-    setTimeout(function () {
-      openBook();
-    }, 700);
-  }
+    function openBook() {
+      if (sessionStorage.getItem("eserkonKitapOkundu")) {
+        return;
+      }
+      if (!overlay) {
+        return;
+      }
 
-  /* =========================================================
-   * KAPAT BUTONU
-   * ========================================================= */
-  if (closeButton) {
-    closeButton.addEventListener("click", function () {
-      closeBook(true);
-    });
-  }
+      overlay.classList.add("active");
+      overlay.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
 
-  /* =========================================================
-   * ANA SAYFA BUTONU
-   * ========================================================= */
-  if (homeButton) {
-    homeButton.addEventListener("click", function (event) {
-      event.preventDefault();
-      closeBook(true);
-      setTimeout(function () {
-        window.location.hash = "hero";
-      }, 100);
-    });
-  }
+      if (!pageFlip && bookElement && window.St) {
+        pageFlip = new St.PageFlip(bookElement, {
+          width: 450,
+          height: 600,
+          size: "stretch",
+          minWidth: 280,
+          maxWidth: 900,
+          minHeight: 350,
+          maxHeight: 700,
+          maxShadowOpacity: 0.5,
+          showCover: true,
+          mobileScrollSupport: false,
+          usePortrait: true
+        });
 
-  /* =========================================================
-   * HEADER ANA SAYFA
-   * ========================================================= */
-  document.querySelectorAll("[data-eserkon-home]").forEach(function (link) {
-    link.addEventListener("click", function () {
-      closeBook(true);
-    });
-  });
-
-  /* =========================================================
-   * ESC TUŞU
-   * ========================================================= */
-  document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape") {
-      if (overlay.classList.contains("active")) {
-        closeBook(true);
+        const pages = bookElement.querySelectorAll(".book-page");
+        pageFlip.loadFromHTML(pages);
       }
     }
-  });
 
-  /* =========================================================
-   * DIŞ ALANA TIKLAYINCA KAPAT
-   * ========================================================= */
-  overlay.addEventListener("click", function (event) {
-    if (event.target === overlay) {
-      closeBook(true);
+    if (!bookRead && overlay) {
+      setTimeout(function () {
+        openBook();
+      }, 700);
     }
-  });
 
-});
+    if (closeButton) {
+      closeButton.addEventListener("click", function () {
+        closeBook(true);
+      });
+    }
 
-/* =========================================================
- * KİTAP İÇİNDEKİ BAĞLANTILARDA KULLANILIR
- * ========================================================= */
-function eserkonBookVisitDone() {
-  sessionStorage.setItem("eserkonKitapOkundu", "1");
-}
+    if (homeButton) {
+      homeButton.addEventListener("click", function (event) {
+        event.preventDefault();
+        closeBook(true);
+        setTimeout(function () {
+          window.location.hash = "hero";
+        }, 100);
+      });
+    }
 
-/* =========================================================
- * SAYFA YENİLENDİĞİNDE / ANA SAYFAYA GELİNDİĞİNDE
- * KİTABIN TEKRAR AÇILMASINI ENGELLEME
- * ========================================================= */
-window.addEventListener("pageshow", function () {
-  if (sessionStorage.getItem("eserkonKitapOkundu")) {
-    const overlay = document.getElementById("eserkonBookOverlay");
+    document.querySelectorAll("[data-eserkon-home]").forEach(function (link) {
+      link.addEventListener("click", function () {
+        closeBook(true);
+      });
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        if (overlay && overlay.classList.contains("active")) {
+          closeBook(true);
+        }
+      }
+    });
+
     if (overlay) {
-      overlay.classList.remove("active");
-      overlay.setAttribute("aria-hidden", "true");
+      overlay.addEventListener("click", function (event) {
+        if (event.target === overlay) {
+          closeBook(true);
+        }
+      });
     }
-    document.body.style.overflow = "";
+
+  });
+
+  function eserkonBookVisitDone() {
+    sessionStorage.setItem("eserkonKitapOkundu", "1");
   }
-});
 
-</script>
-
-
-
+  window.addEventListener("pageshow", function () {
+    if (sessionStorage.getItem("eserkonKitapOkundu")) {
+      const overlay = document.getElementById("eserkonBookOverlay");
+      if (overlay) {
+        overlay.classList.remove("active");
+        overlay.setAttribute("aria-hidden", "true");
+      }
+      document.body.style.overflow = "";
+    }
+  });
+  </script>
 
 </body>
 </html>
