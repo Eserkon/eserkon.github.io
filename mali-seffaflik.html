@@ -24,11 +24,11 @@ body{
 }
 
 /* ---------------------------------------------------------
-   ÜST MENÜ (AÇIK KAHVERENGİ ARKA PLAN DÜZELTMESİ)
+   ÜST MENÜ
    --------------------------------------------------------- */
 .topbar{
   width:100%;
-  background:#5a3a22; /* Daha açık, siyah harfi öne çıkaran kahverengi */
+  background:#5a3a22;
   padding:14px 24px;
   box-shadow:0 4px 12px rgba(0,0,0,0.15);
 }
@@ -46,7 +46,6 @@ body{
   align-items:center;
 }
 
-/* RENKLİ LOGO VE BELİRGİN SİYAH HARF */
 .brand-logo{
   display:flex;
   align-items:center;
@@ -56,15 +55,14 @@ body{
   letter-spacing:1px;
 }
 
-.brand-logo .e1{ color:#ef4444; } /* Kırmızı E */
-.brand-logo .s{  color:#000000; text-shadow: 0 0 2px rgba(255,255,255,0.2); } /* Siyah S (Artık NET okunuyor) */
-.brand-logo .e2{ color:#3b82f6; } /* Mavi E */
-.brand-logo .r{  color:#ffffff; } /* Beyaz R */
-.brand-logo .k{  color:#22c55e; } /* Yeşil K */
-.brand-logo .o{  color:#22c55e; } /* Yeşil O */
-.brand-logo .n{  color:#ffffff; } /* Beyaz N */
+.brand-logo .e1{ color:#ef4444; }
+.brand-logo .s{  color:#000000; text-shadow: 0 0 2px rgba(255,255,255,0.2); }
+.brand-logo .e2{ color:#3b82f6; }
+.brand-logo .r{  color:#ffffff; }
+.brand-logo .k{  color:#22c55e; }
+.brand-logo .o{  color:#22c55e; }
+.brand-logo .n{  color:#ffffff; }
 
-/* MAVİ ANA SAYFA BUTONU */
 .home-button{
   display:inline-flex;
   align-items:center;
@@ -119,7 +117,7 @@ body{
   display:grid;
   grid-template-columns:repeat(4,1fr);
   gap:15px;
-  margin-bottom:22px
+  margin-bottom:15px;
 }
 
 .card{
@@ -147,6 +145,36 @@ body{
 
 .income .card-value{ color:#059669 }
 .expense .card-value{ color:#dc2626 }
+
+/* KÜMÜLATİF BAĞIŞ ÖZETİ KARTLARI (YENİ EKLENEN) */
+.sub-cards{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+  margin-bottom:22px;
+}
+
+.sub-card{
+  background:#f0f9ff;
+  border:1px solid #bae6fd;
+  border-radius:14px;
+  padding:14px 18px;
+}
+
+.sub-card-label{
+  font-size:11px;
+  color:#0369a1;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.5px
+}
+
+.sub-card-value{
+  font-size:20px;
+  font-weight:900;
+  margin-top:4px;
+  color:#0c4a6e
+}
 
 /* LAYOUT */
 .layout{
@@ -397,6 +425,7 @@ tr:last-child td{ border-bottom:0 }
 
 @media(max-width:900px){
   .cards{ grid-template-columns:repeat(2,1fr) }
+  .sub-cards{ grid-template-columns:1fr }
   .layout{ grid-template-columns:1fr }
 }
 
@@ -413,20 +442,17 @@ tr:last-child td{ border-bottom:0 }
 
 <body>
 
-<!-- ÜST MENÜ (AÇIK KAHVERENGİ VE NET SİYAH "S" HARFİ) -->
+<!-- ÜST MENÜ -->
 <header class="topbar">
   <div class="topbar-inner">
-
     <div class="brand">
       <div class="brand-logo">
         <span class="e1">E</span><span class="s">S</span><span class="e2">E</span><span class="r">R</span><span class="k">K</span><span class="o">O</span><span class="n">N</span>
       </div>
     </div>
-
     <a href="index.html" class="home-button">
       Ana Sayfa
     </a>
-
   </div>
 </header> 
 
@@ -442,7 +468,6 @@ tr:last-child td{ border-bottom:0 }
       hareketleri takip edebilmesi için hazırlanmıştır.
     </h2>
   </div>
-
 
   <!-- ÖZET KARTLARI -->
   <section class="cards">
@@ -467,6 +492,21 @@ tr:last-child td{ border-bottom:0 }
     </div>
   </section>
 
+  <!-- KÜMÜLATİF KATEGORİ ÖZET KARTLARI -->
+  <section class="sub-cards">
+    <div class="sub-card">
+      <div class="sub-card-label">Burs İçin Toplanan Bağış</div>
+      <div class="sub-card-value" id="scholarshipTotal">₺0,00</div>
+    </div>
+    <div class="sub-card">
+      <div class="sub-card-label">Eğitim İçin Toplanan Bağış</div>
+      <div class="sub-card-value" id="educationTotal">₺0,00</div>
+    </div>
+    <div class="sub-card">
+      <div class="sub-card-label">Diğer Seçenekler (Toplam)</div>
+      <div class="sub-card-value" id="otherCategoriesTotal">₺0,00</div>
+    </div>
+  </section>
 
   <!-- LAYOUT -->
   <div class="layout">
@@ -502,7 +542,6 @@ tr:last-child td{ border-bottom:0 }
       </div>
     </section>
 
-
     <!-- SAĞ PANELLER -->
     <aside class="side">
 
@@ -516,7 +555,6 @@ tr:last-child td{ border-bottom:0 }
         </div>
 
         <div class="login-panel">
-
           <div id="loginArea">
             <div class="login-title">Mali işlem yapmak için giriş yapınız.</div>
             <div class="login-grid">
@@ -537,10 +575,8 @@ tr:last-child td{ border-bottom:0 }
               <button class="btn btn-secondary" id="logoutButton">Çıkış Yap</button>
             </div>
           </div>
-
         </div>
       </section>
-
 
       <!-- YENİ KAYIT / DÜZENLEME -->
       <section class="panel hidden" id="adminPanel">
@@ -556,7 +592,6 @@ tr:last-child td{ border-bottom:0 }
             <input type="hidden" id="editId" value="">
 
             <div class="form-grid">
-
               <div class="field">
                 <label for="date">Tarih</label>
                 <input id="date" type="date" required>
@@ -571,29 +606,30 @@ tr:last-child td{ border-bottom:0 }
               </div>
 
               <div class="field full">
-                <label for="category">İşlem</label>
+                <label for="category">İşlem / Kategori</label>
                 <select id="category" required>
-                  <option>Üye Aidatı</option>
-                  <option>Bağış</option>
-                  <option>Sponsorluk</option>
-                  <option>Proje Geliri</option>
-                  <option>Elektrik</option>
-                  <option>Su</option>
-                  <option>Doğalgaz</option>
-                  <option>Kira</option>
-                  <option>Yemek</option>
-                  <option>Ulaşım</option>
-                  <option>Konaklama</option>
-                  <option>Eğitim</option>
-                  <option>Etkinlik</option>
-                  <option>Malzeme</option>
-                  <option>Diğer</option>
+                  <option value="Burs">Burs Bağışı</option>
+                  <option value="Eğitim">Eğitim Bağışı / Destek</option>
+                  <option value="Bağış">Bağış (Genel)</option>
+                  <option value="Üye Aidatı">Üye Aidatı</option>
+                  <option value="Sponsorluk">Sponsorluk</option>
+                  <option value="Proje Geliri">Proje Geliri</option>
+                  <option value="Elektrik">Elektrik</option>
+                  <option value="Su">Su</option>
+                  <option value="Doğalgaz">Doğalgaz</option>
+                  <option value="Kira">Kira</option>
+                  <option value="Yemek">Yemek</option>
+                  <option value="Ulaşım">Ulaşım</option>
+                  <option value="Konaklama">Konaklama</option>
+                  <option value="Etkinlik">Etkinlik</option>
+                  <option value="Malzeme">Malzeme</option>
+                  <option value="Diğer">Diğer</option>
                 </select>
               </div>
 
               <div class="field full">
                 <label for="description">Açıklama</label>
-                <input id="description" type="text" placeholder="Örn. Temmuz elektrik faturası" required>
+                <input id="description" type="text" placeholder="Örn. Burs yardımı veya faturası" required>
               </div>
 
               <div class="field">
@@ -639,7 +675,6 @@ tr:last-child td{ border-bottom:0 }
         </div>
       </section>
 
-
       <!-- VERİ YÖNETİMİ -->
       <section class="panel hidden" id="dataManagementPanel">
         <div class="panel-header">
@@ -654,7 +689,6 @@ tr:last-child td{ border-bottom:0 }
           <button class="btn btn-danger" id="clearButton">Tüm Kayıtları Temizle</button>
         </div>
       </section>
-
 
       <!-- DURUM -->
       <section class="panel">
@@ -672,11 +706,9 @@ tr:last-child td{ border-bottom:0 }
   </div>
 </main>
 
-
 <div class="footer">
   ESERKON Yaşam Merkezi • Mali Şeffaflık ve Üye Bilgilendirme
 </div>
-
 
 <script type="module">
 
@@ -687,7 +719,6 @@ tr:last-child td{ border-bottom:0 }
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-app.js";
 import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, updateDoc } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-firestore.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-auth.js";
-
 
 /* =========================================================
    FIREBASE AYARLARI
@@ -702,26 +733,12 @@ const firebaseConfig = {
   appId: "1:103063621270:web:e7997c004db14ef1f6bcb7"
 };
 
-
-/* =========================================================
-   BAŞLAT
-   ========================================================= */
-
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
 
-
-/* =========================================================
-   KOLEKSİYON VE GLOBAL TANIMLAR
-   ========================================================= */
-
 const transactionsRef = collection(db, "mali_hareketler");
 let rawTransactions = [];
-
-/* =========================================================
-   ELEMENTLER
-   ========================================================= */
 
 const transactionBody = document.getElementById("transactionBody");
 const firebaseStatus = document.getElementById("firebaseStatus");
@@ -742,17 +759,10 @@ const cancelEditButton = document.getElementById("cancelEditButton");
 const today = new Date().toISOString().slice(0,10);
 document.getElementById("date").value = today;
 
-/* =========================================================
-   HIZLI TUTAR FONKSİYONU
-   ========================================================= */
 window.setAmount = function(val) {
   document.getElementById("amount").value = val;
 };
 
-
-/* =========================================================
-   OTOMATİK BELGE SERİ NO ARTIRMA
-   ========================================================= */
 function autoIncrementDocumentNo(lastNo) {
   if (!lastNo) return;
   const match = lastNo.match(/(.*?)(\d+)$/);
@@ -767,11 +777,6 @@ function autoIncrementDocumentNo(lastNo) {
   }
 }
 
-
-/* =========================================================
-   PARA BİRİMİ VE GÜVENLİK
-   ========================================================= */
-
 const money = number => new Intl.NumberFormat("tr-TR", { style:"currency", currency:"TRY" }).format(number);
 
 function esc(value){
@@ -784,7 +789,6 @@ function formatDate(value){
   if(!value) return "—";
   return new Date(value + "T00:00:00").toLocaleDateString("tr-TR");
 }
-
 
 /* =========================================================
    FIRESTORE OKU
@@ -815,15 +819,19 @@ async function loadTransactions(){
   }
 }
 
-
 /* =========================================================
-   RENDER VE KÜMÜLATİF BAKİYE HESABI
+   RENDER VE KÜMÜLATİF HESAPLAMALAR
    ========================================================= */
 
 function render(transactions){
   let balance = 0;
   let totalIncome = 0;
   let totalExpense = 0;
+
+  // Kümülatif kategori değişkenleri
+  let scholarshipTotal = 0;
+  let educationTotal = 0;
+  let otherCategoriesTotal = 0;
 
   const sorted = [...transactions].sort((a,b) =>
     String(a.date || "").localeCompare(String(b.date || "")) ||
@@ -832,10 +840,22 @@ function render(transactions){
 
   const withBalances = sorted.map(transaction => {
     const amount = Number(transaction.amount || 0);
+    const cat = String(transaction.category || "").toLowerCase();
+    const desc = String(transaction.description || "").toLowerCase();
 
     if(transaction.type === "income"){
       balance += amount;
       totalIncome += amount;
+
+      // Burs, Eğitim ve Diğer kümülatif hesabı
+      if(cat.includes("burs") || desc.includes("burs")){
+        scholarshipTotal += amount;
+      } else if(cat.includes("eğitim") || desc.includes("eğitim")){
+        educationTotal += amount;
+      } else {
+        otherCategoriesTotal += amount;
+      }
+
     } else if(transaction.type === "expense"){
       balance -= amount;
       totalExpense += amount;
@@ -844,10 +864,16 @@ function render(transactions){
     return { ...transaction, balance };
   });
 
+  // Ana kartları güncelle
   document.getElementById("totalIncome").textContent = money(totalIncome);
   document.getElementById("totalExpense").textContent = money(totalExpense);
   document.getElementById("currentBalance").textContent = money(balance);
   document.getElementById("transactionCount").textContent = transactions.length;
+
+  // Kümülatif Kategori Kartlarını Güncelle
+  document.getElementById("scholarshipTotal").textContent = money(scholarshipTotal);
+  document.getElementById("educationTotal").textContent = money(educationTotal);
+  document.getElementById("otherCategoriesTotal").textContent = money(otherCategoriesTotal);
 
   const colCount = auth.currentUser ? 7 : 6;
 
@@ -891,7 +917,6 @@ function render(transactions){
     `).join("");
 }
 
-
 /* =========================================================
    DÜZENLEME MODU
    ========================================================= */
@@ -929,7 +954,6 @@ function resetFormState() {
   saveStatus.textContent = "";
 }
 
-
 /* =========================================================
    TEKLİ KAYIT SİLME
    ========================================================= */
@@ -952,7 +976,6 @@ window.deleteSingleRecord = async function(id) {
     }
   }
 };
-
 
 /* =========================================================
    GİRİŞ / ÇIKIŞ
@@ -1012,7 +1035,6 @@ onAuthStateChanged(auth, user => {
   
   loadTransactions();
 });
-
 
 /* =========================================================
    KAYDET VE GÜNCELLE
@@ -1078,7 +1100,6 @@ document.getElementById("transactionForm").addEventListener("submit", async even
   }
 });
 
-
 /* =========================================================
    CSV EXPORT
    ========================================================= */
@@ -1124,7 +1145,6 @@ async function exportCSV() {
 document.getElementById("downloadButton")?.addEventListener("click", exportCSV);
 document.getElementById("downloadButton2")?.addEventListener("click", exportCSV);
 
-
 /* =========================================================
    TÜMÜNÜ SİL
    ========================================================= */
@@ -1142,19 +1162,17 @@ document.getElementById("clearButton")?.addEventListener("click", async () => {
       snapshot.forEach(itemDoc => {
         deletePromises.push(deleteDoc(doc(db, "mali_hareketler", itemDoc.id)));
       });
-      
       await Promise.all(deletePromises);
-      alert("Tüm kayıtlar başarıyla temizlendi.");
+      saveStatus.textContent = "Tüm kayıtlar silindi.";
       resetFormState();
       await loadTransactions();
     } catch(error) {
       console.error(error);
-      alert("Kayıtlar silinirken bir hata oluştu.");
+      alert("Tüm kayıtlar silinirken hata oluştu.");
     }
   }
 });
 
 </script>
-
 </body>
 </html>
