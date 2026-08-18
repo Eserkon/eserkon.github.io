@@ -2103,53 +2103,58 @@
   </style>
 
    <div id="eserkonVisitorCounter" style="
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    background: linear-gradient(135deg, #1e3a8a, #172554);
-    color: #fff;
-    padding: 10px 16px;
-    border-radius: 30px;
-    font-size: 13px;
-    font-weight: 600;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-    z-index: 99998;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-family: 'Inter', sans-serif;
-    border: 1px solid rgba(255,255,255,0.15);
-  ">
-    <span style="font-size:16px;">👤</span>
-    <span>Ziyaretçi: <strong id="visitorCountNumber">Yükleniyor...</strong></span>
+position: fixed;
+bottom: 20px;
+right: 20px;
+background: linear-gradient(135deg, #1e3a8a, #172554);
+color: #fff;
+padding: 10px 16px;
+border-radius: 30px;
+font-size: 13px;
+font-weight: 600;
+box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+z-index: 99998;
+display: flex;
+align-items: center;
+gap: 8px;
+font-family: 'Inter', sans-serif;
+border: 1px solid rgba(255,255,255,0.15);
+">
+  <span style="font-size:16px;">👤</span>
+  <span>Ziyaretçi: <strong id="visitorCountNumber">...</strong></span>
 </div>
 
 <script>
 (function () {
-  const NAMESPACE = "eserkon-com-tr";
-  const KEY = "visits";
+  const KEY = "eserkon-com-tr-visits";
+  const STORAGE_KEY = "eserkon_visited";
   const countEl = document.getElementById("visitorCountNumber");
-  const hasVisited = localStorage.getItem("eserkon_visited");
 
-  // İlk ziyaretse 'up' (artır), tekrar ziyaretse 'get' (sadece oku)
-  const action = hasVisited ? "get" : "up";
-  const url = `https://api.counterapi.dev/v1/${NAMESPACE}/${KEY}/${action}`;
+  if (!countEl) return;
 
-  fetch(url)
-    .then(function (res) { return res.json(); })
+  const hasVisited = localStorage.getItem(STORAGE_KEY);
+  const endpoint = hasVisited ? "get" : "hit";
+
+  fetch("https://countapi.mileshilliard.com/api/v1/" + endpoint + "/" + KEY)
+    .then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    })
     .then(function (data) {
-      if (data && data.count !== undefined && countEl) {
-        // İsteğe bağlı: Başlangıç sayına eklemek istersen 'data.count + 890' yazabilirsin
-        countEl.textContent = Number'data.count + 890'.toLocaleString("tr-TR");
-        
+      if (data && typeof data.value !== "undefined") {
+        countEl.textContent = Number(data.value).toLocaleString("tr-TR");
+
+        // Sadece başarılı hit sonrası işaretle
         if (!hasVisited) {
-          localStorage.setItem("eserkon_visited", "true");
+          localStorage.setItem(STORAGE_KEY, "true");
         }
+      } else {
+        countEl.textContent = "—";
       }
     })
     .catch(function (err) {
-      console.error("Sayaç hatası:", err);
-      if (countEl) countEl.textContent = "890";
+      console.warn("Ziyaretçi sayacı hatası:", err);
+      countEl.textContent = "—"; // sabit 890 yerine tire koy
     });
 })();
 </script>
