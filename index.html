@@ -2102,7 +2102,7 @@
     }
   </style>
 
-  <div id="eserkonVisitorCounter" style="
+ <div id="eserkonVisitorCounter" style="
 position: fixed;
 bottom: 20px;
 right: 20px;
@@ -2124,74 +2124,51 @@ border: 1px solid rgba(255,255,255,0.15);
 <span>Ziyaretçi: <strong id="visitorCountNumber">890</strong></span>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/counterapi/dist/counter.browser.min.js"></script>
+
 <script>
-(function () {
+document.addEventListener("DOMContentLoaded", function () {
 
-  const NAMESPACE = "eserkon.com.tr";
-  const COUNTER_NAME = "ziyaretci";
-  const countEl = document.getElementById("visitorCountNumber");
+    const countEl = document.getElementById("visitorCountNumber");
 
-  if (!countEl) return;
-
-  const hasVisited = sessionStorage.getItem("eserkon_ziyaret_sayildi");
-
-  /*
-   * Aynı ziyaretçi aynı oturumda tekrar tekrar sayılmaz.
-   * Yeni oturumda 1 kez artırılır.
-   */
-  const endpoint = hasVisited
-    ? "https://api.counterapi.dev/v1/" + NAMESPACE + "/" + COUNTER_NAME
-    : "https://api.counterapi.dev/v1/" + NAMESPACE + "/" + COUNTER_NAME + "/up";
-
-  fetch(endpoint, {
-    method: "GET",
-    cache: "no-store"
-  })
-  .then(function (response) {
-
-    if (!response.ok) {
-      throw new Error("Sayaç API hatası: " + response.status);
-    }
-
-    return response.json();
-
-  })
-  .then(function (data) {
+    if (!countEl) return;
 
     /*
-     * CounterAPI V1 sonucunda değer "count" olarak gelir.
+     * BURAYA COUNTERAPI WORKSPACE ADIN GELECEK
      */
-    if (data && data.count !== undefined) {
-
-      countEl.textContent =
-        Number(data.count).toLocaleString("tr-TR");
-
-      /*
-       * İlk sayım başarılıysa bu oturum için
-       * ziyaretçi sayıldı olarak işaretle.
-       */
-      if (!hasVisited) {
-        sessionStorage.setItem(
-          "eserkon_ziyaret_sayildi",
-          "1"
-        );
-      }
-    }
-
-  })
-  .catch(function (error) {
-
-    console.error("ESERKON ziyaretçi sayacı:", error);
+    const counter = new Counter({
+        workspace: "eserkon"
+    });
 
     /*
-     * İnternet/API geçici olarak çalışmazsa
-     * ekranda son başlangıç değeri görünür.
+     * Her yeni ziyaretçi sayıyı 1 artırır.
      */
-    countEl.textContent = "890";
+    counter.up("ziyaretci")
+        .then(function (result) {
 
-  });
+            if (result && result.value !== undefined) {
 
-})();
+                countEl.textContent =
+                    Number(result.value).toLocaleString("tr-TR");
+
+            }
+
+        })
+        .catch(function (error) {
+
+            console.error(
+                "ESERKON ziyaretçi sayacı çalışmadı:",
+                error
+            );
+
+            /*
+             * API çalışmazsa artık 890'a geri dönmüyor.
+             * Ekranda mevcut değer kalıyor.
+             */
+
+        });
+
+});
 </script>
   <!-- =========================================================
      AÇILIR KİTAP
