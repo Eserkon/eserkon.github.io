@@ -2102,74 +2102,65 @@
     }
   </style>
 
- <div id="eserkonVisitorCounter" style="
-position: fixed;
-bottom: 20px;
-right: 20px;
-background: linear-gradient(135deg, #1e3a8a, #172554);
-color: #fff;
-padding: 10px 16px;
-border-radius: 30px;
-font-size: 13px;
-font-weight: 600;
-box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-z-index: 99998;
-display: flex;
-align-items: center;
-gap: 8px;
-font-family: 'Inter', sans-serif;
-border: 1px solid rgba(255,255,255,0.15);
+<div id="eserkonVisitorCounter" style="
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: linear-gradient(135deg, #1e3a8a, #172554);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  z-index: 99998;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Inter', sans-serif;
+  border: 1px solid rgba(255,255,255,0.15);
 ">
 <span style="font-size:16px;">👤</span>
-<span>Ziyaretçi: <strong id="visitorCountNumber">890</strong></span>
+<span>Ziyaretçi: <strong id="visitorCountNumber">Yükleniyor...</strong></span>
 </div>
-
-<script src="https://cdn.jsdelivr.net/npm/counterapi/dist/counter.browser.min.js"></script>
-
 <script>
-document.addEventListener("DOMContentLoaded", function () {
+(function () {
+  const KEY = "eserkon-com-tr-visits";
+  const countEl = document.getElementById("visitorCountNumber");
+  const hasVisited = localStorage.getItem("eserkon_visited");
 
-    const countEl = document.getElementById("visitorCountNumber");
+  // Sayaç artırma (ilk ziyaret) veya okuma (sonraki ziyaretler)
+  const endpoint = hasVisited ? "get" : "hit";
 
-    if (!countEl) return;
-
-    /*
-     * BURAYA COUNTERAPI WORKSPACE ADIN GELECEK
-     */
-    const counter = new Counter({
-        workspace: "eserkon"
+  fetch("https://countapi.mileshilliard.com/api/v1/" + endpoint + "/" + KEY)
+    .then(res => res.json())
+    .then(data => {
+      if (data && data.value !== undefined && countEl) {
+        countEl.textContent = Number(data.value).toLocaleString("tr-TR");
+        
+        // İlk ziyaret kaydı
+        if (!hasVisited) {
+          localStorage.setItem("eserkon_visited", "true");
+        }
+      }
+    })
+    .catch(err => {
+      console.warn("Sayı alınamadı, alternatif sayaç kullanılıyor:", err);
+      // API çalışmazsa, tarayıcıda bir sayaç başlat
+      let fallbackCount = localStorage.getItem("eserkon_fallback_count");
+      if (!fallbackCount) {
+        fallbackCount = 1;
+      } else {
+        fallbackCount = parseInt(fallbackCount) + 1;
+      }
+      localStorage.setItem("eserkon_fallback_count", fallbackCount);
+      if (countEl) {
+        countEl.textContent = Number(fallbackCount).toLocaleString("tr-TR");
+      }
     });
-
-    /*
-     * Her yeni ziyaretçi sayıyı 1 artırır.
-     */
-    counter.up("ziyaretci")
-        .then(function (result) {
-
-            if (result && result.value !== undefined) {
-
-                countEl.textContent =
-                    Number(result.value).toLocaleString("tr-TR");
-
-            }
-
-        })
-        .catch(function (error) {
-
-            console.error(
-                "ESERKON ziyaretçi sayacı çalışmadı:",
-                error
-            );
-
-            /*
-             * API çalışmazsa artık 890'a geri dönmüyor.
-             * Ekranda mevcut değer kalıyor.
-             */
-
-        });
-
-});
+})();
 </script>
+
   <!-- =========================================================
      AÇILIR KİTAP
      ========================================================= -->
