@@ -2102,7 +2102,7 @@
     }
   </style>
 
-  <div id="eserkonVisitorCounter" style="
+   <div id="eserkonVisitorCounter" style="
     position: fixed;
     bottom: 20px;
     right: 20px;
@@ -2120,27 +2120,36 @@
     font-family: 'Inter', sans-serif;
     border: 1px solid rgba(255,255,255,0.15);
   ">
-    <span style="font-size:16px;">Ziyaretci</span>
-    <span>Ziyaretci: <strong id="visitorCountNumber">781</strong></span>
-  </div>
+    <span style="font-size:16px;">👤</span>
+    <span>Ziyaretçi: <strong id="visitorCountNumber">781</strong></span>
+</div>
 
-  <script>
-  (function () {
-    const KEY = "eserkon-com-tr-visits";
-    const countEl = document.getElementById("visitorCountNumber");
+<script>
+(function () {
+  const KEY = "eserkon-com-tr-visits";
+  const countEl = document.getElementById("visitorCountNumber");
+  const hasVisited = localStorage.getItem("eserkon_visited");
 
-    fetch("https://countapi.mileshilliard.com/api/v1/hit/" + KEY)
-      .then(function (res) { return res.json(); })
-      .then(function (data) {
-        if (data && data.value !== undefined && countEl) {
-          countEl.textContent = Number(data.value).toLocaleString("tr-TR");
+  // Kullanıcı daha önce girmediyse /hit/ (artır), girdiyse /get/ (sadece oku)
+  const endpoint = hasVisited ? "get" : "hit";
+
+  fetch("https://countapi.mileshilliard.com/api/v1/" + endpoint + "/" + KEY)
+    .then(function (res) { return res.json(); })
+    .then(function (data) {
+      if (data && data.value !== undefined && countEl) {
+        countEl.textContent = Number(data.value).toLocaleString("tr-TR");
+        
+        // İlk ziyaretse tarayıcı hafızasına kaydet
+        if (!hasVisited) {
+          localStorage.setItem("eserkon_visited", "true");
         }
-      })
-      .catch(function () {
-        if (countEl) countEl.textContent = "781";
-      });
-  })();
-  </script>
+      }
+    })
+    .catch(function () {
+      if (countEl) countEl.textContent = "781";
+    });
+})();
+</script>
   <!-- =========================================================
      AÇILIR KİTAP
      ========================================================= -->
