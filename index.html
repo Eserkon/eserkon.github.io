@@ -2121,32 +2121,35 @@
     border: 1px solid rgba(255,255,255,0.15);
   ">
     <span style="font-size:16px;">👤</span>
-    <span>Ziyaretçi: <strong id="visitorCountNumber">890</strong></span>
+    <span>Ziyaretçi: <strong id="visitorCountNumber">Yükleniyor...</strong></span>
 </div>
 
 <script>
 (function () {
-  const KEY = "eserkon-com-tr-visits";
+  const NAMESPACE = "eserkon-com-tr";
+  const KEY = "visits";
   const countEl = document.getElementById("visitorCountNumber");
   const hasVisited = localStorage.getItem("eserkon_visited");
 
-  // Kullanıcı daha önce girmediyse /hit/ (artır), girdiyse /get/ (sadece oku)
-  const endpoint = hasVisited ? "get" : "hit";
+  // İlk ziyaretse 'up' (artır), tekrar ziyaretse 'get' (sadece oku)
+  const action = hasVisited ? "get" : "up";
+  const url = `https://api.counterapi.dev/v1/${NAMESPACE}/${KEY}/${action}`;
 
-  fetch("https://countapi.mileshilliard.com/api/v1/" + endpoint + "/" + KEY)
+  fetch(url)
     .then(function (res) { return res.json(); })
     .then(function (data) {
-      if (data && data.value !== undefined && countEl) {
-        countEl.textContent = Number(data.value).toLocaleString("tr-TR");
+      if (data && data.count !== undefined && countEl) {
+        // İsteğe bağlı: Başlangıç sayına eklemek istersen 'data.count + 890' yazabilirsin
+        countEl.textContent = Number(data.count).toLocaleString("tr-TR");
         
-        // İlk ziyaretse tarayıcı hafızasına kaydet
         if (!hasVisited) {
           localStorage.setItem("eserkon_visited", "true");
         }
       }
     })
-    .catch(function () {
-      if (countEl) countEl.textContent = "890";
+    .catch(function (err) {
+      console.error("Sayaç hatası:", err);
+      if (countEl) countEl.textContent = "---";
     });
 })();
 </script>
