@@ -2102,7 +2102,7 @@
     }
   </style>
 
-<!-- ESERKON ZİYARETÇİ SAYACI -->
+<!-- ESERKON ZİYARETÇİ SAYACI (API + YENİ ZİYARETÇİ KONTROLÜ) -->
 <div id="eserkonVisitorCounter" style="
  position: fixed;
  bottom: 20px;
@@ -2127,27 +2127,40 @@
 <script>
 (function () {
  const countEl = document.getElementById("visitorCount");
- const hasVisited = localStorage.getItem("eserkon_has_visited");
+ const hasVisited = localStorage.getItem("eserkon_api_visited");
+ const KEY = "eserkon-com-tr-visits";
 
- // Tarayıcıda toplam ziyaretçi sayısını tut
- let totalVisits = localStorage.getItem("eserkon_total_visits");
-
- // İlk kez gelen kullanıcı mı?
+ // API'ye istek at
+ fetch("https://countapi.mileshilliard.com/api/v1/" + (hasVisited ? "get" : "hit") + "/" + KEY)
+ .then(res => res.json())
+ .then(data => {
+ if (data && data.value !== undefined && countEl) {
+ // Sayıyı formatla ve göster
+ countEl.textContent = Number(data.value).toLocaleString("tr-TR");
+ 
+ // Eğer bu ilk ziyaretse, localStorage'a kaydet
  if (!hasVisited) {
- // Toplam sayıyı artır
- totalVisits = totalVisits ? parseInt(totalVisits) + 1 : 1;
- localStorage.setItem("eserkon_total_visits", totalVisits);
- // Bu kullanıcı artık geldi
- localStorage.setItem("eserkon_has_visited", "true");
+ localStorage.setItem("eserkon_api_visited", "true");
  }
-
- // Ekrana yaz
+ }
+ })
+ .catch(err => {
+ console.warn("API'ye erişilemedi, yerel sayaç kullanılıyor.", err);
+ 
+ // API çalışmazsa, tarayıcıdaki yerel sayaç
+ let localCount = localStorage.getItem("eserkon_fallback_count");
+ if (!localCount) {
+ localCount = 1;
+ localStorage.setItem("eserkon_fallback_count", "1");
+ } else {
+ localCount = Number(localCount);
+ }
  if (countEl) {
- countEl.textContent = Number(totalVisits).toLocaleString("tr-TR");
+ countEl.textContent = localCount.toLocaleString("tr-TR");
  }
+ });
 })();
 </script>
-
 
   <!-- =========================================================
      AÇILIR KİTAP
