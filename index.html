@@ -2102,64 +2102,52 @@
     }
   </style>
 
+<!-- ESERKON ZİYARETÇİ SAYACI -->
 <div id="eserkonVisitorCounter" style="
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  background: linear-gradient(135deg, #1e3a8a, #172554);
-  color: #fff;
-  padding: 10px 16px;
-  border-radius: 30px;
-  font-size: 13px;
-  font-weight: 600;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-  z-index: 99998;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: 'Inter', sans-serif;
-  border: 1px solid rgba(255,255,255,0.15);
+ position: fixed;
+ bottom: 20px;
+ right: 20px;
+ background: linear-gradient(135deg, #1e3a8a, #172554);
+ color: #fff;
+ padding: 10px 16px;
+ border-radius: 30px;
+ font-size: 13px;
+ font-weight: 600;
+ box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+ z-index: 99998;
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ font-family: 'Inter', sans-serif;
+ border: 1px solid rgba(255,255,255,0.15);
 ">
-<span style="font-size:16px;">👤</span>
-<span>Ziyaretçi: <strong id="visitorCountNumber">Yükleniyor...</strong></span>
+<span style="font-size: 16px;">👤</span>
+<span>Ziyaretçi: <strong id="visitorCount">Yükleniyor...</strong></span>
 </div>
 <script>
 (function () {
-  const KEY = "eserkon-com-tr-visits";
-  const countEl = document.getElementById("visitorCountNumber");
-  const hasVisited = localStorage.getItem("eserkon_visited");
+ const countEl = document.getElementById("visitorCount");
+ const hasVisited = localStorage.getItem("eserkon_has_visited");
 
-  // Sayaç artırma (ilk ziyaret) veya okuma (sonraki ziyaretler)
-  const endpoint = hasVisited ? "get" : "hit";
+ // Tarayıcıda toplam ziyaretçi sayısını tut
+ let totalVisits = localStorage.getItem("eserkon_total_visits");
 
-  fetch("https://countapi.mileshilliard.com/api/v1/" + endpoint + "/" + KEY)
-    .then(res => res.json())
-    .then(data => {
-      if (data && data.value !== undefined && countEl) {
-        countEl.textContent = Number(data.value).toLocaleString("tr-TR");
-        
-        // İlk ziyaret kaydı
-        if (!hasVisited) {
-          localStorage.setItem("eserkon_visited", "true");
-        }
-      }
-    })
-    .catch(err => {
-      console.warn("Sayı alınamadı, alternatif sayaç kullanılıyor:", err);
-      // API çalışmazsa, tarayıcıda bir sayaç başlat
-      let fallbackCount = localStorage.getItem("eserkon_fallback_count");
-      if (!fallbackCount) {
-        fallbackCount = 1;
-      } else {
-        fallbackCount = parseInt(fallbackCount) + 1;
-      }
-      localStorage.setItem("eserkon_fallback_count", fallbackCount);
-      if (countEl) {
-        countEl.textContent = Number(fallbackCount).toLocaleString("tr-TR");
-      }
-    });
+ // İlk kez gelen kullanıcı mı?
+ if (!hasVisited) {
+ // Toplam sayıyı artır
+ totalVisits = totalVisits ? parseInt(totalVisits) + 1 : 1;
+ localStorage.setItem("eserkon_total_visits", totalVisits);
+ // Bu kullanıcı artık geldi
+ localStorage.setItem("eserkon_has_visited", "true");
+ }
+
+ // Ekrana yaz
+ if (countEl) {
+ countEl.textContent = Number(totalVisits).toLocaleString("tr-TR");
+ }
 })();
 </script>
+
 
   <!-- =========================================================
      AÇILIR KİTAP
