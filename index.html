@@ -2102,7 +2102,7 @@
     }
   </style>
 
-   <div id="eserkonVisitorCounter" style="
+  <div id="eserkonVisitorCounter" style="
 position: fixed;
 bottom: 20px;
 right: 20px;
@@ -2120,42 +2120,77 @@ gap: 8px;
 font-family: 'Inter', sans-serif;
 border: 1px solid rgba(255,255,255,0.15);
 ">
-  <span style="font-size:16px;">👤</span>
-  <span>Ziyaretçi: <strong id="visitorCountNumber">...</strong></span>
+<span style="font-size:16px;">👤</span>
+<span>Ziyaretçi: <strong id="visitorCountNumber">890</strong></span>
 </div>
 
 <script>
 (function () {
-  const KEY = "eserkon-com-tr-visits";
-  const STORAGE_KEY = "eserkon_visited";
+
+  const NAMESPACE = "eserkon.com.tr";
+  const COUNTER_NAME = "ziyaretci";
   const countEl = document.getElementById("visitorCountNumber");
 
   if (!countEl) return;
 
-  const hasVisited = localStorage.getItem(STORAGE_KEY);
-  const endpoint = hasVisited ? "get" : "hit";
+  const hasVisited = sessionStorage.getItem("eserkon_ziyaret_sayildi");
 
-  fetch("https://countapi.mileshilliard.com/api/v1/" + endpoint + "/" + KEY)
-    .then(function (res) {
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return res.json();
-    })
-    .then(function (data) {
-      if (data && typeof data.value !== "undefined") {
-        countEl.textContent = Number(data.value).toLocaleString("tr-TR");
+  /*
+   * Aynı ziyaretçi aynı oturumda tekrar tekrar sayılmaz.
+   * Yeni oturumda 1 kez artırılır.
+   */
+  const endpoint = hasVisited
+    ? "https://api.counterapi.dev/v1/" + NAMESPACE + "/" + COUNTER_NAME
+    : "https://api.counterapi.dev/v1/" + NAMESPACE + "/" + COUNTER_NAME + "/up";
 
-        // Sadece başarılı hit sonrası işaretle
-        if (!hasVisited) {
-          localStorage.setItem(STORAGE_KEY, "true");
-        }
-      } else {
-        countEl.textContent = "—";
+  fetch(endpoint, {
+    method: "GET",
+    cache: "no-store"
+  })
+  .then(function (response) {
+
+    if (!response.ok) {
+      throw new Error("Sayaç API hatası: " + response.status);
+    }
+
+    return response.json();
+
+  })
+  .then(function (data) {
+
+    /*
+     * CounterAPI V1 sonucunda değer "count" olarak gelir.
+     */
+    if (data && data.count !== undefined) {
+
+      countEl.textContent =
+        Number(data.count).toLocaleString("tr-TR");
+
+      /*
+       * İlk sayım başarılıysa bu oturum için
+       * ziyaretçi sayıldı olarak işaretle.
+       */
+      if (!hasVisited) {
+        sessionStorage.setItem(
+          "eserkon_ziyaret_sayildi",
+          "1"
+        );
       }
-    })
-    .catch(function (err) {
-      console.warn("Ziyaretçi sayacı hatası:", err);
-      countEl.textContent = "—"; // sabit 890 yerine tire koy
-    });
+    }
+
+  })
+  .catch(function (error) {
+
+    console.error("ESERKON ziyaretçi sayacı:", error);
+
+    /*
+     * İnternet/API geçici olarak çalışmazsa
+     * ekranda son başlangıç değeri görünür.
+     */
+    countEl.textContent = "890";
+
+  });
+
 })();
 </script>
   <!-- =========================================================
