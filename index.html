@@ -2101,62 +2101,89 @@
         }
     }
   </style>
-<div id="eserkonVisitorCounter" style="
-position: fixed;
-bottom: 20px;
-right: 20px;
-background: linear-gradient(135deg, #1e3a8a, #172554);
-color: #fff;
-padding: 10px 16px;
-border-radius: 30px;
-font-size: 13px;
-font-weight: 600;
-box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-z-index: 99998;
-display: flex;
-align-items: center;
-gap: 8px;
-font-family: 'Inter', sans-serif;
-border: 1px solid rgba(255,255,255,0.15);
-">
-  <span style="font-size:16px;">👤</span>
-  <span>Ziyaretçi: <strong id="visitorCountNumber">…</strong></span>
-</div>
+<!-- CANLI ZİYARETÇİ SAYAÇ KODU (FIREBASE) -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-<script>
-(function () {
-  const KEY = "eserkon-com-tr-visits-v2"; // yeni/benzersiz bir key deneyin
-  const countEl = document.getElementById("visitorCountNumber");
-  const hasVisited = localStorage.getItem("eserkon_visited");
-  const base = "https://countapi.mileshilliard.com/api/v1/";
+// Veritabanı Yapılandırması
+const firebaseConfig = {
+  databaseURL: "https://eserkon-d383d-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "eserkon-d383d"
+};
 
-  function showValue(value, markVisited) {
-    if (countEl) countEl.textContent = Number(value).toLocaleString("tr-TR");
-    if (markVisited) localStorage.setItem("eserkon_visited", "true");
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const counterRef = ref(db, "counters/siteTotal");
+
+const SESSION_KEY = "eserkon_last_visit";
+const SESSION_TIMEOUT = 30 * 60 * 1000; // 30 Dakika
+
+// Sayaç Tasarımı
+const style = document.createElement("style");
+style.textContent = `
+#visitor-counter {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: linear-gradient(135deg, #1e3a8a, #172554);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  z-index: 99998;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  border: 1px solid rgba(255,255,255,0.15);
+}
+#visitor-counter .count-num {
+  font-weight: 700;
+  color: #ffffff;
+}
+`;
+document.head.appendChild(style);
+
+// Kutuyu Ekranın Sağ Altına Ekleme
+const box = document.createElement("div");
+box.id = "visitor-counter";
+box.innerHTML = '👤 Ziyaretçi: <strong id="visitor-count" class="count-num">Yükleniyor...</strong>';
+document.body.appendChild(box);
+
+async function countVisit() {
+  const last = Number(localStorage.getItem(SESSION_KEY) || 0);
+  const now = Date.now();
+  
+  if (now - last < SESSION_TIMEOUT) return;
+
+  try {
+    await runTransaction(counterRef, (v) => (v === null ? 896 : v + 1));
+    localStorage.setItem(SESSION_KEY, String(now));
+  } catch (err) {
+    console.error("Sayaç artırma hatası:", err);
   }
+}
 
-  function doHit() {
-    fetch(base + "hit/" + KEY)
-      .then(r => r.json())
-      .then(data => showValue(data.value, true))
-      .catch(err => console.error("Sayaç hit hatası:", err));
+// Canlı Veri Dinleme ve Ekrana Yazma
+onValue(counterRef, (s) => {
+  const countEl = document.getElementById("visitor-count");
+  if (countEl) {
+    const val = s.val() || 896;
+    countEl.textContent = new Intl.NumberFormat("tr-TR").format(val);
   }
+});
 
-  if (hasVisited) {
-    fetch(base + "get/" + KEY)
-      .then(r => {
-        if (!r.ok) throw new Error("get başarısız, HTTP " + r.status);
-        return r.json();
-      })
-      .then(data => showValue(data.value, false))
-      .catch(err => {
-        console.error("Sayaç get hatası, hit ile deneniyor:", err);
-        doHit(); // key yoksa oluştur
-      });
-  } else {
-    doHit();
-  }
-})();
+// Başlat
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => {
+    countVisit().catch(console.error);
+  });
+} else {
+  countVisit().catch(console.error);
+}
 </script>
 
 
