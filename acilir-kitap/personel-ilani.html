@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>ESERKON Personel İlanı | Üye İşlemleri ve Dijital Veri Sorumlusu</title>
+
+  <meta
+    name="description"
+    content="ESERKON Üye İşlemleri ve Dijital Veri Sorumlusu personel ilanı. Uzaktan çalışma imkânı. Türkiye ve yurt dışından başvuru."
+  >
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #eff6ff, #f8fafc);
+      color: #1e293b;
+      line-height: 1.7;
+    }
+
+    .container {
+      width: 92%;
+      max-width: 1000px;
+      margin: 40px auto;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: white;
+      padding: 40px 25px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .logo {
+      width: 90px;
+      height: 90px;
+      object-fit: contain;
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      margin: 5px 0 10px;
+      font-size: 32px;
+    }
+
+    .header h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .header p {
+      margin: 15px 0 0;
+      font-size: 17px;
+    }
+
+    .badges {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 25px;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 9px 15px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .card {
+      background: white;
+      margin-top: 25px;
+      padding: 30px;
+      border-radius: 18px;
+      box-shadow: 0 5px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .card h3 {
+      margin-top: 0;
+      color: #1e3a8a;
+      font-size: 23px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+
+    .card h4 {
+      color: #2563eb;
+      margin-bottom: 5px;
+    }
+
+    ul {
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    .highlight {
+      background: #eff6ff;
+      border-left: 5px solid #2563eb;
+      padding: 18px;
+      border-radius: 8px;
+      margin: 18px 0;
+    }
+
+    .important {
+      background: #fff7ed;
+      border-left: 5px solid #f97316;
+      padding: 18px;
+      border-radius: 8px;
+      margin: 18px 0;
+    }
+
+    .form-section {
+      background: white;
+      margin-top: 25px;
+      padding: 30px;
+      border-radius: 18px;
+      box-shadow: 0 5px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .form-section h3 {
+      color: #1e3a8a;
+      font-size: 25px;
+      margin-top: 0;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 7px;
+      color: #334155;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    textarea {
+      min-height: 130px;
+      resize: vertical;
+    }
+
+    .required {
+      color: #dc2626;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .checkbox-group input {
+      width: auto;
+      margin-top: 5px;
+    }
+
+    .checkbox-group label {
+      font-weight: normal;
+      margin: 0;
+    }
+
+    .submit-btn {
+      width: 100%;
+      border: none;
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: white;
+      padding: 15px 20px;
+      border-radius: 10px;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+
+    .submit-btn:hover {
+      opacity: 0.92;
+    }
+
+    .back-btn {
+      display: inline-block;
+      margin-top: 25px;
+      background: #1e3a8a;
+      color: white;
+      text-decoration: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: bold;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 30px 15px;
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        width: 94%;
+        margin: 20px auto;
+      }
+
+      .header {
+        padding: 30px 18px;
+      }
+
+      .header h1 {
+        font-size: 25px;
+      }
+
+      .header h2 {
+        font-size: 18px;
+      }
+
+      .header p {
+        font-size: 15px;
+      }
+
+      .card,
+      .form-section {
+        padding: 20px;
+      }
+
+      .card h3,
+      .form-section h3 {
+        font-size: 20px;
+      }
+
+      .badge {
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- BAŞLIK -->
+    <header class="header">
+
+      <img
+        src="https://www.eserkon.com.tr/images/dede.png"
+        alt="ESERKON Logo"
+        class="logo"
+      >
+
+      <h1>💼 ESERKON PERSONEL ARIYOR</h1>
+
+      <h2>Üye İşlemleri ve Dijital Veri Sorumlusu</h2>
+
+      <p>
+        ESERKON bünyesinde görev almak üzere
+        1 çalışma arkadaşı arıyoruz.
+      </p>
+
+      <div class="badges">
+        <span class="badge">🌍 Türkiye veya Yurt Dışı</span>
+        <span class="badge">💻 Uzaktan Çalışma</span>
+        <span class="badge">👤 1 Kişi</span>
+        <span class="badge">🇬🇧 İngilizce Zorunlu</span>
+      </div>
+
+    </header>
+
+
+    <!-- İLAN HAKKINDA -->
+    <section class="card">
+
+      <h3>📢 İlan Hakkında</h3>
+
+      <p>
+        ESERKON bünyesinde görev almak üzere,
+        Türkiye'de veya yurt dışında yaşayan,
+        görevlerini tamamen uzaktan çalışma sistemiyle
+        yürütebilecek <strong>1 çalışma arkadaşı</strong> arıyoruz.
+      </p>
+
+      <div class="highlight">
+        <strong>💻 Uzaktan çalışma:</strong>
+        Görevler internet ve dijital iletişim araçları
+        kullanılarak uzaktan yürütülecektir.
+        ESERKON ofisine sürekli olarak gelme zorunluluğu
+        bulunmamaktadır.
+      </div>
+
+      <div class="important">
+        <strong>🇬🇧 İngilizce bilmek zorunludur.</strong>
+        İngilizce bilgisi; yurt dışında yaşayan ESERKON
+        üyeleri ve başvuru sahipleriyle iletişim kurulması,
+        üye işlemlerinin yürütülmesi ve dijital iletişimin
+        sağlanması amacıyla gereklidir.
+      </div>
+
+    </section>
+
+
+    <!-- GÖREVİN AMACI -->
+    <section class="card">
+
+      <h3>🎯 Görevin Amacı</h3>
+
+      <p>
+        Bu pozisyonda görev alacak çalışma arkadaşımız;
+        ESERKON üyelik süreçlerinin düzenli şekilde yürütülmesi,
+        üye bilgilerinin dijital ortamda düzenlenmesi,
+        veri takibinin yapılması ve Türkiye'de veya yurt dışında
+        bulunan üyelerle iletişimin sağlanmasına destek olacaktır.
+      </p>
+
+    </section>
+
+
+    <!-- GÖREV VE SORUMLULUKLAR -->
+    <section class="card">
+
+      <h3>📋 Görev ve Sorumluluklar</h3>
+
+      <ul>
+
+        <li>
+          ESERKON üyelik başvurularını takip etmek ve
+          ilgili bilgileri düzenli şekilde kaydetmek.
+        </li>
+
+        <li>
+          Üyelerin dijital kayıtlarının düzenli ve güncel
+          tutulmasına yardımcı olmak.
+        </li>
+
+        <li>
+          Üye bilgilerinin kontrolünü ve veri takibini yapmak.
+        </li>
+
+        <li>
+          Türkiye'de ve yurt dışında bulunan ESERKON üyeleriyle
+          dijital iletişim kurmak.
+        </li>
+
+        <li>
+          Yurt dışında yaşayan üyeler ve başvuru sahipleriyle
+          gerektiğinde İngilizce iletişim kurmak.
+        </li>
+
+        <li>
+          Üyelik işlemleriyle ilgili bilgi ve yönlendirmeleri
+          ilgili kişilere iletmek.
+        </li>
+
+        <li>
+          Dijital ortamda oluşturulan kayıt ve listelerin
+          düzenli tutulmasına destek olmak.
+        </li>
+
+        <li>
+          ESERKON yönetimi tarafından verilen görevleri
+          uzaktan çalışma sistemi içerisinde yerine getirmek.
+        </li>
+
+      </ul>
+
+    </section>
+
+
+    <!-- ARANAN NİTELİKLER -->
+    <section class="card">
+
+      <h3>⭐ Aranan Nitelikler</h3>
+
+      <ul>
+
+        <li>
+          <strong>İngilizce bilmek zorunludur.</strong>
+        </li>
+
+        <li>
+          Dijital iletişim araçlarını kullanabilmek.
+        </li>
+
+        <li>
+          Bilgisayar ve internet kullanımına hâkim olmak.
+        </li>
+
+        <li>
+          Düzenli, dikkatli ve sorumluluk sahibi olmak.
+        </li>
+
+        <li>
+          Yazılı ve sözlü iletişim becerileri güçlü olmak.
+        </li>
+
+        <li>
+          Üye bilgileri ve dijital kayıtların gizliliğine
+          önem vermek.
+        </li>
+
+        <li>
+          Uzaktan çalışma düzenine uyum sağlayabilmek.
+        </li>
+
+        <li>
+          Türkiye'de veya yurt dışında ikamet ediyor olmak
+          başvuru için engel değildir.
+        </li>
+
+      </ul>
+
+    </section>
+
+
+    <!-- ÇALIŞMA SİSTEMİ -->
+    <section class="card">
+
+      <h3>🌍 Çalışma Sistemi</h3>
+
+      <p>
+        Pozisyon <strong>uzaktan çalışma sistemi</strong>
+        üzerinden yürütülecektir.
+      </p>
+
+      <ul>
+
+        <li>Türkiye'nin herhangi bir yerinden çalışılabilir.</li>
+
+        <li>Yurt dışından başvuru yapılabilir.</li>
+
+        <li>Görevler internet üzerinden yürütülebilir.</li>
+
+        <li>
+          Çalışma programı ve görevlerin yürütülmesi,
+          ESERKON'un belirleyeceği çalışma düzeni içerisinde
+          planlanacaktır.
+        </li>
+
+      </ul>
+
+      <div class="highlight">
+
+        <strong>🌐 Dünyanın herhangi bir yerinden başvurabilirsiniz.</strong>
+
+        <br>
+
+        ESERKON'un uluslararası iletişim ve üyelik süreçlerine
+        destek olabilecek adayların başvuruları özellikle
+        değerlendirilecektir.
+
+      </div>
+
+    </section>
+
+
+    <!-- KİMLER BAŞVURABİLİR -->
+    <section class="card">
+
+      <h3>👥 Kimler Başvurabilir?</h3>
+
+      <p>
+        Türkiye'de veya dünyanın farklı ülkelerinde yaşayan,
+        uzaktan çalışma sistemine uyum sağlayabilecek,
+        İngilizce bilen ve yukarıda belirtilen görevleri
+        yerine getirebilecek kişiler başvurabilir.
+      </p>
+
+      <p>
+        Başvuru sırasında adayın eğitim, çalışma deneyimi,
+        dijital becerileri ve İngilizce iletişim yeterliliği
+        hakkında bilgi vermesi beklenmektedir.
+      </p>
+
+    </section>
+
+
+    <!-- BAŞVURU FORMU -->
+    <section class="form-section" id="basvuru">
+
+      <h3>📝 Başvuru Formu</h3>
+
+      <p>
+        Pozisyonla ilgileniyorsanız aşağıdaki formu
+        eksiksiz doldurarak başvurunuzu iletebilirsiniz.
+      </p>
+
+      <!--
+        FORMSPREE:
+        Aşağıdaki action adresindeki
+        "YOUR_FORMSPREE_ID" bölümünü
+        kendi Formspree form ID'niz ile değiştirin.
+      -->
+
+      <form
+        action="https://formspree.io/f/YOUR_FORMSPREE_ID"
+        method="POST"
+      >
+
+        <input
+          type="hidden"
+          name="pozisyon"
+          value="Üye İşlemleri ve Dijital Veri Sorumlusu"
+        >
+
+        <div class="form-group">
+
+          <label for="adsoyad">
+            Ad Soyad <span class="required">*</span>
+          </label>
+
+          <input
+            type="text"
+            id="adsoyad"
+            name="ad_soyad"
+            required
+          >
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="email">
+            E-posta Adresi <span class="required">*</span>
+          </label>
+
+          <input
+            type="email"
+            id="email"
+            name="email"
+            required
+          >
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="telefon">
+            Telefon / WhatsApp
+          </label>
+
+          <input
+            type="tel"
+            id="telefon"
+            name="telefon"
+          >
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="ulke">
+            Yaşadığınız Ülke <span class="required">*</span>
+          </label>
+
+          <input
+            type="text"
+            id="ulke"
+            name="ulke"
+            placeholder="Örn: Türkiye, Almanya, İngiltere..."
+            required
+          >
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="ingilizce">
+            İngilizce Seviyeniz <span class="required">*</span>
+          </label>
+
+          <select
+            id="ingilizce"
+            name="ingilizce_seviyesi"
+            required
+          >
+
+            <option value="">
+              Seçiniz
+            </option>
+
+            <option value="Temel">
+              Temel
+            </option>
+
+            <option value="Orta">
+              Orta
+            </option>
+
+            <option value="İyi">
+              İyi
+            </option>
+
+            <option value="İleri">
+              İleri
+            </option>
+
+            <option value="Ana dil seviyesinde">
+              Ana dil seviyesinde
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="egitim">
+            Eğitim Durumu
+          </label>
+
+          <input
+            type="text"
+            id="egitim"
+            name="egitim"
+            placeholder="Okul / bölüm / mezuniyet bilgisi"
+          >
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="deneyim">
+            İş / Görev Deneyiminiz
+          </label>
+
+          <textarea
+            id="deneyim"
+            name="deneyim"
+            placeholder="Daha önce yaptığınız işler veya görevler hakkında kısaca bilgi veriniz."
+          ></textarea>
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="dijital">
+            Dijital Becerileriniz
+          </label>
+
+          <textarea
+            id="dijital"
+            name="dijital_beceriler"
+            placeholder="Bilgisayar, internet, Office, Google araçları, sosyal medya, veri girişi vb. konulardaki becerilerinizi yazabilirsiniz."
+          ></textarea>
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="neden">
+            Neden ESERKON'da görev almak istiyorsunuz?
+          </label>
+
+          <textarea
+            id="neden"
+            name="neden_eserkon"
+            placeholder="Kısaca açıklayınız."
+          ></textarea>
+
+        </div>
+
+
+        <div class="checkbox-group">
+
+          <input
+            type="checkbox"
+            id="bilgi"
+            name="bilgi_dogrulama"
+            value="Kabul ediyorum"
+            required
+          >
+
+          <label for="bilgi">
+            Başvuru formunda verdiğim bilgilerin doğru olduğunu
+            beyan ederim. <span class="required">*</span>
+          </label>
+
+        </div>
+
+
+        <button
+          type="submit"
+          class="submit-btn"
+        >
+          📩 BAŞVURUYU GÖNDER
+        </button>
+
+      </form>
+
+    </section>
+
+
+    <div style="text-align:center;">
+
+      <a
+        href="https://www.eserkon.com.tr/"
+        class="back-btn"
+      >
+        🏠 ESERKON ANA SAYFA
+      </a>
+
+    </div>
+
+
+    <footer class="footer">
+
+      © 2026 ESERKON – Eğitim, Sosyal, Etkinlik ve Rehberlik Konseyi
+
+    </footer>
+
+  </div>
+
+</body>
+</html>
