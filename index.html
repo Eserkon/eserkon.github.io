@@ -2186,7 +2186,7 @@ if (document.readyState === "loading") {
 }
 </script>
 <!-- ================================
-     ESERKON HAREKETLİ İLETİŞİM BUTONU
+     ESERKON HAREKETLİ İLETİŞİM BUTONU (RENKLİ YAZILAR)
      ================================ -->
 
 <style>
@@ -2194,7 +2194,7 @@ if (document.readyState === "loading") {
 .eserkon-iletisim-widget {
     position: fixed;
     right: 25px;
-    bottom: 85px; /* Eskiden 25px idi, 85px yaparak sayacın üzerine çıkardık */
+    bottom: 85px; /* Sayacın üzerinde kalması için boşluk */
     width: 140px;
     height: 140px;
     z-index: 99999;
@@ -2203,7 +2203,6 @@ if (document.readyState === "loading") {
     display: flex;
     align-items: center;
     justify-content: center;
-}
 }
 
 /* DIŞ DALGA HALKALARI */
@@ -2227,21 +2226,9 @@ if (document.readyState === "loading") {
 }
 
 @keyframes eserkonDalga {
-    0% {
-        width: 75px;
-        height: 75px;
-        opacity: 0.9;
-    }
-    70% {
-        width: 135px;
-        height: 135px;
-        opacity: 0.15;
-    }
-    100% {
-        width: 155px;
-        height: 155px;
-        opacity: 0;
-    }
+    0% { width: 75px; height: 75px; opacity: 0.9; }
+    70% { width: 135px; height: 135px; opacity: 0.15; }
+    100% { width: 155px; height: 155px; opacity: 0; }
 }
 
 /* SVG DAİRESEL YAZI (DÖNÜŞ ANİMASYONU) */
@@ -2254,7 +2241,6 @@ if (document.readyState === "loading") {
 }
 
 .eserkon-dairesel-yazi text {
-    fill: #f5c542;
     font-size: 10.5px;
     font-weight: 800;
     letter-spacing: 2.5px;
@@ -2275,7 +2261,7 @@ if (document.readyState === "loading") {
     transform: translate(-50%, -50%);
     border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, #2563eb, #172554 70%);
-    border: 3px solid #f5c542;
+    border: 3px solid #ddd; /* Nötr bir çerçeve (isteğe bağlı) */
     box-shadow: 
         0 0 12px rgba(37, 99, 235, 0.9),
         0 0 25px rgba(37, 99, 235, 0.6),
@@ -2309,14 +2295,8 @@ if (document.readyState === "loading") {
 }
 
 @keyframes eserkonIkonGecis {
-    0% {
-        opacity: 0;
-        transform: scale(0.3) rotate(-30deg);
-    }
-    100% {
-        opacity: 1;
-        transform: scale(1) rotate(0deg);
-    }
+    0% { opacity: 0; transform: scale(0.3) rotate(-30deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
 }
 
 /* HOVER */
@@ -2330,30 +2310,24 @@ if (document.readyState === "loading") {
 
 /* MOBİL UYUMLULUK */
 @media (max-width: 600px) {
-    .eserkon-iletisim-widget {
-        right: 15px;
-        bottom: 15px;
-        width: 120px;
-        height: 120px;
-    }
-    .eserkon-iletisim-merkez {
-        width: 60px;
-        height: 60px;
-    }
-    .eserkon-iletisim-ikon svg {
-        width: 28px;
-        height: 28px;
-    }
+    .eserkon-iletisim-widget { right: 15px; bottom: 70px; width: 120px; height: 120px; }
+    .eserkon-iletisim-merkez { width: 60px; height: 60px; }
+    .eserkon-iletisim-ikon svg { width: 28px; height: 28px; }
 }
 </style>
 
 <div class="eserkon-iletisim-widget" id="eserkonIletisimWidget" title="ESERKON İletişim">
-    <!-- KAVİSLİ YAZI İÇİN SVG -->
+    <!-- KAVİSLİ RENKLİ YAZILAR İÇİN SVG -->
     <svg class="eserkon-dairesel-yazi" viewBox="0 0 160 160">
         <path id="eserkonYaziYolu" d="M 80, 80 m -58, 0 a 58,58 0 1,1 116,0 a 58,58 0 1,1 -116,0" fill="none" />
         <text>
             <textPath href="#eserkonYaziYolu" startOffset="0%">
-                ESERKON • ESERKON • ESERKON • ESERKON • ESERKON • ESERKON •
+                <tspan fill="#31a354">ESERKON •</tspan> <!-- YEŞİL -->
+                <tspan fill="#de2d26">ESERKON •</tspan> <!-- KIRMIZI -->
+                <tspan fill="#1a1a1a">ESERKON •</tspan> <!-- SİYAH -->
+                <tspan fill="#2b8cbe">ESERKON •</tspan> <!-- MAVİ -->
+                <tspan fill="#31a354">ESERKON •</tspan> <!-- YEŞİL -->
+                <tspan fill="#de2d26">ESERKON •</tspan> <!-- KIRMIZI -->
             </textPath>
         </text>
     </svg>
