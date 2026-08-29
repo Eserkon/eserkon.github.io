@@ -121,7 +121,166 @@
         display: block;
 
     }
+<style>
+/* ESERKON BAŞKAN MODALI STİLLERİ */
+.baskan-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
 
+.baskan-modal-card {
+    position: relative;
+    width: 100%;
+    max-width: 860px;
+    background: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    overflow: hidden;
+}
+
+.baskan-modal-close {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 28px;
+    cursor: pointer;
+    z-index: 10;
+}
+.baskan-modal-close:hover { color: #ffffff; }
+
+.baskan-modal-left {
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
+    padding: 40px 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #ffffff;
+}
+
+.baskan-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+}
+
+.baskan-logo {
+    width: 36px;
+    height: 36px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #38bdf8;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    background: rgba(244, 63, 94, 0.2);
+    color: #fb7185;
+    border: 1px solid rgba(244, 63, 94, 0.3);
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.baskan-hero-text h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 10px; }
+.baskan-hero-text p { font-size: 0.85rem; color: #cbd5e1; line-height: 1.5; }
+
+.baskan-features { list-style: none; margin-top: 20px; padding: 0; }
+.baskan-features li { font-size: 0.8rem; color: #94a3b8; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.baskan-features li i { color: #38bdf8; }
+
+.baskan-modal-right {
+    padding: 40px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.baskan-form-header h3 { color: #ffffff; font-size: 1.4rem; font-weight: 700; margin-bottom: 6px; }
+.baskan-form-header p { color: #94a3b8; font-size: 0.8rem; margin-bottom: 24px; }
+
+.baskan-input-group { margin-bottom: 18px; }
+.baskan-input-group label { display: block; color: #cbd5e1; font-size: 0.8rem; font-weight: 600; margin-bottom: 6px; }
+
+.baskan-input-wrapper { position: relative; display: flex; align-items: center; }
+.baskan-input-wrapper i { position: absolute; left: 14px; color: #64748b; }
+.baskan-input-wrapper input {
+    width: 100%;
+    padding: 12px 14px 12px 40px;
+    background: #1e293b;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    color: #fff;
+    font-size: 0.85rem;
+    outline: none;
+}
+.baskan-input-wrapper input:focus { border-color: #6366f1; }
+
+.eserkon-code-input {
+    letter-spacing: 6px;
+    font-size: 1.1rem !important;
+    text-align: center;
+    padding-left: 14px !important;
+}
+
+.baskan-btn {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.baskan-success-box { text-align: center; color: #fff; }
+.baskan-success-box i { font-size: 44px; color: #10b981; margin-bottom: 12px; }
+.baskan-success-box h4 { font-size: 1.1rem; color: #34d399; margin-bottom: 8px; }
+.baskan-success-box p { font-size: 0.85rem; color: #cbd5e1; line-height: 1.5; margin-bottom: 16px; }
+
+.baskan-btn-outline {
+    background: transparent;
+    border: 1px solid #6366f1;
+    color: #a5b4fc;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+@media(max-width: 768px) {
+    .baskan-modal-card { grid-template-columns: 1fr; }
+    .baskan-modal-left { display: none; }
+}
+</style>
   </style>
 
 </head>
@@ -166,7 +325,7 @@
         Başkan
       </a>
       <ul class="dropdown-menu">
-        <li><a class="dropdown-item" href="ozgecmis.html">Hakkımızda</a></li>
+         <li><a class="dropdown-item" href="#" onclick="openBaskanModal(event)">Hakkımızda</a></li>
         <li><a class="dropdown-item" href="baskanin-mesaji.html">Başkanın Mesajı</a></li>
         <li><a class="dropdown-item" href="baskanin-calismalari.html">Başkanın Çalışmaları</a></li>
       </ul>
@@ -3158,7 +3317,114 @@ function closeBook() {
     }
 }
 </style>
+<!-- ESERKON BAŞKAN MODALI VE ÇALIŞTIRICI SCRIPT -->
+<div id="baskanModal" class="baskan-modal-overlay">
+    <div class="baskan-modal-card">
+        <button class="baskan-modal-close" onclick="closeBaskanModal()">&times;</button>
 
+        <div class="baskan-modal-left">
+            <div class="baskan-brand">
+                <div class="baskan-logo"><i class="fa-solid fa-user-shield"></i></div>
+                <span>ESERKON</span>
+            </div>
+            <div class="baskan-hero-text">
+                <span class="badge">Kısıtlı Erişim</span>
+                <h2>Yönetim Kurulu Başkanlığı</h2>
+                <p>Başkanlık Özgeçmişi ve özel belgelere erişim sağlamak için lütfen doğrulama formunu doldurunuz.</p>
+                <ul class="baskan-features">
+                    <li><i class="fa-solid fa-circle-check"></i> Doğrulanmış Üye Erişimi</li>
+                    <li><i class="fa-solid fa-circle-check"></i> SMS ile Hızlı Kimlik Onayı</li>
+                    <li><i class="fa-solid fa-circle-check"></i> Kişiye Özel Giriş Şifresi</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="baskan-modal-right">
+            <div id="eserkonStep1">
+                <div class="baskan-form-header">
+                    <h3>Başkanlık Özgeçmiş Erişimi</h3>
+                    <p>Özgeçmişe erişmek için bilgilerinizi giriniz.</p>
+                </div>
+                <form onsubmit="handleEserkonSendCode(event)">
+                    <div class="baskan-input-group">
+                        <label for="eserkonFullname">Adınız Soyadınız</label>
+                        <div class="baskan-input-wrapper">
+                            <i class="fa-solid fa-user"></i>
+                            <input type="text" id="eserkonFullname" placeholder="Ad Soyad giriniz" required autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="baskan-input-group">
+                        <label for="eserkonPhone">Telefon Numaranız</label>
+                        <div class="baskan-input-wrapper">
+                            <i class="fa-solid fa-phone"></i>
+                            <input type="tel" id="eserkonPhone" placeholder="05XX XXX XX XX" required autocomplete="off">
+                        </div>
+                    </div>
+                    <button type="submit" class="baskan-btn">
+                        <span>Doğrulama Kodu İsteyin</span>
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+
+            <div id="eserkonStep2" style="display: none;">
+                <div class="baskan-form-header">
+                    <h3>SMS Kodu Onayı</h3>
+                    <p id="eserkonSmsText">Telefonunuza gönderilen 4 haneli kodu giriniz.</p>
+                </div>
+                <form onsubmit="handleEserkonVerifyCode(event)">
+                    <div class="baskan-input-group">
+                        <label for="eserkonSmsCode">Doğrulama Kodu</label>
+                        <div class="baskan-input-wrapper">
+                            <i class="fa-solid fa-key"></i>
+                            <input type="text" id="eserkonSmsCode" class="eserkon-code-input" maxlength="4" placeholder="• • • •" required autocomplete="off">
+                        </div>
+                    </div>
+                    <button type="submit" class="baskan-btn">
+                        <span>Kodu Onayla</span>
+                        <i class="fa-solid fa-circle-check"></i>
+                    </button>
+                </form>
+            </div>
+
+            <div id="eserkonStep3" style="display: none;">
+                <div class="baskan-success-box">
+                    <i class="fa-solid fa-lock-open"></i>
+                    <h4>Erişim Talebiniz Alındı!</h4>
+                    <p>
+                        Başkanlık Özgeçmişi bölümü için erişim talebiniz kaydedilmiştir. Tarafınıza SMS/E-posta ile iletilecek olan <strong>Özel Giriş Şifreniz</strong> ile içeriği görüntüleyebilirsiniz.
+                    </p>
+                    <button class="baskan-btn-outline" onclick="closeBaskanModal()">Kapat ve Siteye Dön</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openBaskanModal(event) {
+        if(event) event.preventDefault();
+        document.getElementById('baskanModal').style.display = 'flex';
+    }
+
+    function closeBaskanModal() {
+        document.getElementById('baskanModal').style.display = 'none';
+    }
+
+    function handleEserkonSendCode(event) {
+        event.preventDefault();
+        const phone = document.getElementById('eserkonPhone').value;
+        document.getElementById('eserkonStep1').style.display = 'none';
+        document.getElementById('eserkonStep2').style.display = 'block';
+        document.getElementById('eserkonSmsText').textContent = phone + " numarasına gönderilen 4 haneli doğrulama kodunu giriniz.";
+    }
+
+    function handleEserkonVerifyCode(event) {
+        event.preventDefault();
+        document.getElementById('eserkonStep2').style.display = 'none';
+        document.getElementById('eserkonStep3').style.display = 'block';
+    }
+</script>
 
 
 </body>
