@@ -33,7 +33,7 @@
     .card-container {
       width: 100%;
       max-width: 960px;
-      min-height: 480px;
+      min-height: 520px;
       background: #121829;
       border-radius: 20px;
       display: flex;
@@ -47,30 +47,34 @@
     .left-panel {
       width: 42%;
       background: linear-gradient(160deg, #1d184f 0%, #4c1d95 40%, #1e1b4b 100%);
-      padding: 40px 32px;
+      padding: 35px 32px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      justify-content: center;
       position: relative;
     }
 
-    .brand-header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .brand-icon {
-      width: 48px;
-      height: 48px;
+    /* ORTA BOYUTTA PROFİL GÖRSELİ ALANI */
+    .profile-image-box {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
       background: #7c3aed;
-      border-radius: 12px;
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.4);
+      margin-bottom: 14px;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 22px;
-      color: #ffffff;
-      box-shadow: 0 8px 16px rgba(124, 58, 237, 0.4);
+    }
+
+    .profile-image-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     .brand-title {
@@ -78,13 +82,19 @@
       font-weight: 800;
       letter-spacing: 0.5px;
       color: #ffffff;
+      margin-bottom: 4px;
     }
 
-    .info-content h2 {
-      font-size: 19px;
-      font-weight: 700;
-      margin-bottom: 18px;
-      color: #ffffff;
+    .subtitle {
+      font-size: 14px;
+      color: #38bdf8;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    .info-content {
+      width: 100%;
+      text-align: left;
     }
 
     .info-list {
@@ -99,7 +109,7 @@
       align-items: center;
       gap: 10px;
       font-size: 13.5px;
-      color: rgba(255, 255, 255, 0.8);
+      color: rgba(255, 255, 255, 0.85);
       font-weight: 500;
     }
 
@@ -208,7 +218,7 @@
       transform: translateY(-1px);
     }
 
-    /* BAŞARILI MESAJ EKRANI (2. GÖRSEL) */
+    /* BAŞARILI MESAJ EKRANI */
     .success-state {
       display: none;
       background: #0d1f2d;
@@ -259,7 +269,6 @@
       }
       .left-panel {
         padding: 30px 24px;
-        gap: 30px;
       }
       .right-panel {
         padding: 35px 24px;
@@ -271,22 +280,24 @@
 
   <div class="card-container">
     
-    <!-- SOL PANEL: BİLGİ ALANI -->
+    <!-- SOL PANEL: GÖRSEL VE YENİ METİNLER -->
     <div class="left-panel">
-      <div class="brand-header">
-        <div class="brand-icon">
-          <i class="fa-solid fa-shield-halved"></i>
-        </div>
-        <div class="brand-title">SELİN YILMAZER</div>
+      <!-- ORTA BOYUTLU GÖRSEL ALANI -->
+      <div class="profile-image-box">
+        <!-- Fotoğrafınızın dosya yolunu src kısmına yazabilirsiniz -->
+        <img src="selin-yilmazer.jpg" alt="Selin Yılmazer" onerror="this.style.display='none'; this.parentNode.innerHTML='<i class=\"fa-solid fa-user\" style=\"font-size:35px; color:#fff;\"></i>';">
       </div>
 
+      <!-- İSİM VE UNVAN -->
+      <div class="brand-title">SELİN YILMAZER</div>
+      <div class="subtitle">Asistan ve Medya Koordinatörü</div>
+
+      <!-- İÇERİK MADDELERİ -->
       <div class="info-content">
-        <h2>Asistan ve Medya Koordinatörü</h2>
         <ul class="info-list">
-          <li><i class="fa-solid fa-circle-check"></i> Şahin Uymaz Kimdir?</li>
-          <li><i class="fa-solid fa-circle-check"></i> Şahin Uymaz özgeçmişi</li>
-          <li><i class="fa-solid fa-circle-check"></i> Şahin Uymaz görevleri</li>
-          <li><i class="fa-solid fa-circle-check"></i> Yıllara Yayılan Çalışmaların Ardındaki Hikâye</li>
+          <li><i class="fa-solid fa-circle-check"></i> Eserkon Başkanı kimdir?</li>
+          <li><i class="fa-solid fa-circle-check"></i> Başkanın özgeçmişi</li>
+          <li><i class="fa-solid fa-circle-check"></i> Başkanın mesleği</li>
         </ul>
       </div>
     </div>
@@ -294,7 +305,7 @@
     <!-- SAĞ PANEL: FORM VEYA ONAY EKRANI -->
     <div class="right-panel">
       
-      <!-- 1. ADIM: FORM (İLK GÖRSEL) -->
+      <!-- FORM EKRANI -->
       <div class="form-state" id="formState">
         <div class="form-header">
           <h2>Erişim Talebi Formu</h2>
@@ -324,7 +335,7 @@
         </form>
       </div>
 
-      <!-- 2. ADIM: BİLGİLENDİRME MESAJI (İKİNCİ GÖRSEL) -->
+      <!-- BİLGİLENDİRME MESAJI (FORM GÖNDERİLİNCE AÇILIR) -->
       <div class="success-state" id="successState">
         <div class="success-icon">
           <i class="fa-solid fa-check"></i>
