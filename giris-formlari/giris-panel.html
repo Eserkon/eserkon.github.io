@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- ARAMA MOTORLARININ VE RESİM İNDEKSLEMENİN ENGELLENMESİ -->
   <meta name="robots" content="noindex, nofollow, noimageindex">
   
   <title>Erişim Talebi Formu</title>
@@ -134,6 +133,10 @@
     .form-state {
       display: flex;
       flex-direction: column;
+    }
+
+    .form-header {
+      margin-bottom: 24px;
     }
 
     .form-header h2 {
@@ -277,8 +280,9 @@
   <div class="card-container">
     
     <div class="left-panel">
+      <!-- Profil resmi (sadece statik, tıklanabilir değil) -->
       <div class="profile-image-box">
-        <img src="images/logo5.png" alt="">
+        <img src="images/logo5.png" alt="Rema Al Zahrani">
       </div>
 
       <div class="brand-title">Rema Al Zahrani</div>
@@ -320,14 +324,6 @@
             </div>
           </div>
 
-          <div class="input-group">
-            <label for="phone">Telefon Numaranız</label>
-            <div class="input-wrapper">
-              <i class="fa-solid fa-phone"></i>
-              <input type="tel" id="phone" class="form-control" placeholder="05XX XXX XX XX" required>
-            </div>
-          </div>
-
           <button type="submit" class="submit-btn">
             Doğrulama Kodu Gönder <i class="fa-solid fa-paper-plane"></i>
           </button>
@@ -350,6 +346,16 @@
   <script>
     function handleFormSubmit(event) {
       event.preventDefault();
+      
+      // Form verilerini topla
+      const formData = {
+        fullName: document.getElementById('fullName').value,
+        email: document.getElementById('email').value
+      };
+      
+      console.log('Form gönderildi:', formData);
+      
+      // Başarı durumunu göster
       document.getElementById('formState').style.display = 'none';
       document.getElementById('successState').style.display = 'block';
     }
