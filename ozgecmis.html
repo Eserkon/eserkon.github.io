@@ -48,100 +48,6 @@ body{
     color:var(--lacivert);
 }
 
-/* GİRİŞ KİLİT EKRANI (GATEWAY) */
-.access-gate {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(7, 29, 56, 0.95);
-    backdrop-filter: blur(10px);
-    z-index: 10000;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-}
-
-.gate-card {
-    background: var(--beyaz);
-    padding: 40px 30px;
-    border-radius: 25px;
-    max-width: 420px;
-    width: 100%;
-    text-align: center;
-    box-shadow: 0 25px 50px rgba(0,0,0,0.4);
-    border: 2px solid var(--altin);
-}
-
-.gate-icon {
-    font-size: 50px;
-    margin-bottom: 10px;
-}
-
-.gate-card h2 {
-    color: var(--lacivert);
-    margin: 0 0 10px 0;
-    font-size: 24px;
-}
-
-.gate-card p {
-    color: #666;
-    font-size: 14px;
-    margin-bottom: 25px;
-}
-
-.gate-input-group {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-}
-
-.gate-input-group input {
-    width: 100%;
-    padding: 14px;
-    border: 1px solid #ccc;
-    border-radius: 12px;
-    font-size: 16px;
-    text-align: center;
-    outline: none;
-    transition: border-color .3s;
-}
-
-.gate-input-group input:focus {
-    border-color: var(--lacivert);
-}
-
-.gate-input-group button {
-    padding: 14px;
-    background: var(--lacivert);
-    color: white;
-    border: 2px solid var(--altin);
-    border-radius: 35px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: .3s;
-}
-
-.gate-input-group button:hover {
-    background: var(--altin);
-    color: var(--lacivert);
-}
-
-.error-msg {
-    color: #e74c3c;
-    font-size: 13px;
-    margin-top: 10px;
-    display: none;
-}
-
-/* KİLİTLİ İÇERİK Gizleme */
-.protected-content {
-    display: none; /* Şifre girilmeden görünmez */
-}
-
 /* ÜST KAPAK */
 .hero{
     background:linear-gradient(135deg,#06172c,#174577);
@@ -269,39 +175,6 @@ body{
     top:5px;
 }
 
-/* MAKALELER & YAZILAR STİLİ */
-.article-item {
-    border-bottom: 1px solid #eee;
-    padding-bottom: 20px;
-    margin-bottom: 20px;
-}
-.article-item:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
-    margin-bottom: 0;
-}
-.article-meta {
-    font-size: 13px;
-    color: #888;
-    margin-bottom: 6px;
-}
-.article-item h3 {
-    margin: 0 0 10px 0;
-    color: var(--lacivert);
-    font-size: 20px;
-}
-.article-link {
-    display: inline-block;
-    color: var(--mavi);
-    font-weight: 600;
-    text-decoration: none;
-    font-size: 15px;
-    transition: color .2s;
-}
-.article-link:hover {
-    color: var(--altin);
-}
-
 /* KURULUŞ AMACI GRID */
 .purpose-grid{
     display:grid;
@@ -318,13 +191,26 @@ body{
     font-size:18px;
 }
 
-/* SON MESAJ */
+/* SON MESAJ VE ALT BUTON */
 .final-message{
     background:var(--beyaz);
     padding:35px;
     border-radius:25px;
     box-shadow:0 15px 40px rgba(0,0,0,.10);
     margin-top:40px;
+}
+.bottom-home{
+    text-align:center;
+    margin-top:40px;
+}
+.bottom-home a{
+    display:inline-block;
+    padding:12px 25px;
+    background:var(--lacivert);
+    color:white;
+    border-radius:30px;
+    text-decoration:none;
+    border:2px solid var(--altin);
 }
 
 /* FOOTER */
@@ -364,214 +250,162 @@ footer{
 </head>
 
 <body>
+<a href="index.html" class="home-btn">🏠 Ana Sayfa</a>
 
-<!-- GİRİŞ ŞİFRE KUTUSU (GİRİŞ YAPILMADAN İÇERİK GÖRÜNMEYECEK) -->
-<div class="access-gate" id="accessGate">
-    <div class="gate-card">
-        <div class="gate-icon">🔒</div>
-        <h2>Özgeçmişe Erişim</h2>
-        <p>Özgeçmiş ve makaleleri görüntülemek için lütfen erişim şifrenizi giriniz.</p>
-        <form class="gate-input-group" onsubmit="checkAccess(event)">
-            <input type="password" id="accessPass" placeholder="Şifreniz" required autofocus>
-            <button type="submit">Giriş Yap ve Oku</button>
-        </form>
-        <div class="error-msg" id="errorMsg">Hatalı şifre girdiniz. Lütfen tekrar deneyin.</div>
+<header class="hero">
+    <h1>ŞAHİN UYMAZ</h1>
+    <h2>Özgeçmiş ve Yaşam Yolculuğu</h2>
+    <div class="hero-badge">ESERKON Yaşam Merkezi Kurucusu</div>
+</header>
+
+<main class="container">
+    <div class="layout">
+        <aside>
+            <div class="profile-card">
+                <div class="photo-box">
+                    <img src="sahin-uymaz.jpg" alt="Şahin Uymaz">
+                </div>
+                <h2>ŞAHİN UYMAZ</h2>
+                <p>ESERKON Yaşam Merkezi Kurucusu</p>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">Kişisel Bilgiler</h3>
+                <div class="info-row">
+                    <strong>Adı:</strong> ŞAHİN
+                </div>
+                <div class="info-row">
+                    <strong>Doğum Yılı:</strong> 1969
+                </div>
+                <div class="info-row">
+                    <strong>Doğum Yeri:</strong> Erzurum
+                </div>
+                <div class="info-row">
+                    <strong>Medeni Durum:</strong> Bekar
+                </div>
+            </div>
+        </aside>
+
+        <section>
+            <!-- HAYAT YOLCULUĞUM -->
+            <div class="card">
+                <h2 class="card-title">Hayat Yolculuğum</h2>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <h3>1969</h3>
+                        <p>1969 yılında Erzurum’da dünyaya geldim. Çocukluk yıllarım, eğitim hayatım ve çalışma yaşamım boyunca farklı insanları, kurumları ve hayatları tanıma fırsatı buldum.</p>
+                        <p>Eğitimimi tamamladıktan sonra tecilimin bitmesiyle 28 Şubat 1991 tarihinde İzmit’te askerlik görevime başladım.</p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <h3>1991</h3>
+                        <p>Tümen Komutanımızın İzmir Foça’da gerçekleştirilen tatbikata katılması üzerine, kendisinin koruma göreviyle tatbikata dâhil oldum.</p>
+                        <p>Bu görevi en iyi şekilde yerine getirmem nedeniyle, tatbikatın ardından bir ay erken terhis edilerek askerlik görevimi tamamladım.</p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <h3>Askerlik Sonrası</h3>
+                        <p>Askerlik sonrası memleketim Erzurum’a döndüm. Ülkeme ve milletime nasıl daha fazla fayda sağlayabileceğim düşüncesiyle; kamu kurumlarını, TBMM’yi ve siyasi partileri düzenli olarak ziyaret etmeye başladım.</p>
+                        <p>Bu süreçte edindiğim deneyimler, yaptığım görüşmeler ve gözlemler; bugün sahip olduğum çalışma anlayışının temelini oluşturdu.</p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <h3>1993 - 2000</h3>
+                        <p>1993–2000 yılları arasında Erzurum’da farklı görev ve sorumluluklar üstlendim.</p>
+                        <p>İlk ziyaretimi Millî Eğitim Bakanlığına, ardından Kara Kuvvetleri Komutanlığına gerçekleştirdim. O gün yaşadığım heyecanı bugün bile aynı canlılıkla hatırlıyorum.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROFESYONEL DENEYİMLER -->
+            <div class="card">
+                <h2 class="card-title">Profesyonel Deneyimlerim</h2>
+
+                <h3>Konya Dönemi 2000</h3>
+                <p>2000 yılında Konya’ya yerleştim. Benden iki yaş büyük kardeşimin hayvancılık tecrübesiyle birlikte 40 büyükbaş süt ineğiyle hayvancılık yapmaya başladık.</p>
+
+                <h3>Saha Çalışmaları 2003</h3>
+                <p>2003 yılında görev alanlarım genişledi. Sürekli seyahat etmem ve sahada bulunmam gereken bir çalışma temposuna girdim.</p>
+                <p>Bu süreçte farklı şehirleri, insanları ve kurumları tanıma fırsatı buldum.</p>
+
+                <h3>Siyasi Süreç 2015</h3>
+                <p>Yoğun çalışma temposu içerisinde 31 Ağustos 2015 tarihinde 26. Dönem Milletvekilliği aday adaylığı için Erzurum’a giderek başvurumu yaptım.</p>
+                <p>Aldığım karar doğrultusunda 4 Eylül 2015 tarihinde başvurumu geri çektim ve önceki görevlerime dönerek çalışmalarımı sürdürdüm.</p>
+                <p>Ardından tekrar önceki görevlerime dönerek çalışmalarımı sürdürdüm ve o tarihten bu yana görevimin başında olmaya devam ediyorum.</p>
+            </div>
+
+            <!-- ESERKON BAŞLANGIÇ -->
+            <div class="card">
+                <h2 class="card-title">ESERKON’un Kuruluş Hikâyesi</h2>
+                <p>ESERKON, toplumda eğitim, sosyal destek ve rehberlik alanlarında karşılaşılan ihtiyaçlardan doğmuştur.</p>
+                <p>Yıllar boyunca sahada yürüttüğüm çalışmalar sırasında halkımızın, gençlerimizin ve ailelerin gerçek ihtiyaçlarını yerinde gözlemledim.</p>
+            </div>
+
+            <!-- ESERKON KURULUŞ HİKAYESİ DETAYLARI -->
+            <div class="card">
+                <h2 class="card-title">ESERKON’un Kuruluş Hikâyesinin Detayları</h2>
+                <p>Birçok öğrencinin, gencin ve bireyin imkânlara ulaşmakta zorlandığını bizzat müşahede ettim.</p>
+                <p>Bu gözlemler neticesinde yalnızca tespit yapan değil; çözümün bir parçası olan bir çatıya ihtiyaç olduğunu gördüm.</p>
+                <p>Bu inançla Eserkon Yaşam Merkezi’ni kurmaya karar verdim.</p>
+                <p>Özellikle eğitim hayatına devam eden öğrencilerin maddi ve sosyal ihtiyaçları, gençlerin rehberlik ve gelişim süreçleri ile ihtiyaç sahibi birey ve ailelerin karşılaştığı zorluklar, ESERKON'un kuruluş düşüncesinin temelini oluşturmuştur.</p>
+                <p>Bu anlayışla ESERKON; dayanışmanın bireysel çabalarla sınırlı kalmaması, gönüllülerin ve imkânların ortak bir amaç doğrultusunda bir araya gelmesi gerektiği düşüncesiyle hayata geçirilmiştir.</p>
+                <p>Amaç, ihtiyaçları gören ancak yalnızca konuşmakla yetinmeyen; araştıran, çözüm üreten ve imkânları ölçüsünde harekete geçen bir dayanışma anlayışı oluşturmaktır.</p>
+                <p>ESERKON'un yolculuğu,
+                “Bir kişinin imkânı sınırlı olabilir; ancak insanların dayanışması büyük bir değişim oluşturabilir.”
+                düşüncesinden doğmuştur.</p>
+                <p>Bugün ESERKON; eğitim desteğinden sosyal yardımlaşmaya, rehberlik çalışmalarından gönüllülük faaliyetlerine kadar geniş bir alanda çalışmalar yürütmektedir.</p>
+            </div>
+
+            <!-- KURULUŞ AMACI -->
+            <div class="card">
+                <h2 class="card-title">Kuruluş Amacı</h2>
+                <div class="purpose-grid">
+                    <div class="purpose-box">
+                        🎓<br>
+                        Öğrencilerin maddi ve sosyal ihtiyaçlarına destek olmak
+                    </div>
+                    <div class="purpose-box">
+                        🌱<br>
+                        Gençlerin rehberlik ve gelişim süreçlerine katkı sağlamak
+                    </div>
+                    <div class="purpose-box">
+                        🤝<br>
+                        İhtiyaç sahibi birey ve ailelerin karşılaştığı zorluklara çözüm üretmek
+                    </div>
+                    <div class="purpose-box">
+                        🌍<br>
+                        Dayanışmayı bireysel çabaların ötesine taşıyarak ortak bir güç oluşturmak
+                    </div>
+                </div>
+            </div>
+
+            <!-- ÇALIŞMA FELSEFESİ -->
+            <div class="card">
+                <h2 class="card-title">Çalışma Felsefem</h2>
+                <p>Yıllar değişti, şehirler değişti, görevler değişti; ancak ülkeme, milletime ve topluma faydalı olma isteğim hiç değişmedi.</p>
+                <p>Her zaman ihtiyaç duyulan yerde olmayı, imkânları bir araya getirmeyi ve topluma fayda sağlayacak sürdürülebilir çalışmalar gerçekleştirmeyi temel ilke edindim.</p>
+
+                <h2 class="card-title">Vizyonum</h2>
+                <p>Topluma değer katmak, gençlerin geleceğini güçlendirmek ve ihtiyaç sahibi bireylerin yaşamına dokunmak.</p>
+
+                <h2 class="card-title">Misyonum</h2>
+                <p>Dayanışmayı büyütmek, çözüm üretmek ve imkânları doğru yerde doğru kişilerle buluşturmak.</p>
+            </div>
+
+            <!-- SON SÖZ -->
+            <div class="final-message">
+                <h2>Son Söz</h2>
+                <p>Bugün de aynı heyecanla, aynı sorumluluk duygusuyla çalışmaya devam ediyorum.</p>
+                <p>Hayatım boyunca edindiğim tüm tecrübeleri, toplumun yararına dönüştürmek için kullanıyorum.</p>
+            </div>
+
+            
+        </section>
     </div>
-</div>
+</main>
 
-<!-- KİLİTLİ İÇERİK ALANI (GİRİŞ SONRASI AÇILACAK) -->
-<div class="protected-content" id="protectedContent">
-
-    <a href="index.html" class="home-btn">🏠 Ana Sayfa</a>
-
-    <header class="hero">
-        <h1>ŞAHİN UYMAZ</h1>
-        <h2>Özgeçmiş ve Yaşam Yolculuğu</h2>
-        <div class="hero-badge">ESERKON Yaşam Merkezi Kurucusu</div>
-    </header>
-
-    <main class="container">
-        <div class="layout">
-            <aside>
-                <div class="profile-card">
-                    <div class="photo-box">
-                        <img src="sahin-uymaz.jpg" alt="Şahin Uymaz">
-                    </div>
-                    <h2>ŞAHİN UYMAZ</h2>
-                    <p>ESERKON Yaşam Merkezi Kurucusu</p>
-                </div>
-
-                <div class="card">
-                    <h3 class="card-title">Kişisel Bilgiler</h3>
-                    <div class="info-row">
-                        <strong>Adı:</strong> ŞAHİN
-                    </div>
-                    <div class="info-row">
-                        <strong>Doğum Yılı:</strong> 1969
-                    </div>
-                    <div class="info-row">
-                        <strong>Doğum Yeri:</strong> Erzurum
-                    </div>
-                    <div class="info-row">
-                        <strong>Medeni Durum:</strong> Bekar
-                    </div>
-                </div>
-            </aside>
-
-            <section>
-                <!-- HAYAT YOLCULUĞUM -->
-                <div class="card">
-                    <h2 class="card-title">Hayat Yolculuğum</h2>
-                    <div class="timeline">
-                        <div class="timeline-item">
-                            <h3>1969</h3>
-                            <p>1969 yılında Erzurum’da dünyaya geldim. Çocukluk yıllarım, eğitim hayatım ve çalışma yaşamım boyunca farklı insanları, kurumları ve hayatları tanıma fırsatı buldum.</p>
-                            <p>Eğitimimi tamamladıktan sonra tecilimin bitmesiyle 28 Şubat 1991 tarihinde İzmit’te askerlik görevime başladım.</p>
-                        </div>
-
-                        <div class="timeline-item">
-                            <h3>1991</h3>
-                            <p>Tümen Komutanımızın İzmir Foça’da gerçekleştirilen tatbikata katılması üzerine, kendisinin koruma göreviyle tatbikata dâhil oldum.</p>
-                            <p>Bu görevi en iyi şekilde yerine getirmem nedeniyle, tatbikatın ardından bir ay erken terhis edilerek askerlik görevimi tamamladım.</p>
-                        </div>
-
-                        <div class="timeline-item">
-                            <h3>Askerlik Sonrası</h3>
-                            <p>Askerlik sonrası memleketim Erzurum’a döndüm. Ülkeme ve milletime nasıl daha fazla fayda sağlayabileceğim düşüncesiyle; kamu kurumlarını, TBMM’yi ve siyasi partileri düzenli olarak ziyaret etmeye başladım.</p>
-                            <p>Bu süreçte edindiğim deneyimler, yaptığım görüşmeler ve gözlemler; bugün sahip olduğum çalışma anlayışının temelini oluşturdu.</p>
-                        </div>
-
-                        <div class="timeline-item">
-                            <h3>1993 - 2000</h3>
-                            <p>1993–2000 yılları arasında Erzurum’da farklı görev ve sorumluluklar üstlendim.</p>
-                            <p>İlk ziyaretimi Millî Eğitim Bakanlığına, ardından Kara Kuvvetleri Komutanlığına gerçekleştirdim. O gün yaşadığım heyecanı bugün bile aynı canlılıkla hatırlıyorum.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- PROFESYONEL DENEYİMLER -->
-                <div class="card">
-                    <h2 class="card-title">Profesyonel Deneyimlerim</h2>
-
-                    <h3>Konya Dönemi 2000</h3>
-                    <p>2000 yılında Konya’ya yerleştim. Benden iki yaş büyük kardeşimin hayvancılık tecrübesiyle birlikte 40 büyükbaş süt ineğiyle hayvancılık yapmaya başladık.</p>
-
-                    <h3>Saha Çalışmaları 2003</h3>
-                    <p>2003 yılında görev alanlarım genişledi. Sürekli seyahat etmem ve sahada bulunmam gereken bir çalışma temposuna girdim.</p>
-                    <p>Bu süreçte farklı şehirleri, insanları ve kurumları tanıma fırsatı buldum.</p>
-
-                    <h3>Siyasi Süreç 2015</h3>
-                    <p>Yoğun çalışma temposu içerisinde 31 Ağustos 2015 tarihinde 26. Dönem Milletvekilliği aday adaylığı için Erzurum’a giderek başvurumu yaptım.</p>
-                    <p>Aldığım karar doğrultusunda 4 Eylül 2015 tarihinde başvurumu geri çektim ve önceki görevlerime dönerek çalışmalarımı sürdürdüm.</p>
-                    <p>Ardından tekrar önceki görevlerime dönerek çalışmalarımı sürdürdüm ve o tarihten bu yana görevimin başında olmaya devam ediyorum.</p>
-                </div>
-
-                <!-- MAKALELER & YAZILAR -->
-                <div class="card">
-                    <h2 class="card-title">Makaleler & Yazılar</h2>
-                    
-                    <div class="article-item">
-                        <div class="article-meta">Ağustos 2026 • Kamu Politikaları</div>
-                        <h3>Yerel Yönetimlerde Dijital Dönüşüm ve Gelecek Vizyonu</h3>
-                        <p>Yerel yönetim süreçlerinde teknolojinin entegrasyonu, kamu hizmetlerinin hızlanması ve vatandaş memnuniyetinin artırılması üzerine bir değerlendirme.</p>
-                        <a href="yazilar/dijital-donusum.html" class="article-link">Makaleyi Oku →</a>
-                    </div>
-
-                    <div class="article-item">
-                        <div class="article-meta">Haziran 2026 • Sosyal Hizmetler</div>
-                        <h3>Sivil Toplumda Gençlik Ve Dayanışma Modelleri</h3>
-                        <p>Toplumsal fayda odaklı çalışmalarda gençlerin rolü ve sürdürülebilir sosyal destek sistemlerinin kurulması üzerine düşünceler.</p>
-                        <a href="yazilar/genclik-dayanisma.html" class="article-link">Makaleyi Oku →</a>
-                    </div>
-                </div>
-
-                <!-- ESERKON BAŞLANGIÇ -->
-                <div class="card">
-                    <h2 class="card-title">ESERKON’un Kuruluş Hikâyesi</h2>
-                    <p>ESERKON, toplumda eğitim, sosyal destek ve rehberlik alanlarında karşılaşılan ihtiyaçlardan doğmuştur.</p>
-                    <p>Yıllar boyunca sahada yürüttüğüm çalışmalar sırasında halkımızın, gençlerimizin ve ailelerin gerçek ihtiyaçlarını yerinde gözlemledim.</p>
-                </div>
-
-                <!-- ESERKON KURULUŞ HİKAYESİ DETAYLARI -->
-                <div class="card">
-                    <h2 class="card-title">ESERKON’un Kuruluş Hikâyesinin Detayları</h2>
-                    <p>Birçok öğrencinin, gencin ve bireyin imkânlara ulaşmakta zorlandığını bizzat müşahede ettim.</p>
-                    <p>Bu gözlemler neticesinde yalnızca tespit yapan değil; çözümün bir parçası olan bir çatıya ihtiyaç olduğunu gördüm.</p>
-                    <p>Bu inançla Eserkon Yaşam Merkezi’ni kurmaya karar verdim.</p>
-                    <p>Özellikle eğitim hayatına devam eden öğrencilerin maddi ve sosyal ihtiyaçları, gençlerin rehberlik ve gelişim süreçleri ile ihtiyaç sahibi birey ve ailelerin karşılaştığı zorluklar, ESERKON'un kuruluş düşüncesinin temelini oluşturmuştur.</p>
-                    <p>Bu anlayışla ESERKON; dayanışmanın bireysel çabalarla sınırlı kalmaması, gönüllülerin ve imkânların ortak bir amaç doğrultusunda bir araya gelmesi gerektiği düşüncesiyle hayata geçirilmiştir.</p>
-                    <p>Amaç, ihtiyaçları gören ancak yalnızca konuşmakla yetinmeyen; araştıran, çözüm üreten ve imkânları ölçüsünde harekete geçen bir dayanışma anlayışı oluşturmaktır.</p>
-
-                    <p>ESERKON'un yolculuğu, “Bir kişinin imkânı sınırlı olabilir; ancak insanların dayanışması büyük bir değişim oluşturabilir.” düşüncesinden doğmuştur.</p>
-                    <p>Bugün ESERKON; eğitim desteğinden sosyal yardımlaşmaya, rehberlik çalışmalarından gönüllülük faaliyetlerine kadar geniş bir alanda çalışmalar yürütmektedir.</p>
-                </div>
-
-                <!-- KURULUŞ AMACI -->
-                <div class="card">
-                    <h2 class="card-title">Kuruluş Amacı</h2>
-                    <div class="purpose-grid">
-                        <div class="purpose-box">
-                            🎓<br>
-                            Öğrencilerin maddi ve sosyal ihtiyaçlarına destek olmak
-                        </div>
-                        <div class="purpose-box">
-                            🌱<br>
-                            Gençlerin rehberlik ve gelişim süreçlerine katkı sağlamak
-                        </div>
-                        <div class="purpose-box">
-                            🤝<br>
-                            İhtiyaç sahibi birey ve ailelerin karşılaştığı zorluklara çözüm üretmek
-                        </div>
-                        <div class="purpose-box">
-                            🌍<br>
-                            Dayanışmayı bireysel çabaların ötesine taşıyarak ortak bir güç oluşturmak
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ÇALIŞMA FELSEFESİ -->
-                <div class="card">
-                    <h2 class="card-title">Çalışma Felsefem</h2>
-                    <p>Yıllar değişti, şehirler değişti, görevler değişti; ancak ülkeme, milletime ve topluma faydalı olma isteğim hiç değişmedi.</p>
-                    <p>Her zaman ihtiyaç duyulan yerde olmayı, imkânları bir araya getirmeyi ve topluma fayda sağlayacak sürdürülebilir çalışmalar gerçekleştirmeyi temel ilke edindim.</p>
-
-                    <h2 class="card-title">Vizyonum</h2>
-                    <p>Topluma değer katmak, gençlerin geleceğini güçlendirmek ve ihtiyaç sahibi bireylerin yaşamına dokunmak.</p>
-
-                    <h2 class="card-title">Misyonum</h2>
-                    <p>Dayanışmayı büyütmek, çözüm üretmek ve imkânları doğru yerde doğru kişilerle buluşturmak.</p>
-                </div>
-
-                <!-- SON SÖZ -->
-                <div class="final-message">
-                    <h2>Son Söz</h2>
-                    <p>Bugün de aynı heyecanla, aynı sorumluluk duygusuyla çalışmaya devam ediyorum.</p>
-                    <p>Hayatım boyunca edindiğim tüm tecrübeleri, toplumun yararına dönüştürmek için kullanıyorum.</p>
-                </div>
-            </section>
-        </div>
-    </main>
-
-    <footer>
-        <p>© ESERKON Yaşam Merkezi</p>
-    </footer>
-
-</div>
-
-<script>
-function checkAccess(e) {
-    e.preventDefault();
-    const inputPass = document.getElementById('accessPass').value;
-    const correctPass = "1234"; // PAROLANIZI BURADAN DEĞİŞTİREBİLİRSİNİZ
-
-    if(inputPass === correctPass) {
-        document.getElementById('accessGate').style.display = 'none';
-        document.getElementById('protectedContent').style.display = 'block';
-    } else {
-        document.getElementById('errorMsg').style.display = 'block';
-    }
-}
-</script>
-
+<footer>
+    <p>© ESERKON Yaşam Merkezi</p>
+</footer>
 </body>
 </html>
