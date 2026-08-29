@@ -1,207 +1,265 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ESERKON | Giriş Paneli</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESERKON | Giriş Paneli & Özgeçmiş</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-<style>
-:root {
-    --lacivert: #071d38;
-    --mavi: #123b68;
-    --altin: #d8b15a;
-    --arka: #f4f6fa;
-    --beyaz: #ffffff;
-    --metin: #222222;
-}
+  <style>
+    :root {
+      --lacivert: #071d38;
+      --mavi: #123b68;
+      --altin: #d8b15a;
+      --arka: #f4f6fa;
+      --beyaz: #ffffff;
+      --metin: #222222;
+      --metin-muted: #64748b;
+      --border-color: #e2e8f0;
+    }
 
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { margin: 0; font-family: 'Inter', "Segoe UI", Arial, sans-serif; background: var(--arka); color: var(--metin); line-height: 1.7; min-height: 100vh; }
 
-body {
-    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-    background: linear-gradient(135deg, #06172c, #174577);
-    color: var(--metin);
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-}
+    /* GİRİŞ PANELİ EKRANI (OVERLAY) */
+    .login-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background-color: var(--lacivert);
+      z-index: 10000;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+    .login-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
-/* ANA KART */
-.login-card {
-    background: var(--beyaz);
-    width: 100%;
-    max-width: 440px;
-    padding: 40px 35px;
-    border-radius: 24px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-    position: relative;
-    overflow: hidden;
-    text-align: center;
-}
+    .login-card {
+      background: var(--beyaz);
+      width: 100%; max-width: 440px;
+      border-radius: 24px; padding: 40px 32px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      position: relative; overflow: hidden;
+      border-top: 5px solid var(--altin);
+    }
+    .login-header { text-align: center; margin-bottom: 28px; }
+    .login-header h1 { color: var(--lacivert); font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+    .login-header p { color: var(--metin-muted); font-size: 13.5px; }
 
-.login-card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 6px;
-    background: linear-gradient(90deg, var(--lacivert), var(--altin), var(--lacivert));
-}
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; color: var(--metin); font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+    .input-wrapper { position: relative; display: flex; align-items: center; }
+    .input-wrapper i { position: absolute; left: 14px; color: var(--metin-muted); font-size: 15px; }
+    .form-control { width: 100%; padding: 12px 14px 12px 42px; border: 1.5px solid var(--border-color); border-radius: 12px; font-size: 14px; outline: none; }
+    .form-control:focus { border-color: var(--altin); }
 
-/* LOGO VE BAŞLIK ALANI */
-.brand-title {
-    color: var(--lacivert);
-    font-size: 24px;
-    font-weight: 700;
-    margin-bottom: 6px;
-    letter-spacing: 1px;
-}
+    .submit-btn {
+      width: 100%; background: var(--lacivert); color: #fff;
+      border: 2px solid var(--altin); padding: 14px; border-radius: 30px;
+      font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; margin-top: 10px;
+    }
+    .submit-btn:hover { background: var(--altin); color: var(--lacivert); }
+    .back-link { display: block; text-align: center; margin-top: 24px; color: var(--metin-muted); text-decoration: none; font-size: 13px; }
 
-.brand-subtitle {
-    color: #666;
-    font-size: 14px;
-    margin-bottom: 30px;
-}
+    /* SABİT BUTONLAR */
+    .fixed-nav-buttons { position: fixed; top: 25px; left: 25px; z-index: 9999; display: flex; gap: 12px; }
+    .home-btn, .login-toggle-btn {
+      padding: 12px 24px; background: var(--lacivert); color: white; text-decoration: none;
+      border-radius: 35px; border: 2px solid var(--altin); font-size: 15px; font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25); cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .home-btn:hover, .login-toggle-btn:hover { background: var(--altin); color: var(--lacivert); }
 
-/* FORM ALANLARI */
-.form-group {
-    margin-bottom: 20px;
-    text-align: left;
-}
+    /* ÖZGEÇMİŞ SAYFA TASARIMI */
+    .hero { background: linear-gradient(135deg, #06172c, #174577); color: white; text-align: center; padding: 110px 20px 90px; }
+    .hero h1 { font-size: 55px; letter-spacing: 4px; margin: 0; font-weight: 800; }
+    .hero h2 { font-size: 28px; font-weight: 400; margin: 15px 0 30px; }
+    .hero-badge { display: inline-block; padding: 12px 35px; border-radius: 40px; border: 1px solid var(--altin); color: #f5d98b; font-weight: 600; }
 
-.form-group label {
-    display: block;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--mavi);
-    margin-bottom: 8px;
-}
+    .container { max-width: 1200px; margin: -50px auto 70px; padding: 0 20px; }
+    .layout { display: grid; grid-template-columns: 340px 1fr; gap: 35px; }
+    .card { background: var(--beyaz); padding: 35px; border-radius: 25px; margin-bottom: 30px; box-shadow: 0 15px 40px rgba(0,0,0,.10); }
+    .card-title { color: var(--mavi); font-size: 27px; border-left: 5px solid var(--altin); padding-left: 15px; margin-top: 0; margin-bottom: 20px; font-weight: 700; }
 
-.form-group input {
-    width: 100%;
-    padding: 13px 16px;
-    border: 1px solid #dcdfe6;
-    border-radius: 12px;
-    font-size: 15px;
-    outline: none;
-    transition: all 0.3s ease;
-    background: #fdfdfd;
-}
+    .profile-card { background: white; padding: 35px 25px; border-radius: 25px; text-align: center; box-shadow: 0 20px 45px rgba(0,0,0,.12); position: relative; overflow: hidden; margin-bottom: 30px; }
+    .profile-card::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 8px; background: linear-gradient(90deg, var(--lacivert), var(--altin), var(--lacivert)); }
+    .photo-box { width: 250px; height: 250px; margin: 15px auto 25px; padding: 8px; border-radius: 50%; background: linear-gradient(135deg, var(--altin), white, var(--altin)); box-shadow: 0 15px 35px rgba(0,0,0,.25); }
+    .photo-box img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 
-.form-group input:focus {
-    border-color: var(--altin);
-    box-shadow: 0 0 0 3px rgba(216, 177, 90, 0.2);
-    background: #fff;
-}
+    .info-row { padding: 12px 0; border-bottom: 1px solid #eee; }
+    .info-row strong { color: var(--mavi); }
+    .timeline { border-left: 3px solid var(--altin); padding-left: 25px; margin-top: 20px; }
+    .timeline-item { margin-bottom: 35px; position: relative; }
+    .timeline-item::before { content: ""; width: 14px; height: 14px; background: var(--altin); border-radius: 50%; position: absolute; left: -34px; top: 6px; }
 
-/* BUTONLAR */
-.btn-submit {
-    width: 100%;
-    padding: 14px;
-    background: var(--lacivert);
-    color: var(--beyaz);
-    border: 2px solid var(--altin);
-    border-radius: 30px;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    margin-top: 10px;
-    box-shadow: 0 6px 20px rgba(7, 29, 56, 0.2);
-}
+    .purpose-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 25px; margin-top: 25px; }
+    .purpose-box { background: var(--beyaz); padding: 25px; border-radius: 20px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,.08); border: 1px solid #edf2f7; }
+    .final-message { background: var(--beyaz); padding: 35px; border-radius: 25px; box-shadow: 0 15px 40px rgba(0,0,0,.10); }
+    footer { text-align: center; padding: 30px 0; color: #777; font-size: 14px; }
 
-.btn-submit:hover {
-    background: var(--altin);
-    color: var(--lacivert);
-    transform: translateY(-2px);
-    box-shadow: 0 10px 25px rgba(216, 177, 90, 0.3);
-}
-
-.btn-back {
-    display: inline-block;
-    margin-top: 25px;
-    color: #777;
-    text-decoration: none;
-    font-size: 14px;
-    transition: color 0.3s ease;
-}
-
-.btn-back:hover {
-    color: var(--lacivert);
-}
-
-/* HATA MESAJI */
-.error-message {
-    display: none;
-    background: #ffe6e6;
-    color: #d9534f;
-    padding: 10px;
-    border-radius: 8px;
-    font-size: 13px;
-    margin-bottom: 18px;
-    border: 1px solid #f5c6cb;
-}
-</style>
+    @media (max-width: 850px) {
+      .layout { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 36px; }
+      .fixed-nav-buttons { top: 15px; left: 15px; flex-direction: column; }
+    }
+  </style>
 </head>
 <body>
 
-<div class="login-card">
-    <h2 class="brand-title">ESERKON Yaşam Merkezi</h2>
-    <p class="brand-subtitle">Özgeçmiş alanına erişmek için lütfen giriş yapınız.</p>
+  <!-- NAVİGASYON BUTONLARI -->
+  <div class="fixed-nav-buttons">
+    <a href="index.html" class="home-btn"><i class="fa-solid fa-house"></i> Ana Sayfa</a>
+    <button class="login-toggle-btn" onclick="toggleLoginOverlay()"><i class="fa-solid fa-lock"></i> Giriş Paneli</button>
+  </div>
 
-    <div id="errorBox" class="error-message">Lütfen tüm alanları eksiksiz doldurunuz.</div>
+  <!-- MODERN GİRİŞ PANELİ OVERLAY -->
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-card">
+      <div class="login-header">
+        <h1>ESERKON Yaşam Merkezi</h1>
+        <p>Özgeçmiş ve özel erişim alanına ulaşmak için lütfen doğrulama bilgilerinizi giriniz.</p>
+      </div>
 
-    <form id="loginForm" onsubmit="handleLogin(event)">
+      <form id="loginForm" onsubmit="handleLogin(event)">
         <div class="form-group">
-            <label for="username">Ad Soyad / Kullanıcı Adı</label>
-            <input type="text" id="username" placeholder="Adınızı giriniz" required autocomplete="off">
+          <label for="username">Ad Soyad / Kullanıcı Adı</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-user"></i>
+            <input type="text" id="username" class="form-control" placeholder="Adınızı ve soyadınızı giriniz" required>
+          </div>
         </div>
 
         <div class="form-group">
-            <label for="password">Giriş Parolası / Anahtar</label>
-            <input type="password" id="password" placeholder="••••••••" required>
+          <label for="password">Giriş Parolası / Anahtar</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-key"></i>
+            <input type="password" id="password" class="form-control" placeholder="••••••••" required>
+          </div>
         </div>
 
-        <button type="submit" class="btn-submit">Giriş Yap ve Devam Et</button>
-    </form>
+        <button type="submit" class="submit-btn">Giriş Yap ve Devam Et</button>
+      </form>
 
-    <a href="index.html" class="btn-back">← Ana Sayfaya Dön</a>
-</div>
+      <a href="index.html" class="back-link">← Ana Sayfaya Dön</a>
+    </div>
+  </div>
 
-<script>
-// Ziyaretçi zaten giriş yaptıysa doğrudan özgeçmiş sayfasına yönlendir
-window.onload = function() {
-    if (sessionStorage.getItem('eserkon_authenticated') === 'true') {
-        window.location.href = 'ozgecmis.html';
+  <!-- ÖZGEÇMİŞ ALANI -->
+  <header class="hero">
+    <h1>ŞAHİN UYMAZ</h1>
+    <h2>Özgeçmiş ve Yaşam Yolculuğu</h2>
+    <div class="hero-badge">ESERKON Yaşam Merkezi Kurucusu</div>
+  </header>
+
+  <main class="container">
+    <div class="layout">
+      <aside>
+        <div class="profile-card">
+          <div class="photo-box">
+            <img src="sahin-uymaz.jpg" alt="Şahin Uymaz">
+          </div>
+          <h2>ŞAHİN UYMAZ</h2>
+          <p>ESERKON Yaşam Merkezi Kurucusu</p>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Kişisel Bilgiler</h3>
+          <div class="info-row"><strong>Adı:</strong> ŞAHİN</div>
+          <div class="info-row"><strong>Doğum Yılı:</strong> 1969</div>
+          <div class="info-row"><strong>Doğum Yeri:</strong> Erzurum</div>
+          <div class="info-row"><strong>Medeni Durum:</strong> Bekar</div>
+        </div>
+      </aside>
+
+      <section>
+        <div class="card">
+          <h2 class="card-title">Hayat Yolculuğum</h2>
+          <div class="timeline">
+            <div class="timeline-item">
+              <h3>1969</h3>
+              <p>1969 yılında Erzurum’da dünyaya geldim. Çocukluk yıllarım, eğitim hayatım ve çalışma yaşamım boyunca farklı insanları, kurumları ve hayatları tanıma fırsatı buldum.</p>
+              <p>Eğitimimi tamamladıktan sonra tecilimin bitmesiyle 28 Şubat 1991 tarihinde İzmit’te askerlik görevime başladım.</p>
+            </div>
+            <div class="timeline-item">
+              <h3>1991</h3>
+              <p>Tümen Komutanımızın İzmir Foça’da gerçekleştirilen tatbikata katılması üzerine, kendisinin koruma göreviyle tatbikata dâhil oldum.</p>
+              <p>Bu görevi en iyi şekilde yerine getirmem nedeniyle, tatbikatın ardından bir ay erken terhis edilerek askerlik görevimi tamamladım.</p>
+            </div>
+            <div class="timeline-item">
+              <h3>Askerlik Sonrası</h3>
+              <p>Askerlik sonrası memleketim Erzurum’a döndüm. Ülkeme ve milletime nasıl daha fazla fayda sağlayabileceğim düşüncesiyle; kamu kurumlarını, TBMM’yi ve siyasi partileri düzenli olarak ziyaret etmeye başladım.</p>
+              <p>Bu süreçte edindiğim deneyimler, yaptığım görüşmeler ve gözlemler; bugün sahip olduğum çalışma anlayışının temelini oluşturdu.</p>
+            </div>
+            <div class="timeline-item">
+              <h3>1993 - 2000</h3>
+              <p>1993–2000 yılları arasında Erzurum’da farklı görev ve sorumluluklar üstlendim.</p>
+              <p>İlk ziyaretimi Millî Eğitim Bakanlığına, ardından Kara Kuvvetleri Komutanlığına gerçekleştirdim. O gün yaşadığım heyecanı bugün bile aynı canlılıkla hatırlıyorum.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Profesyonel Deneyimlerim</h2>
+          <h3 style="color: var(--lacivert); margin-top: 15px;">Konya Dönemi 2000</h3>
+          <p>2000 yılında Konya’ya yerleştim. Benden iki yaş büyük kardeşimin hayvancılık tecrübesiyle birlikte 40 büyükbaş süt ineğiyle hayvancılık yapmaya başladık.</p>
+          <h3 style="color: var(--lacivert); margin-top: 20px;">Saha Çalışmaları 2003</h3>
+          <p>2003 yılında görev alanlarım genişledi. Sürekli seyahat etmem ve sahada bulunmam gereken bir çalışma temposuna girdim.</p>
+          <h3 style="color: var(--lacivert); margin-top: 20px;">Siyasi Süreç 2015</h3>
+          <p>Yoğun çalışma temposu içerisinde 31 Ağustos 2015 tarihinde 26. Dönem Milletvekilliği aday adaylığı için Erzurum’a giderek başvurumu yaptım.</p>
+          <p>Aldığınız karar doğrultusunda 4 Eylül 2015 tarihinde başvurumu geri çektim ve önceki görevlerime dönerek çalışmalarımı sürdürdüm.</p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">ESERKON’un Kuruluş Hikâyesi</h2>
+          <p>ESERKON, toplumda eğitim, sosyal destek ve rehberlik alanlarında karşılaşılan ihtiyaçlardan doğmuştur.</p>
+          <p>Yıllar boyunca sahada yürüttüm çalışmalar sırasında halkımızın, gençlerimizin ve ailelerin gerçek ihtiyaçlarını yerinde gözlemledim.</p>
+          <hr style="border:0; border-top: 1px solid #eee; margin: 20px 0;">
+          <p>Birçok öğrencinin, gencin ve bireyin imkânlara ulaşmakta zorlandığını bizzat müşahede ettim. Bu inançla Eserkon Yaşam Merkezi’ni kurmaya karar verdim.</p>
+          <p style="font-weight: 600; color: var(--lacivert); margin: 15px 0;">ESERKON'un yolculuğu, “Bir kişinin imkânı sınırlı olabilir; ancak insanların dayanışması büyük bir değişim oluşturabilir.” düşüncesinden doğmuştur.</p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Kuruluş Amacı</h2>
+          <div class="purpose-grid">
+            <div class="purpose-box"><div style="font-size: 30px; margin-bottom: 10px;">🎓</div>Öğrencilerin maddi ve sosyal ihtiyaçlarına destek olmak</div>
+            <div class="purpose-box"><div style="font-size: 30px; margin-bottom: 10px;">🌱</div>Gençlerin rehberlik ve gelişim süreçlerine katkı sağlamak</div>
+            <div class="purpose-box"><div style="font-size: 30px; margin-bottom: 10px;">🤝</div>İhtiyaç sahibi birey ve ailelerin karşılaştığı zorluklara çözüm üretmek</div>
+            <div class="purpose-box"><div style="font-size: 30px; margin-bottom: 10px;">🌍</div>Dayanışmayı bireysel çabaların ötesine taşıyarak ortak bir güç oluşturmak</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Çalışma Felsefem</h2>
+          <p>Yıllar değişti, şehirler değişti, görevler değişti; ancak ülkeme, milletime ve topluma faydalı olma isteğim hiç değişmedi.</p>
+          <h2 class="card-title" style="margin-top: 30px;">Vizyonum</h2>
+          <p>Topluma değer katmak, gençlerin geleceğini güçlendirmek ve ihtiyaç sahibi bireylerin yaşamına dokunmak.</p>
+          <h2 class="card-title" style="margin-top: 30px;">Misyonum</h2>
+          <p>Dayanışmayı büyütmek, çözüm üretmek ve imkânları doğru yerde doğru kişilerle buluşturmak.</p>
+        </div>
+
+        <div class="final-message">
+          <h2 class="card-title" style="border:none; padding:0; margin-bottom:15px;">Son Söz</h2>
+          <p>Bugün de aynı heyecanla, aynı sorumluluk duygusuyla çalışmaya devam ediyorum.</p>
+          <p>Hayatım boyunca edindiğim tüm tecrübeleri, toplumun yararına dönüştürmek için kullanıyorum.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p>© ESERKON Yaşam Merkezi</p>
+  </footer>
+
+  <script>
+    function handleLogin(event) {
+      event.preventDefault();
+      document.getElementById('loginOverlay').classList.add('hidden');
     }
-};
-
-function handleLogin(e) {
-    e.preventDefault();
-    
-    var user = document.getElementById('username').value.trim();
-    var pass = document.getElementById('password').value.trim();
-    var errorBox = document.getElementById('errorBox');
-
-    if (user !== "" && pass !== "") {
-        // Oturum durumunu kaydet
-        sessionStorage.setItem('eserkon_authenticated', 'true');
-        sessionStorage.setItem('eserkon_user', user);
-        
-        // Özgeçmiş sayfasına yönlendir
-        window.location.href = 'ozgecmis.html';
-    } else {
-        errorBox.style.display = 'block';
+    function toggleLoginOverlay() {
+      document.getElementById('loginOverlay').classList.toggle('hidden');
     }
-}
-</script>
-
+  </script>
 </body>
 </html>
