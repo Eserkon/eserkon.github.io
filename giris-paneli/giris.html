@@ -32,8 +32,8 @@
     /* ANA KART KAPSAYICI */
     .card-container {
       width: 100%;
-      max-width: 960px;
-      min-height: 520px;
+      max-width: 980px;
+      min-height: 560px;
       background: #121829;
       border-radius: 20px;
       display: flex;
@@ -47,28 +47,30 @@
     .left-panel {
       width: 42%;
       background: linear-gradient(160deg, #1d184f 0%, #4c1d95 40%, #1e1b4b 100%);
-      padding: 35px 32px;
+      padding: 25px 32px 35px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      justify-content: center;
+      justify-content: flex-start;
       position: relative;
     }
 
-    /* ORTA BOYUTTA PROFİL GÖRSELİ ALANI */
+    /* BÜYÜTÜLMÜŞ VE YUKARI TAŞINMIŞ RESİM ALANI */
     .profile-image-box {
-      width: 90px;
-      height: 90px;
+      width: 120px;
+      height: 120px;
       border-radius: 50%;
       background: #7c3aed;
-      border: 3px solid rgba(255, 255, 255, 0.2);
-      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.4);
-      margin-bottom: 14px;
+      border: 4px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 10px 25px rgba(124, 58, 237, 0.5);
+      margin-top: 10px;
+      margin-bottom: 16px;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     .profile-image-box img {
@@ -78,7 +80,7 @@
     }
 
     .brand-title {
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 800;
       letter-spacing: 0.5px;
       color: #ffffff;
@@ -89,7 +91,7 @@
       font-size: 14px;
       color: #38bdf8;
       font-weight: 600;
-      margin-bottom: 24px;
+      margin-bottom: 28px;
     }
 
     .info-content {
@@ -101,7 +103,7 @@
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
 
     .info-list li {
@@ -115,13 +117,13 @@
 
     .info-list li i {
       color: #38bdf8;
-      font-size: 15px;
+      font-size: 16px;
     }
 
     /* SAĞ TARAF - FORM VE MESAJ ALANI */
     .right-panel {
       width: 58%;
-      padding: 45px 40px;
+      padding: 40px 40px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -144,11 +146,11 @@
     .form-header p {
       font-size: 13.5px;
       color: #94a3b8;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
 
     .input-group {
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     .input-group label {
@@ -156,7 +158,7 @@
       font-size: 13px;
       font-weight: 600;
       color: #cbd5e1;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .input-wrapper {
@@ -174,7 +176,7 @@
 
     .form-control {
       width: 100%;
-      height: 48px;
+      height: 46px;
       background: #1a2234;
       border: 1px solid #2a3449;
       border-radius: 10px;
@@ -196,7 +198,7 @@
 
     .submit-btn {
       width: 100%;
-      height: 50px;
+      height: 48px;
       background: #6366f1;
       color: #ffffff;
       border: none;
@@ -280,12 +282,11 @@
 
   <div class="card-container">
     
-    <!-- SOL PANEL: GÖRSEL VE YENİ METİNLER -->
+    <!-- SOL PANEL: BÜYÜTÜLMÜŞ GÖRSEL VE YENİ METİNLER -->
     <div class="left-panel">
-      <!-- ORTA BOYUTLU GÖRSEL ALANI -->
+      <!-- BÜYÜTÜLMÜŞ VE YUKARIYA ÇEKİLMİŞ GÖRSEL ALANI -->
       <div class="profile-image-box">
-        <!-- Fotoğrafınızın dosya yolunu src kısmına yazabilirsiniz -->
-        <img src="selin-yilmazer.jpg" alt="Selin Yılmazer" onerror="this.style.display='none'; this.parentNode.innerHTML='<i class=\"fa-solid fa-user\" style=\"font-size:35px; color:#fff;\"></i>';">
+        <img src="selin-yilmazer.jpg" alt="Selin Yılmazer" onerror="this.style.display='none'; this.parentNode.innerHTML='<i class=\"fa-solid fa-user\" style=\"font-size:45px; color:#fff;\"></i>';">
       </div>
 
       <!-- İSİM VE UNVAN -->
@@ -302,10 +303,10 @@
       </div>
     </div>
 
-    <!-- SAĞ PANEL: FORM VEYA ONAY EKRANI -->
+    <!-- SAĞ PANEL: 3 KUTUCUKLU FORM VE ONAY EKRANI -->
     <div class="right-panel">
       
-      <!-- FORM EKRANI -->
+      <!-- FORM EKRANI (3 KUTUCUK) -->
       <div class="form-state" id="formState">
         <div class="form-header">
           <h2>Erişim Talebi Formu</h2>
@@ -313,6 +314,7 @@
         </div>
 
         <form onsubmit="handleFormSubmit(event)">
+          <!-- 1. KUTUCUK: AD SOYAD -->
           <div class="input-group">
             <label for="fullName">Adınız Soyadınız</label>
             <div class="input-wrapper">
@@ -321,6 +323,16 @@
             </div>
           </div>
 
+          <!-- 2. KUTUCUK: E-POSTA ADRESİ -->
+          <div class="input-group">
+            <label for="email">E-mail Adresiniz</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-envelope"></i>
+              <input type="email" id="email" class="form-control" placeholder="ornek@email.com" required>
+            </div>
+          </div>
+
+          <!-- 3. KUTUCUK: TELEFON NUMARASI -->
           <div class="input-group">
             <label for="phone">Telefon Numaranız</label>
             <div class="input-wrapper">
