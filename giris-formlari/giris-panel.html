@@ -3,357 +3,1112 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- ARAMA MOTORLARININ VE RESİM İNDEKSLEMENİN ENGELLENMESİ -->
+
   <meta name="robots" content="noindex, nofollow, noimageindex">
-  
-  <title>Erişim Talebi Formu</title>
+
+  <title>Özel Erişim Paneli</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
   <style>
+
     * {
-      box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      box-sizing: border-box;
+      font-family: "Inter", sans-serif;
     }
 
     body {
       min-height: 100vh;
-      background: radial-gradient(circle at 10% 20%, #102447 0%, #0d1322 40%),
-                  radial-gradient(circle at 90% 80%, #31164c 0%, #0d1322 50%);
-      background-color: #0d1322;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(37, 99, 235, 0.25), transparent 30%),
+        radial-gradient(circle at 90% 90%, rgba(124, 58, 237, 0.22), transparent 35%),
+        #07111f;
+
       display: flex;
       align-items: center;
       justify-content: center;
+
       padding: 20px;
-      color: #ffffff;
+
+      color: white;
     }
 
-    .card-container {
+
+    /* ANA PANEL */
+
+    .login-container {
+
       width: 100%;
-      max-width: 980px;
-      min-height: 560px;
-      background: #121829;
-      border-radius: 20px;
+      max-width: 1100px;
+
+      min-height: 620px;
+
       display: flex;
+
+      border-radius: 28px;
+
       overflow: hidden;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6),
-                  0 0 30px rgba(112, 66, 248, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.05);
+
+      background: rgba(10, 18, 33, 0.95);
+
+      border: 1px solid rgba(255,255,255,0.08);
+
+      box-shadow:
+        0 30px 80px rgba(0,0,0,0.55);
+
     }
+
+
+    /* SOL TARAF */
 
     .left-panel {
+
       width: 42%;
-      background: linear-gradient(160deg, #1d184f 0%, #4c1d95 40%, #1e1b4b 100%);
-      padding: 25px 32px 35px;
+
+      padding: 45px 35px;
+
       display: flex;
       flex-direction: column;
       align-items: center;
+
       text-align: center;
-      justify-content: flex-start;
-    }
 
-    .profile-image-box {
-      width: 120px;
-      height: 120px;
-      min-width: 120px;
-      min-height: 120px;
-      border-radius: 50%;
-      background: #2a1b54;
-      border: 4px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 10px 25px rgba(124, 58, 237, 0.5);
-      margin-top: 10px;
-      margin-bottom: 16px;
-      overflow: hidden;
-      display: block;
+      background:
+
+        linear-gradient(
+          145deg,
+          #172554,
+          #1e1b4b,
+          #0f172a
+        );
+
       position: relative;
+
+      overflow: hidden;
+
     }
 
-    .profile-image-box img {
-      width: 100% !important;
-      height: 100% !important;
-      max-width: 100% !important;
-      max-height: 100% !important;
-      object-fit: cover !important;
-      display: block !important;
+
+    .left-panel::before {
+
+      content: "";
+
+      position: absolute;
+
+      width: 300px;
+      height: 300px;
+
+      border-radius: 50%;
+
+      background:
+
+        radial-gradient(
+          circle,
+          rgba(59,130,246,0.28),
+          transparent 70%
+        );
+
+      top: -100px;
+      right: -100px;
+
     }
 
-    .brand-title {
-      font-size: 21px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      color: #ffffff;
-      margin-bottom: 4px;
+
+    .left-panel::after {
+
+      content: "";
+
+      position: absolute;
+
+      width: 250px;
+      height: 250px;
+
+      border-radius: 50%;
+
+      background:
+
+        radial-gradient(
+          circle,
+          rgba(139,92,246,0.25),
+          transparent 70%
+        );
+
+      bottom: -100px;
+      left: -100px;
+
     }
 
-    .subtitle {
-      font-size: 14px;
-      color: #38bdf8;
-      font-weight: 600;
+
+    /* GÜVENLİ ERİŞİM */
+
+    .secure-badge {
+
+      position: relative;
+
+      z-index: 2;
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 8px;
+
+      padding: 8px 16px;
+
+      border-radius: 30px;
+
+      background: rgba(255,255,255,0.08);
+
+      border: 1px solid rgba(255,255,255,0.12);
+
+      color: #93c5fd;
+
+      font-size: 11px;
+
+      font-weight: 700;
+
+      letter-spacing: 0.8px;
+
       margin-bottom: 28px;
+
     }
 
-    .info-content {
-      width: 100%;
-      text-align: left;
+
+    /* PROFİL RESMİ */
+
+    .profile-border {
+
+      position: relative;
+
+      z-index: 2;
+
+      width: 155px;
+      height: 155px;
+
+      border-radius: 50%;
+
+      padding: 5px;
+
+      margin-bottom: 22px;
+
+      background:
+
+        linear-gradient(
+          135deg,
+          #60a5fa,
+          #8b5cf6,
+          #38bdf8
+        );
+
+      box-shadow:
+
+        0 0 40px rgba(96,165,250,0.35);
+
     }
+
+
+    .profile-image {
+
+      width: 100%;
+      height: 100%;
+
+      border-radius: 50%;
+
+      overflow: hidden;
+
+      border: 4px solid #111827;
+
+      background: #111827;
+
+    }
+
+
+    .profile-image img {
+
+      width: 100%;
+
+      height: 100%;
+
+      display: block;
+
+      object-fit: cover;
+
+    }
+
+
+    /* İSİM */
+
+    .profile-name {
+
+      position: relative;
+
+      z-index: 2;
+
+      font-size: 24px;
+
+      font-weight: 800;
+
+      margin-bottom: 8px;
+
+    }
+
+
+    .profile-role {
+
+      position: relative;
+
+      z-index: 2;
+
+      font-size: 13px;
+
+      color: #7dd3fc;
+
+      line-height: 1.6;
+
+      font-weight: 600;
+
+      max-width: 280px;
+
+    }
+
+
+    /* BİLGİLER */
 
     .info-list {
-      list-style: none;
+
+      position: relative;
+
+      z-index: 2;
+
+      width: 100%;
+
+      margin-top: 35px;
+
       display: flex;
+
       flex-direction: column;
-      gap: 14px;
-    }
 
-    .info-list li {
-      display: flex;
-      align-items: center;
       gap: 10px;
-      font-size: 13.5px;
-      color: rgba(255, 255, 255, 0.85);
-      font-weight: 500;
+
     }
 
-    .info-list li i {
-      color: #38bdf8;
-      font-size: 16px;
+
+    .info-item {
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 12px;
+
+      padding: 12px 14px;
+
+      border-radius: 12px;
+
+      background: rgba(255,255,255,0.05);
+
+      border: 1px solid rgba(255,255,255,0.07);
+
+      font-size: 12px;
+
+      color: #dbeafe;
+
+      text-align: left;
+
+      transition: 0.25s;
+
     }
+
+
+    .info-item:hover {
+
+      transform: translateX(5px);
+
+      background: rgba(255,255,255,0.09);
+
+    }
+
+
+    .info-icon {
+
+      width: 32px;
+
+      height: 32px;
+
+      min-width: 32px;
+
+      border-radius: 9px;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      background: rgba(59,130,246,0.18);
+
+      color: #60a5fa;
+
+    }
+
+
+    /* SAĞ TARAF */
 
     .right-panel {
+
       width: 58%;
-      padding: 40px 40px;
+
+      padding: 55px;
+
       display: flex;
-      flex-direction: column;
-      justify-content: center;
-      background: #111625;
-    }
 
-    .form-state {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .form-header h2 {
-      font-size: 24px;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: #ffffff;
-    }
-
-    .form-header p {
-      font-size: 13.5px;
-      color: #94a3b8;
-      margin-bottom: 24px;
-    }
-
-    .input-group {
-      margin-bottom: 16px;
-    }
-
-    .input-group label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      color: #cbd5e1;
-      margin-bottom: 6px;
-    }
-
-    .input-wrapper {
-      position: relative;
-      display: flex;
       align-items: center;
-    }
 
-    .input-wrapper i {
-      position: absolute;
-      left: 16px;
-      color: #64748b;
-      font-size: 15px;
-    }
-
-    .form-control {
-      width: 100%;
-      height: 46px;
-      background: #1a2234;
-      border: 1px solid #2a3449;
-      border-radius: 10px;
-      padding: 0 16px 0 46px;
-      color: #ffffff;
-      font-size: 14px;
-      outline: none;
-      transition: all 0.2s ease;
-    }
-
-    .form-control::placeholder {
-      color: #475569;
-    }
-
-    .form-control:focus {
-      border-color: #6366f1;
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
-    }
-
-    .submit-btn {
-      width: 100%;
-      height: 48px;
-      background: #6366f1;
-      color: #ffffff;
-      border: none;
-      border-radius: 12px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
       justify-content: center;
-      gap: 10px;
-      margin-top: 10px;
-      box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
-      transition: all 0.2s ease;
+
+      background:
+
+        linear-gradient(
+          180deg,
+          #111a2b,
+          #08111f
+        );
+
     }
 
-    .submit-btn:hover {
-      background: #4f46e5;
-      transform: translateY(-1px);
+
+    .form-container {
+
+      width: 100%;
+
+      max-width: 450px;
+
     }
 
-    .success-state {
-      display: none;
-      background: #0d1f2d;
-      border: 1px solid #143836;
+
+    /* LOGO */
+
+    .form-icon {
+
+      width: 55px;
+
+      height: 55px;
+
       border-radius: 16px;
-      padding: 30px 24px;
-      text-align: center;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      margin-bottom: 25px;
+
+      font-size: 22px;
+
+      background:
+
+        linear-gradient(
+          135deg,
+          #2563eb,
+          #7c3aed
+        );
+
+      box-shadow:
+
+        0 10px 25px rgba(37,99,235,0.30);
+
     }
+
+
+    /* BAŞLIK */
+
+    .form-container h1 {
+
+      font-size: 30px;
+
+      font-weight: 800;
+
+      margin-bottom: 10px;
+
+    }
+
+
+    .form-description {
+
+      color: #94a3b8;
+
+      font-size: 14px;
+
+      line-height: 1.7;
+
+      margin-bottom: 30px;
+
+    }
+
+
+    /* FORM */
+
+    .form-group {
+
+      margin-bottom: 18px;
+
+    }
+
+
+    .form-group label {
+
+      display: block;
+
+      margin-bottom: 8px;
+
+      color: #cbd5e1;
+
+      font-size: 12px;
+
+      font-weight: 700;
+
+    }
+
+
+    .input-box {
+
+      position: relative;
+
+    }
+
+
+    .input-box i {
+
+      position: absolute;
+
+      left: 17px;
+
+      top: 50%;
+
+      transform: translateY(-50%);
+
+      color: #64748b;
+
+      font-size: 15px;
+
+    }
+
+
+    .input-box input {
+
+      width: 100%;
+
+      height: 54px;
+
+      border-radius: 13px;
+
+      border: 1px solid #263247;
+
+      background: #111a2b;
+
+      color: white;
+
+      padding-left: 50px;
+
+      padding-right: 15px;
+
+      font-size: 14px;
+
+      outline: none;
+
+      transition: 0.25s;
+
+    }
+
+
+    .input-box input::placeholder {
+
+      color: #64748b;
+
+    }
+
+
+    .input-box input:focus {
+
+      border-color: #3b82f6;
+
+      box-shadow:
+
+        0 0 0 4px rgba(59,130,246,0.10);
+
+    }
+
+
+    /* BUTON */
+
+    .submit-button {
+
+      width: 100%;
+
+      height: 55px;
+
+      border: none;
+
+      border-radius: 14px;
+
+      cursor: pointer;
+
+      color: white;
+
+      font-size: 14px;
+
+      font-weight: 800;
+
+      margin-top: 5px;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      gap: 10px;
+
+      background:
+
+        linear-gradient(
+          135deg,
+          #2563eb,
+          #4f46e5
+        );
+
+      box-shadow:
+
+        0 15px 30px rgba(37,99,235,0.25);
+
+      transition: 0.25s;
+
+    }
+
+
+    .submit-button:hover {
+
+      transform: translateY(-2px);
+
+      box-shadow:
+
+        0 20px 40px rgba(37,99,235,0.35);
+
+    }
+
+
+    /* ALT GÜVENLİK */
+
+    .security-text {
+
+      margin-top: 25px;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      gap: 8px;
+
+      color: #64748b;
+
+      font-size: 11px;
+
+      text-align: center;
+
+    }
+
+
+    .security-text i {
+
+      color: #22c55e;
+
+    }
+
+
+    /* BAŞARILI MESAJ */
+
+    .success-box {
+
+      display: none;
+
+      width: 100%;
+
+      max-width: 450px;
+
+      text-align: center;
+
+      padding: 35px 25px;
+
+      border-radius: 20px;
+
+      background: rgba(34,197,94,0.05);
+
+      border: 1px solid rgba(34,197,94,0.20);
+
+    }
+
 
     .success-icon {
-      width: 56px;
-      height: 56px;
-      background: #10b981;
-      color: #ffffff;
+
+      width: 75px;
+
+      height: 75px;
+
+      margin: 0 auto 22px;
+
       border-radius: 50%;
+
       display: flex;
+
       align-items: center;
+
       justify-content: center;
-      font-size: 26px;
-      margin: 0 auto 20px;
+
+      font-size: 30px;
+
+      background:
+
+        linear-gradient(
+          135deg,
+          #22c55e,
+          #16a34a
+        );
+
+      box-shadow:
+
+        0 15px 35px rgba(34,197,94,0.25);
+
     }
 
-    .success-state h3 {
-      color: #10b981;
-      font-size: 20px;
-      font-weight: 700;
-      margin-bottom: 16px;
+
+    .success-box h2 {
+
+      color: #86efac;
+
+      margin-bottom: 15px;
+
     }
 
-    .success-state p {
-      color: #94a3b8;
-      font-size: 13.5px;
-      line-height: 1.6;
-      margin-bottom: 12px;
+
+    .success-box p {
+
+      color: #cbd5e1;
+
+      font-size: 14px;
+
+      line-height: 1.8;
+
     }
 
-    @media (max-width: 768px) {
-      .card-container {
+
+    /* MOBİL */
+
+    @media (max-width: 800px) {
+
+      body {
+
+        padding: 12px;
+
+      }
+
+
+      .login-container {
+
         flex-direction: column;
+
       }
-      .left-panel, .right-panel {
-        width: 100%;
-      }
-      .left-panel {
-        padding: 30px 24px;
-      }
+
+
+      .left-panel,
       .right-panel {
-        padding: 35px 24px;
+
+        width: 100%;
+
       }
+
+
+      .left-panel {
+
+        padding: 35px 25px;
+
+      }
+
+
+      .right-panel {
+
+        padding: 40px 25px;
+
+      }
+
+
+      .info-list {
+
+        max-width: 450px;
+
+      }
+
     }
+
+
+    @media (max-width: 480px) {
+
+      .right-panel {
+
+        padding: 35px 20px;
+
+      }
+
+
+      .form-container h1 {
+
+        font-size: 25px;
+
+      }
+
+
+      .profile-border {
+
+        width: 130px;
+
+        height: 130px;
+
+      }
+
+    }
+
   </style>
+
 </head>
+
+
 <body>
 
-  <div class="card-container">
-    
+
+  <div class="login-container">
+
+
+    <!-- SOL PANEL -->
+
     <div class="left-panel">
-      <div class="profile-image-box">
-        <img src="images/dede.png"alt="">
+
+
+      <div class="secure-badge">
+
+        <i class="fa-solid fa-shield-halved"></i>
+
+        GÜVENLİ ÖZEL ERİŞİM
+
       </div>
 
-      <div class="brand-title">Rema Al Zahrani</div>
-      <div class="subtitle">Sekreter ve Dış İlişkiler Koordinatörü</div>
 
-      <div class="info-content">
-        <ul class="info-list">
-          <li><i class="fa-solid fa-circle-check"></i> Eserkon Başkanı kimdir?</li>
-          <li><i class="fa-solid fa-circle-check"></i> Başkanın özgeçmişi</li>
-          <li><i class="fa-solid fa-circle-check"></i> Başkanın mesleği</li>
-          <li><i class="fa-solid fa-circle-check"></i> Başkanın eğitim hayatı</li>
-          <li><i class="fa-solid fa-circle-check"></i> Başkanın çalışma hayatı</li>
-        </ul>
+      <!-- PROFİL RESMİ -->
+
+      <div class="profile-border">
+
+        <div class="profile-image">
+
+          <img src="images/dede.png" alt="Rema Al Zahrani">
+
+        </div>
+
       </div>
+
+
+      <div class="profile-name">
+
+        Rema Al Zahrani
+
+      </div>
+
+
+      <div class="profile-role">
+
+        Sekreter ve Dış İlişkiler Koordinatörü
+
+      </div>
+
+
+      <div class="info-list">
+
+
+        <div class="info-item">
+
+          <div class="info-icon">
+
+            <i class="fa-solid fa-user-tie"></i>
+
+          </div>
+
+          Eserkon Başkanı Hakkında Bilgiler
+
+        </div>
+
+
+        <div class="info-item">
+
+          <div class="info-icon">
+
+            <i class="fa-solid fa-book-open"></i>
+
+          </div>
+
+          Özgeçmiş ve Eğitim Hayatı
+
+        </div>
+
+
+        <div class="info-item">
+
+          <div class="info-icon">
+
+            <i class="fa-solid fa-briefcase"></i>
+
+          </div>
+
+          Mesleki ve Çalışma Hayatı
+
+        </div>
+
+
+        <div class="info-item">
+
+          <div class="info-icon">
+
+            <i class="fa-solid fa-lock"></i>
+
+          </div>
+
+          Kontrollü ve Güvenli Bilgi Erişimi
+
+        </div>
+
+
+      </div>
+
+
     </div>
+
+
+
+    <!-- SAĞ PANEL -->
 
     <div class="right-panel">
-      
-      <div class="form-state" id="formState">
-        <div class="form-header">
-          <h2>Erişim Talebi Formu</h2>
-          <p>Aşağıdaki bilgileri doldurarak doğrulama kodu talep ediniz</p>
+
+
+      <div class="form-container" id="formContainer">
+
+
+        <div class="form-icon">
+
+          <i class="fa-solid fa-key"></i>
+
         </div>
 
-        <form onsubmit="handleFormSubmit(event)">
-          <div class="input-group">
-            <label for="fullName">Adınız Soyadınız</label>
-            <div class="input-wrapper">
+
+        <h1>Özel Erişim</h1>
+
+
+        <p class="form-description">
+
+        Bu bölümde Eserkon Başkanı’nın özgeçmişi, çalışma hayatı ve kurumsal faaliyetlerine ilişkin özel bilgiler yer almaktadır.
+        Bu içeriklere erişebilmek için aşağıdaki bilgilerinizi girerek erişim talebinde bulunabilirsiniz. 
+          
+
+        </p>
+
+
+        <form id="loginForm">
+
+
+          <div class="form-group">
+
+            <label for="fullName">
+
+              Adınız Soyadınız
+
+            </label>
+
+
+            <div class="input-box">
+
               <i class="fa-solid fa-user"></i>
-              <input type="text" id="fullName" class="form-control" placeholder="Adınızı ve soyadınızı giriniz" required>
+
+              <input
+                type="text"
+                id="fullName"
+                placeholder="Adınızı ve soyadınızı giriniz"
+                required
+              >
+
             </div>
+
           </div>
 
-          <div class="input-group">
-            <label for="email">E-mail Adresiniz</label>
-            <div class="input-wrapper">
+
+
+          <div class="form-group">
+
+            <label for="email">
+
+              E-posta Adresiniz
+
+            </label>
+
+
+            <div class="input-box">
+
               <i class="fa-solid fa-envelope"></i>
-              <input type="email" id="email" class="form-control" placeholder="ornek@email.com" required>
+
+              <input
+                type="email"
+                id="email"
+                placeholder="ornek@email.com"
+                required
+              >
+
             </div>
+
           </div>
 
-          <div class="input-group">
-            <label for="phone">Telefon Numaranız</label>
-            <div class="input-wrapper">
+
+
+          <div class="form-group">
+
+            <label for="phone">
+
+              Telefon Numaranız
+
+            </label>
+
+
+            <div class="input-box">
+
               <i class="fa-solid fa-phone"></i>
-              <input type="tel" id="phone" class="form-control" placeholder="05XX XXX XX XX" required>
+
+              <input
+                type="tel"
+                id="phone"
+                placeholder="05XX XXX XX XX"
+                required
+              >
+
             </div>
+
           </div>
 
-          <button type="submit" class="submit-btn">
-            Doğrulama Kodu Gönder <i class="fa-solid fa-paper-plane"></i>
+
+
+          <button
+            type="submit"
+            class="submit-button"
+          >
+
+            Erişim Talebi Gönder
+
+            <i class="fa-solid fa-arrow-right"></i>
+
           </button>
+
+
         </form>
+
+
+
+        <div class="security-text">
+
+          <i class="fa-solid fa-circle-check"></i>
+
+          Bilgileriniz asla kayıt edilmemektedir. 
+
+        </div>
+
+
       </div>
 
-      <div class="success-state" id="successState">
+
+
+      <!-- BAŞARILI MESAJ -->
+
+
+      <div
+        class="success-box"
+        id="successBox"
+      >
+
+
         <div class="success-icon">
+
           <i class="fa-solid fa-check"></i>
+
         </div>
-        <h3>Merhaba, ben Rema Al Zahrani.</h3>
-        <p>Giriş talebiniz başarılı bir şekilde alınmıştır. Talebiniz tarafımca değerlendirildikten sonra <strong>size özel Giriş Şifreniz</strong> gönderilecektir.</p>
-        <p>Size gönderilen şifre ile siteye sürekli adınızı soyadınızı yazmadan telefon kodu onaylamadan sorunsuz giriş yapabilirsiniz. Bu site özel kamusal bilgiler içermektedir. Bu nedenle siteye erişim talepleri değerlendirme sürecinden geçirilmektedir.</p>
+
+
+        <h2>Talebiniz Alındı</h2>
+
+
+        <p>
+        Merhaba,
+
+  Ben Rema Al Zahrani. 
+  Giriş talebiniz başarıyla alınmıştır. Talebiniz tarafımdan değerlendirildikten sonra onay durumu tarafınıza iletilecektir.
+
+Erişiminiz onaylandıktan sonraki girişlerinizde yeniden başvuru yapmanıza gerek kalmadan sisteme dilediğiniz zaman erişebilirsiniz.
+        </p>
+
+
       </div>
+
 
     </div>
+
 
   </div>
 
+
+
   <script>
-    function handleFormSubmit(event) {
-      event.preventDefault();
-      document.getElementById('formState').style.display = 'none';
-      document.getElementById('successState').style.display = 'block';
-    }
+
+    const loginForm =
+      document.getElementById("loginForm");
+
+
+    const formContainer =
+      document.getElementById("formContainer");
+
+
+    const successBox =
+      document.getElementById("successBox");
+
+
+    loginForm.addEventListener(
+      "submit",
+      function(event) {
+
+        event.preventDefault();
+
+
+        formContainer.style.display = "none";
+
+
+        successBox.style.display = "block";
+
+      }
+    );
+
   </script>
 
+
 </body>
+
 </html>
