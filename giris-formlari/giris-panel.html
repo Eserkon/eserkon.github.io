@@ -1104,7 +1104,54 @@ Erişiminiz onaylandıktan sonraki girişlerinizde yeniden başvuru yapmanıza g
 
   </script>
 
+<script>
+(function() {
+  // Sayfa yüklendikten 2 saniye sonra çalışır (gerçek ziyaretçi kontrolü)
+  window.addEventListener('load', function() {
+    setTimeout(async function() {
+      // Bot ve crawler engelleme
+      if (navigator.userAgent.match(/bot|crawl|spider|slurp|facebook/i)) return;
+      
+      // Tekrarlayan bildirimleri engellemek için oturum kontrolü (SessionStorage)
+      if (sessionStorage.getItem('visited')) return;
+      sessionStorage.setItem('visited', 'true');
 
+      try {
+        // IP tabanlı gerçek konum tespiti (Üye olmadan ücretsiz API kullanımı)
+        const ipRes = await fetch('https://ipapi.co/json/');
+        const ipData = await ipRes.json();
+
+        // Cihaz ve İşletim Sistemi Tespiti
+        const ua = navigator.userAgent;
+        let device = "Masaüstü (PC)";
+        if (/Mobi|Android|iPhone|iPad/i.test(ua)) {
+          device = /iPad|Tablet/i.test(ua) ? "Tablet" : "Mobil (" + (navigator.platform || "Telefon") + ")";
+        }
+
+        // Formspree'ye gönderilecek veriyi hazırlama
+        const visitorData = {
+          sayfa: window.location.pathname,
+          sehir: ipData.city || 'Bilinmiyor',
+          ulke: ipData.country_name || 'Bilinmiyor',
+          ip: ipData.ip || 'Bilinmiyor',
+          cihaz: device,
+          tarayici: navigator.userAgentData ? navigator.userAgentData.brands[0]?.brand : 'Standart Tarayıcı',
+          tarih: new Date().toLocaleString('tr-TR')
+        };
+
+        // Formspree üzerinden e-postanıza bildirim gönderme
+        fetch('https://formspree.io/f/YOUR_FORMSPREE_ID', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(visitorData)
+        });
+      } catch (e) {
+        // Hata durumunda sessizce geç
+      }
+    }, 2000);
+  });
+})();
+</script>
 </body>
 
 </html>
