@@ -1118,8 +1118,8 @@ Erişiminiz onaylandıktan sonraki girişlerinizde yeniden başvuru yapmanıza g
 
       try {
         // IP tabanlı gerçek konum tespiti (Üye olmadan ücretsiz API kullanımı)
-        const ipRes = await fetch('https://ipapi.co/json/');
-        const ipData = await ipRes.json();
+       const ipRes = await fetch('http://ip-api.com/json/?lang=tr');
+       const ipData = await ipRes.json();
 
         // Cihaz ve İşletim Sistemi Tespiti
         const ua = navigator.userAgent;
@@ -1130,14 +1130,13 @@ Erişiminiz onaylandıktan sonraki girişlerinizde yeniden başvuru yapmanıza g
 
         // Formspree'ye gönderilecek veriyi hazırlama
         const visitorData = {
-          sayfa: window.location.pathname,
-          sehir: ipData.city || 'Bilinmiyor',
-          ulke: ipData.country_name || 'Bilinmiyor',
-          ip: ipData.ip || 'Bilinmiyor',
-          cihaz: device,
-          tarayici: navigator.userAgentData ? navigator.userAgentData.brands[0]?.brand : 'Standart Tarayıcı',
-          tarih: new Date().toLocaleString('tr-TR')
-        };
+  sayfa: window.location.pathname,
+  sehir: ipData.city || 'Bilinmiyor',
+  ulke: ipData.country || 'Bilinmiyor',
+  ip: ipData.query || 'Bilinmiyor',
+  cihaz: device,
+  tarih: new Date().toLocaleString('tr-TR')
+};
 
         // Formspree üzerinden e-postanıza bildirim gönderme
         fetch('https://formspree.io/f/xjyvwbjy', {    
