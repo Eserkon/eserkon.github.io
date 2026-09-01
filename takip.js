@@ -4,13 +4,13 @@
       // Botları engelle
       if (navigator.userAgent.match(/bot|crawl|spider|slurp|facebook/i)) return;
       
-      // Aynı oturumda sayfalar arası gezinirken her sayfada tekrar mail atıp kutuyu doldurmasın
+      // Aynı oturumda tekrarlayan mailleri engelle
       if (sessionStorage.getItem('visited')) return;
       sessionStorage.setItem('visited', 'true');
 
       try {
-        // ip-api.com üzerinden doğru konum çekme
-        const ipRes = await fetch('https://ip-api.com/json/?lang=tr');
+        // HTTPS destekli güvenli IP ve konum servisi
+        const ipRes = await fetch('https://ipapi.co/json/');
         const ipData = await ipRes.json();
 
         // Cihaz tespiti
@@ -21,10 +21,10 @@
         }
 
         const visitorData = {
-          sayfa: window.location.pathname || 'Ana Sayfa',
+          sayfa: window.location.pathname || '/',
           sehir: ipData.city || 'Bilinmiyor',
-          ulke: ipData.country || 'Bilinmiyor',
-          ip: ipData.query || 'Bilinmiyor',
+          ulke: ipData.country_name || ipData.country || 'Bilinmiyor',
+          ip: ipData.ip || 'Bilinmiyor',
           cihaz: device,
           tarih: new Date().toLocaleString('tr-TR')
         };
