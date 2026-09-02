@@ -526,7 +526,7 @@
 
           <div class="form-description">
             <p style="color: #ffffff;">
-              Daha önce onaylanmış erişim hakkınız varsa, bilgilerinizi girerek sisteme doğrudan giriş yapabilirsiniz.
+              Daha önce onaylanmış erişim hakkınız varsa, KULLANICI GİRİŞİNİ  kullanarak sisteme doğrudan giriş yapabilirsiniz.
             </p>
           </div>
 
@@ -569,14 +569,14 @@
           Merhaba,<br><br>
           Ben Rema Al Zahrani.<br>
           Giriş talebiniz başarıyla alınmıştır. Talebiniz tarafımdan değerlendirildikten sonra onay durumu tarafınıza iletilecektir.<br><br>
-          Erişiminiz onaylandıktan sonraki girişlerinizde yeniden başvuru yapmanıza gerek kalmadan sisteme erişebilirsiniz.
+          Erişiminiz onaylandıktan sonraki yeniden başvuru yapmanıza gerek kalmadan KULLANICI GİRİŞİNİ  kullanarak  sisteme erişebilirsiniz.
         </p>
       </div>
     </div>
 
   </div>
 
-  <script>
+ <script>
     function switchTab(type) {
       const btnRequest = document.getElementById("btnRequest");
       const btnLogin = document.getElementById("btnLogin");
@@ -596,7 +596,7 @@
       }
     }
 
-    // Form Gönderim İşlemi
+    // Erişim Talebi Formu Gönderimi
     const requestForm = document.getElementById("requestForm");
     const formContainer = document.getElementById("formContainer");
     const successBox = document.getElementById("successBox");
@@ -605,6 +605,22 @@
       event.preventDefault();
       formContainer.style.display = "none";
       successBox.style.display = "block";
+    });
+
+    // YENİ EKLENEN: Kullanıcı Girişi Şifre Kontrolü
+    const userLoginForm = document.getElementById("userLoginForm");
+
+    userLoginForm.addEventListener("submit", function(event) {
+      event.preventDefault();
+      
+      const enteredCode = document.getElementById("accessCode").value;
+      const validCode = "44.25."; // Belirlediğiniz 6 haneli kod
+
+      if (enteredCode === validCode) {
+        window.location.href = "anasayfa.html"; // Yönlendirilecek sayfa
+      } else {
+        alert("Hatalı erişim kodu! Lütfen tekrar deneyin.");
+      }
     });
   </script>
 
