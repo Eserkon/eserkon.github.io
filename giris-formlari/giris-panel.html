@@ -596,35 +596,57 @@
     }
 
     // Erişim Talebi Formu Gönderimi
+    // Erişim Talebi Formu Gönderimi (Formspree Entegrasyonlu)
     const requestForm = document.getElementById("requestForm");
     const formContainer = document.getElementById("formContainer");
     const successBox = document.getElementById("successBox");
 
-    requestForm.addEventListener("submit", function(event) {
-      event.preventDefault();
-      formContainer.style.display = "none";
-      successBox.style.display = "block";
-    });
+    if (requestForm) {
+      requestForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        // Formdaki ad_soyad, email ve telefon verilerini toplar
+        const formData = new FormData(requestForm);
+
+        // Formspree'ye veriyi gönderir
+        fetch("https://formspree.io/f/YOUR_FORM_ID", {
+          method: "POST",
+          body: formData,
+          headers: {
+            'Accept': 'application/json'
+          }
+        }).then(response => {
+          if (response.ok) {
+            formContainer.style.display = "none";
+            successBox.style.display = "block";
+          } else {
+            alert("Form gönderilirken bir hata oluştu. Lütfen tekrar deneyin.");
+          }
+        }).catch(error => {
+          alert("Bağlantı hatası oluştu. Lütfen internet bağlantınızı kontrol edin.");
+        });
+      });
+    }
 
     // YENİ EKLENEN: Kullanıcı Girişi Şifre Kontrolü
-   // KULLANICI GİRİŞİ FORMU (6 Haneli Kod Kontrolü ve Yönlendirme)
-const userLoginForm = document.getElementById("userLoginForm");
+    // KULLANICI GİRİŞİ FORMU (6 Haneli Kod Kontrolü ve Yönlendirme)
+    const userLoginForm = document.getElementById("userLoginForm");
 
-if (userLoginForm) {
-  userLoginForm.addEventListener("submit", function(event) {
-    event.preventDefault();
-    
-    const enteredCode = document.getElementById("accessCode").value.trim();
-    const validCode = "254426"; // Belirlediğiniz 6 haneli kod
+    if (userLoginForm) {
+      userLoginForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+        
+        const enteredCode = document.getElementById("accessCode").value.trim();
+        const validCode = "254426"; // Belirlediğiniz 6 haneli kod
 
-    if (enteredCode === validCode) {
-      // Bir üst klasördeki (ana dizindeki) ozgecmis.html dosyasına gider:
-      window.location.href = "../ozgecmis.html"; 
-    } else {
-      alert("Hatalı erişim kodu! Lütfen tekrar deneyin.");
+        if (enteredCode === validCode) {
+          // Bir üst klasördeki (ana dizindeki) ozgecmis.html dosyasına gider:
+          window.location.href = "../ozgecmis.html"; 
+        } else {
+          alert("Hatalı erişim kodu! Lütfen tekrar deneyin.");
+        }
+      });
     }
-  });
-}
   </script>
 
   <script src="takip.js"></script>
