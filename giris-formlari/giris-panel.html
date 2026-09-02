@@ -607,20 +607,24 @@
     });
 
     // YENİ EKLENEN: Kullanıcı Girişi Şifre Kontrolü
-    const userLoginForm = document.getElementById("userLoginForm");
+   // KULLANICI GİRİŞİ FORMU (6 Haneli Kod Kontrolü ve Yönlendirme)
+const userLoginForm = document.getElementById("userLoginForm");
 
-    userLoginForm.addEventListener("submit", function(event) {
-      event.preventDefault();
-      
-      const enteredCode = document.getElementById("accessCode").value;
-      const validCode = "254426"; // Belirlediğiniz 6 haneli kod
+if (userLoginForm) {
+  userLoginForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+    
+    const enteredCode = document.getElementById("accessCode").value.trim();
+    const validCode = "254426"; // Belirlediğiniz 6 haneli kod
 
-      if (enteredCode === validCode) {
-       window.location.href = "https://eserkon.github.io/ozgecmis.html"; // Yönlendirilecek sayfa
-      } else {
-        alert("Hatalı erişim kodu! Lütfen tekrar deneyin.");
-      }
-    });
+    if (enteredCode === validCode) {
+      // Bir üst klasördeki (ana dizindeki) ozgecmis.html dosyasına gider:
+      window.location.href = "../ozgecmis.html"; 
+    } else {
+      alert("Hatalı erişim kodu! Lütfen tekrar deneyin.");
+    }
+  });
+}
   </script>
 
   <script src="takip.js"></script>
