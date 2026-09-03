@@ -5,6 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Şahin Uymaz | Özgeçmiş ve Yaşam Yolculuğu</title>
 
+<!-- 24 SAAT KAPALI ERİŞİM VE SÜRE KONTROL SCRIPTI -->
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const ACCESS_KEY = "eserkon_ozgecmis_access";
+    const DURATION = 24 * 60 * 60 * 1000; // 24 Saat (Milisaniye)
+    
+    const now = Date.now();
+    const savedTime = localStorage.getItem(ACCESS_KEY);
+    
+    // URL'deki Proton Mail imzasından gelen "access=approved" parametre kontrolü
+    const urlParams = new URLSearchParams(window.location.search);
+    const isApprovedFromEmail = urlParams.get('access') === 'approved';
+
+    if (isApprovedFromEmail) {
+      // E-posta imzasındaki logodan gelindiyse 24 saatlik sayacı başlat/güncelle
+      localStorage.setItem(ACCESS_KEY, now);
+    } else if (!savedTime) {
+      // Hiç izin alınmamışsa veya izinsiz direkt adrese girilmeye çalışılıyorsa yönlendir
+      window.location.href = "index.html"; 
+    } else if ((now - parseInt(savedTime)) > DURATION) {
+      // 24 saatlik süre tamamlandıysa uyarı mesajı verip yönlendir
+      alert(
+        "Özgeçmiş sayfasını kullanım hakkınız 24 saat olduğu için kullanım süreniz dolmuştur.\n\n" +
+        "Lütfen tekrar giriş panelinden bilgilerinizi doldurarak özgeçmiş sayfasına erişim talebinde bulunun."
+      );
+      
+      // Süresi dolan izni sil ve giriş panelinin olduğu sayfaya yönlendir
+      localStorage.removeItem(ACCESS_KEY);
+      window.location.href = "index.html"; 
+    }
+  });
+</script>
+
 <style>
 :root{
     --lacivert:#071d38;
@@ -288,62 +321,60 @@ footer{
 
         <section>
             <!-- HAYAT YOLCULUĞUM -->
-<div class="card">
-    <h2 class="card-title">Hayat Yolculuğum</h2>
-    <div class="timeline">
-        <div class="timeline-item">
-            <h3>1969</h3>
-            <p>1969 yılında Erzurum’da dünyaya geldim. Çocukluk yıllarım, eğitim hayatım ve çalışma yaşamım boyunca farklı insanları, kurumları ve hayatları tanıma fırsatı buldum.</p>
-            <p>Eğitimimi tamamladıktan sonra tecilimin bitmesiyle 1991 tarihinde İzmit’te askerlik görevime başladım.</p>
-        </div>
+            <div class="card">
+                <h2 class="card-title">Hayat Yolculuğum</h2>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <h3>1969</h3>
+                        <p>1969 yılında Erzurum’da dünyaya geldim. Çocukluk yıllarım, eğitim hayatım ve çalışma yaşamım boyunca farklı insanları, kurumları ve hayatları tanıma fırsatı buldum.</p>
+                        <p>Eğitimimi tamamladıktan sonra tecilimin bitmesiyle 1991 tarihinde İzmit’te askerlik görevime başladım.</p>
+                    </div>
 
-        <div class="timeline-item">
-            <h3>Askerlik Sonrası</h3>
-            <p>Askerlik sonrası memleketim Erzurum’a döndüm. Evlilik yaptıktan sonra ülkeme ve milletime nasıl daha fazla fayda sağlayabileceğim düşüncesiyle kamu kurumlarını, TBMM’yi ve siyasi partileri düzenli olarak ziyaret etmeye başladım.</p>
-            <p>Bu süreçte edindiğim deneyimler, yaptığım görüşmeler ve gözlemler; bugün sahip olduğum çalışma anlayışının temelini oluşturdu.</p>
-        </div>
+                    <div class="timeline-item">
+                        <h3>Askerlik Sonrası</h3>
+                        <p>Askerlik sonrası memleketim Erzurum’a döndüm. Evlilik yaptıktan sonra ülkeme ve milletime nasıl daha fazla fayda sağlayabileceğim düşüncesiyle kamu kurumlarını, TBMM’yi ve siyasi partileri düzenli olarak ziyaret etmeye başladım.</p>
+                        <p>Bu süreçte edindiğim deneyimler, yaptığım görüşmeler ve gözlemler; bugün sahip olduğum çalışma anlayışının temelini oluşturdu.</p>
+                    </div>
 
-        <div class="timeline-item">
-            <h3>1993 - 2000</h3>
-            <p>1993–2000 yılları arasında Erzurum’da farklı görev ve sorumluluklar üstlendim.</p>
-        </div>
+                    <div class="timeline-item">
+                        <h3>1993 - 2000</h3>
+                        <p>1993–2000 yılları arasında Erzurum’da farklı görev ve sorumluluklar üstlendim.</p>
+                    </div>
 
-        <div class="timeline-item">
-            <h3>2000 ve Sonrası</h3>
-            <p>2000 yılının ilk çeyreğinde Konya’ya yerleştim.2019 yıl sonunda yaşamımı Eskişehir’de sürdürmeye başladım. Günümüzde hem Eskişehir hem de Konya’da ikamet etmekteyim.</p>
-        </div>
-    </div>
-</div>
+                    <div class="timeline-item">
+                        <h3>2000 ve Sonrası</h3>
+                        <p>2000 yılının ilk çeyreğinde Konya’ya yerleştim.2019 yıl sonunda yaşamımı Eskişehir’de sürdürmeye başladım. Günümüzde hem Eskişehir hem de Konya’da ikamet etmekteyim.</p>
+                    </div>
+                </div>
+            </div>
 
-<!-- PROFESYONEL DENEYİMLER -->
-<div class="card">
-    <h2 class="card-title">Profesyonel Deneyimlerim</h2>
+            <!-- PROFESYONEL DENEYİMLER -->
+            <div class="card">
+                <h2 class="card-title">Profesyonel Deneyimlerim</h2>
 
-    
+                <h3>Siyasi Süreç 2015</h3>
+                <p>Yoğun çalışma temposu içerisinde 31 Ağustos 2015 tarihinde 26. Dönem Milletvekilliği aday adaylığı için Erzurum’a giderek başvurumu yaptım.</p>
+                <p>Aldığım karar doğrultusunda 4 Eylül 2015 tarihinde başvurumu geri çektim. Ardından tekrar önceki görevlerime dönerek çalışmalarımı sürdürdüm ve o tarihten bu yana görevimin başında olmaya devam ediyorum.</p>
+            </div>
 
-    <h3>Siyasi Süreç 2015</h3>
-    <p>Yoğun çalışma temposu içerisinde 31 Ağustos 2015 tarihinde 26. Dönem Milletvekilliği aday adaylığı için Erzurum’a giderek başvurumu yaptım.</p>
-    <p>Aldığım karar doğrultusunda 4 Eylül 2015 tarihinde başvurumu geri çektim. Ardından tekrar önceki görevlerime dönerek çalışmalarımı sürdürdüm ve o tarihten bu yana görevimin başında olmaya devam ediyorum.</p>
-</div>
+            <!-- ESERKON BAŞLANGIÇ -->
+            <div class="card">
+                <h2 class="card-title">ESERKON’un Kuruluş Hikâyesi</h2>
+                <p>ESERKON, toplumda eğitim, sosyal destek ve rehberlik alanlarında karşılaşılan ihtiyaçlardan doğmuştur.</p>
+                <p>Yıllar boyunca sahada yürüttüğüm çalışmalar sırasında halkımızın, gençlerimizin ve ailelerin gerçek ihtiyaçlarını yerinde gözlemledim.</p>
+            </div>
 
-<!-- ESERKON BAŞLANGIÇ -->
-<div class="card">
-    <h2 class="card-title">ESERKON’un Kuruluş Hikâyesi</h2>
-    <p>ESERKON, toplumda eğitim, sosyal destek ve rehberlik alanlarında karşılaşılan ihtiyaçlardan doğmuştur.</p>
-    <p>Yıllar boyunca sahada yürüttüğüm çalışmalar sırasında halkımızın, gençlerimizin ve ailelerin gerçek ihtiyaçlarını yerinde gözlemledim.</p>
-</div>
-
-<!-- ESERKON KURULUŞ HİKAYESİ DETAYLARI -->
-<div class="card">
-    <h2 class="card-title">ESERKON’un Kuruluş Hikâyesinin Detayları</h2>
-    <p>Birçok öğrencinin, gencin ve bireyin imkânlara ulaşmakta zorlandığını bizzat müşahede ettim.</p>
-    <p>Bu gözlemler neticesinde yalnızca tespit yapan değil; çözümün bir parçası olan bir çatıya ihtiyaç olduğunu gördüm. Bu inançla Eserkon Yaşam Merkezi’ni kurmaya karar verdim.</p>
-    <p>Özellikle eğitim hayatına devam eden öğrencilerin maddi ve sosyal ihtiyaçları, gençlerin rehberlik ve gelişim süreçleri ile ihtiyaç sahibi birey ve ailelerin karşılaştığı zorluklar, ESERKON'un kuruluş düşüncesinin temelini oluşturmuştur.</p>
-    <p>Bu anlayışla ESERKON; dayanışmanın bireysel çabalarla sınırlı kalmaması, gönüllülerin ve imkânların ortak bir amaç doğrultusunda bir araya gelmesi gerektiği düşüncesiyle hayata geçirilmiştir.</p>
-    <p>Amaç, ihtiyaçları gören ancak yalnızca konuşmakla yetinmeyen; araştıran, çözüm üreten ve imkânları ölçüsünde harekete geçen bir dayanışma anlayışı oluşturmaktır.</p>
-    <p>ESERKON'un yolculuğu, “Bir kişinin imkânı sınırlı olabilir; ancak insanların dayanışması büyük bir değişim oluşturabilir.” düşüncesinden doğmuştur.</p>
-    <p>Bugün ESERKON; eğitim desteğinden sosyal yardımlaşmaya, rehberlik çalışmalarından gönüllülük faaliyetlerine kadar geniş bir alanda çalışmalar yürütmektedir.</p>
-</div>
+            <!-- ESERKON KURULUŞ HİKAYESİ DETAYLARI -->
+            <div class="card">
+                <h2 class="card-title">ESERKON’un Kuruluş Hikâyesinin Detayları</h2>
+                <p>Birçok öğrencinin, gencin ve bireyin imkânlara ulaşmakta zorlandığını bizzat müşahede ettim.</p>
+                <p>Bu gözlemler neticesinde yalnızca tespit yapan değil; çözümün bir parçası olan bir çatıya ihtiyaç olduğunu gördüm. Bu inançla Eserkon Yaşam Merkezi’ni kurmaya karar verdim.</p>
+                <p>Özellikle eğitim hayatına devam eden öğrencilerin maddi ve sosyal ihtiyaçları, gençlerin rehberlik ve gelişim süreçleri ile ihtiyaç sahibi birey ve ailelerin karşılaştığı zorluklar, ESERKON'un kuruluş düşüncesinin temelini oluşturmuştur.</p>
+                <p>Bu anlayışla ESERKON; dayanışmanın bireysel çabalarla sınırlı kalmaması, gönüllülerin ve imkânların ortak bir amaç doğrultusunda bir araya gelmesi gerektiği düşüncesiyle hayata geçirilmiştir.</p>
+                <p>Amaç, ihtiyaçları gören ancak yalnızca konuşmakla yetinmeyen; araştıran, çözüm üreten ve imkânları ölçüsünde harekete geçen bir dayanışma anlayışı oluşturmaktır.</p>
+                <p>ESERKON'un yolculuğu, “Bir kişinin imkânı sınırlı olabilir; ancak insanların dayanışması büyük bir değişim oluşturabilir.” düşüncesinden doğmuştur.</p>
+                <p>Bugün ESERKON; eğitim desteğinden sosyal yardımlaşmaya, rehberlik çalışmalarından gönüllülük faaliyetlerine kadar geniş bir alanda çalışmalar yürütmektedir.</p>
+            </div>
 
             <!-- KURULUŞ AMACI -->
             <div class="card">
@@ -394,6 +425,7 @@ footer{
 <footer>
     <p>© 2026 ESERKON Yaşam Merkezi</p>
 </footer>
+
 <!-- ESERKON Doğrulama ve Kilit Sistemi Bağlantısı -->
 <script src="giris-panel-dogrulama/dogrulama.js"></script>
 </body>
