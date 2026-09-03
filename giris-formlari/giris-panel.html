@@ -19,7 +19,6 @@
       font-family: "Inter", sans-serif;
     }
 
-  
     body {
       min-height: 100vh;
       background:
@@ -194,7 +193,7 @@
       width: 58%;
       padding: 45px 55px;
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: center;
       background: linear-gradient(180deg, #111a2b, #08111f);
     }
@@ -204,7 +203,6 @@
       max-width: 450px;
     }
 
-    /* ÜST SEKME / BUTON KAPSAYICI (Kullanıcı Girişi / Erişim Talebi) */
     .tab-switch {
       display: flex;
       background: rgba(15, 23, 42, 0.6);
@@ -359,6 +357,7 @@
       color: #22c55e;
     }
 
+    /* BAŞARILI MESAJ KUTUSU */
     .success-box {
       display: none;
       width: 100%;
@@ -452,9 +451,11 @@
 
     <!-- SAĞ PANEL -->
     <div class="right-panel">
+      
+      <!-- FORM KAPSAYICISI -->
       <div class="form-container" id="formContainer">
 
-        <!-- ERİŞİM TALEBİ / KULLANICI GİRİŞİ SEKME BUTONLARI -->
+        <!-- TAB BUTONLARI -->
         <div class="tab-switch">
           <button class="tab-btn active" id="btnRequest" onclick="switchTab('request')">
             <i class="fa-solid fa-paper-plane"></i> Erişim Talebi
@@ -478,7 +479,7 @@
             </p>
             <p style="color: #ffffff;">
               Form üzerinden erişim talebi oluşturabilirsiniz. Başvurunuz onaylandıktan sonra erişim sağlayabilirsiniz.
-              önceden onay aldıysanız sadece kullanıcı girişini kullanarak bilgilere ulaşabilirsiniz. 
+              Önceden onay aldıysanız sadece kullanıcı girişini kullanarak bilgilere ulaşabilirsiniz. 
             </p>
           </div>
 
@@ -488,24 +489,24 @@
               <div class="input-box">
                 <i class="fa-solid fa-user"></i>
                 <input type="text" id="fullName" name="ad_soyad" placeholder="Adınızı ve soyadınızı giriniz" required>
+              </div>
             </div>
-          </div>
 
-          <div class="form-group">
-            <label for="email">E-posta Adresiniz</label>
-            <div class="input-box">
-              <i class="fa-solid fa-envelope"></i>
-              <input type="email" id="email" name="email" placeholder="ornek@email.com" required>
+            <div class="form-group">
+              <label for="email">E-posta Adresiniz</label>
+              <div class="input-box">
+                <i class="fa-solid fa-envelope"></i>
+                <input type="email" id="email" name="email" placeholder="ornek@email.com" required>
+              </div>
             </div>
-          </div>
 
-          <div class="form-group">
-            <label for="phone">Telefon Numaranız</label>
-            <div class="input-box">
-              <i class="fa-solid fa-phone"></i>
-              <input type="tel" id="phone" name="telefon" placeholder="05XX XXX XX XX" required>
+            <div class="form-group">
+              <label for="phone">Telefon Numaranız</label>
+              <div class="input-box">
+                <i class="fa-solid fa-phone"></i>
+                <input type="tel" id="phone" name="telefon" placeholder="05XX XXX XX XX" required>
+              </div>
             </div>
-          </div>
 
             <button type="submit" class="submit-button">
               Erişim Talebi Gönder <i class="fa-solid fa-arrow-right"></i>
@@ -518,7 +519,6 @@
         </div>
 
         <!-- 2. SEKME: KULLANICI GİRİŞİ -->
-       <!-- 2. SEKME: KULLANICI GİRİŞİ (Sadece 6 Haneli Kod) -->
         <div class="tab-content" id="tabLogin">
           <div class="form-icon">
             <i class="fa-solid fa-key"></i>
@@ -559,7 +559,9 @@
           </div>
         </div>
 
-      <!-- BAŞARILI MESAJ -->
+      </div>
+
+      <!-- BAŞARILI MESAJ KUTUSU (formContainer DIŞINDA) -->
       <div class="success-box" id="successBox">
         <div class="success-icon">
           <i class="fa-solid fa-check"></i>
@@ -569,14 +571,15 @@
           Merhaba,<br><br>
           Ben Rema Al Zahrani.<br>
           Giriş talebiniz başarıyla alınmıştır. Talebiniz tarafımdan değerlendirildikten sonra onay durumu tarafınıza iletilecektir.<br><br>
-          Erişiminiz onaylandıktan sonraki yeniden başvuru yapmanıza gerek kalmadan KULLANICI GİRİŞİNİ  kullanarak  sisteme erişebilirsiniz.
+          Erişiminiz onaylandıktan sonra yeniden başvuru yapmanıza gerek kalmadan KULLANICI GİRİŞİNİ kullanarak sisteme erişebilirsiniz.
         </p>
       </div>
+
     </div>
 
   </div>
 
- <script>
+  <script>
     function switchTab(type) {
       const btnRequest = document.getElementById("btnRequest");
       const btnLogin = document.getElementById("btnLogin");
@@ -596,9 +599,7 @@
       }
     }
 
-    // Erişim Talebi Formu Gönderimi
-    // Erişim Talebi Formu Gönderimi (Formspree Entegrasyonlu)
-    // Erişim Talebi Formu Gönderimi (Formspree Entegrasyonlu)
+    // Erişim Talebi Formu Gönderimi (Formspree)
     const requestForm = document.getElementById("requestForm");
     const formContainer = document.getElementById("formContainer");
     const successBox = document.getElementById("successBox");
@@ -607,10 +608,8 @@
       requestForm.addEventListener("submit", function(event) {
         event.preventDefault();
 
-        // Formdaki ad_soyad, email ve telefon verilerini toplar
         const formData = new FormData(requestForm);
 
-        // Formspree'ye veriyi gönderir
         fetch("https://formspree.io/f/mzebrzwl", {
           method: "POST",
           body: formData,
@@ -630,8 +629,7 @@
       });
     }
 
-    // YENİ EKLENEN: Kullanıcı Girişi Şifre Kontrolü
-    // KULLANICI GİRİŞİ FORMU (6 Haneli Kod Kontrolü ve Yönlendirme)
+    // Kullanıcı Girişi Formu (6 Haneli Kod Kontrolü)
     const userLoginForm = document.getElementById("userLoginForm");
 
     if (userLoginForm) {
@@ -639,10 +637,9 @@
         event.preventDefault();
         
         const enteredCode = document.getElementById("accessCode").value.trim();
-        const validCode = "254426"; // Belirlediğiniz 6 haneli kod
+        const validCode = "254426";
 
         if (enteredCode === validCode) {
-          // Bir üst klasördeki (ana dizindeki) ozgecmis.html dosyasına gider:
           window.location.href = "../ozgecmis.html"; 
         } else {
           alert("Hatalı erişim kodu! Lütfen tekrar deneyin.");
