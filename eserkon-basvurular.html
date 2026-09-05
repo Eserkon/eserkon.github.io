@@ -3,35 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
   <title>Başvuru ve Destek Sistemi | ESERKON</title>
-
-  <meta
-    name="description"
-    content="Gönüllü öğretmen, öğrenci, üyelik ve destek başvuruları için modern ve mobil uyumlu form sistemi."
-  />
-
+  <meta name="description" content="Gönüllü öğretmen, öğrenci, üyelik ve destek başvuruları için modern ve mobil uyumlu form sistemi." />
+  
+  <!-- Font ve İkon Bağlantıları -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet"
-  />
-
-  <link
-    rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-  />
-
-  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
   <style>
+    /* ---------------------------------------------------------
+       1. GENEL TASARIM VE SIFIRLAMA (RESET)
+       --------------------------------------------------------- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-    /* =========================================================
-       ÜST MENÜ
-       ========================================================= */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f3f4f6;
+      color: #1f2937;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
 
+    /* ---------------------------------------------------------
+       2. ÜST BAR / HEADER & LOGO
+       --------------------------------------------------------- */
     .topbar {
       width: 100%;
       background: #5a3a22;
@@ -39,7 +40,7 @@
       box-shadow: 0 4px 12px rgba(0,0,0,0.15);
       position: sticky;
       top: 0;
-      z-index: 50;
+      z-index: 100;
     }
 
     .topbar-inner {
@@ -47,11 +48,6 @@
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
-      align-items: center;
-    }
-
-    .brand {
-      display: flex;
       align-items: center;
     }
 
@@ -64,31 +60,13 @@
       letter-spacing: 1px;
     }
 
-    .brand-logo .e1 {
-      color: #ef4444;
-    }
-
-    .brand-logo .s {
-      color: #ffffff;
-      text-shadow: 0 0 2px rgba(0,0,0,0.5);
-    }
-
-    .brand-logo .e2 {
-      color: #3b82f6;
-    }
-
-    .brand-logo .r {
-      color: #ffffff;
-    }
-
-    .brand-logo .k,
-    .brand-logo .o {
-      color: #22c55e;
-    }
-
-    .brand-logo .n {
-      color: #ffffff;
-    }
+    .brand-logo .e1 { color: #ef4444; }
+    .brand-logo .s  { color: #ffffff; text-shadow: 0 0 2px rgba(0,0,0,0.5); }
+    .brand-logo .e2 { color: #3b82f6; }
+    .brand-logo .r  { color: #ffffff; }
+    .brand-logo .k  { color: #22c55e; }
+    .brand-logo .o  { color: #22c55e; }
+    .brand-logo .n  { color: #ffffff; }
 
     .home-button {
       display: inline-flex;
@@ -97,11 +75,12 @@
       background: #2563eb;
       color: #ffffff;
       text-decoration: none;
-      padding: 10px 24px;
+      padding: 10px 22px;
       border-radius: 25px;
       font-size: 14px;
       font-weight: 700;
       transition: all .2s ease;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
     }
 
     .home-button:hover {
@@ -109,41 +88,249 @@
       transform: translateY(-1px);
     }
 
-
-    /* =========================================================
-       TAB PANEL
-       ========================================================= */
-
-    .tab-panel {
-      display: none;
+    /* ---------------------------------------------------------
+       3. ANA KAPLAYICI VE HERO KART SİSTEMİ
+       --------------------------------------------------------- */
+    .page-shell {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 0 20px;
     }
 
-    .tab-panel.active {
+    .hero-card {
+      background: #ffffff;
+      padding: 35px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+      margin-bottom: 30px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      color: #2563eb;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .hero-copy h1 {
+      font-size: 32px;
+      font-weight: 800;
+      color: #111827;
+      margin-bottom: 16px;
+      line-height: 1.25;
+    }
+
+    .hero-copy p {
+      color: #4b5563;
+      font-size: 15px;
+      line-height: 1.7;
+      margin-bottom: 25px;
+    }
+
+    /* Rozet (Badge) Grid Yapısı */
+    .hero-badges {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+      margin-top: 25px;
+      padding-top: 25px;
+      border-top: 1px solid #f3f4f6;
+    }
+
+    .badge-card {
+      background: #f9fafb;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .badge-card strong {
+      display: block;
+      color: #111827;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .badge-card span {
+      font-size: 12.5px;
+      color: #6b7280;
+      line-height: 1.4;
       display: block;
     }
 
-
-    /* =========================================================
-       ÜYELİK FORMU
-       ========================================================= */
-
-    .uyelik-card-embed {
-      background: rgba(255, 255, 255, 0.05);
-      backdrop-filter: blur(15px);
-      -webkit-backdrop-filter: blur(15px);
+    /* ---------------------------------------------------------
+       4. FORM KARTI VE SEKME (TAB) YÖNETİMİ
+       --------------------------------------------------------- */
+    .forms-card {
+      background: #ffffff;
       border-radius: 20px;
+      padding: 35px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+      border: 1px solid #e5e7eb;
+    }
+
+    .tab-toolbar {
+      display: flex;
+      gap: 12px;
+      border-bottom: 2px solid #f3f4f6;
+      padding-bottom: 20px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: #f3f4f6;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #4b5563;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .tab-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    /* SEKME SAKLAMA/GÖSTERME KURALI */
+    .tab-panel {
+      display: none !important;
+    }
+    .tab-panel.active {
+      display: block !important;
+    }
+
+    /* ---------------------------------------------------------
+       5. FORM DÜZENLERİ VE İNPUT STİLLERİ
+       --------------------------------------------------------- */
+    .panel-head {
+      margin-bottom: 25px;
+    }
+
+    .panel-head h2 {
+      font-size: 24px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .panel-head p {
+      color: #6b7280;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 20px;
+    }
+
+    .two-col {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #374151;
+    }
+
+    .field input, 
+    .field select, 
+    .field textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 14px;
+      color: #1f2937;
+      background-color: #ffffff;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .field input:focus, 
+    .field select:focus, 
+    .field textarea:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      color: #4b5563;
+      margin: 20px 0;
+      cursor: pointer;
+    }
+
+    .check-row input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: #2563eb;
+    }
+
+    .action-btn {
+      border: none;
+      background: #2563eb;
+      color: #ffffff;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    }
+
+    .action-btn:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+    }
+
+    /* ---------------------------------------------------------
+       6. ONLINE ÜYELİK ÖZEL KART TASARIMI
+       --------------------------------------------------------- */
+    .uyelik-card-embed {
+      background: #f9fafb;
+      border-radius: 16px;
       padding: 25px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      border: 1px solid #e5e7eb;
     }
 
     .formBaslik-embed {
-      margin-top: 20px;
+      margin-top: 15px;
       margin-bottom: 15px;
-      padding: 10px 15px;
-      background: #ffffff;
-      color: #0d47a1;
-      font-size: 15px;
+      padding: 10px 14px;
+      background: #0d47a1;
+      color: #ffffff;
+      font-size: 14px;
       font-weight: 700;
       border-left: 5px solid #ffc107;
       border-radius: 6px;
@@ -153,61 +340,50 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 15px;
-      margin-bottom: 15px;
     }
 
     .input-group-embed {
       display: flex;
       flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
     }
 
     .input-group-embed label {
       font-size: 13px;
       font-weight: 600;
-      margin-bottom: 6px;
+      color: #374151;
     }
 
     .input-group-embed input,
     .input-group-embed select,
     .input-group-embed textarea {
       width: 100%;
-      border: 1px solid rgba(0,0,0,0.15);
+      border: 1px solid #d1d5db;
       border-radius: 8px;
       padding: 10px 12px;
       font-size: 14px;
       background: #ffffff;
-      color: #333;
-      box-sizing: border-box;
     }
 
-    .uyelikBeyan-embed,
-    .kvkk-embed {
-      background: rgba(255, 255, 255, 0.08);
+    .uyelikBeyan-embed, .kvkk-embed {
+      background: #ffffff;
       padding: 15px;
       border-radius: 10px;
       font-size: 13px;
       line-height: 1.6;
       margin-top: 15px;
-    }
-
-    .checkbox-embed {
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
-      cursor: pointer;
-    }
-
-    .checkbox-embed input {
-      margin-top: 4px;
+      border: 1px solid #e5e7eb;
+      color: #4b5563;
     }
 
     .btnBasvur-embed {
       border: none;
       background: linear-gradient(90deg, #ffc107, #ff9800);
       color: #0d47a1;
-      padding: 15px 40px;
-      border-radius: 30px;
-      font-size: 16px;
+      padding: 14px 30px;
+      border-radius: 25px;
+      font-size: 15px;
       font-weight: 800;
       cursor: pointer;
       transition: 0.3s;
@@ -217,2950 +393,307 @@
 
     .btnBasvur-embed:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
     }
 
-    .btnBasvur-embed:disabled {
-      opacity: 0.7;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    #embed_sonucMesaji {
-      width: 100%;
-    }
-
+    /* MOBİL UYUMLULUK */
     @media(max-width: 768px) {
-
-      .grid2-embed {
-        grid-template-columns: 1fr;
-      }
-
-      .brand-logo {
-        font-size: 20px;
-      }
-
-      .home-button {
-        padding: 8px 16px;
-        font-size: 13px;
-      }
-
-      .uyelik-card-embed {
-        padding: 16px;
-      }
+      .two-col, .grid2-embed { grid-template-columns: 1fr; }
+      .tab-toolbar { flex-direction: column; }
+      .brand-logo { font-size: 20px; }
+      .hero-copy h1 { font-size: 24px; }
+      .page-shell { padding: 0 12px; margin: 15px auto; }
+      .hero-card, .forms-card { padding: 20px; }
     }
-
   </style>
 </head>
 
-
 <body>
 
-
-  <!-- =========================================================
-       HEADER
-       ========================================================= -->
-
+  <!-- HEADER -->
   <header class="topbar">
-
     <div class="topbar-inner">
-
       <div class="brand">
-
         <div class="brand-logo">
-
-          <span class="e1">E</span>
-          <span class="s">S</span>
-          <span class="e2">E</span>
-          <span class="r">R</span>
-          <span class="k">K</span>
-          <span class="o">O</span>
-          <span class="n">N</span>
-
+          <span class="e1">E</span><span class="s">S</span><span class="e2">E</span><span class="r">R</span><span class="k">K</span><span class="o">O</span><span class="n">N</span>
         </div>
-
       </div>
-
-
       <a href="index.html" class="home-button">
-
-        <i
-          class="fa-solid fa-house"
-          style="margin-right: 6px;"
-        ></i>
-
-        Ana Sayfa
-
+        <i class="fa-solid fa-house" style="margin-right: 6px;"></i> Ana Sayfa
       </a>
-
     </div>
-
   </header>
 
-
-
   <div class="page-shell">
-
-
-    <!-- =========================================================
-         HERO
-         ========================================================= -->
-
+    
+    <!-- BANNER / HERO SECTION -->
     <section class="hero-card">
-
       <div class="hero-copy">
-
-        <span class="eyebrow">
-          Başvurular • Üyelik • Destek
-        </span>
-
-        <h1>
-          Bir Başvuru, Binlerce Umuda Açılan Kapı
-        </h1>
-
+        <span class="eyebrow">Başvurular • Üyelik • Destek</span>
+        <h1>Bir Başvuru, Binlerce Umuda Açılan Kapı</h1>
         <p>
-          ESERKON, gençlerin eğitim yolculuğunda yalnız olmadığını
-          hissettirmek için kuruldu.
-
-          Bizim için eğitim, sadece diploma almak değil;
-          bir gencimizin hayallerini gerçekleştirmesi,
-          ailesinin omuzlarını hafifletmesi ve topluma faydalı
-          bireyler olarak yetiştirilmesidir.
-
-          Bugün öğrencilerimize burs, konaklama, ulaşım,
-          eğitim materyalleri, yemek ve etüt desteği sunuyoruz.
-
-          ESERKON, sadece bir yardım kuruluşu değil,
-          bir dayanışma ağıdır.
-
-          Siz de bu yolculuğun bir parçası olmak,
-          bir öğrencinin hayatına dokunmak isterseniz,
-          bize katılın.
-
-          Çünkü her öğrenci, bir ülkenin geleceğidir.
+          ESERKON, gençlerin eğitim yolculuğunda yalnız olmadığını hissettirmek için kuruldu. 
+          Bizim için eğitim, sadece diploma almak değil; bir gencimizin hayallerini gerçekleştirmesi, 
+          ailesinin omuzlarını hafifletmesi ve topluma faydalı bireyler olarak yetiştirilmesidir.
+          Bugün yüzlerce öğrenciye burs, konaklama, ulaşım ve eğitim materyalleri desteği sağlıyoruz.
         </p>
-
       </div>
-
-
+      
       <div class="hero-badges">
-
         <div class="badge-card">
-
-          <strong>
-            Gönüllü Öğretmen Başvurusu
-          </strong>
-
-          <span>
-            Bilgi ve deneyimlerinizi öğrencilerimizle
-            paylaşabilir, onların eğitim yolculuğuna
-            rehberlik edebilirsiniz.
-          </span>
-
+          <strong>Gönüllü Öğretmen Başvurusu</strong>
+          <span>Bilgi ve deneyimlerinizi öğrencilerimizle paylaşarak rehberlik edebilirsiniz.</span>
         </div>
-
-
         <div class="badge-card">
-
-          <strong>
-            Öğrenci Başvuru Formu
-          </strong>
-
-          <span>
-            Eğitim desteği, burs, etüt ve sosyal
-            projelerimizden yararlanmak için başvurabilirsiniz.
-          </span>
-
+          <strong>Öğrenci Başvuru Formu</strong>
+          <span>Burs, etüt ve sosyal projelerimizden yararlanmak için başvurabilirsiniz.</span>
         </div>
-
-
         <div class="badge-card">
-
-          <strong>
-            Üye Başvuru Formu
-          </strong>
-
-          <span>
-            ESERKON ailesine katılarak sosyal sorumluluk
-            çalışmalarımızda aktif görev alabilirsiniz.
-          </span>
-
+          <strong>Üye Başvuru Formu</strong>
+          <span>ESERKON ailesine katılarak çalışmalarımızda aktif görev alabilirsiniz.</span>
         </div>
-
-
         <div class="badge-card">
-
-          <strong>
-            Destek Ol
-          </strong>
-
-          <span>
-            Burs, eğitim materyali, gıda, ulaşım ve
-            sosyal yardım çalışmalarımıza katkıda bulunabilirsiniz.
-          </span>
-
+          <strong>Destek Ol</strong>
+          <span>Burs, eğitim materyali ve sosyal yardım çalışmalarımıza katkıda bulunabilirsiniz.</span>
         </div>
-
       </div>
-
     </section>
 
-
-
-    <!-- =========================================================
-         FORMLAR
-         ========================================================= -->
-
+    <!-- FORM ALANI VE SEKMELER -->
     <main class="forms-card">
-
-      <div
-        id="globalAlert"
-        class="alert"
-        aria-live="polite"
-        hidden
-      ></div>
-
-
-
-      <!-- =======================================================
-           SEKME BUTONLARI
-           ======================================================= -->
-
-      <div
-        class="tab-toolbar"
-        role="tablist"
-        aria-label="Başvuru türleri"
-      >
-
-        <button
-          class="tab-btn active"
-          data-tab="ogretmen"
-          role="tab"
-          aria-selected="true"
-          type="button"
-        >
-          👨‍🏫 Gönüllü Öğretmen
-        </button>
-
-
-        <button
-          class="tab-btn"
-          data-tab="ogrenci"
-          role="tab"
-          aria-selected="false"
-          type="button"
-        >
-          🎓 Öğrenci
-        </button>
-
-
-        <button
-          class="tab-btn"
-          data-tab="uye"
-          role="tab"
-          aria-selected="false"
-          type="button"
-        >
-          🤝 Üye Başvuru Formu
-        </button>
-
-
-        <button
-          class="tab-btn"
-          data-tab="destek"
-          role="tab"
-          aria-selected="false"
-          type="button"
-        >
-          💖 Destek Ol
-        </button>
-
+      
+      <!-- TAB BUTONLARI -->
+      <div class="tab-toolbar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="ogretmen">👨‍🏫 Gönüllü Öğretmen</button>
+        <button type="button" class="tab-btn" data-tab="ogrenci">🎓 Öğrenci</button>
+        <button type="button" class="tab-btn" data-tab="uye">🤝 Üye Başvuru Formu</button>
+        <button type="button" class="tab-btn" data-tab="destek">💖 Destek Ol</button>
       </div>
 
-
-
-      <!-- =======================================================
-           1 - GÖNÜLLÜ ÖĞRETMEN
-           ======================================================= -->
-
-      <section
-        id="ogretmen"
-        class="tab-panel active"
-        role="tabpanel"
-      >
-
+      <!-- 1. GÖNÜLLÜ ÖĞRETMEN FORM -->
+      <section id="ogretmen" class="tab-panel active">
         <div class="panel-head">
-
-          <h2>
-            Gönüllü Öğretmen Başvuru Formu
-          </h2>
-
-          <p>
-            Uzmanlık alanınızı ve uygunluk durumunuzu paylaşın.
-          </p>
-
+          <h2>Gönüllü Öğretmen Başvuru Formu</h2>
+          <p>Uzmanlık alanınızı ve uygunluk durumunuzu paylaşın.</p>
         </div>
-
-
-        <form
-          action="https://formspree.io/f/xdenekdv"
-          method="POST"
-          onsubmit="sendForm(event)"
-        >
-
-          <input
-            type="hidden"
-            name="form_tipi"
-            value="Gönüllü Öğretmen Başvurusu"
-          />
-
-
+        <form action="https://formsubmit.co/eserkonm@protonmail.com" method="POST" onsubmit="sendFormSubmit(event)">
+          <input type="hidden" name="_subject" value="Yeni Gönüllü Öğretmen Başvurusu - ESERKON" />
+          <input type="hidden" name="_captcha" value="false" />
+          <input type="hidden" name="form_tipi" value="Gönüllü Öğretmen Başvurusu" />
+          
           <div class="grid two-col">
-
+            <div class="field"><label>Ad Soyad</label><input name="adsoyad" type="text" required placeholder="Ad Soyad" /></div>
+            <div class="field"><label>Telefon</label><input name="telefon" type="tel" required placeholder="05xx xxx xx xx" /></div>
+            <div class="field"><label>E-posta</label><input name="email" type="email" required placeholder="ornek@mail.com" /></div>
+            <div class="field"><label>Şehir</label><input name="sehir" type="text" required placeholder="İstanbul" /></div>
             <div class="field">
-
-              <label for="t_adsoyad">
-                Ad Soyad
-              </label>
-
-              <input
-                id="t_adsoyad"
-                name="adsoyad"
-                type="text"
-                required
-                minlength="3"
-                placeholder="Ad Soyad"
-              />
-
-            </div>
-
-
-            <div class="field">
-
-              <label for="t_telefon">
-                Telefon
-              </label>
-
-              <input
-                id="t_telefon"
-                name="telefon"
-                type="tel"
-                required
-                data-type="phone"
-                placeholder="05xx xxx xx xx"
-              />
-
-            </div>
-
-
-            <div class="field">
-
-              <label for="t_email">
-                E-posta
-              </label>
-
-              <input
-                id="t_email"
-                name="email"
-                type="email"
-                required
-                placeholder="ornek@mail.com"
-              />
-
-            </div>
-
-
-            <div class="field">
-
-              <label for="t_sehir">
-                Şehir
-              </label>
-
-              <input
-                id="t_sehir"
-                name="sehir"
-                type="text"
-                required
-                placeholder="İstanbul"
-              />
-
-            </div>
-
-
-            <div class="field">
-
-              <label for="t_brans">
-                Branş
-              </label>
-
-              <select
-                id="t_brans"
-                name="brans"
-                required
-              >
-
-                <option value="">
-                  Seçiniz
-                </option>
-
-                <option>Matematik</option>
-                <option>Türkçe</option>
-                <option>İngilizce</option>
-                <option>Fen Bilimleri</option>
-                <option>Sosyal Bilgiler</option>
-                <option>Rehberlik</option>
-                <option>Diğer</option>
-
+              <label>Branş</label>
+              <select name="brans" required>
+                <option value="">Seçiniz</option>
+                <option>Matematik</option><option>Türkçe</option><option>İngilizce</option>
+                <option>Fen Bilimleri</option><option>Sosyal Bilgiler</option><option>Rehberlik</option><option>Diğer</option>
               </select>
-
             </div>
-
-
             <div class="field">
-
-              <label for="t_seviye">
-                Eğitim Seviyesi
-              </label>
-
-              <select
-                id="t_seviye"
-                name="seviye"
-                required
-              >
-
-                <option value="">
-                  Seçiniz
-                </option>
-
-                <option>İlkokul</option>
-                <option>Ortaokul</option>
-                <option>Lise</option>
-                <option>Üniversite</option>
-
+              <label>Eğitim Seviyesi</label>
+              <select name="seviye" required>
+                <option value="">Seçiniz</option>
+                <option>İlkokul</option><option>Ortaokul</option><option>Lise</option><option>Üniversite</option>
               </select>
-
             </div>
-
-
-            <div class="field">
-
-              <label for="t_durum">
-                Uygunluk Durumu
-              </label>
-
-              <select
-                id="t_durum"
-                name="uygunluk"
-                required
-              >
-
-                <option value="">
-                  Seçiniz
-                </option>
-
-                <option>Hafta içi</option>
-                <option>Hafta sonu</option>
-                <option>Akşam saatleri</option>
-                <option>Esnek</option>
-
-              </select>
-
-            </div>
-
-
-            <div class="field">
-
-              <label for="t_deneyim">
-                Deneyim
-              </label>
-
-              <input
-                id="t_deneyim"
-                name="deneyim"
-                type="text"
-                placeholder="Örn: 4 yıl özel ders"
-              />
-
-            </div>
-
           </div>
-
-
-          <div class="field">
-
-            <label for="t_mesaj">
-              Kendinizi Tanıtın
-            </label>
-
-            <textarea
-              id="t_mesaj"
-              name="mesaj"
-              required
-              minlength="20"
-              placeholder="Eğitim geçmişiniz, öğretim yaklaşımınız ve katkı sunmak istediğiniz alanları yazın."
-            ></textarea>
-
-          </div>
-
-
+          <div class="field"><label>Kendinizi Tanıtın</label><textarea name="mesaj" rows="4" required placeholder="Eğitim geçmişiniz ve katkı sunmak istediğiniz alanlar..."></textarea></div>
           <label class="check-row">
-
-            <input
-              type="checkbox"
-              name="kvkk"
-              value="Kabul edildi"
-              required
-            />
-
-            <span>
-              Kişisel verilerimin başvuru amacıyla
-              işlenmesini kabul ediyorum.
-            </span>
-
+            <input type="checkbox" name="kvkk" required />
+            <span>Kişisel verilerimin başvuru amacıyla işlenmesini kabul ediyorum.</span>
           </label>
-
-
-          <div class="form-actions">
-
-            <button
-              type="submit"
-              class="action-btn teacher"
-            >
-              Başvuruyu Gönder
-            </button>
-
-          </div>
-
+          <button type="submit" class="action-btn">Başvuruyu Gönder</button>
         </form>
-
       </section>
 
-
-
-      <!-- =======================================================
-           2 - ÖĞRENCİ
-           ======================================================= -->
-
-      <section
-        id="ogrenci"
-        class="tab-panel"
-        role="tabpanel"
-      >
-
+      <!-- 2. ÖĞRENCİ FORM -->
+      <section id="ogrenci" class="tab-panel">
         <div class="panel-head">
-
-          <h2>
-            Öğrenci Başvuru Formu
-          </h2>
-
-          <p>
-            İhtiyaçlarınızı daha sağlıklı değerlendirebilmek
-            için detaylı bilgi paylaşın.
-          </p>
-
+          <h2>Öğrenci Başvuru Formu</h2>
+          <p>İhtiyaçlarınızı değerlendirebilmemiz için bilgilerinizi doldurun.</p>
         </div>
-
-
-        <form
-          action="https://formspree.io/f/xdenekdv"
-          method="POST"
-          onsubmit="sendForm(event)"
-        >
-
-          <input
-            type="hidden"
-            name="form_tipi"
-            value="Öğrenci Başvurusu"
-          />
-
+        <form action="https://formsubmit.co/eserkonm@protonmail.com" method="POST" onsubmit="sendFormSubmit(event)">
+          <input type="hidden" name="_subject" value="Yeni Öğrenci Başvurusu - ESERKON" />
+          <input type="hidden" name="_captcha" value="false" />
+          <input type="hidden" name="form_tipi" value="Öğrenci Başvurusu" />
 
           <div class="grid two-col">
-
+            <div class="field"><label>Ad Soyad</label><input name="adsoyad" type="text" required placeholder="Ad Soyad" /></div>
+            <div class="field"><label>Telefon</label><input name="telefon" type="tel" required placeholder="05xx xxx xx xx" /></div>
+            <div class="field"><label>E-posta</label><input name="email" type="email" required placeholder="ornek@mail.com" /></div>
+            <div class="field"><label>TC Kimlik No</label><input name="tc" type="text" maxlength="11" placeholder="İsteğe bağlı" /></div>
+            <div class="field"><label>Okul</label><input name="okul" type="text" required placeholder="Okul / Üniversite adı" /></div>
+            <div class="field"><label>Bölüm</label><input name="bolum" type="text" required placeholder="Bölümünüz" /></div>
             <div class="field">
-
-              <label for="s_adsoyad">
-                Ad Soyad
-              </label>
-
-              <input
-                id="s_adsoyad"
-                name="adsoyad"
-                type="text"
-                required
-                minlength="3"
-                placeholder="Ad Soyad"
-              />
-
-            </div>
-
-
-            <div class="field">
-
-              <label for="s_telefon">
-                Telefon
-              </label>
-
-              <input
-                id="s_telefon"
-                name="telefon"
-                type="tel"
-                required
-                data-type="phone"
-                placeholder="05xx xxx xx xx"
-              />
-
-            </div>
-
-
-            <div class="field">
-
-              <label for="s_email">
-                E-posta
-              </label>
-
-              <input
-                id="s_email"
-                name="email"
-                type="email"
-                required
-                placeholder="ornek@mail.com"
-              />
-
-            </div>
-
-
-            <div class="field">
-
-              <label for="s_tc">
-                TC Kimlik No
-              </label>
-
-              <input
-                id="s_tc"
-                name="tc"
-                type="text"
-                inputmode="numeric"
-                maxlength="11"
-                pattern="[0-9]{11}"
-                placeholder="11 haneli TC Kimlik No"
-              />
-
-            </div>
-
-
-            <div class="field">
-
-              <label for="s_okul">
-                Okul
-              </label>
-
-              <input
-                id="s_okul"
-                name="okul"
-                type="text"
-                required
-                placeholder="Üniversite / Okul adı"
-              />
-
-            </div>
-
-
-            <div class="field">
-
-              <label for="s_bolum">
-                Bölüm
-              </label>
-
-              <input
-                id="s_bolum"
-                name="bolum"
-                type="text"
-                required
-                placeholder="Bölümünüz"
-              />
-
-            </div>
-
-
-            <div class="field">
-
-              <label for="s_sinif">
-                Sınıf
-              </label>
-
-              <select
-                id="s_sinif"
-                name="sinif"
-                required
-              >
-
-                <option value="">
-                  Seçiniz
-                </option>
-
-                <option>Hazırlık</option>
-                <option>1. Sınıf</option>
-                <option>2. Sınıf</option>
-                <option>3. Sınıf</option>
-                <option>4. Sınıf</option>
-                <option>Lisansüstü</option>
-
+              <label>Talep Türü</label>
+              <select name="talep" required>
+                <option value="">Seçiniz</option>
+                <option>Burs</option><option>Etüt</option><option>Barınma</option><option>Yemek</option><option>Kırtasiye</option>
               </select>
-
             </div>
-
-
             <div class="field">
-
-              <label for="s_gelir">
-                Aylık Gelir Durumu
-              </label>
-
-              <select
-                id="s_gelir"
-                name="gelir"
-                required
-              >
-
-                <option value="">
-                  Seçiniz
-                </option>
-
-                <option>0 - 5.000 TL</option>
-                <option>5.000 - 10.000 TL</option>
-                <option>10.000 - 20.000 TL</option>
-                <option>20.000 TL ve üzeri</option>
-
+              <label>Aylık Gelir Durumu</label>
+              <select name="gelir" required>
+                <option value="">Seçiniz</option>
+                <option>0 - 5.000 TL</option><option>5.000 - 10.000 TL</option><option>10.000 - 20.000 TL</option><option>20.000 TL ve üzeri</option>
               </select>
-
             </div>
-
-
-            <div class="field">
-
-              <label for="s_aile">
-                Aile Durumu
-              </label>
-
-              <select
-                id="s_aile"
-                name="aile"
-                required
-              >
-
-                <option value="">
-                  Seçiniz
-                </option>
-
-                <option>Anne-Baba birlikte</option>
-                <option>Anne yok</option>
-                <option>Baba yok</option>
-                <option>Her ikisi yok</option>
-                <option>Parçalanmış aile</option>
-
-              </select>
-
-            </div>
-
-
-            <div class="field">
-
-              <label for="s_talep">
-                Talep Türü
-              </label>
-
-              <select
-                id="s_talep"
-                name="talep"
-                required
-              >
-
-                <option value="">
-                  Seçiniz
-                </option>
-
-                <option>Burs</option>
-                <option>Etüt</option>
-                <option>Barınma</option>
-                <option>Yemek</option>
-                <option>Kırtasiye</option>
-
-              </select>
-
-            </div>
-
           </div>
-
-
-          <div class="field">
-
-            <label for="s_neden">
-              Talep Gerekçesi
-            </label>
-
-            <textarea
-              id="s_neden"
-              name="burs_neden"
-              required
-              minlength="30"
-              placeholder="İhtiyaç durumunuzu ve beklentinizi detaylı şekilde yazınız."
-            ></textarea>
-
-          </div>
-
-
-          <div class="field">
-
-            <label for="s_mesaj">
-              Ek Not
-            </label>
-
-            <textarea
-              id="s_mesaj"
-              name="mesaj"
-              placeholder="Eklemek istedikleriniz"
-            ></textarea>
-
-          </div>
-
-
+          <div class="field"><label>Talep Gerekçesi</label><textarea name="burs_neden" rows="4" required placeholder="İhtiyaç durumunuzu detaylı yazınız..."></textarea></div>
           <label class="check-row">
-
-            <input
-              type="checkbox"
-              name="dogruluk"
-              value="Beyan edildi"
-              required
-            />
-
-            <span>
-              Paylaştığım bilgilerin doğru olduğunu
-              beyan ediyorum.
-            </span>
-
+            <input type="checkbox" name="dogruluk" required />
+            <span>Paylaştığım bilgilerin doğru olduğunu beyan ediyorum.</span>
           </label>
-
-
-          <div class="form-actions">
-
-            <button
-              type="submit"
-              class="action-btn student"
-            >
-              Başvuruyu Gönder
-            </button>
-
-          </div>
-
+          <button type="submit" class="action-btn">Başvuruyu Gönder</button>
         </form>
-
       </section>
 
-
-
-      <!-- =======================================================
-           3 - ÜYELİK
-           ======================================================= -->
-
-      <section
-        id="uye"
-        class="tab-panel"
-        role="tabpanel"
-      >
-
+      <!-- 3. ONLINE ÜYELİK BAŞVURU FORMU -->
+      <section id="uye" class="tab-panel">
         <div class="panel-head">
-
-          <h2>
-            Online Üyelik Başvuru Formu
-          </h2>
-
-          <p>
-            ESERKON Yaşam Merkezi resmi üyelik başvurusu
-            için bilgilerinizi eksiksiz doldurunuz.
-          </p>
-
+          <h2>Online Üyelik Başvuru Formu</h2>
+          <p>ESERKON Yaşam Merkezi resmi üyelik başvurusu.</p>
         </div>
-
-
         <div class="uyelik-card-embed">
+          <form action="https://formsubmit.co/eserkonm@protonmail.com" method="POST" onsubmit="sendFormSubmit(event)">
+            <input type="hidden" name="_subject" value="Yeni Online Üyelik Başvurusu - ESERKON" />
+            <input type="hidden" name="_captcha" value="false" />
+            <input type="hidden" name="form_tipi" value="Resmi Üyelik Başvurusu" />
 
-          <form id="uyelikFormEmbed">
-
-            <!-- Form türü -->
-            <input
-              type="hidden"
-              name="form_tipi"
-              value="Online Üyelik Başvurusu"
-            />
-
-
-            <div class="formBaslik-embed">
-              KİŞİSEL BİLGİLER
-            </div>
-
-
+            <div class="formBaslik-embed">KİŞİSEL BİLGİLER</div>
             <div class="grid2-embed">
-
-
+              <div class="input-group-embed"><label>Adı Soyadı *</label><input type="text" name="adSoyad" required></div>
+              <div class="input-group-embed"><label>T.C. Kimlik No *</label><input type="text" name="tc" maxlength="11" required></div>
+              <div class="input-group-embed"><label>Doğum Yeri *</label><input type="text" name="dogumYeri" required></div>
+              <div class="input-group-embed"><label>Doğum Tarihi *</label><input type="date" name="dogumTarihi" required></div>
+              <div class="input-group-embed"><label>Mesleğiniz *</label><input type="text" name="meslek" required></div>
               <div class="input-group-embed">
-
-                <label for="embed_adSoyad">
-                  Adı Soyadı *
-                </label>
-
-                <input
-                  type="text"
-                  id="embed_adSoyad"
-                  name="Ad_Soyad"
-                  placeholder="Adınızı ve Soyadınızı Giriniz"
-                  required
-                />
-
-              </div>
-
-
-              <div class="input-group-embed">
-
-                <label for="embed_tc">
-                  T.C. Kimlik No *
-                </label>
-
-                <input
-                  type="text"
-                  id="embed_tc"
-                  name="TC_Kimlik_No"
-                  maxlength="11"
-                  inputmode="numeric"
-                  pattern="[0-9]{11}"
-                  placeholder="11 Haneli T.C. Kimlik Numaranız"
-                  required
-                />
-
-              </div>
-
-
-              <div class="input-group-embed">
-
-                <label for="embed_dogumYeri">
-                  Doğum Yeri *
-                </label>
-
-                <input
-                  type="text"
-                  id="embed_dogumYeri"
-                  name="Dogum_Yeri"
-                  placeholder="Doğum Yeriniz"
-                  required
-                />
-
-              </div>
-
-
-              <div class="input-group-embed">
-
-                <label for="embed_dogumTarihi">
-                  Doğum Tarihi *
-                </label>
-
-                <input
-                  type="date"
-                  id="embed_dogumTarihi"
-                  name="Dogum_Tarihi"
-                  required
-                />
-
-              </div>
-
-
-              <div class="input-group-embed">
-
-                <label for="embed_anneAdi">
-                  Anne Adı
-                </label>
-
-                <input
-                  type="text"
-                  id="embed_anneAdi"
-                  name="Anne_Adi"
-                  placeholder="Anne Adı"
-                />
-
-              </div>
-
-
-              <div class="input-group-embed">
-
-                <label for="embed_babaAdi">
-                  Baba Adı
-                </label>
-
-                <input
-                  type="text"
-                  id="embed_babaAdi"
-                  name="Baba_Adi"
-                  placeholder="Baba Adı"
-                />
-
-              </div>
-
-
-              <div class="input-group-embed">
-
-                <label for="embed_meslek">
-                  Mesleğiniz *
-                </label>
-
-                <input
-                  type="text"
-                  id="embed_meslek"
-                  name="Meslek"
-                  placeholder="Mesleğinizi Giriniz"
-                  required
-                />
-
-              </div>
-
-
-              <div class="input-group-embed">
-
-                <label for="embed_egitim">
-                  Eğitim Durumu *
-                </label>
-
-                <select
-                  id="embed_egitim"
-                  name="Egitim_Durumu"
-                  required
-                >
-
-                  <option value="">
-                    Seçiniz
-                  </option>
-
-                  <option>İlkokul</option>
-                  <option>Ortaokul</option>
-                  <option>Lise</option>
-                  <option>Ön Lisans</option>
-                  <option>Lisans</option>
-                  <option>Yüksek Lisans</option>
-                  <option>Doktora</option>
-
+                <label>Eğitim Durumu *</label>
+                <select name="egitim" required>
+                  <option value="">Seçiniz</option>
+                  <option>İlkokul</option><option>Ortaokul</option><option>Lise</option><option>Ön Lisans</option><option>Lisans</option><option>Lisansüstü</option>
                 </select>
-
               </div>
-
             </div>
 
-
-
-            <div class="formBaslik-embed">
-              İLETİŞİM BİLGİLERİ
-            </div>
-
-
+            <div class="formBaslik-embed">İLETİŞİM BİLGİLERİ</div>
             <div class="grid2-embed">
-
-
-              <div class="input-group-embed">
-
-                <label for="embed_telefon">
-                  Cep Telefonu *
-                </label>
-
-                <input
-                  type="tel"
-                  id="embed_telefon"
-                  name="Telefon"
-                  placeholder="05XX XXX XX XX"
-                  required
-                />
-
-              </div>
-
-
-              <div class="input-group-embed">
-
-                <label for="embed_email">
-                  E-Posta Adresi *
-                </label>
-
-                <input
-                  type="email"
-                  id="embed_email"
-                  name="Email"
-                  placeholder="ornek@mail.com"
-                  required
-                />
-
-              </div>
-
+              <div class="input-group-embed"><label>Cep Telefonu *</label><input type="tel" name="telefon" required></div>
+              <div class="input-group-embed"><label>E-Posta Adresi *</label><input type="email" name="email" required></div>
             </div>
-
-
-            <div
-              class="input-group-embed"
-              style="margin-top: 10px;"
-            >
-
-              <label for="embed_adres">
-                İkamet Adresi *
-              </label>
-
-              <textarea
-                id="embed_adres"
-                name="Adres"
-                rows="3"
-                placeholder="Açık adresinizi yazınız..."
-                required
-              ></textarea>
-
+            <div class="input-group-embed" style="margin-top: 10px;">
+              <label>İkamet Adresi *</label>
+              <textarea name="adres" rows="3" required></textarea>
             </div>
-
-
-
-            <div class="formBaslik-embed">
-              ÜYELİK BEYANI
-            </div>
-
 
             <div class="uyelikBeyan-embed">
-
-              <p>
-
-                ESERKON Yaşam Derneği Ana Tüzüğünü ve
-                İç Yönergesini okuduğumu, derneğin amaç
-                ve ilkelerini benimsediğimi, üyelik şartlarını
-                kabul ettiğimi, vermiş olduğum bilgilerin doğru
-                olduğunu beyan eder, üyelik başvurumun
-                değerlendirilmesini arz ederim.
-
-              </p>
-
+              ESERKON Yaşam Derneği Ana Tüzüğünü ve İç Yönergesini okuduğumu, derneğin amaçlarını benimsediğimi kabul ederim.
             </div>
-
-
 
             <div class="kvkk-embed">
-
-              <label class="checkbox-embed">
-
-                <input
-                  type="checkbox"
-                  id="embed_kvkk"
-                  name="KVKK_Onayi"
-                  value="Kabul edildi"
-                  required
-                />
-
-                <span>
-
-                  KVKK Aydınlatma Metnini okudum,
-                  kişisel verilerimin üyelik başvurumun
-                  değerlendirilmesi amacıyla işlenmesini
-                  kabul ediyorum.
-
-                </span>
-
+              <label style="display:flex; gap:8px; cursor:pointer;">
+                <input type="checkbox" name="kvkk" required>
+                <span>KVKK Aydınlatma Metnini okudum, verilerimin işlenmesini onaylıyorum.</span>
               </label>
-
             </div>
 
-
-
-            <div style="text-align: center;">
-
-              <button
-                type="submit"
-                id="embed_btnSubmit"
-                class="btnBasvur-embed"
-              >
-
-                <i class="fa-solid fa-user-plus"></i>
-
-                ÜYELİK BAŞVURUSUNU GÖNDER
-
-              </button>
-
-            </div>
-
-
-            <div id="embed_sonucMesaji"></div>
-
+            <button type="submit" class="btnBasvur-embed">
+              <i class="fa-solid fa-user-plus"></i> ÜYELİK BAŞVURUSUNU GÖNDER
+            </button>
           </form>
-
         </div>
-
       </section>
 
-
-
-      <!-- =======================================================
-           4 - DESTEK OL
-           ======================================================= -->
-
-      <section
-        id="destek"
-        class="tab-panel"
-        role="tabpanel"
-      >
-
+      <!-- 4. DESTEK OL FORM -->
+      <section id="destek" class="tab-panel">
         <div class="panel-head">
-
-          <h2>
-            Destek Ol Formu
-          </h2>
-
-          <p>
-            Seçilen destek türüne göre ilgili alanlar
-            otomatik açılır.
-          </p>
-
+          <h2>Destek Ol Formu</h2>
+          <p>Katkı sunmak istediğiniz alanı ve detayları belirtebilirsiniz.</p>
         </div>
-
-
-        <form
-          action="https://formspree.io/f/xdenekdv"
-          method="POST"
-          onsubmit="sendForm(event)"
-        >
-
-          <input
-            type="hidden"
-            name="form_tipi"
-            value="Destek Formu"
-          />
-
+        <form action="https://formsubmit.co/eserkonm@protonmail.com" method="POST" onsubmit="sendFormSubmit(event)">
+          <input type="hidden" name="_subject" value="Yeni Destek Talebi - ESERKON" />
+          <input type="hidden" name="_captcha" value="false" />
+          <input type="hidden" name="form_tipi" value="Destek Formu" />
 
           <div class="grid two-col">
-
-
+            <div class="field"><label>Ad Soyad / Kurum Adı</label><input name="adsoyad" type="text" required placeholder="Ad Soyad veya Kurum" /></div>
+            <div class="field"><label>E-posta</label><input name="email" type="email" required placeholder="ornek@mail.com" /></div>
+            <div class="field"><label>Telefon</label><input name="telefon" type="tel" required placeholder="05xx xxx xx xx" /></div>
             <div class="field">
-
-              <label for="d_adsoyad">
-                Ad Soyad / Kurum Adı
-              </label>
-
-              <input
-                id="d_adsoyad"
-                name="adsoyad"
-                type="text"
-                required
-                minlength="3"
-                placeholder="Ad Soyad veya Kurum Adı"
-              />
-
-            </div>
-
-
-            <div class="field">
-
-              <label for="d_email">
-                E-posta
-              </label>
-
-              <input
-                id="d_email"
-                name="email"
-                type="email"
-                required
-                placeholder="ornek@mail.com"
-              />
-
-            </div>
-
-
-            <div class="field">
-
-              <label for="d_telefon">
-                Telefon
-              </label>
-
-              <input
-                id="d_telefon"
-                name="telefon"
-                type="tel"
-                required
-                data-type="phone"
-                placeholder="05xx xxx xx xx"
-              />
-
-            </div>
-
-
-            <div class="field">
-
-              <label for="d_destek_turu">
-                Destek Türü
-              </label>
-
-              <select
-                id="d_destek_turu"
-                name="destek_turu"
-                required
-              >
-
-                <option value="">
-                  Seçiniz
-                </option>
-
-                <option value="nakdi">
-                  Nakdi Bağış
-                </option>
-
-                <option value="burs">
-                  Burs Desteği
-                </option>
-
-                <option value="egitim">
-                  Eğitim Desteği
-                </option>
-
-                <option value="ayni">
-                  Ayni Yardım
-                </option>
-
-                <option value="sponsorluk">
-                  Sponsorluk
-                </option>
-
-                <option value="gonulluluk">
-                  Gönüllü Katkı
-                </option>
-
-                <option value="diger">
-                  Diğer
-                </option>
-
+              <label>Destek Türü</label>
+              <select name="destek_turu" required>
+                <option value="">Seçiniz</option>
+                <option>Nakdi Bağış</option><option>Burs Desteği</option><option>Eğitim Desteği</option><option>Ayni Yardım</option><option>Sponsorluk</option><option>Gönüllü Katkı</option>
               </select>
-
             </div>
-
           </div>
-
-
-
-          <!-- DİNAMİK DESTEK ALANLARI -->
-
-          <div class="conditional-zone">
-
-
-            <div
-              class="dynamic-fields"
-              data-support="nakdi"
-              style="display:none;"
-            >
-
-              <div class="grid two-col">
-
-                <div class="field">
-
-                  <label for="d_tutar">
-                    Destek Tutarı (₺)
-                  </label>
-
-                  <input
-                    id="d_tutar"
-                    name="tutar"
-                    type="number"
-                    min="1"
-                    step="1"
-                    placeholder="Örn: 1000"
-                  />
-
-                </div>
-
-
-                <div class="field">
-
-                  <label for="d_periyot">
-                    Destek Periyodu
-                  </label>
-
-                  <select
-                    id="d_periyot"
-                    name="periyot"
-                  >
-
-                    <option value="">
-                      Seçiniz
-                    </option>
-
-                    <option>Tek seferlik</option>
-                    <option>Aylık</option>
-                    <option>3 Aylık</option>
-                    <option>Yıllık</option>
-
-                  </select>
-
-                </div>
-
-              </div>
-
-            </div>
-
-
-
-            <div
-              class="dynamic-fields"
-              data-support="burs"
-              style="display:none;"
-            >
-
-              <div class="grid two-col">
-
-                <div class="field">
-
-                  <label for="d_ogrenci_sayisi">
-                    Desteklenecek Öğrenci Sayısı
-                  </label>
-
-                  <input
-                    id="d_ogrenci_sayisi"
-                    name="ogrenci_sayisi"
-                    type="number"
-                    min="1"
-                    step="1"
-                    placeholder="Örn: 2"
-                  />
-
-                </div>
-
-
-                <div class="field">
-
-                  <label for="d_burs_suresi">
-                    Burs Süresi
-                  </label>
-
-                  <select
-                    id="d_burs_suresi"
-                    name="burs_suresi"
-                  >
-
-                    <option value="">
-                      Seçiniz
-                    </option>
-
-                    <option>1 Ay</option>
-                    <option>6 Ay</option>
-                    <option>1 Yıl</option>
-                    <option>Süresiz / Düzenli</option>
-
-                  </select>
-
-                </div>
-
-              </div>
-
-            </div>
-
-
-
-            <div
-              class="dynamic-fields"
-              data-support="egitim"
-              style="display:none;"
-            >
-
-              <div class="grid two-col">
-
-                <div class="field">
-
-                  <label for="d_egitim_konu">
-                    Eğitim Konusu
-                  </label>
-
-                  <input
-                    id="d_egitim_konu"
-                    name="egitim_konu"
-                    type="text"
-                    placeholder="Örn: Yazılım, yabancı dil, atölye"
-                  />
-
-                </div>
-
-
-                <div class="field">
-
-                  <label for="d_egitim_tip">
-                    Katkı Biçimi
-                  </label>
-
-                  <select
-                    id="d_egitim_tip"
-                    name="egitim_tip"
-                  >
-
-                    <option value="">
-                      Seçiniz
-                    </option>
-
-                    <option>Eğitmen desteği</option>
-                    <option>Atölye desteği</option>
-                    <option>İçerik / materyal desteği</option>
-                    <option>Mekân desteği</option>
-
-                  </select>
-
-                </div>
-
-              </div>
-
-            </div>
-
-
-
-            <div
-              class="dynamic-fields"
-              data-support="ayni"
-              style="display:none;"
-            >
-
-              <div class="grid two-col">
-
-                <div class="field">
-
-                  <label for="d_ayni_tur">
-                    Ayni Yardım Türü
-                  </label>
-
-                  <input
-                    id="d_ayni_tur"
-                    name="ayni_tur"
-                    type="text"
-                    placeholder="Örn: Kırtasiye, bilgisayar, kitap"
-                  />
-
-                </div>
-
-
-                <div class="field">
-
-                  <label for="d_ayni_miktar">
-                    Miktar
-                  </label>
-
-                  <input
-                    id="d_ayni_miktar"
-                    name="ayni_miktar"
-                    type="text"
-                    placeholder="Örn: 20 adet"
-                  />
-
-                </div>
-
-              </div>
-
-            </div>
-
-
-
-            <div
-              class="dynamic-fields"
-              data-support="sponsorluk"
-              style="display:none;"
-            >
-
-              <div class="grid two-col">
-
-                <div class="field">
-
-                  <label for="d_sponsor_alan">
-                    Sponsorluk Alanı
-                  </label>
-
-                  <select
-                    id="d_sponsor_alan"
-                    name="sponsor_alan"
-                  >
-
-                    <option value="">
-                      Seçiniz
-                    </option>
-
-                    <option>Etkinlik</option>
-                    <option>Eğitim Programı</option>
-                    <option>Burs Fonu</option>
-                    <option>Teknoloji / Donanım</option>
-                    <option>Kurumsal İş Birliği</option>
-
-                  </select>
-
-                </div>
-
-
-                <div class="field">
-
-                  <label for="d_sponsor_butce">
-                    Tahmini Bütçe
-                  </label>
-
-                  <input
-                    id="d_sponsor_butce"
-                    name="sponsor_butce"
-                    type="text"
-                    placeholder="Örn: 50.000 TL"
-                  />
-
-                </div>
-
-              </div>
-
-            </div>
-
-
-
-            <div
-              class="dynamic-fields"
-              data-support="gonulluluk"
-              style="display:none;"
-            >
-
-              <div class="field">
-
-                <label for="d_gonullu_detay">
-                  Destek Detayı
-                </label>
-
-                <textarea
-                  id="d_gonullu_detay"
-                  name="gonullu_destek_detayi"
-                  placeholder="Sunmak istediğiniz gönüllü katkıyı detaylandırın."
-                ></textarea>
-
-              </div>
-
-            </div>
-
-
-
-            <div
-              class="dynamic-fields"
-              data-support="diger"
-              style="display:none;"
-            >
-
-              <div class="field">
-
-                <label for="d_detay">
-                  Destek Detayı
-                </label>
-
-                <textarea
-                  id="d_detay"
-                  name="destek_detayi"
-                  placeholder="Sunmak istediğiniz desteği detaylandırın."
-                ></textarea>
-
-              </div>
-
-            </div>
-
-          </div>
-
-
-
-          <!-- ÖDEME -->
-
-          <div class="payment-box">
-
-            <div class="payment-head">
-
-              <h3>
-                Ödeme ve İletim Yöntemleri
-              </h3>
-
-              <p>
-                Ödeme yöntemleri daha sonra güncellenebilir.
-              </p>
-
-            </div>
-
-
-            <div class="field">
-
-              <label for="d_odeme">
-                Tercih Edilen Ödeme Yöntemi
-              </label>
-
-              <select
-                id="d_odeme"
-                name="odeme_yontemi"
-                required
-              >
-
-                <option value="">
-                  Seçiniz
-                </option>
-
-                <option value="iban">
-                  IBAN ile Havale / EFT
-                </option>
-
-                <option value="kart">
-                  Kredi / Banka Kartı ile Ödeme
-                </option>
-
-                <option value="online">
-                  Online Bağış Linki
-                </option>
-
-                <option value="qr">
-                  QR Kod ile Ödeme
-                </option>
-
-                <option value="diger_odeme">
-                  Diğer Ödeme Yöntemleri
-                </option>
-
-              </select>
-
-            </div>
-
-
-
-            <div class="payment-methods">
-
-
-              <article
-                class="payment-panel"
-                data-payment="iban"
-                style="display:none;"
-              >
-
-                <h4>
-                  IBAN ile Havale / EFT
-                </h4>
-
-                <p>
-                  Örnek IBAN bilgisi:
-                </p>
-
-                <div class="placeholder-box">
-                  TR00 0000 0000 0000 0000 0000 00
-                </div>
-
-                <p class="muted">
-                  Açıklama alanına destek türünüzü yazabilirsiniz.
-                </p>
-
-              </article>
-
-
-
-              <article
-                class="payment-panel"
-                data-payment="kart"
-                style="display:none;"
-              >
-
-                <h4>
-                  Kredi / Banka Kartı ile Ödeme
-                </h4>
-
-                <a
-                  href="#"
-                  onclick="return false;"
-                >
-                  Kart ile ödeme bağlantısı daha sonra eklenecek.
-                </a>
-
-              </article>
-
-
-
-              <article
-                class="payment-panel"
-                data-payment="online"
-                style="display:none;"
-              >
-
-                <h4>
-                  Online Bağış Linki
-                </h4>
-
-                <p>
-                  Online bağış bağlantısı daha sonra eklenecek.
-                </p>
-
-              </article>
-
-
-
-              <article
-                class="payment-panel"
-                data-payment="qr"
-                style="display:none;"
-              >
-
-                <h4>
-                  QR Kod ile Ödeme
-                </h4>
-
-                <div class="qr-placeholder">
-                  QR KOD<br />
-                  YER TUTUCU
-                </div>
-
-              </article>
-
-
-
-              <article
-                class="payment-panel"
-                data-payment="diger_odeme"
-                style="display:none;"
-              >
-
-                <h4>
-                  Diğer Ödeme Yöntemleri
-                </h4>
-
-                <p>
-                  Alternatif ödeme yöntemleri daha sonra eklenebilir.
-                </p>
-
-              </article>
-
-            </div>
-
-          </div>
-
-
-
-          <div class="field">
-
-            <label for="d_mesaj">
-              Ek Not
-            </label>
-
-            <textarea
-              id="d_mesaj"
-              name="mesaj"
-              placeholder="Talebiniz veya destek planınızla ilgili not bırakabilirsiniz."
-            ></textarea>
-
-          </div>
-
-
+          <div class="field"><label>Açıklama / Mesajınız</label><textarea name="mesaj" rows="4" placeholder="Katkı detaylarınızı yazabilirsiniz..."></textarea></div>
           <label class="check-row">
-
-            <input
-              type="checkbox"
-              name="destek_onay"
-              value="Kabul edildi"
-              required
-            />
-
-            <span>
-              Destek süreciyle ilgili geri dönüş
-              almayı kabul ediyorum.
-            </span>
-
+            <input type="checkbox" name="destek_onay" required />
+            <span>Destek süreciyle ilgili iletişime geçilmesini kabul ediyorum.</span>
           </label>
-
-
-          <div class="form-actions">
-
-            <button
-              type="submit"
-              class="action-btn support"
-            >
-              Destek Talebini Gönder
-            </button>
-
-          </div>
-
+          <button type="submit" class="action-btn" style="background: #16a34a;">Destek Talebini Gönder</button>
         </form>
-
       </section>
 
     </main>
-
   </div>
 
-
-
-  <!-- =========================================================
-       FIREBASE + ÜYELİK SİSTEMİ
-       ========================================================= -->
-
-  <script type="module">
-
-    import {
-      initializeApp
-    } from
-    "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
-
-    import {
-      getFirestore,
-      collection,
-      addDoc
-    } from
-    "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-
-    /* =========================================================
-       FIREBASE AYARLARI
-       ========================================================= */
-
-    const firebaseConfig = {
-
-      apiKey:
-        "AIzaSyCxjF7nc8KnqO4PtGoi22xpbmxAHQtNpiU",
-
-      authDomain:
-        "eserkon-e7f2e.firebaseapp.com",
-
-      databaseURL:
-        "https://eserkon-e7f2e-default-rtdb.europe-west1.firebasedatabase.app",
-
-      projectId:
-        "eserkon-e7f2e",
-
-      storageBucket:
-        "eserkon-e7f2e.firebasestorage.app",
-
-      messagingSenderId:
-        "789376028086",
-
-      appId:
-        "1:789376028086:web:804549d31f3ac563a34517",
-
-      measurementId:
-        "G-NKR82EKRS0"
-
-    };
-
-
-    const app =
-      initializeApp(firebaseConfig);
-
-
-    const db =
-      getFirestore(app);
-
-
-
-    /* =========================================================
-       FORM ELEMENTLERİ
-       ========================================================= */
-
-    const form =
-      document.getElementById("uyelikFormEmbed");
-
-    const sonucMesaji =
-      document.getElementById("embed_sonucMesaji");
-
-    const telefon =
-      document.getElementById("embed_telefon");
-
-    const tcInput =
-      document.getElementById("embed_tc");
-
-    const btnSubmit =
-      document.getElementById("embed_btnSubmit");
-
-
-
-    /* =========================================================
-       TELEFON FORMATLAMA
-       ========================================================= */
-
-    if (telefon) {
-
-      telefon.addEventListener("input", function () {
-
-        let rakam =
-          this.value.replace(/\D/g, "");
-
-        if (rakam.length > 11) {
-          rakam =
-            rakam.substring(0, 11);
-        }
-
-        let yeni = "";
-
-        if (rakam.length > 0) {
-          yeni +=
-            rakam.substring(0, 4);
-        }
-
-        if (rakam.length >= 5) {
-          yeni +=
-            " " +
-            rakam.substring(4, 7);
-        }
-
-        if (rakam.length >= 8) {
-          yeni +=
-            " " +
-            rakam.substring(7, 9);
-        }
-
-        if (rakam.length >= 10) {
-          yeni +=
-            " " +
-            rakam.substring(9, 11);
-        }
-
-        this.value = yeni;
-
-      });
-
-    }
-
-
-
-    /* =========================================================
-       TC ALANINI SADECE RAKAM YAP
-       ========================================================= */
-
-    if (tcInput) {
-
-      tcInput.addEventListener("input", function () {
-
-        this.value =
-          this.value
-            .replace(/\D/g, "")
-            .substring(0, 11);
-
-      });
-
-    }
-
-
-
-    /* =========================================================
-       TC KONTROL
-       ========================================================= */
-
-    function tcKontrol(tc) {
-
-      if (tc.length !== 11) {
-        return false;
-      }
-
-      if (!/^[0-9]+$/.test(tc)) {
-        return false;
-      }
-
-      if (tc[0] === "0") {
-        return false;
-      }
-
-      return true;
-
-    }
-
-
-
-    /* =========================================================
-       E-POSTA KONTROL
-       ========================================================= */
-
-    function emailKontrol(email) {
-
-      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-        .test(email);
-
-    }
-
-
-
-    /* =========================================================
-       ÜYELİK FORMU
-       ========================================================= */
-
-    if (form) {
-
-      form.addEventListener(
-        "submit",
-        async function (e) {
-
-          e.preventDefault();
-
-
-          const tc =
-            document
-              .getElementById("embed_tc")
-              .value
-              .trim();
-
-
-          const email =
-            document
-              .getElementById("embed_email")
-              .value
-              .trim();
-
-
-
-          /* TC KONTROL */
-
-          if (!tcKontrol(tc)) {
-
-            sonucMesaji.innerHTML = `
-              <div style="
-                padding:15px;
-                background:#dc2626;
-                color:#fff;
-                border-radius:10px;
-                margin-top:15px;
-                text-align:center;
-              ">
-                Geçerli bir T.C. Kimlik Numarası giriniz.
-              </div>
-            `;
-
-            return;
-
-          }
-
-
-
-          /* E-POSTA KONTROL */
-
-          if (!emailKontrol(email)) {
-
-            sonucMesaji.innerHTML = `
-              <div style="
-                padding:15px;
-                background:#dc2626;
-                color:#fff;
-                border-radius:10px;
-                margin-top:15px;
-                text-align:center;
-              ">
-                Geçerli bir e-posta adresi giriniz.
-              </div>
-            `;
-
-            return;
-
-          }
-
-
-
-          /* BUTONU KİLİTLE */
-
-          btnSubmit.disabled = true;
-
-          btnSubmit.innerHTML =
-            '<i class="fa-solid fa-spinner fa-spin"></i> BAŞVURUNUZ İŞLENİYOR...';
-
-
-
-          /* ===================================================
-             VERİLER
-             =================================================== */
-
-          const uyeBilgileri = {
-
-            adSoyad:
-              document
-                .getElementById("embed_adSoyad")
-                .value
-                .trim(),
-
-            tc:
-              tc,
-
-            dogumYeri:
-              document
-                .getElementById("embed_dogumYeri")
-                .value
-                .trim(),
-
-            dogumTarihi:
-              document
-                .getElementById("embed_dogumTarihi")
-                .value,
-
-            anneAdi:
-              document
-                .getElementById("embed_anneAdi")
-                .value
-                .trim(),
-
-            babaAdi:
-              document
-                .getElementById("embed_babaAdi")
-                .value
-                .trim(),
-
-            meslek:
-              document
-                .getElementById("embed_meslek")
-                .value
-                .trim(),
-
-            egitim:
-              document
-                .getElementById("embed_egitim")
-                .value,
-
-            telefon:
-              document
-                .getElementById("embed_telefon")
-                .value
-                .trim(),
-
-            email:
-              email,
-
-            adres:
-              document
-                .getElementById("embed_adres")
-                .value
-                .trim(),
-
-            tarih:
-              new Date().toISOString()
-
-          };
-
-
-
-          try {
-
-            /* =================================================
-               1. FIREBASE KAYDI
-               ================================================= */
-
-            const docRef =
-              await addDoc(
-                collection(
-                  db,
-                  "uyelik_basvurulari"
-                ),
-                {
-
-                  ...uyeBilgileri,
-
-                  kayitTarihi:
-                    new Date(),
-
-                  durum:
-                    "Değerlendirme Bekliyor"
-
-                }
-              );
-
-
-
-            /* =================================================
-               BAŞVURU NUMARASI
-               ================================================= */
-
-            const basvuruNo =
-              "ESERKON-" +
-              docRef.id
-                .substring(0, 8)
-                .toUpperCase();
-
-
-
-            /* =================================================
-               2. FORMSPREE E-POSTA GÖNDERİMİ
-
-               ÖNEMLİ:
-               Artık FormSubmit DEĞİL,
-               diğer formlarla aynı Formspree kullanılıyor.
-               ================================================= */
-
-            const formData =
-              new FormData(form);
-
-
-            formData.set(
-              "Basvuru_Numarasi",
-              basvuruNo
-            );
-
-
-            formData.set(
-              "form_tipi",
-              "Online Üyelik Başvurusu"
-            );
-
-
-
-            const emailResponse =
-              await fetch(
-                "https://formspree.io/f/xdenekdv",
-                {
-
-                  method: "POST",
-
-                  body: formData,
-
-                  headers: {
-                    "Accept":
-                      "application/json"
-                  }
-
-                }
-              );
-
-
-
-            /* =================================================
-               E-POSTA GÖNDERİMİ BAŞARISIZSA
-               ================================================= */
-
-            if (!emailResponse.ok) {
-
-              throw new Error(
-                "Formspree e-posta gönderimi başarısız."
-              );
-
-            }
-
-
-
-            /* =================================================
-               BAŞARILI
-               ================================================= */
-
-            sonucMesaji.innerHTML = `
-
-              <div style="
-                padding:20px;
-                background:rgba(16,185,129,0.95);
-                border-radius:12px;
-                color:#ffffff;
-                margin-top:20px;
-                text-align:center;
-              ">
-
-                <i
-                  class="fa-solid fa-circle-check"
-                  style="
-                    font-size:36px;
-                    color:#ffc107;
-                    margin-bottom:10px;
-                  "
-                ></i>
-
-                <h3 style="
-                  margin-bottom:8px;
-                ">
-                  BAŞVURUNUZ BAŞARIYLA ALINDI
-                </h3>
-
-                <p>
-                  Üyelik talebiniz tarafımıza
-                  ulaştırılmıştır.
-                </p>
-
-                <div style="
-                  background:rgba(0,0,0,0.2);
-                  padding:10px;
-                  border-radius:8px;
-                  margin-top:10px;
-                ">
-
-                  <span>
-                    Başvuru Numaranız:
-                  </span>
-
-                  <strong style="
-                    color:#ffc107;
-                    font-size:18px;
-                  ">
-                    ${basvuruNo}
-                  </strong>
-
-                </div>
-
-                <p style="
-                  margin-top:12px;
-                  font-size:13px;
-                ">
-                  Başvuru numaranızı lütfen saklayınız.
-                </p>
-
-              </div>
-
-            `;
-
-
-            form.reset();
-
-
-          } catch (error) {
-
-            console.error(
-              "Üyelik başvuru hatası:",
-              error
-            );
-
-
-            sonucMesaji.innerHTML = `
-
-              <div style="
-                padding:18px;
-                background:rgba(220,38,38,0.95);
-                border-radius:10px;
-                color:white;
-                margin-top:15px;
-                text-align:center;
-              ">
-
-                <h3>
-                  Başvuru Gönderilemedi!
-                </h3>
-
-                <p>
-                  Başvurunuz işlenirken bir sorun oluştu.
-                  Lütfen tekrar deneyiniz.
-                </p>
-
-              </div>
-
-            `;
-
-          } finally {
-
-            btnSubmit.disabled = false;
-
-            btnSubmit.innerHTML =
-              '<i class="fa-solid fa-user-plus"></i> ÜYELİK BAŞVURUSUNU GÖNDER';
-
-          }
-
-        }
-      );
-
-    }
-
-  </script>
-
-
-
-  <!-- =========================================================
-       SEKME + DİNAMİK ALANLAR + FORMSPREE
-       ========================================================= -->
-
+  <!-- SEKME YÖNETİMİ VE FORMSUBMIT GÖNDERİM SCRIPTI -->
   <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
 
-    document.addEventListener(
-      "DOMContentLoaded",
-      () => {
+      tabBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-tab");
 
+          tabBtns.forEach(b => b.classList.remove("active"));
+          tabPanels.forEach(p => p.classList.remove("active"));
 
-        /* =====================================================
-           SEKME GEÇİŞLERİ
-           ===================================================== */
-
-        const tabBtns =
-          document.querySelectorAll(
-            ".tab-btn"
-          );
-
-
-        const tabPanels =
-          document.querySelectorAll(
-            ".tab-panel"
-          );
-
-
-        tabBtns.forEach(btn => {
-
-          btn.addEventListener(
-            "click",
-            () => {
-
-              const targetTab =
-                btn.getAttribute(
-                  "data-tab"
-                );
-
-
-              tabBtns.forEach(b => {
-
-                b.classList.remove(
-                  "active"
-                );
-
-                b.setAttribute(
-                  "aria-selected",
-                  "false"
-                );
-
-              });
-
-
-              tabPanels.forEach(p => {
-
-                p.classList.remove(
-                  "active"
-                );
-
-              });
-
-
-              btn.classList.add(
-                "active"
-              );
-
-
-              btn.setAttribute(
-                "aria-selected",
-                "true"
-              );
-
-
-              const activePanel =
-                document.getElementById(
-                  targetTab
-                );
-
-
-              if (activePanel) {
-
-                activePanel.classList.add(
-                  "active"
-                );
-
-              }
-
-            }
-          );
-
+          btn.classList.add("active");
+          const targetPanel = document.getElementById(target);
+          if(targetPanel) targetPanel.classList.add("active");
         });
+      });
+    });
 
-
-
-        /* =====================================================
-           DESTEK TÜRÜ
-           ===================================================== */
-
-        const destekSelect =
-          document.getElementById(
-            "d_destek_turu"
-          );
-
-
-        if (destekSelect) {
-
-          destekSelect.addEventListener(
-            "change",
-            function () {
-
-              const selectedVal =
-                this.value;
-
-
-              const dynamicFields =
-                document.querySelectorAll(
-                  ".dynamic-fields"
-                );
-
-
-              dynamicFields.forEach(
-                field => {
-
-                  const allowedTypes =
-                    field
-                      .getAttribute(
-                        "data-support"
-                      )
-                      .split(" ");
-
-
-                  if (
-                    allowedTypes.includes(
-                      selectedVal
-                    )
-                  ) {
-
-                    field.style.display =
-                      "block";
-
-                  } else {
-
-                    field.style.display =
-                      "none";
-
-                  }
-
-                }
-              );
-
-            }
-          );
-
-        }
-
-
-
-        /* =====================================================
-           ÖDEME YÖNTEMİ
-           ===================================================== */
-
-        const odemeSelect =
-          document.getElementById(
-            "d_odeme"
-          );
-
-
-        if (odemeSelect) {
-
-          odemeSelect.addEventListener(
-            "change",
-            function () {
-
-              const selectedPayment =
-                this.value;
-
-
-              const paymentPanels =
-                document.querySelectorAll(
-                  ".payment-panel"
-                );
-
-
-              paymentPanels.forEach(
-                panel => {
-
-                  if (
-                    panel.getAttribute(
-                      "data-payment"
-                    ) === selectedPayment
-                  ) {
-
-                    panel.style.display =
-                      "block";
-
-                  } else {
-
-                    panel.style.display =
-                      "none";
-
-                  }
-
-                }
-              );
-
-            }
-          );
-
-        }
-
-
-
-        /* =====================================================
-           TELEFON ALANLARI
-           ===================================================== */
-
-        document
-          .querySelectorAll(
-            'input[data-type="phone"]'
-          )
-          .forEach(input => {
-
-            input.addEventListener(
-              "input",
-              function () {
-
-                let digits =
-                  this.value
-                    .replace(/\D/g, "")
-                    .substring(0, 11);
-
-
-                let formatted = "";
-
-
-                if (digits.length > 0) {
-                  formatted +=
-                    digits.substring(0, 4);
-                }
-
-
-                if (digits.length >= 5) {
-                  formatted +=
-                    " " +
-                    digits.substring(4, 7);
-                }
-
-
-                if (digits.length >= 8) {
-                  formatted +=
-                    " " +
-                    digits.substring(7, 9);
-                }
-
-
-                if (digits.length >= 10) {
-                  formatted +=
-                    " " +
-                    digits.substring(9, 11);
-                }
-
-
-                this.value =
-                  formatted;
-
-              }
-            );
-
-          });
-
-
-
-        /* =====================================================
-           TC ALANLARI
-           ===================================================== */
-
-        document
-          .querySelectorAll(
-            'input[data-type="tc"]'
-          )
-          .forEach(input => {
-
-            input.addEventListener(
-              "input",
-              function () {
-
-                this.value =
-                  this.value
-                    .replace(/\D/g, "")
-                    .substring(0, 11);
-
-              }
-            );
-
-          });
-
-      }
-    );
-
-
-
-    /* =========================================================
-       FORMSPREE GÖNDERİMİ
-       ========================================================= */
-
-    async function sendForm(event) {
-
+    async function sendFormSubmit(event) {
       event.preventDefault();
-
-
-      const form =
-        event.target;
-
-
-      const submitButton =
-        form.querySelector(
-          'button[type="submit"]'
-        );
-
-
-      if (submitButton) {
-
-        submitButton.disabled =
-          true;
-
-
-        submitButton.dataset.originalText =
-          submitButton.innerHTML;
-
-
-        submitButton.innerHTML =
-          '<i class="fa-solid fa-spinner fa-spin"></i> Gönderiliyor...';
-
-      }
-
-
+      const form = event.target;
+      const btn = form.querySelector('button[type="submit"]');
+      
+      btn.disabled = true;
+      const origText = btn.innerHTML;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Gönderiliyor...';
 
       try {
-
-        const response =
-          await fetch(
-            form.action,
-            {
-
-              method:
-                form.method || "POST",
-
-              body:
-                new FormData(form),
-
-              headers: {
-                "Accept":
-                  "application/json"
-              }
-
-            }
-          );
-
-
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { 'Accept': 'application/json' }
+        });
 
         if (response.ok) {
-
-          showSuccessMessage(
-            form
-          );
-
+          alert("Başvurunuz başarıyla ESERKON yönetimine ulaştırılmıştır. Teşekkür ederiz!");
           form.reset();
-
-
         } else {
-
-          showErrorMessage(
-            form,
-            "Form gönderilirken bir hata oluştu. Lütfen tekrar deneyiniz."
-          );
-
+          alert("Gönderim sırasında bir sorun oluştu. Lütfen tekrar deneyiniz.");
         }
-
-
-      } catch (error) {
-
-        console.error(
-          "Form gönderim hatası:",
-          error
-        );
-
-
-        showErrorMessage(
-          form,
-          "Bir ağ hatası oluştu. Lütfen bağlantınızı kontrol edip tekrar deneyiniz."
-        );
-
+      } catch (e) {
+        alert("Ağ hatası oluştu, internet bağlantınızı kontrol ediniz.");
       } finally {
-
-        if (submitButton) {
-
-          submitButton.disabled =
-            false;
-
-
-          submitButton.innerHTML =
-            submitButton.dataset.originalText;
-
-        }
-
+        btn.disabled = false;
+        btn.innerHTML = origText;
       }
-
     }
-
-
-
-    /* =========================================================
-       BAŞARI MESAJI
-       ========================================================= */
-
-    function showSuccessMessage(form) {
-
-      let message =
-        form.querySelector(
-          ".form-success-message"
-        );
-
-
-      if (!message) {
-
-        message =
-          document.createElement(
-            "div"
-          );
-
-        message.className =
-          "form-success-message";
-
-        message.style.cssText = `
-          padding:18px;
-          margin-top:20px;
-          background:#10b981;
-          color:#ffffff;
-          border-radius:12px;
-          text-align:center;
-          font-weight:600;
-        `;
-
-
-        form.appendChild(
-          message
-        );
-
-      }
-
-
-      message.innerHTML = `
-        <i class="fa-solid fa-circle-check"></i>
-        Başvurunuz başarıyla gönderildi. Teşekkür ederiz!
-      `;
-
-
-      setTimeout(() => {
-
-        if (message) {
-          message.remove();
-        }
-
-      }, 7000);
-
-    }
-
-
-
-    /* =========================================================
-       HATA MESAJI
-       ========================================================= */
-
-    function showErrorMessage(
-      form,
-      text
-    ) {
-
-      let message =
-        form.querySelector(
-          ".form-error-message"
-        );
-
-
-      if (!message) {
-
-        message =
-          document.createElement(
-            "div"
-          );
-
-        message.className =
-          "form-error-message";
-
-        message.style.cssText = `
-          padding:18px;
-          margin-top:20px;
-          background:#dc2626;
-          color:#ffffff;
-          border-radius:12px;
-          text-align:center;
-          font-weight:600;
-        `;
-
-
-        form.appendChild(
-          message
-        );
-
-      }
-
-
-      message.innerHTML = `
-        <i class="fa-solid fa-circle-exclamation"></i>
-        ${text}
-      `;
-
-    }
-
   </script>
-
 
 </body>
 </html>
