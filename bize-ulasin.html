@@ -94,7 +94,7 @@
     .container {
       max-width: 1076px;
       margin: 0 auto;
-      background: #000000;
+      background: #ffffff;
       border-radius: 18px;
       overflow: hidden;
       box-shadow: 0 15px 40px rgba(0,0,0,0.08);
@@ -262,7 +262,7 @@
   </header>
 
   <!-- SAĞ ALT KÖŞE ANA SAYFA BUTONU -->
-  <a class="floating-home-btn" href="https://www.eserkon.com.tr/">🏠 Ana Sayfa</a>
+  <a class="floating-home-btn" href="index.html">🏠 Ana Sayfa</a>
 
   <!-- ANA İÇERİK KARTI -->
   <div class="container">
@@ -276,13 +276,18 @@
     </div>
 
     <div class="form-body">
-      <!-- ID EKLENDİ VE SEND FORM SİSTEMİ DÜZELTİLDİ -->
-      <form id="bizeUlasinForm" action="https://formspree.io/f/xdenekdv" method="POST">
+      <!-- FORMSUBMIT ENTEGRASYONU -->
+      <form id="bizeUlasinForm" action="https://formsubmit.co/eserkon@protonmail.com" method="POST">
+        <!-- FORMSUBMIT AYARLARI -->
+        <input type="hidden" name="_subject" value="ESERKON İletişim Formu Mesajı">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="false">
+
         <label for="name">Adınız Soyadınız</label>
         <input type="text" id="name" name="name" placeholder="Ad Soyad" required />
 
         <label for="phone">Telefon Numaranız</label>
-        <input type="tel" id="phone" name="phone" placeholder="05XXX XXX XX XX" />
+        <input type="tel" id="phone" name="phone" placeholder="05XXX XXX XX XX" pattern="[0-9\s\+]{10,15}" />
 
         <label for="email">E-posta Adresiniz</label>
         <input type="email" id="email" name="email" placeholder="ornek@email.com" required />
@@ -290,10 +295,10 @@
         <label for="subject">Konu / Tür</label>
         <select id="subject" name="subject" required>
           <option value="">Seçiniz...</option>
-          <option>Öneri</option>
-          <option>Şikayet</option>
-          <option>Talep</option>
-          <option>Yardım</option>
+          <option value="Öneri">Öneri</option>
+          <option value="Şikayet">Şikayet</option>
+          <option value="Talep">Talep</option>
+          <option value="Yardım">Yardım</option>
         </select>
 
         <label for="message">Mesajınız</label>
