@@ -5,27 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Şahin Uymaz | Özgeçmiş ve Yaşam Yolculuğu</title>
 
-<!-- TEK SEFERLİK OTURUM VE ERİŞİM KONTROL SCRIPTİ -->
+<!-- OTURUM KONTROLÜ VE ÖNBELLEK ENGELLEME SCRIPTİ -->
 <script>
   (function () {
     const ACCESS_KEY = "eserkon_ozgecmis_session_access";
     const LOGIN_PAGE = "giris-formlari/giris-paneli.html";
 
-    // E-posta linkinden özel onaylı gelindiyse (?access=approved)
-    const urlParams = new URLSearchParams(window.location.search);
-    const isApprovedFromEmail = urlParams.get('access') === 'approved';
+    function verifyAccess() {
+      // E-posta linkinden özel onaylı gelindiyse (?access=approved)
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('access') === 'approved') {
+        sessionStorage.setItem(ACCESS_KEY, "granted");
+      }
 
-    if (isApprovedFromEmail) {
-      sessionStorage.setItem(ACCESS_KEY, "granted");
+      // Oturum kontrolü
+      const hasSessionAccess = sessionStorage.getItem(ACCESS_KEY);
+
+      if (!hasSessionAccess) {
+        // İzin yoksa veya silindiyse geçmiş bırakmadan giriş panelini aç
+        window.location.replace(LOGIN_PAGE);
+      }
     }
 
-    // Oturum (session) kontrolü: Sekme/Tarayıcı kapandığında silinir
-    const hasSessionAccess = sessionStorage.getItem(ACCESS_KEY);
+    // Sayfa ilk yüklendiğinde kontrol et
+    verifyAccess();
 
-    if (!hasSessionAccess) {
-      // Oturumu yoksa doğrudan giriş panelini göster
-      window.location.href = LOGIN_PAGE;
-    }
+    // Tarayıcı hafızadan/önbellekten yüklese dahi kontrolü ZORLA çalıştır
+    window.addEventListener("pageshow", function (event) {
+      verifyAccess();
+    });
+
+    // Sayfadan çıkıldığı, sekme/pencere kapatıldığı an izni ANINDA sil
+    window.addEventListener("pagehide", function () {
+      sessionStorage.removeItem(ACCESS_KEY);
+    });
   })();
 </script>
 
@@ -232,7 +245,7 @@ footer{
     font-size:14px;
 }
 
-/* MOBİL */
+/* MOBİL UYUM */
 @media(max-width:850px){
     .layout{
         grid-template-columns:1fr;
