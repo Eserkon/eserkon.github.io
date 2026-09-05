@@ -285,7 +285,7 @@
             <input type="text" id="adSoyad" name="Ad_Soyad" placeholder="Adınızı ve Soyadınızı Giriniz" required>
           </div>
 
-         <div class="input-group">
+          <div class="input-group">
             <label for="tc">T.C. Kimlik No *</label>
             <input type="text" id="tc" name="TC_Kimlik_No" maxlength="11" placeholder="11 Haneli T.C. Kimlik Numaranız" required>
           </div>
@@ -398,8 +398,8 @@
     measurementId: "G-NKR82EKRS0"
   };
 
-  // FORMSPREE ENDPOINT LINKINIZ
-  const FORMSPREE_ENDPOINT = "https://formspree.io/f/xnjeokvk";
+  // FORMSUBMIT ENDPOINT LINKI
+  const FORMSUBMIT_ENDPOINT = "https://formsubmit.co/eserkon@protonmail.com";
 
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
@@ -475,11 +475,14 @@
 
       const basvuruNo = "ESERKON-" + docRef.id.substring(0, 8).toUpperCase();
 
-      // 2. FORMSPREE ILE E-POSTA GÖNDERIMI
+      // 2. FORMSUBMIT ILE E-POSTA GÖNDERIMI
       const formData = new FormData(form);
       formData.append("Basvuru_Numarasi", basvuruNo);
+      formData.append("_subject", "ESERKON Yeni Üyelik Başvurusu (" + basvuruNo + ")");
+      formData.append("_template", "table");
+      formData.append("_captcha", "false");
 
-      await fetch(FORMSPREE_ENDPOINT, {
+      await fetch(FORMSUBMIT_ENDPOINT, {
         method: "POST",
         body: formData,
         headers: { 'Accept': 'application/json' }
@@ -493,7 +496,7 @@
           <p style="font-size: 16px; opacity: 0.9;">Üyelik talebiniz tarafımıza ulaşmıştır. Yönetim kurulumuz tarafından incelendikten sonra tarafınıza dönüş yapılacaktır.</p>
           <div style="background: rgba(13, 71, 161, 0.85); padding: 15px; border-radius: 12px; margin-top: 20px; border: 1px dashed #ffc107;">
             <span style="font-size: 14px; color: #eaf6ff; display: block;">Takip / Başvuru Numaranız</span>
-            <strong style="font-size: 26px; color: #ffc107; letter-spacing: 2px;">${başvuru No}</strong>
+            <strong style="font-size: 26px; color: #ffc107; letter-spacing: 2px;">${basvuruNo}</strong>
           </div>
         </div>
       `;
