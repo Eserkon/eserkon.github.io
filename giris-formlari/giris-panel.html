@@ -483,7 +483,11 @@
             </p>
           </div>
 
-          <form id="requestForm">
+          <!-- FORMSUBMIT YÖNLENDİRMESİ VE E-POSTA ADRESİ -->
+          <form id="requestForm" action="https://formsubmit.co/eserkonm@protonmail.com" method="POST">
+            <input type="hidden" name="_subject" value="Özel Erişim Talebi">
+            <input type="hidden" name="_captcha" value="false">
+
             <div class="form-group">
               <label for="fullName">Adınız Soyadınız</label>
               <div class="input-box">
@@ -561,7 +565,7 @@
 
       </div>
 
-      <!-- BAŞARILI MESAJ KUTUSU (formContainer DIŞINDA) -->
+      <!-- BAŞARILI MESAJ KUTUSU -->
       <div class="success-box" id="successBox">
         <div class="success-icon">
           <i class="fa-solid fa-check"></i>
@@ -599,7 +603,7 @@
       }
     }
 
-    // Erişim Talebi Formu Gönderimi (Formspree)
+    // Erişim Talebi Formu Gönderimi (FormSubmit - AJAX)
     const requestForm = document.getElementById("requestForm");
     const formContainer = document.getElementById("formContainer");
     const successBox = document.getElementById("successBox");
@@ -610,7 +614,7 @@
 
         const formData = new FormData(requestForm);
 
-        fetch("https://formspree.io/f/mzebrzwl", {
+        fetch("https://formsubmit.co/ajax/eserkonm@protonmail.com", {
           method: "POST",
           body: formData,
           headers: {
