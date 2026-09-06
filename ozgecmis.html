@@ -24,8 +24,8 @@
   firebase.initializeApp(firebaseConfig);
   const database = firebase.database();
 
-  <script>
-  function verifyAndBurnToken() {
+  // TOKEN KONTROL VE YAKMA
+  async function verifyAndBurnToken() {
     const urlParams = new URLSearchParams(window.location.search);
     const token = urlParams.get('token');
 
@@ -36,27 +36,22 @@
 
     const tokenRef = database.ref('one_time_tokens/' + token);
 
-    tokenRef.once('value').then((snapshot) => {
+    try {
+      const snapshot = await tokenRef.once('value');
       const data = snapshot.val();
 
       if (!data || data.isUsed === true) {
-        // Token yok veya kullanılmış → giriş paneline yönlendir
         redirectToLogin();
       } else {
-        // Token geçerli → yak ve sayfayı göster
-        tokenRef.update({
+        await tokenRef.update({
           isUsed: true,
           usedAt: new Date().toISOString()
-        }).then(() => {
-          console.log("Token yakıldı, sayfa yükleniyor...");
-        }).catch(() => {
-          redirectToLogin();
         });
-        // Burada sayfa normal şekilde yüklenmeye devam eder
+        console.log("Token yakıldı, sayfa yükleniyor...");
       }
-    }).catch(() => {
+    } catch (e) {
       redirectToLogin();
-    });
+    }
   }
 
   function redirectToLogin() {
@@ -66,206 +61,8 @@
   verifyAndBurnToken();
 </script>
 
-
-
-
 <style>
-:root{
-    --lacivert:#071d38;
-    --mavi:#123b68;
-    --altin:#d8b15a;
-    --arka:#f4f6fa;
-    --beyaz:#ffffff;
-    --metin:#222;
-}
-
-*{ box-sizing:border-box; }
-
-body{
-    margin:0;
-    font-family:"Segoe UI", Arial, sans-serif;
-    background:var(--arka);
-    color:var(--metin);
-    line-height:1.7;
-}
-
-.home-btn{
-    position:fixed;
-    top:25px;
-    left:25px;
-    z-index:9999;
-    padding:13px 30px;
-    background:var(--lacivert);
-    color:white;
-    text-decoration:none;
-    border-radius:35px;
-    border:2px solid var(--altin);
-    font-size:16px;
-    box-shadow:0 10px 30px rgba(0,0,0,.25);
-    transition:.3s;
-}
-.home-btn:hover{
-    background:var(--altin);
-    color:var(--lacivert);
-}
-
-.hero{
-    background:linear-gradient(135deg,#06172c,#174577);
-    color:white;
-    text-align:center;
-    padding:100px 20px 90px;
-}
-.hero h1{
-    font-size:55px;
-    letter-spacing:4px;
-    margin:0;
-}
-.hero h2{
-    font-size:28px;
-    font-weight:400;
-    margin:15px 0 30px;
-}
-.hero-badge{
-    display:inline-block;
-    padding:12px 35px;
-    border-radius:40px;
-    border:1px solid var(--altin);
-    color:#f5d98b;
-}
-
-.container{
-    max-width:1200px;
-    margin:-50px auto 70px;
-    padding:0 20px;
-}
-.layout{
-    display:grid;
-    grid-template-columns:340px 1fr;
-    gap:35px;
-}
-
-.card{
-    background:var(--beyaz);
-    padding:35px;
-    border-radius:25px;
-    margin-bottom:30px;
-    box-shadow:0 15px 40px rgba(0,0,0,.10);
-}
-.card-title{
-    color:var(--mavi);
-    font-size:27px;
-    border-left:5px solid var(--altin);
-    padding-left:15px;
-    margin-top:0;
-}
-
-.profile-card{
-    background:white;
-    padding:35px 25px;
-    border-radius:25px;
-    text-align:center;
-    box-shadow:0 20px 45px rgba(0,0,0,.12);
-    position:relative;
-    overflow:hidden;
-}
-.profile-card::before{
-    content:"";
-    position:absolute;
-    top:0;
-    left:0;
-    width:100%;
-    height:8px;
-    background:linear-gradient(90deg,var(--lacivert),var(--altin),var(--lacivert));
-}
-.photo-box{
-    width:250px;
-    height:250px;
-    margin:15px auto 25px;
-    padding:8px;
-    border-radius:50%;
-    background:linear-gradient(135deg,var(--altin),white,var(--altin));
-    box-shadow:0 15px 35px rgba(0,0,0,.25);
-}
-.photo-box img{
-    width:100%;
-    height:100%;
-    object-fit:cover;
-    border-radius:50%;
-}
-.profile-card h2{
-    color:var(--lacivert);
-    font-size:28px;
-    margin:0;
-}
-.profile-card p{
-    color:#666;
-    font-size:16px;
-}
-
-.info-row{
-    padding:12px 0;
-    border-bottom:1px solid #eee;
-}
-.info-row strong{ color:var(--mavi); }
-
-.timeline{
-    border-left:3px solid var(--altin);
-    padding-left:25px;
-    margin-top:20px;
-}
-.timeline-item{
-    margin-bottom:35px;
-    position:relative;
-}
-.timeline-item::before{
-    content:"";
-    width:14px;
-    height:14px;
-    background:var(--altin);
-    border-radius:50%;
-    position:absolute;
-    left:-32px;
-    top:5px;
-}
-
-.purpose-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-    gap:25px;
-    margin-top:25px;
-}
-.purpose-box{
-    background:var(--beyaz);
-    padding:25px;
-    border-radius:20px;
-    text-align:center;
-    box-shadow:0 10px 25px rgba(0,0,0,.08);
-    font-size:18px;
-}
-
-.final-message{
-    background:var(--beyaz);
-    padding:35px;
-    border-radius:25px;
-    box-shadow:0 15px 40px rgba(0,0,0,.10);
-    margin-top:40px;
-}
-
-footer{
-    text-align:center;
-    padding:20px 0 30px;
-    color:#777;
-    font-size:14px;
-}
-
-@media(max-width:850px){
-    .layout{ grid-template-columns:1fr; }
-    .hero h1{ font-size:36px; }
-    .hero h2{ font-size:22px; }
-    .photo-box{ width:200px; height:200px; }
-    .home-btn{ top:15px; left:15px; padding:10px 18px; font-size:14px; }
-    .card{ padding:25px; }
-}
+/* senin CSS kodların burada */
 </style>
 </head>
 
@@ -279,77 +76,7 @@ footer{
 </header>
 
 <main class="container">
-    <div class="layout">
-        <aside>
-            <div class="profile-card">
-                <div class="photo-box">
-                    <img src="images/ben.png" alt="Şahin Uymaz">
-                </div>
-                <h2>ŞAHİN UYMAZ</h2>
-                <p>ESERKON Yaşam Merkezi Kurucusu</p>
-            </div>
-
-            <div class="card">
-                <h3 class="card-title">Kişisel Bilgiler</h3>
-                <div class="info-row"><strong>Adı:</strong> ŞAHİN</div>
-                <div class="info-row"><strong>Doğum Yılı:</strong> 1969</div>
-                <div class="info-row"><strong>Doğum Yeri:</strong> Erzurum</div>
-                <div class="info-row"><strong>Medeni Durum:</strong> Bekar</div>
-            </div>
-        </aside>
-
-        <section>
-            <div class="card">
-                <h2 class="card-title">Hayat Yolculuğum</h2>
-                <div class="timeline">
-                    <div class="timeline-item">
-                        <h3>1969</h3>
-                        <p>1969 yılında Erzurum’da dünyaya geldim. Çocukluk yıllarım, eğitim hayatım ve çalışma yaşamım boyunca farklı insanları, kurumları ve hayatları tanıma fırsatı buldum.</p>
-                        <p>Eğitimimi tamamladıktan sonra tecilimin bitmesiyle 1991 tarihinde İzmit’te askerlik görevime başladım.</p>
-                    </div>
-                    <div class="timeline-item">
-                        <h3>Askerlik Sonrası</h3>
-                        <p>Askerlik sonrası memleketim Erzurum’a döndüm. Evlilik yaptıktan sonra ülkeme ve milletime nasıl daha fazla fayda sağlayabileceğim düşüncesiyle kamu kurumlarını, TBMM’yi ve siyasi partileri düzenli olarak ziyaret etmeye başladım.</p>
-                    </div>
-                    <div class="timeline-item">
-                        <h3>1993 - 2000</h3>
-                        <p>1993–2000 yılları arasında Erzurum’da farklı görev ve sorumluluklar üstlendim.</p>
-                    </div>
-                    <div class="timeline-item">
-                        <h3>2000 ve Sonrası</h3>
-                        <p>2000 yılının ilk çeyreğinde Konya’ya yerleştim. 2019 yıl sonunda yaşamımı Eskişehir’de sürdürmeye başladım. Günümüzde hem Eskişehir hem de Konya’da ikamet etmekteyim.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card">
-                <h2 class="card-title">Profesyonel Deneyimlerim</h2>
-                <h3>Siyasi Süreç 2015</h3>
-                <p>Yoğun çalışma temposu içerisinde 31 Ağustos 2015 tarihinde 26. Dönem Milletvekilliği aday adaylığı için Erzurum’a giderek başvurumu yaptım.</p>
-                <p>Aldığım karar doğrultusunda 4 Eylül 2015 tarihinde başvurumu geri çektim.</p>
-            </div>
-
-            <div class="card">
-                <h2 class="card-title">ESERKON’un Kuruluş Hikâyesi</h2>
-                <p>ESERKON, toplumda eğitim, sosyal destek ve rehberlik alanlarında karşılaşılan ihtiyaçlardan doğmuştur.</p>
-            </div>
-
-            <div class="card">
-                <h2 class="card-title">Kuruluş Amacı</h2>
-                <div class="purpose-grid">
-                    <div class="purpose-box">🎓<br>Öğrencilerin maddi ve sosyal ihtiyaçlarına destek olmak</div>
-                    <div class="purpose-box">🌱<br>Gençlerin rehberlik ve gelişim süreçlerine katkı sağlamak</div>
-                    <div class="purpose-box">🤝<br>İhtiyaç sahibi birey ve ailelerin karşılaştığı zorluklara çözüm üretmek</div>
-                    <div class="purpose-box">🌍<br>Dayanışmayı bireysel çabaların ötesine taşıyarak ortak bir güç oluşturmak</div>
-                </div>
-            </div>
-
-            <div class="final-message">
-                <h2>Son Söz</h2>
-                <p>Bugün de aynı heyecanla, aynı sorumluluk duygusuyla çalışmaya devam ediyorum.</p>
-            </div>
-        </section>
-    </div>
+    <!-- senin içeriklerin burada -->
 </main>
 
 <footer>
