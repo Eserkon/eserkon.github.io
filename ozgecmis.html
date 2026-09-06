@@ -24,13 +24,13 @@
   firebase.initializeApp(firebaseConfig);
   const database = firebase.database();
 
+  <script>
   function verifyAndBurnToken() {
     const urlParams = new URLSearchParams(window.location.search);
     const token = urlParams.get('token');
 
-    // Linkte token yoksa erişimi anında engelle
     if (!token) {
-      showError("Bu sayfaya doğrudan erişim yetkiniz bulunmamaktadır.");
+      redirectToLogin();
       return;
     }
 
@@ -39,35 +39,29 @@
     tokenRef.once('value').then((snapshot) => {
       const data = snapshot.val();
 
-      // Jeton yoksa veya daha önce kullanılmışsa engelle
       if (!data || data.isUsed === true) {
-        showError("Bu giriş bağlantısı tek kullanımlıktı ve kullanılmıştır. Tekrar giriş yapamazsınız.");
+        // Token yok veya kullanılmış → giriş paneline yönlendir
+        redirectToLogin();
       } else {
-        // Jeton geçerli: Bağlantıyı anında yak (tek kullanımlık yap)
+        // Token geçerli → yak ve sayfayı göster
         tokenRef.update({
           isUsed: true,
           usedAt: new Date().toISOString()
         });
+        // Burada sayfa normal şekilde yüklenmeye devam eder
       }
     }).catch(() => {
-      showError("Erişim doğrulanırken bir veritabanı hatası oluştu.");
+      redirectToLogin();
     });
   }
 
-  function showError(message) {
-    document.addEventListener("DOMContentLoaded", function() {
-      document.body.innerHTML = `
-        <div style="text-align:center; margin-top:100px; font-family:'Segoe UI', sans-serif;">
-          <h2 style="color:#c0392b; font-size:26px;">Erişim Engellendi</h2>
-          <p style="color:#444; font-size:18px;">${message}</p>
-          <a href="https://www.eserkon.com.tr" style="display:inline-block; margin-top:20px; padding:10px 25px; background:#071d38; color:#fff; text-decoration:none; border-radius:20px;">Ana Sayfaya Dön</a>
-        </div>
-      `;
-    });
+  function redirectToLogin() {
+    window.location.href = "giris-paneli.html"; 
   }
 
   verifyAndBurnToken();
 </script>
+
 
 <style>
 :root{
