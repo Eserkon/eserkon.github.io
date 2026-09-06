@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -24,41 +24,49 @@
   firebase.initializeApp(firebaseConfig);
   const database = firebase.database();
 
-  // TEK TIKLA OTOMATİK ERİŞİM KONTROLÜ
-  function verifyAccess() {
+  function verifyAndBurnToken() {
     const urlParams = new URLSearchParams(window.location.search);
-    const access = urlParams.get('access');
     const token = urlParams.get('token');
 
-    // 1. Doğrudan veya Onaysız Bağlantı Girişini Engelle
-    if (!access && !token) {
-      document.body.innerHTML = "<h2 style='text-align:center; margin-top:50px; color:#071d38;'>Bu sayfaya erişim yetkiniz bulunmamaktadır. Lütfen giriş panelinden erişim talebinde bulunun.</h2>";
+    // Linkte token yoksa erişimi anında engelle
+    if (!token) {
+      showError("Bu sayfaya doğrudan erişim yetkiniz bulunmamaktadır.");
       return;
     }
 
-    // 2. Onaylı Erişim Parametresi Varsa Doğrudan Aç
-    if (access === 'approved') {
-      return; // Kullanıcı onaylı linkle geldi, doğrudan özgeçmişi okur.
-    }
+    const tokenRef = database.ref('one_time_tokens/' + token);
 
-    // 3. Tek Kullanımlık Jeton Kontrolü
-    if (token) {
-      const tokenRef = database.ref('one_time_tokens/' + token);
-      tokenRef.once('value').then((snapshot) => {
-        const data = snapshot.val();
-        if (!data || data.isUsed === true) {
-          document.body.innerHTML = "<h2 style='text-align:center; margin-top:50px; color:#c0392b;'>Bu giriş bağlantısı tek kullanımlıktı ve süresi dolmuştur.</h2>";
-        } else {
-          // Bağlantıyı anında tek kullanımlık yap
-          tokenRef.update({ isUsed: true, usedAt: new Date().toISOString() });
-        }
-      }).catch(() => {
-        document.body.innerHTML = "<h2 style='text-align:center; margin-top:50px;'>Erişim doğrulanırken bir hata oluştu.</h2>";
-      });
-    }
+    tokenRef.once('value').then((snapshot) => {
+      const data = snapshot.val();
+
+      // Jeton yoksa veya daha önce kullanılmışsa engelle
+      if (!data || data.isUsed === true) {
+        showError("Bu giriş bağlantısı tek kullanımlıktı ve kullanılmıştır. Tekrar giriş yapamazsınız.");
+      } else {
+        // Jeton geçerli: Bağlantıyı anında yak (tek kullanımlık yap)
+        tokenRef.update({
+          isUsed: true,
+          usedAt: new Date().toISOString()
+        });
+      }
+    }).catch(() => {
+      showError("Erişim doğrulanırken bir veritabanı hatası oluştu.");
+    });
   }
 
-  document.addEventListener("DOMContentLoaded", verifyAccess);
+  function showError(message) {
+    document.addEventListener("DOMContentLoaded", function() {
+      document.body.innerHTML = `
+        <div style="text-align:center; margin-top:100px; font-family:'Segoe UI', sans-serif;">
+          <h2 style="color:#c0392b; font-size:26px;">Erişim Engellendi</h2>
+          <p style="color:#444; font-size:18px;">${message}</p>
+          <a href="https://www.eserkon.com.tr" style="display:inline-block; margin-top:20px; padding:10px 25px; background:#071d38; color:#fff; text-decoration:none; border-radius:20px;">Ana Sayfaya Dön</a>
+        </div>
+      `;
+    });
+  }
+
+  verifyAndBurnToken();
 </script>
 
 <style>
@@ -262,7 +270,7 @@ footer{
 </head>
 
 <body>
-<a href="https://s-uymaz.org.tr" class="home-btn">🏠 Ana Sayfa</a>
+<a href="https://www.eserkon.com.tr" class="home-btn">🏠 Ana Sayfa</a>
 
 <header class="hero">
     <h1>ŞAHİN UYMAZ</h1>
