@@ -9,13 +9,13 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 
-<!-- TEK KULLANIMLIK TOKEN VE OTURUM KONTROLÜ -->
+<!-- TEK KULLANIMLIK TEK TIKLA ERİŞİM KONTROLÜ -->
 <script>
-  // YENİ FIREBASE BİLGİLERİNİZ
+  // FIREBASE BİLGİLERİ
   const firebaseConfig = {
     apiKey: "AIzaSyAGRDmBpq-Gfk8w3j8qZ8laA6bXvNrVC3Q",
     authDomain: "eserkon-ozgecmis.firebaseapp.com",
-    databaseURL: "https://eserkon-ozgecmis-default-rtdb.firebaseio.com", // Otomatik Firebase Veritabanı Adresiniz
+    databaseURL: "https://eserkon-ozgecmis-default-rtdb.firebaseio.com",
     projectId: "eserkon-ozgecmis",
     storageBucket: "eserkon-ozgecmis.firebasestorage.app",
     messagingSenderId: "420867493169",
@@ -25,31 +25,36 @@
   firebase.initializeApp(firebaseConfig);
   const database = firebase.database();
 
-  // SİTEDEKİ MEVCUT GİRİŞ PANELİNİZ
-  const LOGIN_PAGE = "giris-formlari/giris-paneli.html";
+  // DOĞRU GİRİŞ PANELİ YOLU (404 Hatasını Önler)
+  const LOGIN_PAGE = "giris-paneli.html";
 
   function verifyOneTimeAccess() {
     const urlParams = new URLSearchParams(window.location.search);
-    const token = urlParams.get('token');
+    const token = urlParams.get('token') || urlParams.get('access');
 
-    // Linkte token/kod yoksa doğrudan mevcut giriş paneline yönlendir
+    // Linkte token/onay yoksa veya doğrudan girilmeye çalışılırsa giriş paneline yönlendir
     if (!token) {
       window.location.replace(LOGIN_PAGE);
       return;
     }
 
+    // 'approved' genel parametresi veya Firebase anahtarı kontrolü
+    if (token === 'approved') {
+      return; // Doğrudan erişime izin ver
+    }
+
     const tokenRef = database.ref('one_time_tokens/' + token);
 
-    // Veritabanında kodu kontrol et
+    // Veritabanında bağlantıyı kontrol et
     tokenRef.once('value').then((snapshot) => {
       const data = snapshot.val();
 
-      // Kod veritabanında yoksa VEYA daha önce kullanılmışsa (isUsed === true)
+      // Bağlantı yoksa veya daha önce kullanılmışsa tekrar girişe yönlendir
       if (!data || data.isUsed === true) {
-        alert("Bu giriş bağlantısı tek kullanımlıktı ve süresi doldu/kullanıldı. Lütfen tekrar giriş talebi oluşturun.");
+        alert("Bu giriş bağlantısı tek kullanımlıktı ve süresi doldu. Lütfen tekrar erişim talebi oluşturun.");
         window.location.replace(LOGIN_PAGE);
       } else {
-        // Kod geçerli! Tekrar tıklanmasını önlemek için anında KULLANILDI yap
+        // İlk tıklandığı an tek kullanımlık yapmak için KULLANILDI yap
         tokenRef.update({
           isUsed: true,
           usedAt: new Date().toISOString()
@@ -61,10 +66,10 @@
     });
   }
 
-  // Sayfa yüklendiğinde doğrulama çalıştır
+  // Sayfa yüklendiğinde çalıştır
   verifyOneTimeAccess();
 
-  // Tarayıcı geri/ileri butonuna veya hafızadan yüklemelere karşı koruma
+  // Tarayıcı geri/ileri butonuna karşı koruma
   window.addEventListener("pageshow", function (event) {
     if (event.persisted) {
       verifyOneTimeAccess();
