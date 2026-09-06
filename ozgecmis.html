@@ -1,17 +1,16 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Şahin Uymaz | Özgeçmiş ve Yaşam Yolculuğu</title>
 
-<!-- FIREBASE SDK KÜTÜPHANELERİ (HTML/CDN UYUMLU) -->
+<!-- FIREBASE SDK -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 
-<!-- TEK KULLANIMLIK TEK TIKLA ERİŞİM KONTROLÜ -->
 <script>
-  // FIREBASE BİLGİLERİ
+  // FIREBASE YAPILANDIRMASI
   const firebaseConfig = {
     apiKey: "AIzaSyAGRDmBpq-Gfk8w3j8qZ8laA6bXvNrVC3Q",
     authDomain: "eserkon-ozgecmis.firebaseapp.com",
@@ -25,56 +24,41 @@
   firebase.initializeApp(firebaseConfig);
   const database = firebase.database();
 
-  // DOĞRU GİRİŞ PANELİ YOLU (404 Hatasını Önler)
-  const LOGIN_PAGE = "giris-paneli.html";
-
-  function verifyOneTimeAccess() {
+  // TEK TIKLA OTOMATİK ERİŞİM KONTROLÜ
+  function verifyAccess() {
     const urlParams = new URLSearchParams(window.location.search);
-    const token = urlParams.get('token') || urlParams.get('access');
+    const access = urlParams.get('access');
+    const token = urlParams.get('token');
 
-    // Linkte token/onay yoksa veya doğrudan girilmeye çalışılırsa giriş paneline yönlendir
-    if (!token) {
-      window.location.replace(LOGIN_PAGE);
+    // 1. Doğrudan veya Onaysız Bağlantı Girişini Engelle
+    if (!access && !token) {
+      document.body.innerHTML = "<h2 style='text-align:center; margin-top:50px; color:#071d38;'>Bu sayfaya erişim yetkiniz bulunmamaktadır. Lütfen giriş panelinden erişim talebinde bulunun.</h2>";
       return;
     }
 
-    // 'approved' genel parametresi veya Firebase anahtarı kontrolü
-    if (token === 'approved') {
-      return; // Doğrudan erişime izin ver
+    // 2. Onaylı Erişim Parametresi Varsa Doğrudan Aç
+    if (access === 'approved') {
+      return; // Kullanıcı onaylı linkle geldi, doğrudan özgeçmişi okur.
     }
 
-    const tokenRef = database.ref('one_time_tokens/' + token);
-
-    // Veritabanında bağlantıyı kontrol et
-    tokenRef.once('value').then((snapshot) => {
-      const data = snapshot.val();
-
-      // Bağlantı yoksa veya daha önce kullanılmışsa tekrar girişe yönlendir
-      if (!data || data.isUsed === true) {
-        alert("Bu giriş bağlantısı tek kullanımlıktı ve süresi doldu. Lütfen tekrar erişim talebi oluşturun.");
-        window.location.replace(LOGIN_PAGE);
-      } else {
-        // İlk tıklandığı an tek kullanımlık yapmak için KULLANILDI yap
-        tokenRef.update({
-          isUsed: true,
-          usedAt: new Date().toISOString()
-        });
-      }
-    }).catch((error) => {
-      console.error("Giriş kontrolü başarısız:", error);
-      window.location.replace(LOGIN_PAGE);
-    });
+    // 3. Tek Kullanımlık Jeton Kontrolü
+    if (token) {
+      const tokenRef = database.ref('one_time_tokens/' + token);
+      tokenRef.once('value').then((snapshot) => {
+        const data = snapshot.val();
+        if (!data || data.isUsed === true) {
+          document.body.innerHTML = "<h2 style='text-align:center; margin-top:50px; color:#c0392b;'>Bu giriş bağlantısı tek kullanımlıktı ve süresi dolmuştur.</h2>";
+        } else {
+          // Bağlantıyı anında tek kullanımlık yap
+          tokenRef.update({ isUsed: true, usedAt: new Date().toISOString() });
+        }
+      }).catch(() => {
+        document.body.innerHTML = "<h2 style='text-align:center; margin-top:50px;'>Erişim doğrulanırken bir hata oluştu.</h2>";
+      });
+    }
   }
 
-  // Sayfa yüklendiğinde çalıştır
-  verifyOneTimeAccess();
-
-  // Tarayıcı geri/ileri butonuna karşı koruma
-  window.addEventListener("pageshow", function (event) {
-    if (event.persisted) {
-      verifyOneTimeAccess();
-    }
-  });
+  document.addEventListener("DOMContentLoaded", verifyAccess);
 </script>
 
 <style>
@@ -87,9 +71,7 @@
     --metin:#222;
 }
 
-*{
-    box-sizing:border-box;
-}
+*{ box-sizing:border-box; }
 
 body{
     margin:0;
@@ -99,7 +81,6 @@ body{
     line-height:1.7;
 }
 
-/* SABİT ANA SAYFA BUTONU */
 .home-btn{
     position:fixed;
     top:25px;
@@ -120,7 +101,6 @@ body{
     color:var(--lacivert);
 }
 
-/* ÜST KAPAK */
 .hero{
     background:linear-gradient(135deg,#06172c,#174577);
     color:white;
@@ -145,7 +125,6 @@ body{
     color:#f5d98b;
 }
 
-/* ANA KONTEYNER */
 .container{
     max-width:1200px;
     margin:-50px auto 70px;
@@ -157,7 +136,6 @@ body{
     gap:35px;
 }
 
-/* KART SİSTEMİ */
 .card{
     background:var(--beyaz);
     padding:35px;
@@ -173,7 +151,6 @@ body{
     margin-top:0;
 }
 
-/* PROFİL ALANI */
 .profile-card{
     background:white;
     padding:35px 25px;
@@ -217,16 +194,12 @@ body{
     font-size:16px;
 }
 
-/* KİŞİSEL BİLGİLER */
 .info-row{
     padding:12px 0;
     border-bottom:1px solid #eee;
 }
-.info-row strong{
-    color:var(--mavi);
-}
+.info-row strong{ color:var(--mavi); }
 
-/* ZAMAN ÇİZELGESİ */
 .timeline{
     border-left:3px solid var(--altin);
     padding-left:25px;
@@ -247,7 +220,6 @@ body{
     top:5px;
 }
 
-/* KURULUŞ AMACI GRID */
 .purpose-grid{
     display:grid;
     grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
@@ -263,7 +235,6 @@ body{
     font-size:18px;
 }
 
-/* SON MESAJ VE ALT BUTON */
 .final-message{
     background:var(--beyaz);
     padding:35px;
@@ -272,7 +243,6 @@ body{
     margin-top:40px;
 }
 
-/* FOOTER */
 footer{
     text-align:center;
     padding:20px 0 30px;
@@ -280,36 +250,19 @@ footer{
     font-size:14px;
 }
 
-/* MOBİL UYUM */
 @media(max-width:850px){
-    .layout{
-        grid-template-columns:1fr;
-    }
-    .hero h1{
-        font-size:36px;
-    }
-    .hero h2{
-        font-size:22px;
-    }
-    .photo-box{
-        width:200px;
-        height:200px;
-    }
-    .home-btn{
-        top:15px;
-        left:15px;
-        padding:10px 18px;
-        font-size:14px;
-    }
-    .card{
-        padding:25px;
-    }
+    .layout{ grid-template-columns:1fr; }
+    .hero h1{ font-size:36px; }
+    .hero h2{ font-size:22px; }
+    .photo-box{ width:200px; height:200px; }
+    .home-btn{ top:15px; left:15px; padding:10px 18px; font-size:14px; }
+    .card{ padding:25px; }
 }
 </style>
 </head>
 
 <body>
-<a href="index.html" class="home-btn">🏠 Ana Sayfa</a>
+<a href="https://s-uymaz.org.tr" class="home-btn">🏠 Ana Sayfa</a>
 
 <header class="hero">
     <h1>ŞAHİN UYMAZ</h1>
@@ -330,23 +283,14 @@ footer{
 
             <div class="card">
                 <h3 class="card-title">Kişisel Bilgiler</h3>
-                <div class="info-row">
-                    <strong>Adı:</strong> ŞAHİN
-                </div>
-                <div class="info-row">
-                    <strong>Doğum Yılı:</strong> 1969
-                </div>
-                <div class="info-row">
-                    <strong>Doğum Yeri:</strong> Erzurum
-                </div>
-                <div class="info-row">
-                    <strong>Medeni Durum:</strong> Bekar
-                </div>
+                <div class="info-row"><strong>Adı:</strong> ŞAHİN</div>
+                <div class="info-row"><strong>Doğum Yılı:</strong> 1969</div>
+                <div class="info-row"><strong>Doğum Yeri:</strong> Erzurum</div>
+                <div class="info-row"><strong>Medeni Durum:</strong> Bekar</div>
             </div>
         </aside>
 
         <section>
-            <!-- HAYAT YOLCULUĞUM -->
             <div class="card">
                 <h2 class="card-title">Hayat Yolculuğum</h2>
                 <div class="timeline">
@@ -355,18 +299,14 @@ footer{
                         <p>1969 yılında Erzurum’da dünyaya geldim. Çocukluk yıllarım, eğitim hayatım ve çalışma yaşamım boyunca farklı insanları, kurumları ve hayatları tanıma fırsatı buldum.</p>
                         <p>Eğitimimi tamamladıktan sonra tecilimin bitmesiyle 1991 tarihinde İzmit’te askerlik görevime başladım.</p>
                     </div>
-
                     <div class="timeline-item">
                         <h3>Askerlik Sonrası</h3>
                         <p>Askerlik sonrası memleketim Erzurum’a döndüm. Evlilik yaptıktan sonra ülkeme ve milletime nasıl daha fazla fayda sağlayabileceğim düşüncesiyle kamu kurumlarını, TBMM’yi ve siyasi partileri düzenli olarak ziyaret etmeye başladım.</p>
-                        <p>Bu süreçte edindiğim deneyimler, yaptığım görüşmeler ve gözlemler; bugün sahip olduğum çalışma anlayışının temelini oluşturdu.</p>
                     </div>
-
                     <div class="timeline-item">
                         <h3>1993 - 2000</h3>
                         <p>1993–2000 yılları arasında Erzurum’da farklı görev ve sorumluluklar üstlendim.</p>
                     </div>
-
                     <div class="timeline-item">
                         <h3>2000 ve Sonrası</h3>
                         <p>2000 yılının ilk çeyreğinde Konya’ya yerleştim. 2019 yıl sonunda yaşamımı Eskişehir’de sürdürmeye başladım. Günümüzde hem Eskişehir hem de Konya’da ikamet etmekteyim.</p>
@@ -374,75 +314,31 @@ footer{
                 </div>
             </div>
 
-            <!-- PROFESYONEL DENEYİMLER -->
             <div class="card">
                 <h2 class="card-title">Profesyonel Deneyimlerim</h2>
-
                 <h3>Siyasi Süreç 2015</h3>
                 <p>Yoğun çalışma temposu içerisinde 31 Ağustos 2015 tarihinde 26. Dönem Milletvekilliği aday adaylığı için Erzurum’a giderek başvurumu yaptım.</p>
-                <p>Aldığım karar doğrultusunda 4 Eylül 2015 tarihinde başvurumu geri çektim. Ardından tekrar önceki görevlerime dönerek çalışmalarımı sürdürdüm ve o tarihten bu yana görevimin başında olmaya devam ediyorum.</p>
+                <p>Aldığım karar doğrultusunda 4 Eylül 2015 tarihinde başvurumu geri çektim.</p>
             </div>
 
-            <!-- ESERKON BAŞLANGIÇ -->
             <div class="card">
                 <h2 class="card-title">ESERKON’un Kuruluş Hikâyesi</h2>
                 <p>ESERKON, toplumda eğitim, sosyal destek ve rehberlik alanlarında karşılaşılan ihtiyaçlardan doğmuştur.</p>
-                <p>Yıllar boyunca sahada yürüttüğüm çalışmalar sırasında halkımızın, gençlerimizin ve ailelerin gerçek ihtiyaçlarını yerinde gözlemledim.</p>
             </div>
 
-            <!-- ESERKON KURULUŞ HİKAYESİ DETAYLARI -->
-            <div class="card">
-                <h2 class="card-title">ESERKON’un Kuruluş Hikâyesinin Detayları</h2>
-                <p>Birçok öğrencinin, gencin ve bireyin imkânlara ulaşmakta zorlandığını bizzat müşahede ettim.</p>
-                <p>Bu gözlemler neticesinde yalnızca tespit yapan değil; çözümün bir parçası olan bir çatıya ihtiyaç olduğunu gördüm. Bu inançla Eserkon Yaşam Merkezi’ni kurmaya karar verdim.</p>
-                <p>Özellikle eğitim hayatına devam eden öğrencilerin maddi ve sosyal ihtiyaçları, gençlerin rehberlik ve gelişim süreçleri ile ihtiyaç sahibi birey me ailelerin karşılaştığı zorluklar, ESERKON'un kuruluş düşüncesinin temelini oluşturmuştur.</p>
-                <p>Bu anlayışla ESERKON; dayanışmanın bireysel çabalarla sınırlı kalmaması, gönüllülerin ve imkânların ortak bir amaç doğrultusunda bir araya gelmesi gerektiği düşüncesiyle hayata geçirilmiştir.</p>
-                <p>Amaç, ihtiyaçları gören ancak yalnızca konuşmakla yetinmeyen; araştıran, çözüm üreten ve imkânları ölçüsünde harekete geçen bir dayanışma anlayışı oluşturmaktır.</p>
-                <p>ESERKON'un yolculuğu, “Bir kişinin imkânı sınırlı olabilir; ancak insanların dayanışması büyük bir değişim oluşturabilir.” düşüncesinden doğmuştur.</p>
-                <p>Bugün ESERKON; eğitim desteğinden sosyal yardımlaşmaya, rehberlik çalışmalarından gönüllülük faaliyetlerine kadar geniş bir alanda çalışmalar yürütmektedir.</p>
-            </div>
-
-            <!-- KURULUŞ AMACI -->
             <div class="card">
                 <h2 class="card-title">Kuruluş Amacı</h2>
                 <div class="purpose-grid">
-                    <div class="purpose-box">
-                        🎓<br>
-                        Öğrencilerin maddi ve sosyal ihtiyaçlarına destek olmak
-                    </div>
-                    <div class="purpose-box">
-                        🌱<br>
-                        Gençlerin rehberlik ve gelişim süreçlerine katkı sağlamak
-                    </div>
-                    <div class="purpose-box">
-                        🤝<br>
-                        İhtiyaç sahibi birey ve ailelerin karşılaştığı zorluklara çözüm üretmek
-                    </div>
-                    <div class="purpose-box">
-                        🌍<br>
-                        Dayanışmayı bireysel çabaların ötesine taşıyarak ortak bir güç oluşturmak
-                    </div>
+                    <div class="purpose-box">🎓<br>Öğrencilerin maddi ve sosyal ihtiyaçlarına destek olmak</div>
+                    <div class="purpose-box">🌱<br>Gençlerin rehberlik ve gelişim süreçlerine katkı sağlamak</div>
+                    <div class="purpose-box">🤝<br>İhtiyaç sahibi birey ve ailelerin karşılaştığı zorluklara çözüm üretmek</div>
+                    <div class="purpose-box">🌍<br>Dayanışmayı bireysel çabaların ötesine taşıyarak ortak bir güç oluşturmak</div>
                 </div>
             </div>
 
-            <!-- ÇALIŞMA FELSEFESİ -->
-            <div class="card">
-                <h2 class="card-title">Çalışma Felsefem</h2>
-                <p>Yıllar değişti, şehirler değişti, görevler değişti; ancak ülkeme, milletime ve topluma faydalı olma isteğim hiç değişmedi.</p>
-                <p>Her zaman ihtiyaç duyulan yerde olmayı, imkânları bir araya getirmeyi ve topluma fayda sağlayacak sürdürülebilir çalışmalar gerçekleştirmeyi temel ilke edindim.</p>
-
-                <h2 class="card-title">Vizyonum</h2>
-                <p>Topluma değer katmak, gençlerin geleceğini güçlendirmek ve ihtiyaç sahibi bireylerin yaşamına dokunmak.</p>
-
-                <h2 class="card-title">Misyonum</h2>
-                <p>Dayanışmayı büyütmek, çözüm üretmek ve imkânları doğru yerde doğru kişilerle buluşturmak.</p>
-            </div>
-
-            <!-- SON SÖZ -->
             <div class="final-message">
                 <h2>Son Söz</h2>
                 <p>Bugün de aynı heyecanla, aynı sorumluluk duygusuyla çalışmaya devam ediyorum.</p>
-                <p>Hayatım boyunca edindiğim tüm tecrübeleri, toplumun yararına dönüştürmek için kullanıyorum.</p>
             </div>
         </section>
     </div>
