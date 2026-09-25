@@ -577,9 +577,13 @@
         <p>
           Merhaba,<br><br>
           Ben Rema Al Zahrani.<br>
-          Giriş talebiniz başarıyla alınmıştır. Talebiniz tarafımdan değerlendirildikten sonra onay durumu tarafınıza iletilecektir.<br><br>
-          Erişiminiz onaylandıktan sonra yeniden başvuru yapmanıza gerek kalmadan KULLANICI GİRİŞİNİ kullanarak sisteme erişebilirsiniz.
+          Giriş talebiniz başarıyla alınmıştır. Talebiniz değerlendirildikten sonra erişim kodunuz tarafınıza iletilecektir.<br><br>
+          Kodunuz size ulaştığında, aşağıdaki <strong>Kullanıcı Girişi</strong> sekmesine geçerek 6 haneli kodunuzu girebilirsiniz.
         </p>
+
+        <button type="button" class="submit-button" onclick="switchTab('login'); document.getElementById('successBox').style.display='none';">
+          Kullanıcı Girişine Geç <i class="fa-solid fa-key"></i>
+        </button>
       </div>
 
     </div>
@@ -725,9 +729,16 @@
             emailSentAt: new Date().toISOString()
           });
 
-          /* Mevcut Rema başarı ekranını göster */
-          formContainer.style.display = "none";
+          /*
+             Başarı mesajını göster ama formContainer'ı GİZLEME.
+             Böylece Erişim Talebi ve Kullanıcı Girişi sekmeleri
+             erişilebilir kalır.
+          */
+          formContainer.style.display = "block";
           successBox.style.display = "block";
+
+          /* Kullanıcı Girişi sekmesini hazır durumda göster */
+          switchTab("login");
 
         } catch (error) {
           console.error("Rema erişim talebi hatası:", error);
