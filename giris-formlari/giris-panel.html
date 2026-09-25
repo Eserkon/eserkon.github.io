@@ -360,40 +360,50 @@
       color: #22c55e;
     }
 
-    /* BAŞARILI MESAJ KUTUSU */
+    /* ERİŞİM TALEBİ ONAY BİLDİRİMİ */
     .success-box {
       display: none;
       width: 100%;
-      max-width: 450px;
-      text-align: center;
-      padding: 35px 25px;
-      border-radius: 20px;
-      background: rgba(34,197,94,0.05);
-      border: 1px solid rgba(34,197,94,0.20);
+      margin: 0 0 22px 0;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: rgba(34,197,94,0.06);
+      border: 1px solid rgba(34,197,94,0.22);
+      color: #d1fae5;
+      text-align: left;
+      font-size: 12px;
+      line-height: 1.55;
     }
 
-    .success-icon {
-      width: 75px;
-      height: 75px;
-      margin: 0 auto 22px;
-      border-radius: 50%;
+    .success-box .success-inline {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 30px;
-      background: linear-gradient(135deg, #22c55e, #16a34a);
-      box-shadow: 0 15px 35px rgba(34,197,94,0.25);
+      align-items: flex-start;
+      gap: 10px;
     }
 
-    .success-box h2 {
+    .success-box .success-inline i {
+      color: #22c55e;
+      font-size: 15px;
+      margin-top: 2px;
+      flex: 0 0 auto;
+    }
+
+    .success-box strong {
       color: #86efac;
-      margin-bottom: 15px;
+      font-weight: 700;
     }
 
     .success-box p {
+      margin: 0;
       color: #cbd5e1;
-      font-size: 14px;
-      line-height: 1.8;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .success-box .submit-button {
+      margin-top: 12px;
+      padding: 10px 14px;
+      font-size: 12px;
     }
 
     @media (max-width: 800px) {
@@ -566,26 +576,17 @@
           </div>
         </div>
 
-      </div>
-
-      <!-- BAŞARILI MESAJ KUTUSU -->
-      <div class="success-box" id="successBox">
-        <div class="success-icon">
-          <i class="fa-solid fa-check"></i>
+        <div class="success-box" id="successBox">
+          <div class="success-inline">
+            <i class="fa-solid fa-circle-check"></i>
+            <p>
+              <strong>Erişim talebiniz alınmıştır.</strong>
+              Başvurunuz değerlendirildikten sonra 6 haneli erişim kodunuz tarafınıza iletilecektir.
+            </p>
+          </div>
         </div>
-        <h2>Talebiniz Alındı</h2>
-        <p>
-          Merhaba,<br><br>
-          Ben Rema Al Zahrani.<br>
-          Giriş talebiniz başarıyla alınmıştır. Talebiniz değerlendirildikten sonra erişim kodunuz tarafınıza iletilecektir.<br><br>
-          Kodunuz size ulaştığında, aşağıdaki <strong>Kullanıcı Girişi</strong> sekmesine geçerek 6 haneli kodunuzu girebilirsiniz.
-        </p>
 
-        <button type="button" class="submit-button" onclick="switchTab('login'); document.getElementById('successBox').style.display='none';">
-          Kullanıcı Girişine Geç <i class="fa-solid fa-key"></i>
-        </button>
       </div>
-
     </div>
 
   </div>
@@ -750,7 +751,7 @@
         }
 
         /*
-           Talep alındı mesajını göster.
+           Küçük ve resmi bilgilendirme bandını göster.
            Kullanıcı Girişi sekmesi erişilebilir kalır.
         */
         document.getElementById("successBox").style.display = "block";
