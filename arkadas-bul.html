@@ -1368,36 +1368,23 @@ window.eserkonFirebaseDB = firebase.database();
 window.eserkonFirebaseAuth = firebase.auth();
 window.eserkonFirebaseReady = false;
 
-window.eserkonFirebaseAuthPromise = new Promise(function(resolve, reject){
+window.eserkonFirebaseAuthPromise = new Promise(function(resolve){
 
-    let settled = false;
+    window.eserkonFirebaseAuth.onAuthStateChanged(function(user){
 
-    const unsubscribe = window.eserkonFirebaseAuth.onAuthStateChanged(function(user){
+        window.eserkonFirebaseReady = !!user;
 
         if(user){
-            settled = true;
-            unsubscribe();
-            window.eserkonFirebaseReady = true;
             console.log("Firebase kullanıcı oturumu hazır:", user.uid);
             resolve(user);
-            return;
-        }
 
-        if(settled){
-            return;
+            /* Katılımcı hesabı varsa kullanıcı verisini senkronize et. */
+            if(typeof startFirebaseUserSync === "function"){
+                startFirebaseUserSync();
+            }
+        }else{
+            console.log("Firebase kullanıcı oturumu kapalı.");
         }
-
-        window.eserkonFirebaseAuth
-            .signInAnonymously()
-            .catch(function(error){
-                if(!settled){
-                    settled = true;
-                    unsubscribe();
-                    window.eserkonFirebaseReady = false;
-                    console.error("Firebase anonim giriş hatası:", error);
-                    reject(error);
-                }
-            });
 
     });
 });
@@ -1466,17 +1453,39 @@ let firebaseWriteInProgress = false;
 
 async function waitForFirebaseAuth(){
 
-    if(!window.eserkonFirebaseAuthPromise){
+    const auth = window.eserkonFirebaseAuth;
+
+    if(!auth){
         throw new Error("Firebase Authentication başlatılamadı.");
     }
 
-    await window.eserkonFirebaseAuthPromise;
-
-    if(!window.eserkonFirebaseAuth || !window.eserkonFirebaseAuth.currentUser){
-        throw new Error("Firebase kullanıcı oturumu bulunamadı.");
+    if(auth.currentUser){
+        return auth.currentUser;
     }
 
-    return window.eserkonFirebaseAuth.currentUser;
+    return await new Promise(function(resolve,reject){
+
+        let finished = false;
+
+        const unsubscribe = auth.onAuthStateChanged(function(user){
+
+            if(user && !finished){
+                finished = true;
+                unsubscribe();
+                resolve(user);
+            }
+
+        });
+
+        setTimeout(function(){
+            if(!finished){
+                finished = true;
+                unsubscribe();
+                reject(new Error("Firebase kullanıcı oturumu bulunamadı."));
+            }
+        }, 10000);
+
+    });
 }
 
 async function loadFirebaseUsers(){
@@ -1500,7 +1509,9 @@ async function startFirebaseUserSync(){
     }
 
     try{
-        await waitForFirebaseAuth();
+        if(!window.eserkonFirebaseAuth || !window.eserkonFirebaseAuth.currentUser){
+            return;
+        }
 
         firebaseSyncStarted = true;
 
@@ -2230,7 +2241,6 @@ function addQuestionBuilder(){
 }
 
 
-
 /* ==================================================
    KAYIT
 ================================================== */
@@ -2249,707 +2259,256 @@ async function registerUser(){
     const age = document.getElementById("regAge").value.trim();
     const city = document.getElementById("regCity").value.trim();
     const gender = document.getElementById("regGender").value;
+    const email = document.getElementById("regEmail").value.replace(/[\u200B-\u200D\uFEFF]/g, "").replace(/\u00A0/g, " ").trim().toLowerCase();
+    const password = document.getElementById("regPassword").value;
+    const phone = document.getElementById("regPhone").value.trim();
+    const consent = document.getElementById("regConsent").checked;
 
-    /*
-       E-POSTA TEMİZLEME
-       Kopyalama sırasında oluşabilecek görünmeyen
-       karakterleri ve baş/son boşlukları temizler.
-    */
-    const emailInput =
-        document.getElementById("regEmail");
-
-    const email = String(
-        emailInput ? emailInput.value : ""
-    )
-    .replace(/[\u200B-\u200D\uFEFF]/g, "")
-    .replace(/\u00A0/g, " ")
-    .trim()
-    .toLowerCase();
-
-    const password =
-        document.getElementById("regPassword").value;
-
-    const phone =
-        document.getElementById("regPhone").value.trim();
-
-    const consent =
-        document.getElementById("regConsent").checked;
-
-
-    /*
-       ZORUNLU ALAN KONTROLÜ
-    */
-
-    if(
-        !name ||
-        !age ||
-        !city ||
-        !gender ||
-        !email ||
-        !phone ||
-        !password
-    ){
-
-        result.className =
-            "result-box show error";
-
-        result.innerHTML =
-            "Lütfen zorunlu alanların tamamını doldurun.";
-
+    if(!name || !age || !city || !gender || !email || !phone || !password){
+        result.className = "result-box show error";
+        result.innerHTML = "Lütfen zorunlu alanların tamamını doldurun.";
         return;
-
     }
 
-
-    /*
-       E-POSTA FORMAT KONTROLÜ
-    */
-
-    const emailPattern =
-        /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-    if(!emailPattern.test(email)){
-
-        result.className =
-            "result-box show error";
-
-        result.innerHTML = `
-            <div class="result-title">
-                Geçerli bir e-posta adresi giriniz.
-            </div>
-            <br>
-            Örneğin:
-            <strong>ornek@gmail.com</strong>
-        `;
-
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){
+        result.className = "result-box show error";
+        result.innerHTML = "Geçerli bir e-posta adresi giriniz.";
         return;
-
     }
-
-
-    /*
-       ŞİFRE
-    */
 
     if(password.length < 6){
-
-        result.className =
-            "result-box show error";
-
-        result.innerHTML =
-            "Katılımcı Paneli şifreniz en az 6 karakter olmalıdır.";
-
+        result.className = "result-box show error";
+        result.innerHTML = "Katılımcı Paneli şifreniz en az 6 karakter olmalıdır.";
         return;
-
     }
 
-
-    /*
-       SORULAR
-    */
-
-    const builders =
-        document.querySelectorAll(
-            ".question-builder"
-        );
-
+    const builders = document.querySelectorAll(".question-builder");
 
     if(!builders.length){
-
-        result.className =
-            "result-box show error";
-
-        result.innerHTML =
-            "En az bir soru oluşturmalısınız.";
-
+        result.className = "result-box show error";
+        result.innerHTML = "En az bir soru oluşturmalısınız.";
         return;
-
     }
-
 
     const questions = [];
-
     let errorMessage = "";
 
+    builders.forEach(function(builder,index){
 
-    builders.forEach(
-        function(builder,index){
+        if(errorMessage){ return; }
 
-            if(errorMessage){
-                return;
-            }
+        const question = builder.querySelector(".question-input").value.trim();
+        const answers = Array.from(builder.querySelectorAll(".answer-input")).map(function(input){ return input.value.trim(); });
+        const correctAnswer = builder.querySelector(".correct-answer-input").value.trim();
 
-
-            const question =
-                builder
-                    .querySelector(
-                        ".question-input"
-                    )
-                    .value
-                    .trim();
-
-
-            const answers =
-                Array.from(
-                    builder.querySelectorAll(
-                        ".answer-input"
-                    )
-                ).map(
-                    input =>
-                        input.value.trim()
-                );
-
-
-            const correctAnswer =
-                builder
-                    .querySelector(
-                        ".correct-answer-input"
-                    )
-                    .value
-                    .trim();
-
-
-            if(!question){
-
-                errorMessage =
-                    `Soru ${index+1} alanını doldurun.`;
-
-                return;
-
-            }
-
-
-            if(
-                answers.length !== 3 ||
-                answers.some(
-                    answer => !answer
-                )
-            ){
-
-                errorMessage =
-                    `Soru ${index+1} için üç cevap seçeneğini de doldurun.`;
-
-                return;
-
-            }
-
-
-            if(!correctAnswer){
-
-                errorMessage =
-                    `Soru ${index+1} için doğru cevabı yazın.`;
-
-                return;
-
-            }
-
-
-            const correctIndex =
-                answers.findIndex(
-                    answer =>
-                        normalizeAnswer(answer) ===
-                        normalizeAnswer(correctAnswer)
-                );
-
-
-            if(correctIndex === -1){
-
-                errorMessage =
-                    `Soru ${index+1} için yazdığınız doğru cevap, üç cevap seçeneğinden biri değil.`;
-
-                return;
-
-            }
-
-
-            questions.push({
-
-                id:
-                    "q_" +
-                    Date.now() +
-                    "_" +
-                    Math.random()
-                        .toString(36)
-                        .substring(2,9),
-
-                question:
-                    question,
-
-                answers:
-                    answers,
-
-                correctAnswer:
-                    answers[correctIndex],
-
-                correctIndex:
-                    correctIndex
-
-            });
-
+        if(!question){
+            errorMessage = `Soru ${index+1} alanını doldurun.`;
+            return;
         }
-    );
 
+        if(answers.length !== 3 || answers.some(function(answer){ return !answer; })){
+            errorMessage = `Soru ${index+1} için üç cevap seçeneğini de doldurun.`;
+            return;
+        }
+
+        if(!correctAnswer){
+            errorMessage = `Soru ${index+1} için doğru cevabı yazın.`;
+            return;
+        }
+
+        const correctIndex = answers.findIndex(function(answer){
+            return normalizeAnswer(answer) === normalizeAnswer(correctAnswer);
+        });
+
+        if(correctIndex === -1){
+            errorMessage = `Soru ${index+1} için yazdığınız doğru cevap, üç cevap seçeneğinden biri değil.`;
+            return;
+        }
+
+        questions.push({
+            id: "q_" + Date.now() + "_" + Math.random().toString(36).substring(2,9),
+            question: question,
+            answers: answers,
+            correctAnswer: answers[correctIndex],
+            correctIndex: correctIndex
+        });
+    });
 
     if(errorMessage){
-
-        result.className =
-            "result-box show error";
-
-        result.innerHTML =
-            errorMessage;
-
+        result.className = "result-box show error";
+        result.innerHTML = errorMessage;
         return;
-
     }
 
+    const photoInput = document.getElementById("regPhoto");
+    const submitButton = document.querySelector('#register button[onclick="registerUser()"]');
 
-    const photoInput =
-        document.getElementById(
-            "regPhoto"
-        );
+    if(submitButton){
+        submitButton.disabled = true;
+        submitButton.style.opacity = "0.65";
+        submitButton.style.pointerEvents = "none";
+    }
 
+    result.className = "result-box show";
+    result.innerHTML = "Katılımcı kaydınız oluşturuluyor...";
 
-    result.className =
-        "result-box show";
-
-    result.innerHTML =
-        "Katılımcı kaydınız oluşturuluyor...";
-
+    let createdAuthUser = null;
 
     try{
 
-        /*
-           FIREBASE OTURUMU
-        */
+        const auth = window.eserkonFirebaseAuth;
 
-        await waitForFirebaseAuth();
-
-
-        /*
-           MEVCUT KAYITLAR
-        */
-
-        const existingUsers =
-            await loadFirebaseUsers();
-
-
-        /*
-           AYNI E-POSTA KONTROLÜ
-        */
-
-        const duplicateEmail =
-            existingUsers.find(
-                function(user){
-
-                    return (
-                        user &&
-                        String(
-                            user.email || ""
-                        )
-                        .replace(
-                            /[\u200B-\u200D\uFEFF]/g,
-                            ""
-                        )
-                        .trim()
-                        .toLowerCase()
-                        ===
-                        email
-                    );
-
-                }
-            );
-
-
-        if(duplicateEmail){
-
-            result.className =
-                "result-box show error";
-
-            result.innerHTML = `
-                Bu e-posta adresiyle daha önce
-                bir katılımcı kaydı oluşturulmuş.
-                <br><br>
-                Katılımcı Paneli üzerinden
-                mevcut hesabınızla giriş yapın.
-            `;
-
-            return;
-
+        if(!auth){
+            throw new Error("Firebase Authentication başlatılamadı.");
         }
 
-
         /*
-           FIREBASE AUTHENTICATION
-        */
+         * ÖNEMLİ: Kayıt için anonim Firebase oturumu beklenmiyor.
+         * Yeni hesap doğrudan e-posta + şifre ile oluşturuluyor.
+         * Böylece Anonymous Authentication kapalı olsa bile kayıt işlemi
+         * gereksiz yere anonim giriş hatasına takılmıyor.
+         */
+        const authResult = await auth.createUserWithEmailAndPassword(email, password);
+        createdAuthUser = authResult.user;
 
-        const authResult =
-            await window
-                .eserkonFirebaseAuth
-                .createUserWithEmailAndPassword(
-                    email,
-                    password
-                );
-
-
-        const currentAuthUser =
-            authResult.user;
-
-
-        if(
-            !currentAuthUser ||
-            !currentAuthUser.uid
-        ){
-
-            throw new Error(
-                "Firebase kullanıcı hesabı oluşturulamadı."
-            );
-
+        if(!createdAuthUser || !createdAuthUser.uid){
+            throw new Error("Firebase kullanıcı hesabı oluşturulamadı.");
         }
 
+        let photoData = createDefaultAvatar(name);
 
-        /*
-           YENİ KATILIMCI
-        */
+        if(photoInput && photoInput.files && photoInput.files.length){
+            photoData = await readAndOptimizeImage(photoInput.files[0]);
+        }
 
         const newUser = {
-
-            id:
-                "user_" +
-                Date.now() +
-                "_" +
-                Math.random()
-                    .toString(36)
-                    .substring(2,9),
-
-            ownerUid:
-                currentAuthUser.uid,
-
-            authUid:
-                currentAuthUser.uid,
-
-            name:
-                name,
-
-            age:
-                age,
-
-            city:
-                city,
-
-            gender:
-                gender,
-
-            participantGroup:
-                selectedGroup,
-
-            student:
-                selectedGroup === "student"
-                ? "Evet"
-                : "Hayır",
-
-            email:
-                email,
-
-            phone:
-                phone,
-
-            photo:
-                createDefaultAvatar(name),
-
-            questions:
-                questions,
-
-            consent:
-                consent,
-
-            active:
-                true,
-
-            stats:{
-                profileViews:0,
-                questionAnswers:0,
-                correctAnswers:0
-            },
-
-            messages:[],
-
-            createdAt:
-                new Date().toISOString()
-
+            id: "user_" + Date.now() + "_" + Math.random().toString(36).substring(2,9),
+            ownerUid: createdAuthUser.uid,
+            authUid: createdAuthUser.uid,
+            name: name,
+            age: age,
+            city: city,
+            gender: gender,
+            participantGroup: selectedGroup,
+            student: selectedGroup === "student" ? "Evet" : "Hayır",
+            email: email,
+            phone: phone,
+            photo: photoData,
+            questions: questions,
+            consent: consent,
+            active: true,
+            stats: { profileViews:0, questionAnswers:0, correctAnswers:0 },
+            messages: [],
+            createdAt: new Date().toISOString()
         };
 
+        /* Sadece yeni katılımcıyı kaydet; mevcut kullanıcıların tamamını ezme. */
+        await saveSingleUser(newUser);
 
-        /*
-           FOTOĞRAF + FIREBASE KAYDI
-        */
+        localStorage.setItem(CURRENT_USER_KEY, newUser.id);
+        localStorage.setItem(CURRENT_USER_CONTACT_KEY, JSON.stringify({
+            id:newUser.id,
+            name:newUser.name,
+            email:newUser.email,
+            phone:newUser.phone
+        }));
 
-        const finishSave =
-            async function(photoData){
-
-                newUser.photo =
-                    photoData ||
-                    newUser.photo;
-
-                existingUsers.push(
-                    newUser
-                );
-
-                await saveUsers(
-                    existingUsers
-                );
-
-            };
-
-
-        if(
-            photoInput.files &&
-            photoInput.files.length
-        ){
-
-            const reader =
-                new FileReader();
-
-
-            await new Promise(
-                function(resolve,reject){
-
-                    reader.onload =
-                        async function(event){
-
-                            try{
-
-                                await finishSave(
-                                    event.target.result
-                                );
-
-                                resolve();
-
-                            }catch(error){
-
-                                reject(error);
-
-                            }
-
-                        };
-
-
-                    reader.onerror =
-                        function(){
-
-                            reject(
-                                new Error(
-                                    "Profil fotoğrafı okunamadı."
-                                )
-                            );
-
-                        };
-
-
-                    reader.readAsDataURL(
-                        photoInput.files[0]
-                    );
-
-                }
-            );
-
-        }else{
-
-            await finishSave(null);
-
-        }
-
-
-        /*
-           OTURUM
-        */
-
-        localStorage.setItem(
-            CURRENT_USER_KEY,
-            newUser.id
-        );
-
-
-        localStorage.setItem(
-            CURRENT_USER_CONTACT_KEY,
-            JSON.stringify({
-
-                id:
-                    newUser.id,
-
-                name:
-                    newUser.name,
-
-                email:
-                    newUser.email,
-
-                phone:
-                    newUser.phone
-
-            })
-        );
-
-
-        /*
-           BAŞARILI
-        */
-
-        result.className =
-            "result-box show success";
-
-
+        result.className = "result-box show success";
         result.innerHTML = `
-
-            <div class="result-title">
-                Kaydınız başarıyla oluşturuldu.
-            </div>
-
+            <div class="result-title">Kaydınız başarıyla oluşturuldu.</div>
             <br>
-
-            Hoş geldiniz,
-            <strong>
-                ${escapeHTML(name)}
-            </strong>.
-
+            Hoş geldiniz, <strong>${escapeHTML(name)}</strong>.
             <br><br>
-
-            Kayıt grubunuz:
-            <strong>
-                ${
-                    selectedGroup === "student"
-                    ? "ÖĞRENCİ"
-                    : "ÖĞRENCİ DEĞİL"
-                }
-            </strong>
-
+            Kayıt grubunuz: <strong>${selectedGroup === "student" ? "ÖĞRENCİ" : "ÖĞRENCİ DEĞİL"}</strong>
             <br><br>
-
-            Artık yalnızca kendi grubunuzdaki
-            katılımcıların profillerini
-            keşfedebilirsiniz.
-
+            Artık yalnızca kendi grubunuzdaki katılımcıların profillerini keşfedebilirsiniz.
             <br><br>
-
-            <button
-                class="primary-btn"
-                onclick="openDiscover()"
-            >
-                PROFİLLERİ KEŞFET
-            </button>
-
-            <button
-                class="secondary-btn"
-                onclick="showPanel()"
-            >
-                KATILIMCI PANELİ
-            </button>
-
+            <button class="primary-btn" onclick="openDiscover()">PROFİLLERİ KEŞFET</button>
+            <button class="secondary-btn" onclick="showPanel()">KATILIMCI PANELİ</button>
         `;
-
 
     }catch(error){
 
-        console.error(
-            "Katılımcı kayıt hatası:",
-            error
-        );
+        console.error("Katılımcı kayıt hatası:", error);
 
+        const errorCode = error && error.code ? String(error.code) : "";
+        let userMessage = error && error.message ? String(error.message) : "Bilinmeyen Firebase hatası.";
 
-        const errorCode =
-            error && error.code
-            ? String(error.code)
-            : "";
+        if(errorCode === "auth/invalid-email") userMessage = "Geçerli bir e-posta adresi giriniz.";
+        else if(errorCode === "auth/email-already-in-use") userMessage = "Bu e-posta adresi Firebase sisteminde zaten kayıtlı. Katılımcı Paneli üzerinden giriş yapabilirsiniz.";
+        else if(errorCode === "auth/weak-password") userMessage = "Şifre en az 6 karakter olmalıdır.";
+        else if(errorCode === "auth/operation-not-allowed") userMessage = "Firebase'de E-posta/Şifre giriş yöntemi etkin değil.";
+        else if(errorCode === "auth/network-request-failed") userMessage = "İnternet bağlantısı nedeniyle Firebase'e ulaşılamadı.";
+        else if(errorCode === "auth/too-many-requests") userMessage = "Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.";
+        else if(errorCode === "PERMISSION_DENIED" || errorCode === "database/permission-denied") userMessage = "Firebase veritabanı yazma izni reddedildi.";
 
-
-        const errorText =
-            error && error.message
-            ? String(error.message)
-            : "Bilinmeyen Firebase hatası.";
-
-
-        /*
-           FIREBASE HATA MESAJLARI
-        */
-
-        let userMessage =
-            errorText;
-
-
-        if(
-            errorCode ===
-            "auth/invalid-email"
-        ){
-
-            userMessage =
-                "Firebase e-posta adresini geçerli bir e-posta adresi olarak kabul etmedi. E-posta alanındaki görünmeyen karakterler temizlendi; buna rağmen sorun oluştu.";
-
+        /* Auth hesabı oluştu fakat profil kaydedilemediyse hesabı geri almaya çalış. */
+        if(createdAuthUser && errorCode !== "auth/email-already-in-use"){
+            try{ await createdAuthUser.delete(); }catch(rollbackError){ console.error("Firebase kayıt geri alma hatası:", rollbackError); }
         }
 
-
-        if(
-            errorCode ===
-            "auth/email-already-in-use"
-        ){
-
-            userMessage =
-                "Bu e-posta adresi Firebase Authentication sisteminde zaten kayıtlı.";
-
-        }
-
-
-        if(
-            errorCode ===
-            "auth/weak-password"
-        ){
-
-            userMessage =
-                "Şifre Firebase tarafından yeterince güçlü bulunmadı. En az 6 karakterli bir şifre kullanın.";
-
-        }
-
-
-        if(
-            errorCode ===
-            "auth/operation-not-allowed"
-        ){
-
-            userMessage =
-                "Firebase'de E-posta/Şifre giriş yöntemi etkin değil.";
-
-        }
-
-
-        result.className =
-            "result-box show error";
-
-
+        result.className = "result-box show error";
         result.innerHTML = `
-
-            <div class="result-title">
-                Kayıt oluşturulamadı.
-            </div>
-
+            <div class="result-title">Kayıt oluşturulamadı.</div>
             <br>
-
-            Katılımcı bilgileriniz
-            Firebase sistemine kaydedilemedi.
-
+            <strong>${escapeHTML(userMessage)}</strong>
             <br><br>
-
-            <strong>
-                ${escapeHTML(userMessage)}
-            </strong>
-
-            <br><br>
-
-            <small style="opacity:.75;">
-                Firebase kodu:
-                ${escapeHTML(errorCode || "Bilinmiyor")}
-            </small>
-
+            <small style="opacity:.75;">Firebase kodu: ${escapeHTML(errorCode || "Bilinmiyor")}</small>
         `;
 
-    }
+    }finally{
 
+        if(submitButton){
+            submitButton.disabled = false;
+            submitButton.style.opacity = "";
+            submitButton.style.pointerEvents = "";
+        }
+    }
+}
+
+function readAndOptimizeImage(file){
+
+    return new Promise(function(resolve,reject){
+
+        const reader = new FileReader();
+
+        reader.onload = function(event){
+
+            const img = new Image();
+
+            img.onload = function(){
+
+                const maxSize = 900;
+                const ratio = Math.min(1, maxSize / img.width, maxSize / img.height);
+                const canvas = document.createElement("canvas");
+                canvas.width = Math.max(1, Math.round(img.width * ratio));
+                canvas.height = Math.max(1, Math.round(img.height * ratio));
+                const ctx = canvas.getContext("2d");
+
+                if(!ctx){
+                    reject(new Error("Profil fotoğrafı işlenemedi."));
+                    return;
+                }
+
+                ctx.fillStyle = "#17212b";
+                ctx.fillRect(0,0,canvas.width,canvas.height);
+                ctx.drawImage(img,0,0,canvas.width,canvas.height);
+                resolve(canvas.toDataURL("image/jpeg",0.82));
+            };
+
+            img.onerror = function(){
+                reject(new Error("Profil fotoğrafı okunamadı."));
+            };
+
+            img.src = event.target.result;
+        };
+
+        reader.onerror = function(){
+            reject(new Error("Profil fotoğrafı okunamadı."));
+        };
+
+        reader.readAsDataURL(file);
+    });
 }
 
 
@@ -3074,8 +2633,6 @@ async function loginParticipant(){
     result.innerHTML = "Giriş kontrol ediliyor...";
 
     try{
-        await waitForFirebaseAuth();
-
         const credential = await window.eserkonFirebaseAuth.signInWithEmailAndPassword(email, password);
         const authUser = credential.user;
         const users = await loadFirebaseUsers();
@@ -3088,7 +2645,6 @@ async function loginParticipant(){
 
         if(!user){
             await window.eserkonFirebaseAuth.signOut();
-            await window.eserkonFirebaseAuth.signInAnonymously();
             throw new Error("Bu e-posta ile eşleşen katılımcı kaydı bulunamadı.");
         }
 
@@ -3117,7 +2673,6 @@ async function logoutParticipant(){
     try{
         if(window.eserkonFirebaseAuth){
             await window.eserkonFirebaseAuth.signOut();
-            await window.eserkonFirebaseAuth.signInAnonymously();
         }
     }catch(error){
         console.error("Katılımcı çıkış hatası:", error);
@@ -4654,7 +4209,6 @@ async function deleteParticipantAccount(){
         firebaseUsersCache=(firebaseUsersCache||[]).filter(u=>u && u.id!==user.id);
         clearParticipantSession();
         await authUser.delete();
-        await window.eserkonFirebaseAuth.signInAnonymously();
         showSection("home");
         alert("Katılımcı hesabınız ve profiliniz silindi.");
     }catch(error){
