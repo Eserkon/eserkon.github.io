@@ -1177,143 +1177,60 @@ footer{
 </footer>
 
 
+
 <!-- ==================================================
-     FIREBASE
+     FIREBASE REALTIME DATABASE
 ================================================== -->
-
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-
-<!-- ÖNEMLİ: Firebase anonim giriş -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-
-<!-- EMAILJS -->
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-
-
 <script>
-
-/* ==================================================
-   EMAILJS
-================================================== */
-
-const EMAILJS_PUBLIC_KEY =
-    "iD25PRIO9JPLrKxnp";
-
-const EMAILJS_SERVICE_ID =
-    "service_cqriom";
-
-const EMAILJS_TEMPLATE_ID =
-    "template_b8ezwkh";
-
+const EMAILJS_PUBLIC_KEY = "iD25PRIO9JPLrKxnp";
+const EMAILJS_SERVICE_ID = "service_cqriom";
+const EMAILJS_TEMPLATE_ID = "template_b8ezwkh";
 
 let emailJSReady = false;
 
-
-try{
-
-    emailjs.init({
-        publicKey:
-            EMAILJS_PUBLIC_KEY
-    });
-
+try {
+    emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
     emailJSReady = true;
-
-}catch(error){
-
-    console.error(
-        "EmailJS başlatılamadı:",
-        error
-    );
-
+} catch (error) {
+    console.error("EmailJS başlatılamadı:", error);
 }
-
-
-/* ==================================================
-   FIREBASE AYARLARI
-================================================== */
 
 const firebaseConfig = {
-
-    apiKey:
-        "AIzaSyBulqksGKcpWIOPa3nfv6Cw8F72K8Dmdjg",
-
-    authDomain:
-        "eserkon-karakter-merkezi.firebaseapp.com",
-
-    databaseURL:
-        "https://eserkon-karakter-merkezi-default-rtdb.firebaseio.com",
-
-    projectId:
-        "eserkon-karakter-merkezi",
-
-    storageBucket:
-        "eserkon-karakter-merkezi.firebasestorage.app",
-
-    messagingSenderId:
-        "416718756965",
-
-    appId:
-        "1:416718756965:web:a9ac357f4db06a950aba8c"
-
+    apiKey: "AIzaSyBulqksGKcpWIOPa3nfv6Cw8F72K8Dmdjg",
+    authDomain: "eserkon-karakter-merkezi.firebaseapp.com",
+    databaseURL: "https://eserkon-karakter-merkezi-default-rtdb.firebaseio.com",
+    projectId: "eserkon-karakter-merkezi",
+    storageBucket: "eserkon-karakter-merkezi.firebasestorage.app",
+    messagingSenderId: "416718756965",
+    appId: "1:416718756965:web:a9ac357f4db06a950aba8c"
 };
 
-
-if(!firebase.apps.length){
-
-    firebase.initializeApp(
-        firebaseConfig
-    );
-
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
 }
 
-
-window.eserkonFirebaseDB =
-    firebase.database();
-
-
-window.eserkonFirebaseAuth =
-    firebase.auth();
-
-
-window.eserkonFirebaseReady =
-    false;
-
+window.eserkonFirebaseDB = firebase.database();
+window.eserkonFirebaseAuth = firebase.auth();
+window.eserkonFirebaseReady = false;
 
 window.eserkonFirebaseAuthPromise =
     window.eserkonFirebaseAuth
         .signInAnonymously()
         .then(function(result){
-
-            console.log(
-                "Firebase anonim giriş başarılı:",
-                result.user.uid
-            );
-
-            window.eserkonFirebaseReady =
-                true;
-
+            console.log("Firebase anonim giriş başarılı:", result.user.uid);
+            window.eserkonFirebaseReady = true;
             return result.user;
-
         })
         .catch(function(error){
-
-            console.error(
-                "Firebase anonim giriş hatası:",
-                error
-            );
-
-            window.eserkonFirebaseReady =
-                false;
-
+            console.error("Firebase anonim giriş hatası:", error);
+            window.eserkonFirebaseReady = false;
             throw error;
-
         });
-
 </script>
-
-
 <script>
 
 /* ==================================================
@@ -1341,12 +1258,6 @@ let selectedQuestionIndex = null;
 
 let questionBuilderCount = 0;
 
-let firebaseUsersCache = null;
-
-let firebaseSyncStarted = false;
-
-let firebaseWriteInProgress = false;
-
 
 /* ==================================================
    GÜVENLİ METİN
@@ -1358,422 +1269,176 @@ function escapeHTML(value){
         value === undefined ||
         value === null
     ){
-
         return "";
-
     }
 
-
     return String(value)
-
         .replace(/&/g,"&amp;")
-
         .replace(/</g,"&lt;")
-
         .replace(/>/g,"&gt;")
-
         .replace(/"/g,"&quot;")
-
         .replace(/'/g,"&#039;");
 
 }
 
 
 /* ==================================================
-   YEREL KULLANICILAR
+   KULLANICILAR
 ================================================== */
 
-function getLocalUsersOnly(){
+let firebaseUsersCache = null;
+let firebaseSyncStarted = false;
+let firebaseWriteInProgress = false;
 
-    try{
+async function waitForFirebaseAuth(){
 
-        const users =
-            JSON.parse(
-                localStorage.getItem(
-                    USERS_KEY
-                )
-            );
-
-
-        return Array.isArray(users)
-            ? users
-            : [];
-
-    }catch(error){
-
-        console.error(
-            "Yerel kullanıcı verisi okunamadı:",
-            error
-        );
-
-        return [];
-
+    if(!window.eserkonFirebaseAuthPromise){
+        throw new Error("Firebase Authentication başlatılamadı.");
     }
 
+    await window.eserkonFirebaseAuthPromise;
+
+    if(!window.eserkonFirebaseAuth || !window.eserkonFirebaseAuth.currentUser){
+        throw new Error("Firebase kullanıcı oturumu bulunamadı.");
+    }
+
+    return window.eserkonFirebaseAuth.currentUser;
 }
 
+async function loadFirebaseUsers(){
 
-/* ==================================================
-   FIREBASE SENKRONİZASYONU
-================================================== */
+    await waitForFirebaseAuth();
 
-function startFirebaseUserSync(){
+    const snapshot = await window.eserkonFirebaseDB.ref("users").once("value");
+    const data = snapshot.val();
+
+    firebaseUsersCache = data && typeof data === "object"
+        ? Object.values(data)
+        : [];
+
+    return firebaseUsersCache;
+}
+
+async function startFirebaseUserSync(){
 
     if(firebaseSyncStarted){
-
         return;
-
     }
 
+    try{
+        await waitForFirebaseAuth();
 
-    if(
-        !window.eserkonFirebaseAuthPromise
-    ){
+        firebaseSyncStarted = true;
 
-        console.error(
-            "Firebase kimlik doğrulama sistemi bulunamadı."
-        );
+        const ref = window.eserkonFirebaseDB.ref("users");
 
-        return;
+        ref.on("value", snapshot => {
 
-    }
+            const data = snapshot.val();
 
+            firebaseUsersCache = data && typeof data === "object"
+                ? Object.values(data)
+                : [];
 
-    firebaseSyncStarted =
-        true;
+            const currentId = localStorage.getItem(CURRENT_USER_KEY);
 
+            if(currentId){
+                const currentUser = firebaseUsersCache.find(user => user && user.id === currentId);
 
-    window
-        .eserkonFirebaseAuthPromise
-        .then(function(){
-
-            if(
-                !window.eserkonFirebaseReady ||
-                !window.eserkonFirebaseDB
-            ){
-
-                console.error(
-                    "Firebase hazır değil."
-                );
-
-                return;
-
-            }
-
-
-            const ref =
-                window
-                    .eserkonFirebaseDB
-                    .ref("users");
-
-
-            ref.on(
-                "value",
-                function(snapshot){
-
-                    const data =
-                        snapshot.val();
-
-
-                    const remoteUsers =
-                        data &&
-                        typeof data === "object"
-
-                            ? Object.values(data)
-
-                            : [];
-
-
-                    /*
-                       Firebase'de kayıt varsa
-                       yerel belleği güncelle.
-                    */
-
-                    if(
-                        remoteUsers.length
-                    ){
-
-                        if(
-                            firebaseWriteInProgress
-                        ){
-
-                            return;
-
-                        }
-
-
-                        firebaseUsersCache =
-                            remoteUsers;
-
-
-                        localStorage.setItem(
-                            USERS_KEY,
-                            JSON.stringify(
-                                remoteUsers
-                            )
-                        );
-
-
-                        const currentId =
-                            localStorage.getItem(
-                                CURRENT_USER_KEY
-                            );
-
-
-                        if(currentId){
-
-                            const currentUser =
-                                remoteUsers.find(
-                                    user =>
-                                        user.id ===
-                                        currentId
-                                );
-
-
-                            if(
-                                currentUser &&
-                                typeof renderPanel ===
-                                "function" &&
-                                document
-                                    .getElementById("panel")
-                                    ?.classList
-                                    .contains("active")
-                            ){
-
-                                renderPanel();
-
-                            }
-
-                        }
-
-
-                        return;
-
-                    }
-
-
-                    /*
-                       Firebase tamamen boşsa,
-                       yerel kayıtları Firebase'e aktar.
-                    */
-
-                    const localUsers =
-                        getLocalUsersOnly();
-
-
-                    if(
-                        localUsers.length &&
-                        !firebaseWriteInProgress
-                    ){
-
-                        saveUsers(
-                            localUsers
-                        ).catch(function(error){
-
-                            console.error(
-                                "Yerel kayıtlar Firebase'e aktarılamadı:",
-                                error
-                            );
-
-                        });
-
-                    }
-
+                if(
+                    currentUser &&
+                    typeof renderPanel === "function" &&
+                    document.getElementById("panel")?.classList.contains("active")
+                ){
+                    renderPanel();
                 }
-            );
-
-        })
-        .catch(function(error){
-
-            console.error(
-                "Firebase senkronizasyonu başlatılamadı:",
-                error
-            );
-
+            }
+        }, error => {
+            console.error("Firebase kullanıcı senkronizasyon hatası:", error);
         });
 
+    }catch(error){
+        firebaseSyncStarted = false;
+        console.error("Firebase senkronizasyon başlatılamadı:", error);
+    }
 }
 
-
-/* ==================================================
-   KULLANICILARI AL
-================================================== */
+function getLocalUsersOnly(){
+    return [];
+}
 
 function getUsers(){
-
-    if(
-        Array.isArray(
-            firebaseUsersCache
-        )
-    ){
-
-        return firebaseUsersCache;
-
-    }
-
-
-    return getLocalUsersOnly();
-
+    return Array.isArray(firebaseUsersCache) ? firebaseUsersCache : [];
 }
-
-
-/* ==================================================
-   KULLANICILARI KAYDET
-================================================== */
 
 async function saveUsers(users){
 
-    const safeUsers =
-        Array.isArray(users)
-            ? users
-            : [];
+    const safeUsers = Array.isArray(users) ? users : [];
 
-
-    /*
-       Firebase anonim girişinin
-       tamamlanmasını bekle.
-    */
-
-    if(
-        window.eserkonFirebaseAuthPromise
-    ){
-
-        try{
-
-            await
-                window
-                    .eserkonFirebaseAuthPromise;
-
-        }catch(error){
-
-            console.error(
-                "Firebase kimlik doğrulama başarısız:",
-                error
-            );
-
-            throw new Error(
-                "Firebase kimlik doğrulaması yapılamadı."
-            );
-
-        }
-
-    }
-
-
-    if(
-        !window.eserkonFirebaseReady ||
-        !window.eserkonFirebaseDB
-    ){
-
-        throw new Error(
-            "Firebase bağlantısı hazır değil."
-        );
-
-    }
-
+    await waitForFirebaseAuth();
 
     const updates = {};
 
-
-    safeUsers.forEach(
-        function(user){
-
-            if(
-                user &&
-                user.id
-            ){
-
-                updates[
-                    user.id
-                ] = user;
-
-            }
-
+    safeUsers.forEach(user => {
+        if(user && user.id){
+            updates[user.id] = user;
         }
-    );
+    });
 
-
-    if(
-        Object.keys(updates).length === 0
-    ){
-
-        throw new Error(
-            "Kaydedilecek katılımcı bulunamadı."
-        );
-
-    }
-
-
-    firebaseWriteInProgress =
-        true;
-
+    firebaseWriteInProgress = true;
 
     try{
-
-        await
-            window
-                .eserkonFirebaseDB
-                .ref("users")
-                .update(updates);
-
-
-        firebaseUsersCache =
-            safeUsers;
-
-
-        localStorage.setItem(
-            USERS_KEY,
-            JSON.stringify(
-                safeUsers
-            )
-        );
-
-
-        console.log(
-            "Katılımcılar Firebase'e başarıyla kaydedildi."
-        );
-
-
-        return true;
-
+        await window.eserkonFirebaseDB.ref("users").set(updates);
+        firebaseUsersCache = safeUsers;
     }catch(error){
-
-        console.error(
-            "Firebase kayıt hatası:",
-            error
-        );
-
+        console.error("Firebase kayıt hatası:", error);
         throw error;
-
     }finally{
+        firebaseWriteInProgress = false;
+    }
+}
 
-        firebaseWriteInProgress =
-            false;
+async function saveSingleUser(user){
 
+    if(!user || !user.id){
+        throw new Error("Geçersiz katılımcı kaydı.");
     }
 
+    await waitForFirebaseAuth();
+
+    await window.eserkonFirebaseDB
+        .ref("users/" + user.id)
+        .set(user);
+
+    if(!Array.isArray(firebaseUsersCache)){
+        firebaseUsersCache = [];
+    }
+
+    const index = firebaseUsersCache.findIndex(item => item && item.id === user.id);
+
+    if(index === -1){
+        firebaseUsersCache.push(user);
+    }else{
+        firebaseUsersCache[index] = user;
+    }
 }
 
 
 /* ==================================================
-   BÖLÜM GÖSTER
+   BÖLÜM
 ================================================== */
 
 function showSection(id){
 
     document
-        .querySelectorAll(
-            ".section"
-        )
-        .forEach(
-            function(section){
+        .querySelectorAll(".section")
+        .forEach(section=>{
 
-                section.classList.remove(
-                    "active"
-                );
+            section.classList.remove(
+                "active"
+            );
 
-            }
-        );
+        });
 
 
     const target =
@@ -1803,9 +1468,7 @@ function showSection(id){
 
 function startRegistration(){
 
-    selectedGroup =
-        null;
-
+    selectedGroup = null;
 
     showSection(
         "groupSelection"
@@ -1842,6 +1505,10 @@ function chooseGroup(group){
     );
 
 
+    /*
+       İlk soru alanı yoksa oluştur.
+    */
+
     if(
         document.querySelectorAll(
             ".question-builder"
@@ -1874,10 +1541,7 @@ function updateSelectedGroupText(){
     }
 
 
-    if(
-        selectedGroup ===
-        "student"
-    ){
+    if(selectedGroup === "student"){
 
         box.innerHTML = `
             Kayıt grubu:
@@ -1893,10 +1557,7 @@ function updateSelectedGroupText(){
     }
 
 
-    if(
-        selectedGroup ===
-        "nonstudent"
-    ){
+    if(selectedGroup === "nonstudent"){
 
         box.innerHTML = `
             Kayıt grubu:
@@ -1904,7 +1565,7 @@ function updateSelectedGroupText(){
             <br>
             Kayıt tamamlandığında yalnızca
             öğrenci olmayan grubundaki
-            kişileri keşfedebileceksiniz.
+            katılımcıları keşfedebileceksiniz.
         `;
 
         return;
@@ -1923,9 +1584,7 @@ function updateSelectedGroupText(){
 
 function changeGroup(){
 
-    selectedGroup =
-        null;
-
+    selectedGroup = null;
 
     showSection(
         "groupSelection"
@@ -2074,17 +1733,10 @@ function createDefaultAvatar(name){
 
 function normalizeAnswer(value){
 
-    return String(
-        value || ""
-    )
+    return String(value || "")
         .trim()
-        .toLocaleLowerCase(
-            "tr-TR"
-        )
-        .replace(
-            /\s+/g,
-            " "
-        );
+        .toLocaleLowerCase("tr-TR")
+        .replace(/\s+/g," ");
 
 }
 
@@ -2113,9 +1765,7 @@ function normalizeQuestion(raw){
         [];
 
 
-    if(
-        !Array.isArray(answers)
-    ){
+    if(!Array.isArray(answers)){
 
         answers = [];
 
@@ -2123,31 +1773,26 @@ function normalizeQuestion(raw){
 
 
     answers =
-        answers.map(
-            function(answer){
+        answers.map(answer=>{
 
-                if(
-                    typeof answer ===
-                    "object" &&
-                    answer !== null
-                ){
-
-                    return String(
-                        answer.text ??
-                        answer.answer ??
-                        answer.label ??
-                        ""
-                    );
-
-                }
-
+            if(
+                typeof answer === "object" &&
+                answer !== null
+            ){
 
                 return String(
-                    answer
+                    answer.text ??
+                    answer.answer ??
+                    answer.label ??
+                    ""
                 );
 
             }
-        );
+
+
+            return String(answer);
+
+        });
 
 
     let correctAnswer =
@@ -2158,8 +1803,7 @@ function normalizeQuestion(raw){
 
 
     if(
-        typeof correctAnswer ===
-        "number"
+        typeof correctAnswer === "number"
     ){
 
         correctAnswer =
@@ -2184,18 +1828,9 @@ function normalizeQuestion(raw){
 
         correctIndex =
             answers.findIndex(
-                function(answer){
-
-                    return (
-                        normalizeAnswer(
-                            answer
-                        ) ===
-                        normalizeAnswer(
-                            correctAnswer
-                        )
-                    );
-
-                }
+                answer =>
+                    normalizeAnswer(answer) ===
+                    normalizeAnswer(correctAnswer)
             );
 
     }
@@ -2235,9 +1870,7 @@ function normalizeQuestion(raw){
             answers,
 
         correctAnswer:
-            String(
-                correctAnswer
-            ),
+            String(correctAnswer),
 
         correctIndex:
             correctIndex
@@ -2257,13 +1890,10 @@ function getPersonQuestions(person){
 
 
     let questions =
-        person.questions ||
-        [];
+        person.questions || [];
 
 
-    if(
-        !Array.isArray(questions)
-    ){
+    if(!Array.isArray(questions)){
 
         return [];
 
@@ -2271,21 +1901,12 @@ function getPersonQuestions(person){
 
 
     return questions
-
-        .map(
-            normalizeQuestion
-        )
-
+        .map(normalizeQuestion)
         .filter(
-            function(question){
-
-                return (
-                    question &&
-                    question.question.trim() &&
-                    question.answers.length >= 3
-                );
-
-            }
+            question =>
+                question &&
+                question.question.trim() &&
+                question.answers.length >= 3
         );
 
 }
@@ -2441,644 +2062,171 @@ function addQuestionBuilder(){
 
 async function registerUser(){
 
-    const result =
-        document.getElementById(
-            "registerResult"
-        );
+    const result = document.getElementById("registerResult");
 
-
-    if(
-        selectedGroup !== "student" &&
-        selectedGroup !== "nonstudent"
-    ){
-
-        result.className =
-            "result-box show error";
-
-        result.innerHTML =
-            "Önce öğrenci veya öğrenci değil seçeneğinden birini seçmelisiniz.";
-
+    if(selectedGroup !== "student" && selectedGroup !== "nonstudent"){
+        result.className = "result-box show error";
+        result.innerHTML = "Önce öğrenci veya öğrenci değil seçeneğinden birini seçmelisiniz.";
         return;
-
     }
 
+    const name = document.getElementById("regName").value.trim();
+    const age = document.getElementById("regAge").value.trim();
+    const city = document.getElementById("regCity").value.trim();
+    const gender = document.getElementById("regGender").value;
+    const email = document.getElementById("regEmail").value.trim();
+    const phone = document.getElementById("regPhone").value.trim();
+    const consent = document.getElementById("regConsent").checked;
 
-    const name =
-        document
-            .getElementById(
-                "regName"
-            )
-            .value
-            .trim();
-
-
-    const age =
-        document
-            .getElementById(
-                "regAge"
-            )
-            .value
-            .trim();
-
-
-    const city =
-        document
-            .getElementById(
-                "regCity"
-            )
-            .value
-            .trim();
-
-
-    const gender =
-        document
-            .getElementById(
-                "regGender"
-            )
-            .value;
-
-
-    const email =
-        document
-            .getElementById(
-                "regEmail"
-            )
-            .value
-            .trim();
-
-
-    const phone =
-        document
-            .getElementById(
-                "regPhone"
-            )
-            .value
-            .trim();
-
-
-    const consent =
-        document
-            .getElementById(
-                "regConsent"
-            )
-            .checked;
-
-
-    if(
-        !name ||
-        !age ||
-        !city ||
-        !gender ||
-        !email ||
-        !phone
-    ){
-
-        result.className =
-            "result-box show error";
-
-        result.innerHTML =
-            "Lütfen zorunlu alanların tamamını doldurun.";
-
+    if(!name || !age || !city || !gender || !email || !phone){
+        result.className = "result-box show error";
+        result.innerHTML = "Lütfen zorunlu alanların tamamını doldurun.";
         return;
-
     }
 
+    const builders = document.querySelectorAll(".question-builder");
 
-    const builders =
-        document.querySelectorAll(
-            ".question-builder"
-        );
-
-
-    if(
-        !builders.length
-    ){
-
-        result.className =
-            "result-box show error";
-
-        result.innerHTML =
-            "En az bir soru oluşturmalısınız.";
-
+    if(!builders.length){
+        result.className = "result-box show error";
+        result.innerHTML = "En az bir soru oluşturmalısınız.";
         return;
-
     }
-
 
     const questions = [];
+    let errorMessage = "";
 
-    let errorMessage =
-        "";
+    builders.forEach((builder,index)=>{
 
+        if(errorMessage){ return; }
 
-    builders.forEach(
-        function(builder,index){
+        const question = builder.querySelector(".question-input").value.trim();
+        const answers = Array.from(builder.querySelectorAll(".answer-input")).map(input => input.value.trim());
+        const correctAnswer = builder.querySelector(".correct-answer-input").value.trim();
 
-            if(errorMessage){
-
-                return;
-
-            }
-
-
-            const question =
-                builder
-                    .querySelector(
-                        ".question-input"
-                    )
-                    .value
-                    .trim();
-
-
-            const answers =
-                Array.from(
-                    builder.querySelectorAll(
-                        ".answer-input"
-                    )
-                )
-                .map(
-                    function(input){
-
-                        return input.value.trim();
-
-                    }
-                );
-
-
-            const correctAnswer =
-                builder
-                    .querySelector(
-                        ".correct-answer-input"
-                    )
-                    .value
-                    .trim();
-
-
-            if(!question){
-
-                errorMessage =
-                    `Soru ${index+1} alanını doldurun.`;
-
-                return;
-
-            }
-
-
-            if(
-                answers.length !== 3 ||
-                answers.some(
-                    function(answer){
-
-                        return !answer;
-
-                    }
-                )
-            ){
-
-                errorMessage =
-                    `Soru ${index+1} için üç cevap seçeneğini de doldurun.`;
-
-                return;
-
-            }
-
-
-            if(!correctAnswer){
-
-                errorMessage =
-                    `Soru ${index+1} için doğru cevabı yazın.`;
-
-                return;
-
-            }
-
-
-            const correctIndex =
-                answers.findIndex(
-                    function(answer){
-
-                        return (
-                            normalizeAnswer(
-                                answer
-                            ) ===
-                            normalizeAnswer(
-                                correctAnswer
-                            )
-                        );
-
-                    }
-                );
-
-
-            if(
-                correctIndex === -1
-            ){
-
-                errorMessage =
-                    `Soru ${index+1} için yazdığınız doğru cevap, üç cevap seçeneğinden biri değil.`;
-
-                return;
-
-            }
-
-
-            questions.push({
-
-                id:
-                    "q_" +
-                    Date.now() +
-                    "_" +
-                    Math.random()
-                        .toString(36)
-                        .substring(2,9),
-
-                question:
-                    question,
-
-                answers:
-                    answers,
-
-                correctAnswer:
-                    answers[
-                        correctIndex
-                    ],
-
-                correctIndex:
-                    correctIndex
-
-            });
-
+        if(!question){
+            errorMessage = `Soru ${index+1} alanını doldurun.`;
+            return;
         }
-    );
 
+        if(answers.length !== 3 || answers.some(answer => !answer)){
+            errorMessage = `Soru ${index+1} için üç cevap seçeneğini de doldurun.`;
+            return;
+        }
+
+        if(!correctAnswer){
+            errorMessage = `Soru ${index+1} için doğru cevabı yazın.`;
+            return;
+        }
+
+        const correctIndex = answers.findIndex(answer => normalizeAnswer(answer) === normalizeAnswer(correctAnswer));
+
+        if(correctIndex === -1){
+            errorMessage = `Soru ${index+1} için yazdığınız doğru cevap, üç cevap seçeneğinden biri değil.`;
+            return;
+        }
+
+        questions.push({
+            id: "q_" + Date.now() + "_" + Math.random().toString(36).substring(2,9),
+            question: question,
+            answers: answers,
+            correctAnswer: answers[correctIndex],
+            correctIndex: correctIndex
+        });
+    });
 
     if(errorMessage){
-
-        result.className =
-            "result-box show error";
-
-        result.innerHTML =
-            errorMessage;
-
+        result.className = "result-box show error";
+        result.innerHTML = errorMessage;
         return;
-
     }
 
-
-    const photoInput =
-        document.getElementById(
-            "regPhoto"
-        );
-
-
-    /*
-       Kayıt işlemi.
-    */
-
-    async function finishRegistration(
-        photoData
-    ){
-
-        result.className =
-            "result-box show";
-
-        result.innerHTML =
-            "Katılımcı bilgileriniz kaydediliyor...";
-
-
-        try{
-
-            /*
-               Firebase anonim girişinin
-               hazır olmasını bekle.
-            */
-
-            if(
-                window.eserkonFirebaseAuthPromise
-            ){
-
-                await
-                    window
-                        .eserkonFirebaseAuthPromise;
-
-            }
-
-
-            if(
-                !window.eserkonFirebaseReady
-            ){
-
-                throw new Error(
-                    "Firebase kimlik doğrulaması hazır değil."
-                );
-
-            }
-
-
-            const users =
-                getUsers();
-
-
-            /*
-               Aynı e-posta ile ikinci kayıt
-               yapılmasını engelle.
-            */
-
-            const duplicateEmail =
-                users.some(
-                    function(user){
-
-                        return (
-                            user &&
-                            String(
-                                user.email || ""
-                            )
-                            .trim()
-                            .toLocaleLowerCase(
-                                "tr-TR"
-                            ) ===
-                            email
-                                .trim()
-                                .toLocaleLowerCase(
-                                    "tr-TR"
-                                )
-                        );
-
-                    }
-                );
-
-
-            if(duplicateEmail){
-
-                result.className =
-                    "result-box show error";
-
-                result.innerHTML =
-                    "Bu e-posta adresiyle daha önce bir katılımcı kaydı oluşturulmuş.";
-
-                return;
-
-            }
-
-
-            const newUser = {
-
-                id:
-                    "user_" +
-                    Date.now() +
-                    "_" +
-                    Math.random()
-                        .toString(36)
-                        .substring(2,9),
-
-                name:
-                    name,
-
-                age:
-                    age,
-
-                city:
-                    city,
-
-                gender:
-                    gender,
-
-                participantGroup:
-                    selectedGroup,
-
-                student:
-                    selectedGroup === "student"
-                        ? "Evet"
-                        : "Hayır",
-
-                email:
-                    email,
-
-                phone:
-                    phone,
-
-                photo:
-                    photoData ||
-                    createDefaultAvatar(
-                        name
-                    ),
-
-                questions:
-                    questions,
-
-                consent:
-                    consent,
-
-                active:
-                    true,
-
-                stats:{
-
-                    profileViews:
-                        0,
-
-                    questionAnswers:
-                        0,
-
-                    correctAnswers:
-                        0
-
-                },
-
-                messages:[],
-
-                createdAt:
-                    new Date().toISOString()
-
-            };
-
-
-            users.push(
-                newUser
-            );
-
-
-            /*
-               KRİTİK:
-               Firebase'e başarıyla yazılmadan
-               kayıt başarılı gösterilmiyor.
-            */
-
-            await saveUsers(
-                users
-            );
-
-
-            /*
-               Yerel mevcut kullanıcı.
-            */
-
-            localStorage.setItem(
-                CURRENT_USER_KEY,
-                newUser.id
-            );
-
-
-            result.className =
-                "result-box show success";
-
-
-            result.innerHTML = `
-
-                <div class="result-title">
-                    Kaydınız başarıyla oluşturuldu.
-                </div>
-
-                <br>
-
-                Hoş geldiniz,
-                <strong>
-                    ${escapeHTML(name)}
-                </strong>.
-
-                <br><br>
-
-                Kayıt grubunuz:
-
-                <strong>
-                    ${
-                        selectedGroup === "student"
-                        ? "ÖĞRENCİ"
-                        : "ÖĞRENCİ DEĞİL"
-                    }
-                </strong>
-
-                <br><br>
-
-                Katılımcı bilgileriniz
-                Firebase sistemine başarıyla
-                kaydedildi.
-
-                <br><br>
-
-                Artık yalnızca kendi grubunuzdaki
-                katılımcıların profillerini
-                keşfedebilirsiniz.
-
-                <br><br>
-
-                <button
-                    class="primary-btn"
-                    onclick="openDiscover()"
-                >
-                    PROFİLLERİ KEŞFET
-                </button>
-
-                <button
-                    class="secondary-btn"
-                    onclick="showPanel()"
-                >
-                    KATILIMCI PANELİ
-                </button>
-
-            `;
-
-        }catch(error){
-
-            console.error(
-                "Katılımcı kayıt hatası:",
-                error
-            );
-
-
-            let detail =
-                "Firebase kayıt işlemi başarısız oldu.";
-
-
-            if(
-                error &&
-                error.message
-            ){
-
-                detail =
-                    error.message;
-
-            }
-
-
-            result.className =
-                "result-box show error";
-
-
-            result.innerHTML = `
-
-                <div class="result-title">
-                    Kayıt oluşturulamadı.
-                </div>
-
-                <br>
-
-                Katılımcı bilgileriniz
-                Firebase sistemine kaydedilemedi.
-
-                <br><br>
-
-                <div style="
-                    font-size:12px;
-                    opacity:.8;
-                    word-break:break-word;
-                ">
-                    Teknik bilgi:
-                    ${escapeHTML(detail)}
-                </div>
-
-            `;
-
+    const photoInput = document.getElementById("regPhoto");
+
+    result.className = "result-box show";
+    result.innerHTML = "Katılımcı kaydınız oluşturuluyor...";
+
+    try{
+
+        await waitForFirebaseAuth();
+
+        const existingUsers = await loadFirebaseUsers();
+        const currentAuthUser = window.eserkonFirebaseAuth.currentUser;
+
+        const newUser = {
+            id: "user_" + Date.now() + "_" + Math.random().toString(36).substring(2,9),
+            ownerUid: currentAuthUser.uid,
+            name: name,
+            age: age,
+            city: city,
+            gender: gender,
+            participantGroup: selectedGroup,
+            student: selectedGroup === "student" ? "Evet" : "Hayır",
+            email: email,
+            phone: phone,
+            photo: createDefaultAvatar(name),
+            questions: questions,
+            consent: consent,
+            active: true,
+            stats: { profileViews:0, questionAnswers:0, correctAnswers:0 },
+            messages: [],
+            createdAt: new Date().toISOString()
+        };
+
+        const finishSave = async function(photoData){
+            newUser.photo = photoData || newUser.photo;
+            existingUsers.push(newUser);
+            await saveUsers(existingUsers);
+        };
+
+        if(photoInput.files && photoInput.files.length){
+            const reader = new FileReader();
+            await new Promise((resolve,reject)=>{
+                reader.onload = async function(event){
+                    try{
+                        await finishSave(event.target.result);
+                        resolve();
+                    }catch(error){ reject(error); }
+                };
+                reader.onerror = function(){ reject(new Error("Profil fotoğrafı okunamadı.")); };
+                reader.readAsDataURL(photoInput.files[0]);
+            });
+        }else{
+            await finishSave(null);
         }
 
+        localStorage.setItem(CURRENT_USER_KEY, newUser.id);
+
+        result.className = "result-box show success";
+        result.innerHTML = `
+            <div class="result-title">Kaydınız başarıyla oluşturuldu.</div>
+            <br>
+            Hoş geldiniz, <strong>${escapeHTML(name)}</strong>.
+            <br><br>
+            Kayıt grubunuz: <strong>${selectedGroup === "student" ? "ÖĞRENCİ" : "ÖĞRENCİ DEĞİL"}</strong>
+            <br><br>
+            Artık yalnızca kendi grubunuzdaki katılımcıların profillerini keşfedebilirsiniz.
+            <br><br>
+            <button class="primary-btn" onclick="openDiscover()">PROFİLLERİ KEŞFET</button>
+            <button class="secondary-btn" onclick="showPanel()">KATILIMCI PANELİ</button>
+        `;
+
+    }catch(error){
+
+        console.error("Katılımcı kayıt hatası:", error);
+
+        const errorText = error && (error.message || error.code)
+            ? String(error.message || error.code)
+            : "Bilinmeyen Firebase hatası.";
+
+        result.className = "result-box show error";
+        result.innerHTML = `
+            <div class="result-title">Kayıt oluşturulamadı.</div>
+            <br>
+            Katılımcı bilgileriniz Firebase sistemine kaydedilemedi.
+            <br><br>
+            Teknik bilgi: ${escapeHTML(errorText)}
+        `;
     }
-
-
-    /*
-       Fotoğraf varsa önce Data URL oluştur.
-    */
-
-    if(
-        photoInput.files &&
-        photoInput.files.length
-    ){
-
-        const reader =
-            new FileReader();
-
-
-        reader.onload =
-            function(event){
-
-                finishRegistration(
-                    event.target.result
-                );
-
-            };
-
-
-        reader.onerror =
-            function(){
-
-                finishRegistration(
-                    null
-                );
-
-            };
-
-
-        reader.readAsDataURL(
-            photoInput.files[0]
-        );
-
-    }else{
-
-        finishRegistration(
-            null
-        );
-
-    }
-
 }
 
 
@@ -3092,55 +2240,43 @@ function clearRegistrationForm(){
         "regName"
     ).value = "";
 
-
     document.getElementById(
         "regAge"
     ).value = "";
-
 
     document.getElementById(
         "regCity"
     ).value = "";
 
-
     document.getElementById(
         "regGender"
     ).value = "";
-
 
     document.getElementById(
         "regEmail"
     ).value = "";
 
-
     document.getElementById(
         "regPhone"
     ).value = "";
-
 
     document.getElementById(
         "regPhoto"
     ).value = "";
 
-
     document.getElementById(
         "regConsent"
     ).checked = false;
-
 
     document.getElementById(
         "questionsContainer"
     ).innerHTML = "";
 
-
     document.getElementById(
         "registerResult"
     ).innerHTML = "";
 
-
-    questionBuilderCount =
-        0;
-
+    questionBuilderCount = 0;
 
     addQuestionBuilder();
 
@@ -3172,14 +2308,8 @@ function getCurrentUser(){
 
     return (
         users.find(
-            function(user){
-
-                return (
-                    user.id ===
-                    currentId
-                );
-
-            }
+            user =>
+                user.id === currentId
         ) || null
     );
 
@@ -3196,6 +2326,11 @@ function openDiscover(){
         getCurrentUser();
 
 
+    /*
+       Kayıt olmamış kişi doğrudan
+       profil ekranına alınmaz.
+    */
+
     if(!currentUser){
 
         showSection(
@@ -3208,7 +2343,6 @@ function openDiscover(){
 
 
     renderProfiles();
-
 
     showSection(
         "discover"
@@ -3244,9 +2378,7 @@ function saveProgress(progress){
 
     localStorage.setItem(
         PROGRESS_KEY,
-        JSON.stringify(
-            progress
-        )
+        JSON.stringify(progress)
     );
 
 }
@@ -3368,7 +2500,7 @@ function markQuestionUsed(
 
 
 /* ==================================================
-   PROFİLLERİ RENDER
+   PROFİLLERİ RENDER ET
 ================================================== */
 
 function renderProfiles(){
@@ -3410,52 +2542,42 @@ function renderProfiles(){
     }
 
 
+    /*
+       KİLİT NOKTA:
+       Öğrenciyse yalnızca öğrenci,
+       öğrenci değilse yalnızca
+       öğrenci olmayan kişiler.
+    */
+
     const targetGroup =
         currentUser.participantGroup ||
         (
             currentUser.student === "Evet"
-                ? "student"
-                : "nonstudent"
+            ? "student"
+            : "nonstudent"
         );
 
 
     const users =
         getUsers()
-
             .filter(
-                function(user){
-
-                    return (
-                        user.active !== false
-                    );
-
-                }
+                user =>
+                    user.active !== false
             )
-
             .filter(
-                function(user){
-
-                    return (
-                        user.id !==
-                        currentUser.id
-                    );
-
-                }
+                user =>
+                    user.id !== currentUser.id
             )
-
             .filter(
-                function(user){
-
-                    return (
+                user =>
+                    (
                         user.participantGroup ||
                         (
                             user.student === "Evet"
-                                ? "student"
-                                : "nonstudent"
+                            ? "student"
+                            : "nonstudent"
                         )
-                    ) === targetGroup;
-
-                }
+                    ) === targetGroup
             );
 
 
@@ -3471,10 +2593,7 @@ function renderProfiles(){
         );
 
 
-    if(
-        targetGroup ===
-        "student"
-    ){
+    if(targetGroup === "student"){
 
         title.textContent =
             "Öğrenci Profilleri";
@@ -3517,7 +2636,7 @@ function renderProfiles(){
     container.innerHTML =
         users
             .map(
-                function(user){
+                user => {
 
                     const questions =
                         getPersonQuestions(
@@ -3533,13 +2652,10 @@ function renderProfiles(){
 
                     const available =
                         questions.filter(
-                            function(question){
-
-                                return !used.includes(
+                            question =>
+                                !used.includes(
                                     question.id
-                                );
-
-                            }
+                                )
                         );
 
 
@@ -3566,10 +2682,9 @@ function renderProfiles(){
                                 <span class="group-badge">
 
                                     ${
-                                        targetGroup ===
-                                        "student"
-                                            ? "ÖĞRENCİ"
-                                            : "ÖĞRENCİ DEĞİL"
+                                        targetGroup === "student"
+                                        ? "ÖĞRENCİ"
+                                        : "ÖĞRENCİ DEĞİL"
                                     }
 
                                 </span>
@@ -3674,14 +2789,8 @@ function selectPerson(
 
     const person =
         users.find(
-            function(user){
-
-                return (
-                    user.id ===
-                    personId
-                );
-
-            }
+            user =>
+                user.id === personId
         );
 
 
@@ -3692,12 +2801,20 @@ function selectPerson(
     }
 
 
+    /*
+       Güvenlik:
+       Aynı grupta olmayan kişi
+       doğrudan URL/kod üzerinden
+       seçilmeye çalışılırsa da
+       kabul edilmez.
+    */
+
     const currentGroup =
         currentUser.participantGroup ||
         (
             currentUser.student === "Evet"
-                ? "student"
-                : "nonstudent"
+            ? "student"
+            : "nonstudent"
         );
 
 
@@ -3705,14 +2822,13 @@ function selectPerson(
         person.participantGroup ||
         (
             person.student === "Evet"
-                ? "student"
-                : "nonstudent"
+            ? "student"
+            : "nonstudent"
         );
 
 
     if(
-        currentGroup !==
-        personGroup
+        currentGroup !== personGroup
     ){
 
         alert(
@@ -3727,8 +2843,7 @@ function selectPerson(
 
 
     if(
-        person.id ===
-        currentUser.id
+        person.id === currentUser.id
     ){
 
         alert(
@@ -3760,19 +2875,14 @@ function selectPerson(
 
     const nextIndex =
         questions.findIndex(
-            function(question){
-
-                return !used.includes(
+            question =>
+                !used.includes(
                     question.id
-                );
-
-            }
+                )
         );
 
 
-    if(
-        nextIndex === -1
-    ){
+    if(nextIndex === -1){
 
         showNoMoreQuestions();
 
@@ -3787,48 +2897,27 @@ function selectPerson(
 
     const userIndex =
         users.findIndex(
-            function(user){
-
-                return (
-                    user.id ===
-                    person.id
-                );
-
-            }
+            user =>
+                user.id === person.id
         );
 
 
-    if(
-        userIndex !== -1
-    ){
+    if(userIndex !== -1){
 
         users[userIndex].stats =
-            users[userIndex].stats ||
-            {};
+            users[userIndex].stats || {};
 
 
-        users[userIndex]
-            .stats
-            .profileViews =
+        users[userIndex].stats.profileViews =
             (
                 users[userIndex]
                     .stats
-                    .profileViews ||
-                0
+                    .profileViews || 0
             ) + 1;
 
 
         saveUsers(
             users
-        ).catch(
-            function(error){
-
-                console.error(
-                    "Profil görüntülenme kaydı başarısız:",
-                    error
-                );
-
-            }
         );
 
     }
@@ -4025,27 +3114,20 @@ function renderQuestion(){
                         question.answers
                             .slice(0,3)
                             .map(
-                                function(
-                                    answer,
-                                    index
-                                ){
+                                (answer,index)=>`
 
-                                    return `
+                                    <button
+                                        class="answer-option"
+                                        onclick="
+                                            answerQuestion(${index})
+                                        "
+                                    >
+                                        ${escapeHTML(
+                                            answer
+                                        )}
+                                    </button>
 
-                                        <button
-                                            class="answer-option"
-                                            onclick="
-                                                answerQuestion(${index})
-                                            "
-                                        >
-                                            ${escapeHTML(
-                                                answer
-                                            )}
-                                        </button>
-
-                                    `;
-
-                                }
+                                `
                             )
                             .join("")
                     }
@@ -4104,6 +3186,13 @@ function answerQuestion(
     }
 
 
+    /*
+       Soru daha ilk cevaplamada
+       kullanılmış sayılır.
+       Böylece yanlış cevaptan sonra
+       aynı soru tekrar çıkmaz.
+    */
+
     markQuestionUsed(
         selectedPerson.id,
         question.id
@@ -4120,9 +3209,7 @@ function answerQuestion(
         false;
 
 
-    if(
-        question.correctAnswer
-    ){
+    if(question.correctAnswer){
 
         correct =
             normalizeAnswer(
@@ -4135,12 +3222,8 @@ function answerQuestion(
     }else{
 
         correct =
-            Number(
-                selectedAnswer
-            ) ===
-            Number(
-                question.correctIndex
-            );
+            Number(selectedAnswer) ===
+            Number(question.correctIndex);
 
     }
 
@@ -4151,47 +3234,33 @@ function answerQuestion(
 
     const index =
         users.findIndex(
-            function(user){
-
-                return (
-                    user.id ===
-                    selectedPerson.id
-                );
-
-            }
+            user =>
+                user.id ===
+                selectedPerson.id
         );
 
 
-    if(
-        index !== -1
-    ){
+    if(index !== -1){
 
         users[index].stats =
-            users[index].stats ||
-            {};
+            users[index].stats || {};
 
 
-        users[index]
-            .stats
-            .questionAnswers =
+        users[index].stats.questionAnswers =
             (
                 users[index]
                     .stats
-                    .questionAnswers ||
-                0
+                    .questionAnswers || 0
             ) + 1;
 
 
         if(correct){
 
-            users[index]
-                .stats
-                .correctAnswers =
+            users[index].stats.correctAnswers =
                 (
                     users[index]
                         .stats
-                        .correctAnswers ||
-                    0
+                        .correctAnswers || 0
                 ) + 1;
 
         }
@@ -4199,15 +3268,6 @@ function answerQuestion(
 
         saveUsers(
             users
-        ).catch(
-            function(error){
-
-                console.error(
-                    "Cevap istatistikleri kaydedilemedi:",
-                    error
-                );
-
-            }
         );
 
     }
@@ -4218,6 +3278,10 @@ function answerQuestion(
             "questionResult"
         );
 
+
+    /*
+       YANLIŞ
+    */
 
     if(!correct){
 
@@ -4259,6 +3323,10 @@ function answerQuestion(
 
     }
 
+
+    /*
+       DOĞRU
+    */
 
     const canMessage =
         selectedPerson.consent === true ||
@@ -4421,522 +3489,122 @@ function openMessageSection(){
 
 async function sendMessage(){
 
-    const result =
-        document.getElementById(
-            "messageResult"
-        );
+    const result = document.getElementById("messageResult");
+    const messageInput = document.getElementById("visitorMessage");
 
-
-    const messageInput =
-        document.getElementById(
-            "visitorMessage"
-        );
-
-
-    if(
-        !result ||
-        !messageInput
-    ){
-
-        return;
-
-    }
-
+    if(!result || !messageInput){ return; }
 
     if(!selectedPerson){
-
-        result.className =
-            "result-box show error";
-
-        result.innerHTML =
-            "Mesaj gönderilecek katılımcı seçilmedi.";
-
+        result.className = "result-box show error";
+        result.innerHTML = "Mesaj gönderilecek katılımcı seçilmedi.";
         return;
-
     }
 
-
-    const message =
-        messageInput.value.trim();
-
-
-    const targetEmail =
-        String(
-            selectedPerson.email || ""
-        ).trim();
-
-
-    const sender =
-        getCurrentUser();
-
-
-    const senderName =
-        sender &&
-        sender.name
-
-            ? String(
-                sender.name
-              ).trim()
-
-            : "Katılımcı";
-
+    const message = messageInput.value.trim();
+    const targetEmail = String(selectedPerson.email || "").trim();
+    const sender = getCurrentUser();
+    const senderName = sender && sender.name ? String(sender.name).trim() : "Katılımcı";
 
     if(!message){
-
-        result.className =
-            "result-box show error";
-
-        result.innerHTML =
-            "Lütfen mesajınızı yazın.";
-
+        result.className = "result-box show error";
+        result.innerHTML = "Lütfen mesajınızı yazın.";
         return;
-
     }
-
 
     if(!targetEmail){
-
-        result.className =
-            "result-box show error";
-
-        result.innerHTML = `
-
-            <div class="result-title">
-                Mesaj gönderilemedi.
-            </div>
-
-            <div>
-                Seçtiğiniz katılımcının kayıtlı
-                e-posta adresi bulunamadı.
-            </div>
-
-        `;
-
+        result.className = "result-box show error";
+        result.innerHTML = `<div class="result-title">Mesaj gönderilemedi.</div><div>Seçtiğiniz katılımcının kayıtlı e-posta adresi bulunamadı.</div>`;
         return;
-
     }
 
-
-    if(
-        typeof emailjs ===
-        "undefined" ||
-        !emailJSReady
-    ){
-
-        result.className =
-            "result-box show error";
-
-        result.innerHTML = `
-
-            <div class="result-title">
-                E-posta sistemi hazır değil.
-            </div>
-
-            <div>
-                Sayfayı yenileyip tekrar deneyin.
-            </div>
-
-        `;
-
+    if(typeof emailjs === "undefined" || !emailJSReady){
+        result.className = "result-box show error";
+        result.innerHTML = `<div class="result-title">E-posta sistemi hazır değil.</div><div>Sayfayı yenileyip tekrar deneyin.</div>`;
         return;
-
     }
 
-
-    const now =
-        new Date();
-
-
-    const messageId =
-        "message_" +
-        Date.now() +
-        "_" +
-        Math.random()
-            .toString(36)
-            .substring(2,9);
-
-
-    const timeText =
-        now.toLocaleString(
-            "tr-TR"
-        );
-
+    const now = new Date();
+    const messageId = "message_" + Date.now() + "_" + Math.random().toString(36).substring(2,9);
+    const timeText = now.toLocaleString("tr-TR");
 
     const newMessage = {
-
-        id:
-            messageId,
-
-        message:
-            message,
-
-        date:
-            now.toISOString(),
-
-        read:
-            false,
-
-        fromUserId:
-            localStorage.getItem(
-                CURRENT_USER_KEY
-            ) || "",
-
-        fromName:
-            senderName,
-
-        toUserId:
-            selectedPerson.id,
-
-        toName:
-            selectedPerson.name,
-
-        toEmail:
-            targetEmail,
-
-        emailSent:
-            false,
-
-        emailError:
-            ""
-
+        id: messageId,
+        message: message,
+        date: now.toISOString(),
+        read: false,
+        fromUserId: localStorage.getItem(CURRENT_USER_KEY) || "",
+        fromName: senderName,
+        toUserId: selectedPerson.id,
+        toName: selectedPerson.name,
+        toEmail: targetEmail,
+        emailSent: false,
+        emailError: ""
     };
 
-
-    result.className =
-        "result-box show";
-
-
-    result.innerHTML =
-        "Mesajınız gönderiliyor...";
-
-
-    /*
-       EMAILJS
-       Yönetici adresi kullanılmaz.
-       Mesaj doğrudan seçilen kişinin
-       kayıtlı e-posta adresine gönderilir.
-    */
+    result.className = "result-box show";
+    result.innerHTML = "Mesajınız gönderiliyor...";
 
     try{
-
-        const response =
-            await emailjs.send(
-
-                EMAILJS_SERVICE_ID,
-
-                EMAILJS_TEMPLATE_ID,
-
-                {
-
-                    to_email:
-                        targetEmail,
-
-                    to_name:
-                        String(
-                            selectedPerson.name ||
-                            "Katılımcı"
-                        ),
-
-                    name:
-                        senderName,
-
-                    from_name:
-                        senderName,
-
-                    message:
-                        message,
-
-                    time:
-                        timeText,
-
-                    reply_to:
-                        sender &&
-                        sender.email
-
-                            ? String(
-                                sender.email
-                              ).trim()
-
-                            : "",
-
-                    subject:
-                        "ESERKON Karakter Merkezi - Yeni Mesaj"
-
-                }
-
-            );
-
-
-        if(
-            !response ||
-            Number(
-                response.status
-            ) !== 200
-        ){
-
-            throw new Error(
-                response &&
-                response.text
-
-                    ? response.text
-
-                    : "EmailJS gönderimi başarısız oldu."
-            );
-
-        }
-
-
-        newMessage.emailSent =
-            true;
-
-
-    }catch(error){
-
-        const errorText =
-            error &&
-            (
-                error.text ||
-                error.message
-            )
-
-                ? String(
-                    error.text ||
-                    error.message
-                  )
-
-                : "EmailJS bilinmeyen bir hata döndürdü.";
-
-
-        newMessage.emailSent =
-            false;
-
-
-        newMessage.emailError =
-            errorText;
-
-
-        console.error(
-            "EmailJS gönderim hatası:",
-            error
-        );
-
-
-        result.className =
-            "result-box show error";
-
-
-        result.innerHTML = `
-
-            <div class="result-title">
-                E-posta gönderilemedi.
-            </div>
-
-            <div>
-                Mesajınız
-                ${escapeHTML(
-                    selectedPerson.name
-                )}
-                adlı katılımcının kayıtlı
-                e-posta adresine gönderilemedi.
-            </div>
-
-            <div style="
-                margin-top:10px;
-                font-size:12px;
-                word-break:break-word;
-                opacity:.8;
-            ">
-                ${escapeHTML(
-                    errorText
-                )}
-            </div>
-
-        `;
-
-        return;
-
-    }
-
-
-    /*
-       E-posta başarıyla gönderildi.
-       Şimdi Firebase'e mesaj kaydı yapılır.
-    */
-
-    const users =
-        getUsers();
-
-
-    const index =
-        users.findIndex(
-            function(user){
-
-                return (
-                    user &&
-                    user.id ===
-                    selectedPerson.id
-                );
-
+        const response = await emailjs.send(
+            EMAILJS_SERVICE_ID,
+            EMAILJS_TEMPLATE_ID,
+            {
+                to_email: targetEmail,
+                to_name: String(selectedPerson.name || "Katılımcı"),
+                name: senderName,
+                from_name: senderName,
+                message: message,
+                time: timeText,
+                reply_to: sender && sender.email ? String(sender.email).trim() : "",
+                subject: "ESERKON Karakter Merkezi - Yeni Mesaj"
             }
         );
 
+        if(!response || Number(response.status) !== 200){
+            throw new Error(response && response.text ? response.text : "EmailJS gönderimi başarısız oldu.");
+        }
 
-    if(
-        index === -1
-    ){
-
-        result.className =
-            "result-box show success";
-
-
-        result.innerHTML = `
-
-            <div class="result-title">
-                E-posta başarıyla gönderildi.
-            </div>
-
-            <div>
-                Mesaj doğrudan
-                <strong>
-                    ${escapeHTML(
-                        selectedPerson.name
-                    )}
-                </strong>
-                adlı katılımcının
-                e-posta adresine gönderildi.
-            </div>
-
-            <div style="margin-top:10px;">
-                Katılımcı kaydı yerel listede
-                bulunamadığı için ayrıca kaydedilemedi.
-            </div>
-
-        `;
-
-
-        messageInput.value =
-            "";
-
-
-        return;
-
-    }
-
-
-    users[index].messages =
-        Array.isArray(
-            users[index].messages
-        )
-
-            ? users[index].messages
-
-            : [];
-
-
-    users[index]
-        .messages
-        .push(
-            newMessage
-        );
-
-
-    try{
-
-        await saveUsers(
-            users
-        );
-
+        newMessage.emailSent = true;
 
     }catch(error){
-
-        console.error(
-            "Firebase mesaj kayıt hatası:",
-            error
-        );
-
-
-        result.className =
-            "result-box show success";
-
-
-        result.innerHTML = `
-
-            <div class="result-title">
-                E-posta başarıyla gönderildi.
-            </div>
-
-            <div>
-                Mesaj doğrudan
-                <strong>
-                    ${escapeHTML(
-                        selectedPerson.name
-                    )}
-                </strong>
-                adlı katılımcının
-                e-posta adresine gönderildi.
-            </div>
-
-            <div style="margin-top:10px;">
-                E-posta gönderimi başarılı oldu
-                ancak sistem kaydında bir sorun oluştu.
-            </div>
-
-        `;
-
-
-        messageInput.value =
-            "";
-
-
+        const errorText = error && (error.text || error.message) ? String(error.text || error.message) : "EmailJS bilinmeyen bir hata döndürdü.";
+        newMessage.emailSent = false;
+        newMessage.emailError = errorText;
+        console.error("EmailJS gönderim hatası:", error);
+        result.className = "result-box show error";
+        result.innerHTML = `<div class="result-title">E-posta gönderilemedi.</div><div>Mesajınız ${escapeHTML(selectedPerson.name)} adlı katılımcının kayıtlı e-posta adresine gönderilemedi.</div><div style="margin-top:10px;font-size:12px;word-break:break-word;opacity:.8;">${escapeHTML(errorText)}</div>`;
         return;
-
     }
 
+    try{
+        const users = await loadFirebaseUsers();
+        const index = users.findIndex(user => user && user.id === selectedPerson.id);
 
-    result.className =
-        "result-box show success";
+        if(index === -1){
+            result.className = "result-box show success";
+            result.innerHTML = `<div class="result-title">E-posta başarıyla gönderildi.</div><div>Mesaj doğrudan <strong>${escapeHTML(selectedPerson.name)}</strong> adlı katılımcının e-posta adresine gönderildi.</div><div style="margin-top:10px;">Katılımcı kaydı sistemde bulunamadığı için mesaj ayrıca kaydedilemedi.</div>`;
+            messageInput.value = "";
+            return;
+        }
 
+        users[index].messages = Array.isArray(users[index].messages) ? users[index].messages : [];
+        users[index].messages.push(newMessage);
+        await saveUsers(users);
 
-    result.innerHTML = `
+    }catch(error){
+        console.error("Firebase mesaj kayıt hatası:", error);
+        result.className = "result-box show success";
+        result.innerHTML = `<div class="result-title">E-posta başarıyla gönderildi.</div><div>Mesaj doğrudan <strong>${escapeHTML(selectedPerson.name)}</strong> adlı katılımcının e-posta adresine gönderildi.</div><div style="margin-top:10px;">E-posta gönderimi başarılı oldu ancak sistem kaydında bir sorun oluştu.</div>`;
+        messageInput.value = "";
+        return;
+    }
 
-        <div class="result-title">
-            Mesajınız gönderildi.
-        </div>
+    const refreshed = getUsers().find(user => user && user.id === selectedPerson.id);
+    if(refreshed){ selectedPerson = refreshed; }
 
-        <div>
-
-            Mesajınız doğrudan
-
-            <strong>
-                ${escapeHTML(
-                    selectedPerson.name
-                )}
-            </strong>
-
-            adlı katılımcının kayıtlı
-            e-posta adresine gönderildi.
-
-        </div>
-
-        <div style="margin-top:8px;">
-            Mesaj ayrıca sistemde kaydedildi.
-        </div>
-
-        <br>
-
-        <button
-            class="secondary-btn"
-            onclick="openDiscover()"
-        >
-            PROFİLLERE DÖN
-        </button>
-
-    `;
-
-
-    messageInput.value =
-        "";
-
+    result.className = "result-box show success";
+    result.innerHTML = `<div class="result-title">Mesajınız gönderildi.</div><div>Mesajınız doğrudan <strong>${escapeHTML(selectedPerson.name)}</strong> adlı katılımcının kayıtlı e-posta adresine gönderildi.</div><div style="margin-top:8px;">Mesaj ayrıca sistemde kaydedildi.</div><br><button class="secondary-btn" onclick="openDiscover()">PROFİLLERE DÖN</button>`;
+    messageInput.value = "";
 }
 
 
@@ -4960,7 +3628,6 @@ function showPanel(){
 
 
     renderPanel();
-
 
     showSection(
         "panel"
@@ -4999,11 +3666,7 @@ function renderPanel(){
 
 
     const messages =
-        Array.isArray(
-            user.messages
-        )
-            ? user.messages
-            : [];
+        user.messages || [];
 
 
     const questions =
@@ -5016,8 +3679,8 @@ function renderPanel(){
         user.participantGroup ||
         (
             user.student === "Evet"
-                ? "student"
-                : "nonstudent"
+            ? "student"
+            : "nonstudent"
         );
 
 
@@ -5047,15 +3710,12 @@ function renderPanel(){
             <div class="selected-group">
 
                 Kayıt grubunuz:
-
                 <strong>
-
                     ${
                         group === "student"
-                            ? "ÖĞRENCİ"
-                            : "ÖĞRENCİ DEĞİL"
+                        ? "ÖĞRENCİ"
+                        : "ÖĞRENCİ DEĞİL"
                     }
-
                 </strong>
 
             </div>
@@ -5068,12 +3728,9 @@ function renderPanel(){
             <div class="stat">
 
                 <div class="stat-number">
-
                     ${
-                        user.stats?.profileViews ||
-                        0
+                        user.stats?.profileViews || 0
                     }
-
                 </div>
 
                 <div class="stat-label">
@@ -5086,12 +3743,9 @@ function renderPanel(){
             <div class="stat">
 
                 <div class="stat-number">
-
                     ${
-                        user.stats?.questionAnswers ||
-                        0
+                        user.stats?.questionAnswers || 0
                     }
-
                 </div>
 
                 <div class="stat-label">
@@ -5104,12 +3758,9 @@ function renderPanel(){
             <div class="stat">
 
                 <div class="stat-number">
-
                     ${
-                        user.stats?.correctAnswers ||
-                        0
+                        user.stats?.correctAnswers || 0
                     }
-
                 </div>
 
                 <div class="stat-label">
@@ -5122,9 +3773,7 @@ function renderPanel(){
             <div class="stat">
 
                 <div class="stat-number">
-
                     ${messages.length}
-
                 </div>
 
                 <div class="stat-label">
@@ -5149,51 +3798,38 @@ function renderPanel(){
                 <strong>
                     Ad Soyad:
                 </strong>
-
-                ${escapeHTML(
-                    user.name
-                )}
+                ${escapeHTML(user.name)}
 
                 <br>
 
                 <strong>
                     Yaş:
                 </strong>
-
-                ${escapeHTML(
-                    user.age
-                )}
+                ${escapeHTML(user.age)}
 
                 <br>
 
                 <strong>
                     Şehir:
                 </strong>
-
-                ${escapeHTML(
-                    user.city
-                )}
+                ${escapeHTML(user.city)}
 
                 <br>
 
                 <strong>
                     Cinsiyet:
                 </strong>
-
-                ${escapeHTML(
-                    user.gender
-                )}
+                ${escapeHTML(user.gender)}
 
                 <br>
 
                 <strong>
                     Mesaj kabulü:
                 </strong>
-
                 ${
                     user.consent
-                        ? "Açık"
-                        : "Kapalı"
+                    ? "Açık"
+                    : "Kapalı"
                 }
 
             </p>
@@ -5217,54 +3853,37 @@ function renderPanel(){
 
                 questions
                     .map(
-                        function(
-                            question,
-                            index
-                        ){
+                        (question,index)=>`
 
-                            return `
+                            <div class="panel-item">
 
-                                <div class="panel-item">
+                                <strong>
+                                    Soru ${index+1}
+                                </strong>
 
-                                    <strong>
-                                        Soru ${index+1}
-                                    </strong>
+                                <br><br>
 
-                                    <br><br>
+                                ${escapeHTML(
+                                    question.question
+                                )}
 
-                                    ${escapeHTML(
-                                        question.question
-                                    )}
+                                <br><br>
 
-                                    <br><br>
-
-                                    <small>
-
-                                        ${
-                                            question.answers
-                                                .map(
-                                                    function(
-                                                        answer
-                                                    ){
-
-                                                        return escapeHTML(
-                                                            answer
-                                                        );
-
-                                                    }
+                                <small>
+                                    ${question.answers
+                                        .map(
+                                            answer =>
+                                                escapeHTML(
+                                                    answer
                                                 )
-                                                .join(
-                                                    " • "
-                                                )
-                                        }
+                                        )
+                                        .join(" • ")
+                                    }
+                                </small>
 
-                                    </small>
+                            </div>
 
-                                </div>
-
-                            `;
-
-                        }
+                        `
                     )
                     .join("")
 
@@ -5302,48 +3921,31 @@ function renderPanel(){
                     .slice()
                     .reverse()
                     .map(
-                        function(message){
+                        message=>`
 
-                            const messageDate =
-                                message.date &&
-                                !isNaN(
-                                    new Date(
-                                        message.date
-                                    ).getTime()
-                                )
+                            <div class="panel-item">
 
-                                    ? new Date(
-                                        message.date
-                                      ).toLocaleString(
-                                          "tr-TR"
-                                      )
+                                ${escapeHTML(
+                                    message.message
+                                )}
 
-                                    : "Tarih belirtilmedi";
+                                <br><br>
 
+                                <small>
 
-                            return `
+                                    ${
+                                        new Date(
+                                            message.date
+                                        ).toLocaleString(
+                                            "tr-TR"
+                                        )
+                                    }
 
-                                <div class="panel-item">
+                                </small>
 
-                                    ${escapeHTML(
-                                        message.message
-                                    )}
+                            </div>
 
-                                    <br><br>
-
-                                    <small>
-
-                                        ${escapeHTML(
-                                            messageDate
-                                        )}
-
-                                    </small>
-
-                                </div>
-
-                            `;
-
-                        }
+                        `
                     )
                     .join("")
 
@@ -5372,23 +3974,7 @@ function renderPanel(){
    BAŞLANGIÇ
 ================================================== */
 
-if(
-    !localStorage.getItem(
-        USERS_KEY
-    )
-){
-
-    localStorage.setItem(
-        USERS_KEY,
-        JSON.stringify([])
-    );
-
-}
-
-
 getVisitorId();
-
-
 startFirebaseUserSync();
 
 </script>
