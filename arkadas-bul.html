@@ -1246,6 +1246,9 @@ const PROGRESS_KEY =
 const CURRENT_USER_KEY =
     "eserkon_current_user";
 
+const CURRENT_USER_CONTACT_KEY =
+    "eserkon_current_user_contact";
+
 const VISITOR_ID_KEY =
     "eserkon_visitor_id";
 
@@ -2195,6 +2198,12 @@ async function registerUser(){
         }
 
         localStorage.setItem(CURRENT_USER_KEY, newUser.id);
+        localStorage.setItem(CURRENT_USER_CONTACT_KEY, JSON.stringify({
+            id: newUser.id,
+            name: newUser.name,
+            email: newUser.email,
+            phone: newUser.phone
+        }));
 
         result.className = "result-box show success";
         result.innerHTML = `
@@ -3523,6 +3532,27 @@ async function sendMessage(){
     let senderName = readContactValue(sender, ["name", "fullName", "displayName"]) || "Katılımcı";
     let senderEmail = readContactValue(sender, ["email", "eMail", "emailAddress", "mail", "contactEmail"]);
     let senderPhone = readContactValue(sender, ["phone", "telephone", "phoneNumber", "mobile", "gsm", "contactPhone"]);
+
+    /*
+       Kayıt sırasında aynı tarayıcıya ayrıca kaydedilen iletişim
+       bilgilerini de kullan. Bu, Firebase senkronizasyonu gecikse
+       bile gönderen bilgilerinin kaybolmasını önler.
+    */
+    try{
+        const cachedContact = JSON.parse(
+            localStorage.getItem(CURRENT_USER_CONTACT_KEY) || "null"
+        );
+        const currentId = localStorage.getItem(CURRENT_USER_KEY) || "";
+        if(cachedContact && (!cachedContact.id || cachedContact.id === currentId)){
+            senderName = senderName === "Katılımcı"
+                ? String(cachedContact.name || "Katılımcı").trim()
+                : senderName;
+            if(!senderEmail){ senderEmail = String(cachedContact.email || "").trim(); }
+            if(!senderPhone){ senderPhone = String(cachedContact.phone || "").trim(); }
+        }
+    }catch(error){
+        console.warn("Gönderen iletişim önbelleği okunamadı:", error);
+    }
 
     /* Kayıt formunda bilgi hâlâ bulunuyorsa son güvenli yedek. */
     if(!senderEmail){
