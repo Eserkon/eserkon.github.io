@@ -3503,9 +3503,41 @@ async function sendMessage(){
     const message = messageInput.value.trim();
     const targetEmail = String(selectedPerson.email || "").trim();
     const sender = getCurrentUser();
-    const senderName = sender && sender.name ? String(sender.name).trim() : "Katılımcı";
-    const senderEmail = sender && sender.email ? String(sender.email).trim() : "";
-    const senderPhone = sender && sender.phone ? String(sender.phone).trim() : "";
+
+    /*
+       Gönderen iletişim bilgileri için hem yeni kayıt alanlarını
+       hem de eski kayıt sürümlerinde bulunabilecek alan adlarını
+       kontrol ediyoruz. Böylece eski katılımcı kayıtları da korunur.
+    */
+    const readContactValue = (user, keys) => {
+        if(!user || typeof user !== "object"){ return ""; }
+        for(const key of keys){
+            const value = user[key];
+            if(value !== undefined && value !== null && String(value).trim()){
+                return String(value).trim();
+            }
+        }
+        return "";
+    };
+
+    let senderName = readContactValue(sender, ["name", "fullName", "displayName"]) || "Katılımcı";
+    let senderEmail = readContactValue(sender, ["email", "eMail", "emailAddress", "mail", "contactEmail"]);
+    let senderPhone = readContactValue(sender, ["phone", "telephone", "phoneNumber", "mobile", "gsm", "contactPhone"]);
+
+    /* Kayıt formunda bilgi hâlâ bulunuyorsa son güvenli yedek. */
+    if(!senderEmail){
+        const emailInput = document.getElementById("regEmail");
+        if(emailInput && emailInput.value.trim()){
+            senderEmail = emailInput.value.trim();
+        }
+    }
+
+    if(!senderPhone){
+        const phoneInput = document.getElementById("regPhone");
+        if(phoneInput && phoneInput.value.trim()){
+            senderPhone = phoneInput.value.trim();
+        }
+    }
 
     if(!message){
         result.className = "result-box show error";
@@ -3516,6 +3548,12 @@ async function sendMessage(){
     if(!targetEmail){
         result.className = "result-box show error";
         result.innerHTML = `<div class="result-title">Mesaj gönderilemedi.</div><div>Seçtiğiniz katılımcının kayıtlı e-posta adresi bulunamadı.</div>`;
+        return;
+    }
+
+    if(!senderEmail || !senderPhone){
+        result.className = "result-box show error";
+        result.innerHTML = `<div class="result-title">Gönderen iletişim bilgisi bulunamadı.</div><div>Gönderen katılımcının kayıtlı e-posta ve telefon bilgilerinin Firebase kaydında bulunması gerekiyor.</div><div style="margin-top:10px;font-size:12px;opacity:.8;">Mevcut mesaj gönderim sistemi değiştirilmedi; eksik bilgiyle e-posta gönderilmesini engelliyoruz.</div>`;
         return;
     }
 
@@ -3559,6 +3597,12 @@ async function sendMessage(){
                 from_name: senderName,
                 from_email: senderEmail,
                 from_phone: senderPhone,
+                /* Şablonda farklı isimler kullanılmışsa da bilgilerin
+                   erişilebilir olması için eşdeğer değişkenler. */
+                email: senderEmail,
+                phone: senderPhone,
+                contact_email: senderEmail,
+                contact_phone: senderPhone,
                 message: message,
                 time: timeText,
                 reply_to: senderEmail,
