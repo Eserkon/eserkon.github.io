@@ -666,6 +666,45 @@ footer{
     margin-top:2px;
 }
 
+/* KATILIMCI HESAP YÖNETİMİ */
+.account-actions{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+    margin-top:18px;
+}
+
+.account-edit{
+    display:none;
+    margin-top:20px;
+    padding-top:20px;
+    border-top:1px solid #2d3945;
+}
+
+.account-edit.show{
+    display:block;
+}
+
+.question-edit-item{
+    background:#101820;
+    border:1px solid #303d49;
+    border-radius:10px;
+    padding:18px;
+    margin-bottom:14px;
+}
+
+.account-danger{
+    margin-top:20px;
+    padding-top:20px;
+    border-top:1px solid #49272a;
+}
+
+@media(max-width:650px){
+    .account-actions{
+        grid-template-columns:1fr;
+    }
+}
+
 /* MOBİL */
 
 @media(max-width:900px){
@@ -3876,6 +3915,228 @@ async function sendMessage(){
 
 
 /* ==================================================
+   KATILIMCI HESAP YÖNETİMİ
+================================================== */
+
+function toggleAccountEdit(){
+    const box = document.getElementById("accountEditBox");
+    if(!box){ return; }
+    box.classList.toggle("show");
+    if(box.classList.contains("show")){
+        fillAccountEditForm();
+    }
+}
+
+function fillAccountEditForm(){
+    const user = getCurrentUser();
+    if(!user){ return; }
+
+    const fields = {
+        accountEditName:user.name || "",
+        accountEditAge:user.age || "",
+        accountEditCity:user.city || "",
+        accountEditGender:user.gender || "",
+        accountEditPhone:user.phone || "",
+        accountEditConsent:user.consent ? "true" : "false"
+    };
+
+    Object.keys(fields).forEach(id=>{
+        const el=document.getElementById(id);
+        if(el){ el.value=fields[id]; }
+    });
+}
+
+function buildEditableQuestions(user){
+    const questions = getPersonQuestions(user);
+    return questions.map((q,index)=>`
+        <div class="question-edit-item">
+            <label>Soru ${index+1}</label>
+            <input class="account-question-text" data-index="${index}" value="${escapeHTML(q.question || "")}">
+            <div class="answer-row">
+                <label>A Cevabı</label>
+                <input class="account-answer" data-q="${index}" data-a="0" value="${escapeHTML(q.answers?.[0] || "")}">
+            </div>
+            <div class="answer-row">
+                <label>B Cevabı</label>
+                <input class="account-answer" data-q="${index}" data-a="1" value="${escapeHTML(q.answers?.[1] || "")}">
+            </div>
+            <div class="answer-row">
+                <label>C Cevabı</label>
+                <input class="account-answer" data-q="${index}" data-a="2" value="${escapeHTML(q.answers?.[2] || "")}">
+            </div>
+            <div class="answer-row">
+                <label>Doğru Cevap</label>
+                <input class="account-correct" data-index="${index}" value="${escapeHTML(q.correctAnswer || "")}">
+            </div>
+        </div>
+    `).join("");
+}
+
+async function saveParticipantProfile(){
+    const result=document.getElementById("accountEditResult");
+    const user=getCurrentUser();
+    if(!user){
+        result.className="result-box show error";
+        result.innerHTML="Katılımcı oturumu bulunamadı.";
+        return;
+    }
+
+    const name=document.getElementById("accountEditName").value.trim();
+    const age=document.getElementById("accountEditAge").value.trim();
+    const city=document.getElementById("accountEditCity").value.trim();
+    const gender=document.getElementById("accountEditGender").value;
+    const phone=document.getElementById("accountEditPhone").value.trim();
+    const consent=document.getElementById("accountEditConsent").value === "true";
+
+    if(!name || !age || !city || !gender || !phone){
+        result.className="result-box show error";
+        result.innerHTML="Lütfen zorunlu alanların tamamını doldurun.";
+        return;
+    }
+
+    result.className="result-box show";
+    result.innerHTML="Profil bilgileriniz kaydediliyor...";
+
+    try{
+        const updated={...user,name,age,city,gender,phone,consent,updatedAt:new Date().toISOString()};
+        await saveSingleUser(updated);
+        localStorage.setItem(CURRENT_USER_CONTACT_KEY,JSON.stringify({id:updated.id,name:updated.name,email:updated.email,phone:updated.phone}));
+        result.className="result-box show success";
+        result.innerHTML="Profil bilgileriniz başarıyla güncellendi.";
+        renderPanel();
+    }catch(error){
+        console.error(error);
+        result.className="result-box show error";
+        result.innerHTML="Profil bilgileriniz güncellenemedi. Lütfen tekrar deneyin.";
+    }
+}
+
+async function saveParticipantQuestions(){
+    const result=document.getElementById("questionEditResult");
+    const user=getCurrentUser();
+    if(!user){
+        result.className="result-box show error";
+        result.innerHTML="Katılımcı oturumu bulunamadı.";
+        return;
+    }
+
+    const existing=getPersonQuestions(user);
+    const questions=[];
+    let error="";
+
+    existing.forEach((q,index)=>{
+        if(error){return;}
+        const question=document.querySelector(`.account-question-text[data-index="${index}"]`)?.value.trim() || "";
+        const answers=[0,1,2].map(a=>document.querySelector(`.account-answer[data-q="${index}"][data-a="${a}"]`)?.value.trim() || "");
+        const correct=document.querySelector(`.account-correct[data-index="${index}"]`)?.value.trim() || "";
+        if(!question){error=`Soru ${index+1} boş bırakılamaz.`;return;}
+        if(answers.some(a=>!a)){error=`Soru ${index+1} için üç cevap seçeneğini de doldurun.`;return;}
+        const correctIndex=answers.findIndex(a=>normalizeAnswer(a)===normalizeAnswer(correct));
+        if(correctIndex===-1){error=`Soru ${index+1} için doğru cevap, cevap seçeneklerinden biri olmalıdır.`;return;}
+        questions.push({...q,question,answers,correctAnswer:answers[correctIndex],correctIndex});
+    });
+
+    if(error){
+        result.className="result-box show error";
+        result.innerHTML=error;
+        return;
+    }
+
+    result.className="result-box show";
+    result.innerHTML="Sorularınız kaydediliyor...";
+    try{
+        await saveSingleUser({...user,questions,updatedAt:new Date().toISOString()});
+        result.className="result-box show success";
+        result.innerHTML="Sorularınız başarıyla güncellendi.";
+        renderPanel();
+    }catch(error){
+        console.error(error);
+        result.className="result-box show error";
+        result.innerHTML="Sorularınız güncellenemedi. Lütfen tekrar deneyin.";
+    }
+}
+
+async function changeParticipantEmail(){
+    const result=document.getElementById("emailChangeResult");
+    const user=getCurrentUser();
+    const newEmail=document.getElementById("newParticipantEmail").value.trim().toLowerCase();
+    const password=document.getElementById("emailChangePassword").value;
+    if(!user || !window.eserkonFirebaseAuth.currentUser){
+        result.className="result-box show error"; result.innerHTML="Katılımcı oturumu bulunamadı."; return;
+    }
+    if(!newEmail || !password){
+        result.className="result-box show error"; result.innerHTML="Yeni e-posta adresi ve mevcut şifrenizi girin."; return;
+    }
+    if(newEmail===String(user.email||"").toLowerCase()){
+        result.className="result-box show error"; result.innerHTML="Yeni e-posta adresiniz mevcut e-posta adresinizle aynı."; return;
+    }
+    result.className="result-box show"; result.innerHTML="E-posta adresiniz güncelleniyor...";
+    try{
+        const authUser=window.eserkonFirebaseAuth.currentUser;
+        const credential=firebase.auth.EmailAuthProvider.credential(authUser.email,password);
+        await authUser.reauthenticateWithCredential(credential);
+        const users=await loadFirebaseUsers();
+        const duplicate=users.find(u=>u && u.id!==user.id && String(u.email||"").trim().toLowerCase()===newEmail);
+        if(duplicate) throw new Error("Bu e-posta adresi başka bir katılımcı tarafından kullanılıyor.");
+        await authUser.updateEmail(newEmail);
+        await saveSingleUser({...user,email:newEmail,updatedAt:new Date().toISOString()});
+        localStorage.setItem(CURRENT_USER_CONTACT_KEY,JSON.stringify({id:user.id,name:user.name,email:newEmail,phone:user.phone}));
+        result.className="result-box show success"; result.innerHTML="E-posta adresiniz başarıyla değiştirildi.";
+        renderPanel();
+    }catch(error){
+        console.error(error);
+        result.className="result-box show error";
+        result.innerHTML=escapeHTML(error.message||"E-posta adresi değiştirilemedi.");
+    }
+}
+
+async function changeParticipantPhoto(){
+    const result=document.getElementById("photoChangeResult");
+    const input=document.getElementById("newParticipantPhoto");
+    const user=getCurrentUser();
+    if(!user || !input?.files?.length){
+        result.className="result-box show error"; result.innerHTML="Lütfen yeni profil fotoğrafınızı seçin."; return;
+    }
+    const reader=new FileReader();
+    result.className="result-box show"; result.innerHTML="Profil fotoğrafınız güncelleniyor...";
+    reader.onload=async function(event){
+        try{
+            await saveSingleUser({...user,photo:event.target.result,updatedAt:new Date().toISOString()});
+            result.className="result-box show success"; result.innerHTML="Profil fotoğrafınız başarıyla değiştirildi.";
+            renderPanel();
+        }catch(error){
+            console.error(error); result.className="result-box show error"; result.innerHTML="Profil fotoğrafınız değiştirilemedi.";
+        }
+    };
+    reader.onerror=()=>{result.className="result-box show error";result.innerHTML="Fotoğraf okunamadı.";};
+    reader.readAsDataURL(input.files[0]);
+}
+
+async function deleteParticipantAccount(){
+    const user=getCurrentUser();
+    const authUser=window.eserkonFirebaseAuth.currentUser;
+    if(!user || !authUser){return;}
+    const password=prompt("Profilinizi ve katılımcı hesabınızı kalıcı olarak silmek için mevcut şifrenizi girin:");
+    if(password===null){return;}
+    if(!password){alert("Şifre girilmedi. Profiliniz silinmedi.");return;}
+    if(!confirm("Profiliniz, sorularınız ve katılımcı hesabınız kalıcı olarak silinecek. Bu işlem geri alınamaz. Devam etmek istiyor musunuz?")){return;}
+    try{
+        const credential=firebase.auth.EmailAuthProvider.credential(authUser.email,password);
+        await authUser.reauthenticateWithCredential(credential);
+        await window.eserkonFirebaseDB.ref("users/"+user.id).remove();
+        firebaseUsersCache=(firebaseUsersCache||[]).filter(u=>u && u.id!==user.id);
+        clearParticipantSession();
+        await authUser.delete();
+        await window.eserkonFirebaseAuth.signInAnonymously();
+        showSection("home");
+        alert("Katılımcı hesabınız ve profiliniz silindi.");
+    }catch(error){
+        console.error(error);
+        alert("Profiliniz silinemedi. Şifrenizi kontrol edip tekrar deneyin.");
+    }
+}
+
+/* ==================================================
    PANEL
 ================================================== */
 
@@ -4230,6 +4491,59 @@ function renderPanel(){
 
         </div>
 
+
+        <div class="card">
+            <h2>Profil ve Hesap Yönetimi</h2>
+            <p class="muted">Kendi profil bilgilerinizi, e-posta adresinizi, fotoğrafınızı ve sorularınızı buradan yönetebilirsiniz.</p>
+
+            <div class="account-actions">
+                <button class="secondary-btn" onclick="toggleAccountEdit()">BİLGİLERİMİ DÜZENLE</button>
+                <button class="secondary-btn" onclick="document.getElementById('emailChangeBox').classList.toggle('show')">E-POSTAMI DEĞİŞTİR</button>
+                <button class="secondary-btn" onclick="document.getElementById('photoChangeBox').classList.toggle('show')">FOTOĞRAFIMI DEĞİŞTİR</button>
+                <button class="secondary-btn" onclick="document.getElementById('questionChangeBox').classList.toggle('show')">SORULARIMI DÜZENLE</button>
+            </div>
+
+            <div id="accountEditBox" class="account-edit">
+                <div class="form-grid">
+                    <div class="form-group"><label>Ad Soyad</label><input id="accountEditName" type="text"></div>
+                    <div class="form-group"><label>Yaş</label><input id="accountEditAge" type="number" min="1" max="120"></div>
+                    <div class="form-group"><label>Şehir</label><input id="accountEditCity" type="text"></div>
+                    <div class="form-group"><label>Cinsiyet</label><select id="accountEditGender"><option value="">Seçiniz</option><option value="Kadın">Kadın</option><option value="Erkek">Erkek</option></select></div>
+                    <div class="form-group"><label>Telefon</label><input id="accountEditPhone" type="tel"></div>
+                    <div class="form-group"><label>Mesaj Kabulü</label><select id="accountEditConsent"><option value="true">Açık</option><option value="false">Kapalı</option></select></div>
+                </div>
+                <br><button class="primary-btn" onclick="saveParticipantProfile()">BİLGİLERİ KAYDET</button>
+                <div id="accountEditResult" class="result-box"></div>
+            </div>
+
+            <div id="emailChangeBox" class="account-edit">
+                <div class="form-grid">
+                    <div class="form-group"><label>Yeni E-posta</label><input id="newParticipantEmail" type="email"></div>
+                    <div class="form-group"><label>Mevcut Şifreniz</label><input id="emailChangePassword" type="password" autocomplete="current-password"></div>
+                </div>
+                <br><button class="primary-btn" onclick="changeParticipantEmail()">E-POSTAYI GÜNCELLE</button>
+                <div id="emailChangeResult" class="result-box"></div>
+            </div>
+
+            <div id="photoChangeBox" class="account-edit">
+                <div class="form-group"><label>Yeni Profil Fotoğrafı</label><input id="newParticipantPhoto" type="file" accept="image/*"></div>
+                <br><button class="primary-btn" onclick="changeParticipantPhoto()">FOTOĞRAFI GÜNCELLE</button>
+                <div id="photoChangeResult" class="result-box"></div>
+            </div>
+
+            <div id="questionChangeBox" class="account-edit">
+                <div class="muted" style="margin-bottom:14px;">Sorularınızı ve cevap seçeneklerinizi değiştirebilirsiniz. Mevcut soru sayınız korunur.</div>
+                ${buildEditableQuestions(user)}
+                <button class="primary-btn" onclick="saveParticipantQuestions()">SORULARI KAYDET</button>
+                <div id="questionEditResult" class="result-box"></div>
+            </div>
+
+            <div class="account-danger">
+                <strong>Katılımcı Profilini Sil</strong>
+                <p class="muted" style="margin-top:7px;">Profiliniz ve katılımcı hesabınız kalıcı olarak silinir. Bu işlem geri alınamaz.</p>
+                <button class="danger-btn" onclick="deleteParticipantAccount()">PROFİLİMİ KALICI OLARAK SİL</button>
+            </div>
+        </div>
 
         <div class="card" style="text-align:center;">
             <button class="danger-btn" onclick="logoutParticipant()">
