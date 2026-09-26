@@ -3504,6 +3504,8 @@ async function sendMessage(){
     const targetEmail = String(selectedPerson.email || "").trim();
     const sender = getCurrentUser();
     const senderName = sender && sender.name ? String(sender.name).trim() : "Katılımcı";
+    const senderEmail = sender && sender.email ? String(sender.email).trim() : "";
+    const senderPhone = sender && sender.phone ? String(sender.phone).trim() : "";
 
     if(!message){
         result.className = "result-box show error";
@@ -3534,6 +3536,8 @@ async function sendMessage(){
         read: false,
         fromUserId: localStorage.getItem(CURRENT_USER_KEY) || "",
         fromName: senderName,
+        fromEmail: senderEmail,
+        fromPhone: senderPhone,
         toUserId: selectedPerson.id,
         toName: selectedPerson.name,
         toEmail: targetEmail,
@@ -3553,9 +3557,11 @@ async function sendMessage(){
                 to_name: String(selectedPerson.name || "Katılımcı"),
                 name: senderName,
                 from_name: senderName,
+                from_email: senderEmail,
+                from_phone: senderPhone,
                 message: message,
                 time: timeText,
-                reply_to: sender && sender.email ? String(sender.email).trim() : "",
+                reply_to: senderEmail,
                 subject: "ESERKON Karakter Merkezi - Yeni Mesaj"
             }
         );
