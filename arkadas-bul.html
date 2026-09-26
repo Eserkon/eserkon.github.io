@@ -1,415 +1,4516 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kullanıcı Yönetim Paneli</title>
-    <style>
-        /* ==================================================
-           TEMEL SIFIRLAMA VE ARAYÜZ STİLLERİ
-        ================================================== */
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        body {
-            background-color: #f4f6f9;
-            color: #333;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-        }
+<title>ESERKON | Karakter Merkezi</title>
 
-        #panelContainer {
-            width: 100%;
-            max-width: 800px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
 
-        .card {
-            background: #ffffff;
-            border-radius: 8px;
-            padding: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-            border: 1px solid #e1e4e8;
-        }
+body{
+    font-family:Arial,Helvetica,sans-serif;
+    background:
+        radial-gradient(circle at 50% -10%,#1b2835 0%,#0c1218 48%,#080c11 100%);
+    color:#f4f6f8;
+    min-height:100vh;
+}
 
-        .card h2 {
-            font-size: 1.25rem;
-            color: #1a1a1a;
-            margin-bottom: 15px;
-            padding-bottom: 8px;
-            border-bottom: 2px solid #007bff;
-        }
+header{
+    background:rgba(12,18,24,.97);
+    border-bottom:1px solid #2c3945;
+    position:sticky;
+    top:0;
+    z-index:100;
+    backdrop-filter:blur(12px);
+}
 
-        .muted {
-            color: #6c757d;
-            font-style: italic;
-        }
+.header-inner{
+    width:min(1180px,calc(100% - 32px));
+    min-height:70px;
+    margin:auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+}
 
-        /* PROFİL ALANI */
-        .profile-preview {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
+.logo{
+    font-size:20px;
+    font-weight:800;
+    white-space:nowrap;
+}
 
-        .profile-photo {
-            width: 90px;
-            height: 90px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid #007bff;
-        }
+.logo-main{
+    color:#fff;
+}
 
-        .profile-details p {
-            margin-bottom: 6px;
-            font-size: 0.95rem;
-        }
+.logo-accent{
+    color:#dcb56c;
+}
 
-        /* SORULAR VE LİSTE */
-        .question-item {
-            background-color: #f8f9fa;
-            border-left: 4px solid #007bff;
-            padding: 12px 15px;
-            margin-bottom: 12px;
-            border-radius: 0 6px 6px 0;
-        }
+nav{
+    display:flex;
+    gap:7px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+}
 
-        .question-item ul {
-            list-style: none;
-            margin-top: 8px;
-            padding-left: 10px;
-        }
+nav button{
+    background:#111a22;
+    border:1px solid #33424f;
+    color:#dce2e7;
+    padding:9px 13px;
+    border-radius:7px;
+    cursor:pointer;
+    font-size:13px;
+    transition:.2s;
+}
 
-        .question-item li {
-            padding: 4px 8px;
-            margin-bottom: 4px;
-            border-radius: 4px;
-            font-size: 0.9rem;
-        }
+nav button:hover{
+    border-color:#dcb56c;
+    color:#fff;
+    background:#19242e;
+}
 
-        .question-item li.correct-answer {
-            background-color: #d4edda;
-            color: #155724;
-            font-weight: bold;
-        }
+.container{
+    width:min(1120px,calc(100% - 32px));
+    margin:auto;
+    min-height:calc(100vh - 130px);
+    padding:42px 0 60px;
+}
 
-        /* MESAJLAR */
-        .message-item {
-            padding: 12px;
-            border-radius: 6px;
-            margin-bottom: 10px;
-            border: 1px solid #e2e8f0;
-        }
+.section{
+    display:none;
+}
 
-        .message-item.unread {
-            background-color: #e8f4fe;
-            border-color: #007bff;
-        }
+.section.active{
+    display:block;
+}
 
-        .message-item.read {
-            background-color: #f8f9fa;
-        }
+/* ANA SAYFA */
 
-        .message-body {
-            font-size: 0.95rem;
-            margin-bottom: 6px;
-        }
+.hero{
+    text-align:center;
+    padding:70px 20px 60px;
+}
 
-        .message-date {
-            color: #888;
-            font-size: 0.8rem;
-        }
-    </style>
+.badge{
+    display:inline-block;
+    border:1px solid #3b4854;
+    background:#111a22;
+    color:#dcb56c;
+    padding:8px 15px;
+    border-radius:30px;
+    font-size:12px;
+    letter-spacing:1px;
+    margin-bottom:23px;
+}
+
+.hero h1{
+    font-size:44px;
+    line-height:1.15;
+    margin-bottom:20px;
+}
+
+.hero h1 span{
+    color:#dcb56c;
+}
+
+.hero p{
+    max-width:730px;
+    margin:auto;
+    color:#aeb9c3;
+    font-size:16px;
+    line-height:1.8;
+}
+
+.hero-buttons{
+    margin-top:32px;
+}
+
+/* KART */
+
+.card{
+    background:rgba(16,23,31,.94);
+    border:1px solid #2d3945;
+    border-radius:14px;
+    padding:28px;
+    margin-bottom:22px;
+    box-shadow:0 18px 50px rgba(0,0,0,.23);
+}
+
+.card h2{
+    font-size:24px;
+    margin-bottom:10px;
+}
+
+.muted{
+    color:#aeb8c1;
+    line-height:1.75;
+}
+
+/* BUTON */
+
+.primary-btn,
+.secondary-btn,
+.danger-btn{
+    border-radius:7px;
+    padding:12px 18px;
+    font-weight:700;
+    font-size:13px;
+    cursor:pointer;
+    transition:.2s;
+    margin:4px;
+}
+
+.primary-btn{
+    background:#dcb56c;
+    color:#111;
+    border:1px solid #dcb56c;
+}
+
+.primary-btn:hover{
+    background:#ebcb84;
+}
+
+.secondary-btn{
+    background:#151e27;
+    color:#e8edf0;
+    border:1px solid #3b4a57;
+}
+
+.secondary-btn:hover{
+    background:#202c37;
+    border-color:#dcb56c;
+}
+
+.danger-btn{
+    background:#461f20;
+    color:#fff;
+    border:1px solid #74383a;
+}
+
+button:disabled{
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+/* GRUP SEÇİMİ */
+
+.group-choice-card{
+    max-width:760px;
+    margin:30px auto;
+    text-align:center;
+}
+
+.group-choice-card h1{
+    font-size:30px;
+    margin-bottom:12px;
+}
+
+.group-choice-card p{
+    color:#aeb8c1;
+    line-height:1.7;
+}
+
+.group-buttons{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+    margin-top:30px;
+}
+
+.group-btn{
+    min-height:145px;
+    border-radius:14px;
+    border:1px solid #35434f;
+    background:linear-gradient(145deg,#141e27,#0e151c);
+    color:#fff;
+    cursor:pointer;
+    padding:25px;
+    transition:.25s;
+}
+
+.group-btn:hover{
+    border-color:#dcb56c;
+    transform:translateY(-3px);
+}
+
+.group-btn strong{
+    display:block;
+    font-size:21px;
+    color:#dcb56c;
+    margin-bottom:9px;
+}
+
+.group-btn span{
+    color:#a7b2bb;
+    line-height:1.5;
+    font-size:13px;
+}
+
+/* GRUP BİLGİSİ */
+
+.selected-group{
+    margin:20px 0;
+    padding:15px 17px;
+    border-radius:9px;
+    border:1px solid #65532d;
+    background:#17140d;
+    color:#dcb56c;
+    font-weight:700;
+}
+
+/* FORM */
+
+.form-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:17px;
+}
+
+.form-group{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+}
+
+.form-group.full{
+    grid-column:1/-1;
+}
+
+label{
+    color:#d5dce2;
+    font-size:13px;
+    font-weight:700;
+}
+
+input,
+select,
+textarea{
+    width:100%;
+    background:#0a1016;
+    border:1px solid #35434f;
+    color:#fff;
+    border-radius:7px;
+    padding:12px;
+    outline:none;
+}
+
+input:focus,
+select:focus,
+textarea:focus{
+    border-color:#dcb56c;
+}
+
+textarea{
+    min-height:130px;
+    resize:vertical;
+}
+
+/* SORU */
+
+.question-builder{
+    margin-top:20px;
+    padding:24px;
+    background:#0d141b;
+    border:1px solid #303d49;
+    border-radius:12px;
+}
+
+.question-builder h3{
+    color:#dcb56c;
+    margin-bottom:18px;
+}
+
+.question-builder-title{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.answer-row{
+    margin-top:14px;
+}
+
+.answer-row label{
+    display:block;
+    margin-bottom:6px;
+    color:#9eabb5;
+    font-size:12px;
+}
+
+.correct-box{
+    margin-top:20px;
+    padding:18px;
+    background:#17140d;
+    border:1px solid #65532d;
+    border-radius:9px;
+}
+
+.correct-box label{
+    color:#dcb56c;
+    display:block;
+    margin-bottom:8px;
+}
+
+.correct-help{
+    color:#8f9ba5;
+    font-size:12px;
+    line-height:1.6;
+    margin-top:8px;
+}
+
+/* PROFİLLER */
+
+.profiles{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+}
+
+.profile-card{
+    background:#111922;
+    border:1px solid #2e3a46;
+    border-radius:14px;
+    overflow:hidden;
+    transition:.25s;
+}
+
+.profile-card:hover{
+    transform:translateY(-4px);
+    border-color:#dcb56c;
+    box-shadow:0 18px 40px rgba(0,0,0,.3);
+}
+
+.profile-photo{
+    width:100%;
+    height:260px;
+    object-fit:cover;
+    display:block;
+    background:#17212b;
+}
+
+.profile-body{
+    padding:20px;
+}
+
+.profile-body h3{
+    font-size:21px;
+    margin-bottom:8px;
+}
+
+.profile-info{
+    color:#aeb8c1;
+    font-size:13px;
+    line-height:1.7;
+    margin-bottom:13px;
+}
+
+.group-badge{
+    display:inline-block;
+    padding:5px 9px;
+    border-radius:20px;
+    background:#18232c;
+    border:1px solid #34434f;
+    color:#dcb56c;
+    font-size:11px;
+    margin-bottom:13px;
+}
+
+/* SORU EKRANI */
+
+.question-wrapper{
+    max-width:820px;
+    margin:25px auto;
+}
+
+.question-card{
+    background:linear-gradient(145deg,#151f28,#0e151c);
+    border:1px solid #35424e;
+    border-radius:17px;
+    padding:34px;
+    box-shadow:0 25px 65px rgba(0,0,0,.35);
+}
+
+.question-person{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    padding-bottom:22px;
+    margin-bottom:25px;
+    border-bottom:1px solid #2d3944;
+}
+
+.question-avatar{
+    width:58px;
+    height:58px;
+    border-radius:50%;
+    object-fit:cover;
+    border:2px solid #dcb56c;
+}
+
+.question-person small{
+    display:block;
+    color:#8996a1;
+    margin-bottom:4px;
+}
+
+.question-person strong{
+    font-size:20px;
+}
+
+.question-label{
+    color:#dcb56c;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:1.3px;
+    text-transform:uppercase;
+    margin-bottom:12px;
+}
+
+.question-text{
+    font-size:27px;
+    line-height:1.45;
+    font-weight:700;
+    margin-bottom:28px;
+}
+
+.answer-options{
+    display:grid;
+    gap:12px;
+}
+
+.answer-option{
+    width:100%;
+    text-align:left;
+    background:#17212b;
+    border:1px solid #35434f;
+    color:#f2f4f6;
+    padding:17px 18px;
+    border-radius:9px;
+    cursor:pointer;
+    font-size:15px;
+    transition:.2s;
+}
+
+.answer-option:hover{
+    background:#202d38;
+    border-color:#dcb56c;
+    transform:translateX(2px);
+}
+
+/* SONUÇ */
+
+.result-box{
+    display:none;
+    margin-top:25px;
+    padding:23px;
+    border-radius:11px;
+    line-height:1.7;
+}
+
+.result-box.show{
+    display:block;
+}
+
+.result-box.success{
+    background:#11251a;
+    border:1px solid #3c7050;
+}
+
+.result-box.error{
+    background:#281516;
+    border:1px solid #713c3c;
+}
+
+.result-title{
+    font-size:19px;
+    font-weight:800;
+    margin-bottom:8px;
+}
+
+.message-choice{
+    margin-top:18px;
+    padding-top:18px;
+    border-top:1px solid rgba(255,255,255,.1);
+}
+
+/* NOTICE */
+
+.notice{
+    background:#111a22;
+    border:1px solid #35424e;
+    border-radius:9px;
+    padding:18px;
+    color:#bdc6cd;
+    line-height:1.7;
+}
+
+/* PANEL */
+
+.stats-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:15px;
+    margin-bottom:22px;
+}
+
+.stat{
+    background:#101820;
+    border:1px solid #303d49;
+    border-radius:11px;
+    padding:20px;
+    text-align:center;
+}
+
+.stat-number{
+    color:#dcb56c;
+    font-size:28px;
+    font-weight:800;
+    margin-bottom:5px;
+}
+
+.stat-label{
+    color:#98a5af;
+    font-size:12px;
+}
+
+.panel-item{
+    background:#0d141b;
+    border:1px solid #303d49;
+    border-radius:9px;
+    padding:16px;
+    margin-bottom:10px;
+    line-height:1.7;
+}
+
+.empty{
+    text-align:center;
+    padding:45px 20px;
+    color:#8e9aa5;
+    border:1px dashed #35434f;
+    border-radius:11px;
+}
+
+/* CHECK */
+
+.checkbox-row{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    margin-top:20px;
+}
+
+.checkbox-row input{
+    width:auto;
+    margin-top:3px;
+}
+
+/* FOOTER */
+
+footer{
+    min-height:60px;
+    border-top:1px solid #26313b;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#7f8c98;
+    font-size:12px;
+    padding:15px;
+}
+
+/* KATILIMCI GİRİŞİ */
+
+.login-card{
+    max-width:480px;
+    margin:45px auto;
+    text-align:center;
+}
+
+.login-card h1{
+    font-size:30px;
+    margin-bottom:10px;
+}
+
+.login-card .muted{
+    margin-bottom:25px;
+}
+
+.login-form{
+    text-align:left;
+}
+
+.login-actions{
+    text-align:center;
+    margin-top:22px;
+}
+
+.login-help{
+    margin-top:16px;
+    color:#8996a1;
+    font-size:12px;
+    line-height:1.6;
+}
+
+.password-help{
+    color:#8996a1;
+    font-size:12px;
+    line-height:1.5;
+    margin-top:2px;
+}
+
+/* KATILIMCI HESAP YÖNETİMİ */
+.account-actions{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+    margin-top:18px;
+}
+
+.account-edit{
+    display:none;
+    margin-top:20px;
+    padding-top:20px;
+    border-top:1px solid #2d3945;
+}
+
+.account-edit.show{
+    display:block;
+}
+
+.question-edit-item{
+    background:#101820;
+    border:1px solid #303d49;
+    border-radius:10px;
+    padding:18px;
+    margin-bottom:14px;
+}
+
+.account-danger{
+    margin-top:20px;
+    padding-top:20px;
+    border-top:1px solid #49272a;
+}
+
+@media(max-width:650px){
+    .account-actions{
+        grid-template-columns:1fr;
+    }
+}
+
+/* MOBİL */
+
+@media(max-width:900px){
+
+    .profiles{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .stats-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+}
+
+@media(max-width:650px){
+
+    .header-inner{
+        padding:15px 0;
+        flex-direction:column;
+        align-items:flex-start;
+    }
+
+    nav{
+        width:100%;
+        justify-content:flex-start;
+    }
+
+    nav button{
+        flex:1;
+    }
+
+    .container{
+        width:calc(100% - 24px);
+        padding-top:25px;
+    }
+
+    .hero{
+        padding:45px 8px;
+    }
+
+    .hero h1{
+        font-size:32px;
+    }
+
+    .form-grid{
+        grid-template-columns:1fr;
+    }
+
+    .form-group.full{
+        grid-column:auto;
+    }
+
+    .profiles{
+        grid-template-columns:1fr;
+    }
+
+    .stats-grid{
+        grid-template-columns:1fr 1fr;
+    }
+
+    .group-buttons{
+        grid-template-columns:1fr;
+    }
+
+    .question-card{
+        padding:22px;
+    }
+
+    .question-text{
+        font-size:22px;
+    }
+
+}
+
+</style>
 </head>
+
 <body>
 
-    <!-- Panel Çıktısının Basılacağı Ana Konteyner -->
+<header>
+
+<div class="header-inner">
+
+    <div class="logo">
+        <span class="logo-main">ESERKON</span>
+        <span class="logo-accent"> Yaşam Merkezi</span>
+    </div>
+
+    <nav>
+
+        <button onclick="showSection('home')">
+            Ana Sayfa
+        </button>
+
+        <button onclick="startRegistration()">
+            Katılımcı Ol
+        </button>
+
+        <button onclick="openDiscover()">
+            Profilleri Keşfet
+        </button>
+
+        <button onclick="showPanel()">
+            Katılımcı Paneli
+        </button>
+
+    </nav>
+
+</div>
+
+</header>
+
+
+<main class="container">
+
+
+<!-- ==================================================
+     ANA SAYFA
+================================================== -->
+
+<section id="home" class="section active">
+
+<div class="hero">
+
+    <div class="badge">
+        ESERKON • KARAKTER MERKEZİ
+    </div>
+
+    <h1>
+        İnsanları <span>cevaplarından</span> tanıyın.
+    </h1>
+
+    <p>
+        Katılımcıların kendi hazırladığı sorularla
+        birbirlerini keşfettiği, cevapların ve iletişimin
+        merkezde olduğu farklı bir sosyal deneyim.
+    </p>
+
+    <div class="hero-buttons">
+
+        <button
+            class="primary-btn"
+            onclick="startRegistration()"
+        >
+            KATILIMCI OL
+        </button>
+
+        <button
+            class="secondary-btn"
+            onclick="openDiscover()"
+        >
+            PROFİLLERİ KEŞFET
+        </button>
+
+    </div>
+
+</div>
+
+</section>
+
+
+<!-- ==================================================
+     GRUP SEÇİMİ
+================================================== -->
+
+<section id="groupSelection" class="section">
+
+<div class="card group-choice-card">
+
+    <h1>
+        Önce kendinizi tanımlayın
+    </h1>
+
+    <p>
+        Karakter Merkezi'ne kayıt olmadan önce
+        hangi gruba dahil olduğunuzu seçin.
+    </p>
+
+    <div class="group-buttons">
+
+        <button
+            class="group-btn"
+            onclick="chooseGroup('student')"
+        >
+
+            <strong>
+                ÖĞRENCİYİM
+            </strong>
+
+            <span>
+                Öğrenci olarak kayıt olmak
+                ve yalnızca diğer öğrencilerin
+                profillerini keşfetmek istiyorum.
+            </span>
+
+        </button>
+
+
+        <button
+            class="group-btn"
+            onclick="chooseGroup('nonstudent')"
+        >
+
+            <strong>
+                ÖĞRENCİ DEĞİLİM
+            </strong>
+
+            <span>
+                Öğrenci olmayan katılımcı olarak
+                kayıt olmak ve kendi grubumdaki
+                kişileri keşfetmek istiyorum.
+            </span>
+
+        </button>
+
+    </div>
+
+</div>
+
+</section>
+
+
+<!-- ==================================================
+     KAYIT
+================================================== -->
+
+<section id="register" class="section">
+
+<div class="card">
+
+    <h2>
+        Katılımcı Kaydı
+    </h2>
+
+    <p class="muted">
+        Profilinizi oluşturun ve size yöneltilecek
+        soruları kendiniz belirleyin.
+    </p>
+
+
+    <div
+        id="selectedGroupBox"
+        class="selected-group"
+    ></div>
+
+
+    <button
+        class="secondary-btn"
+        onclick="changeGroup()"
+    >
+        GRUBU DEĞİŞTİR
+    </button>
+
+
+    <br><br>
+
+
+    <div class="form-grid">
+
+        <div class="form-group">
+
+            <label>
+                Ad Soyad
+            </label>
+
+            <input
+                id="regName"
+                type="text"
+            >
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label>
+                Yaş
+            </label>
+
+            <input
+                id="regAge"
+                type="number"
+                min="1"
+                max="120"
+            >
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label>
+                Şehir
+            </label>
+
+            <input
+                id="regCity"
+                type="text"
+            >
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label>
+                Cinsiyet
+            </label>
+
+            <select id="regGender">
+
+                <option value="">
+                    Seçiniz
+                </option>
+
+                <option value="Kadın">
+                    Kadın
+                </option>
+
+                <option value="Erkek">
+                    Erkek
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label>
+                E-posta
+            </label>
+
+            <input
+                id="regEmail"
+                type="email"
+            >
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label>
+                Katılımcı Paneli Şifresi
+            </label>
+
+            <input
+                id="regPassword"
+                type="password"
+                minlength="6"
+                autocomplete="new-password"
+            >
+
+            <div class="password-help">
+                Paneliniz için en az 6 karakterli bir şifre belirleyin.
+            </div>
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label>
+                Telefon
+            </label>
+
+            <input
+                id="regPhone"
+                type="tel"
+            >
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label>
+                Profil Fotoğrafı
+            </label>
+
+            <input
+                id="regPhoto"
+                type="file"
+                accept="image/*"
+            >
+
+        </div>
+
+    </div>
+
+
+    <div id="questionsContainer"></div>
+
+
+    <br>
+
+
+    <button
+        class="secondary-btn"
+        onclick="addQuestionBuilder()"
+    >
+        + SORU EKLE
+    </button>
+
+
+    <div class="checkbox-row">
+
+        <input
+            id="regConsent"
+            type="checkbox"
+        >
+
+        <label for="regConsent">
+
+            Sorumu doğru cevaplayan kişilerin
+            bana sistem üzerinden mesaj
+            göndermesine izin veriyorum.
+
+        </label>
+
+    </div>
+
+
+    <br>
+
+
+    <button
+        class="primary-btn"
+        onclick="registerUser()"
+    >
+        KAYDI TAMAMLA
+    </button>
+
+
+    <button
+        class="secondary-btn"
+        onclick="clearRegistrationForm()"
+    >
+        FORMU TEMİZLE
+    </button>
+
+
+    <div
+        id="registerResult"
+        class="result-box"
+    ></div>
+
+</div>
+
+</section>
+
+
+<!-- ==================================================
+     PROFİLLER
+================================================== -->
+
+<section id="discover" class="section">
+
+<div class="card">
+
+    <h2 id="discoverTitle">
+        Profilleri Keşfet
+    </h2>
+
+    <p
+        id="discoverDescription"
+        class="muted"
+    ></p>
+
+</div>
+
+
+<div
+    id="profilesContainer"
+    class="profiles"
+></div>
+
+</section>
+
+
+<!-- ==================================================
+     SORU
+================================================== -->
+
+<section id="questionSection" class="section">
+
+    <div id="questionContainer"></div>
+
+</section>
+
+
+<!-- ==================================================
+     MESAJ
+================================================== -->
+
+<section id="messageSection" class="section">
+
+<div class="card">
+
+    <h2 id="messageTitle">
+        Mesaj Gönder
+    </h2>
+
+    <p class="muted">
+        Mesajınız sistem üzerinden ilgili
+        katılımcıya iletilmek üzere kaydedilecektir.
+    </p>
+
+    <br>
+
+    <div class="form-group">
+
+        <label>
+            Mesajınız
+        </label>
+
+        <textarea
+            id="visitorMessage"
+            placeholder="Mesajınızı yazınız..."
+        ></textarea>
+
+    </div>
+
+    <br>
+
+    <button
+        class="primary-btn"
+        onclick="sendMessage()"
+    >
+        MESAJI GÖNDER
+    </button>
+
+    <button
+        class="secondary-btn"
+        onclick="openDiscover()"
+    >
+        PROFİLLERE DÖN
+    </button>
+
+
+    <div
+        id="messageResult"
+        class="result-box"
+    ></div>
+
+</div>
+
+</section>
+
+
+<!-- ==================================================
+     KATILIMCI GİRİŞİ
+================================================== -->
+
+<section id="participantLogin" class="section">
+
+    <div class="card login-card">
+
+        <h1>Katılımcı Girişi</h1>
+
+        <p class="muted">
+            Kişisel panelinize ulaşmak için kayıt sırasında belirlediğiniz
+            e-posta adresi ve şifreyi kullanın.
+        </p>
+
+        <div class="login-form">
+
+            <div class="form-group">
+                <label>E-posta</label>
+                <input id="panelLoginEmail" type="email" autocomplete="username">
+            </div>
+
+            <br>
+
+            <div class="form-group">
+                <label>Şifre</label>
+                <input id="panelLoginPassword" type="password" autocomplete="current-password">
+            </div>
+
+            <div class="login-actions">
+                <button class="primary-btn" onclick="loginParticipant()">
+                    GİRİŞ YAP
+                </button>
+                <button class="secondary-btn" onclick="showSection('home')">
+                    VAZGEÇ
+                </button>
+            </div>
+
+            <div id="panelLoginResult" class="result-box"></div>
+
+            <div class="login-help">
+                E-posta adresini bilmek tek başına yeterli değildir.
+                Panel yalnızca doğru şifreyle açılır.
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ==================================================
+     PANEL
+================================================== -->
+
+<section id="panel" class="section">
+
     <div id="panelContainer"></div>
 
-    <script>
-        /* ==================================================
-           1. TEST VERİLERİNİ YÜKLEME (Boşsa Otomatik Doldurur)
-        ================================================== */
-        function initMockData() {
-            if (!localStorage.getItem("currentUser")) {
-                const mockUser = {
-                    name: "Şahin Uymaz",
-                    age: "45",
-                    city: "Erzurum",
-                    gender: "Erkek",
-                    email: "sahin@example.com",
-                    phone: "0555 000 00 00",
-                    consent: true,
-                    student: "Evet",
-                    participantGroup: "ogrenci"
-                };
-                localStorage.setItem("currentUser", JSON.stringify(mockUser));
-            }
+</section>
 
-            if (!localStorage.getItem("questions")) {
-                const mockQuestions = [
-                    {
-                        question: "Türkiye'nin başkenti neresidir?",
-                        answers: ["İstanbul", "Ankara", "İzmir", "Bursa"],
-                        correctIndex: 1,
-                        targetGroup: "ogrenci"
-                    },
-                    {
-                        question: "HTML ne anlama gelir?",
-                        answers: ["HyperText Markup Language", "High Tech Main Language", "Home Tool Markup Language"],
-                        correctIndex: 0,
-                        targetGroup: "ogrenci"
-                    }
-                ];
-                localStorage.setItem("questions", JSON.stringify(mockQuestions));
-            }
 
-            if (!localStorage.getItem("messages")) {
-                const mockMessages = [
-                    {
-                        id: 1,
-                        userEmail: "sahin@example.com",
-                        userName: "Şahin Uymaz",
-                        message: "Sisteme kaydınız başarıyla gerçekleşmiştir.",
-                        date: new Date().toISOString(),
-                        read: false
-                    }
-                ];
-                localStorage.setItem("messages", JSON.stringify(mockMessages));
-            }
+</main>
+
+
+<footer>
+    ESERKON Yaşam Merkezi • Karakter Merkezi
+</footer>
+
+
+
+<!-- ==================================================
+     FIREBASE REALTIME DATABASE
+================================================== -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+const EMAILJS_PUBLIC_KEY = "iD25PRIO9JPLrKxnp";
+const EMAILJS_SERVICE_ID = "service_cqriom";
+const EMAILJS_TEMPLATE_ID = "template_b8ezwkh";
+
+let emailJSReady = false;
+
+try {
+    emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+    emailJSReady = true;
+} catch (error) {
+    console.error("EmailJS başlatılamadı:", error);
+}
+
+const firebaseConfig = {
+    apiKey: "AIzaSyBulqksGKcpWIOPa3nfv6Cw8F72K8Dmdjg",
+    authDomain: "eserkon-karakter-merkezi.firebaseapp.com",
+    databaseURL: "https://eserkon-karakter-merkezi-default-rtdb.firebaseio.com",
+    projectId: "eserkon-karakter-merkezi",
+    storageBucket: "eserkon-karakter-merkezi.firebasestorage.app",
+    messagingSenderId: "416718756965",
+    appId: "1:416718756965:web:a9ac357f4db06a950aba8c"
+};
+
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+
+window.eserkonFirebaseDB = firebase.database();
+window.eserkonFirebaseAuth = firebase.auth();
+window.eserkonFirebaseReady = false;
+
+window.eserkonFirebaseAuthPromise = new Promise(function(resolve, reject){
+
+    let settled = false;
+
+    const unsubscribe = window.eserkonFirebaseAuth.onAuthStateChanged(function(user){
+
+        if(user){
+            settled = true;
+            unsubscribe();
+            window.eserkonFirebaseReady = true;
+            console.log("Firebase kullanıcı oturumu hazır:", user.uid);
+            resolve(user);
+            return;
         }
 
-        /* ==================================================
-           2. YARDIMCI VE GÜVENLİK FONKSİYONLARI
-        ================================================== */
-
-        function escapeHTML(str) {
-            if (!str) return "";
-            return String(str)
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#039;");
+        if(settled){
+            return;
         }
 
-        function normalizeAnswer(text) {
-            return String(text || "")
-                .trim()
-                .toLocaleLowerCase("tr-TR");
-        }
-
-        function resetRegisterForm() {
-            const form = document.getElementById("registerForm");
-            if (form) {
-                form.reset();
-            }
-        }
-
-        function createDefaultAvatar(name) {
-            const initial = name ? name.charAt(0).toUpperCase() : "?";
-            return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100%" height="100%" fill="%23007bff"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-size="50" fill="white">${initial}</text></svg>`;
-        }
-
-        /* ==================================================
-           3. LOCALSTORAGE VERİ ERİŞİM KATMANI
-        ================================================== */
-
-        function getCurrentUser() {
-            try {
-                return JSON.parse(localStorage.getItem("currentUser")) || null;
-            } catch (e) {
-                console.error("currentUser okuma hatası:", e);
-                return null;
-            }
-        }
-
-        function getUsers() {
-            try {
-                return JSON.parse(localStorage.getItem("users")) || [];
-            } catch (e) {
-                console.error("users okuma hatası:", e);
-                return [];
-            }
-        }
-
-        function getQuestions() {
-            try {
-                return JSON.parse(localStorage.getItem("questions")) || [];
-            } catch (e) {
-                console.error("questions okuma hatası:", e);
-                return [];
-            }
-        }
-
-        function getMessages() {
-            try {
-                return JSON.parse(localStorage.getItem("messages")) || [];
-            } catch (e) {
-                console.error("messages okuma hatası:", e);
-                return [];
-            }
-        }
-
-        /* ==================================================
-           4. SORU VE MESAJ İŞLEMLERİ
-        ================================================== */
-
-        function filterQuestionsForUser(user) {
-            const questions = getQuestions();
-            if (!user) return [];
-
-            const targetGroup = user.participantGroup || (user.student === "Evet" ? "ogrenci" : "ogrenci-degil");
-
-            return questions.filter(q => {
-                if (!q.targetGroup || q.targetGroup === "all") return true;
-                return q.targetGroup === targetGroup;
+        window.eserkonFirebaseAuth
+            .signInAnonymously()
+            .catch(function(error){
+                if(!settled){
+                    settled = true;
+                    unsubscribe();
+                    window.eserkonFirebaseReady = false;
+                    console.error("Firebase anonim giriş hatası:", error);
+                    reject(error);
+                }
             });
+
+    });
+});
+</script>
+<script>
+
+/* ==================================================
+   SABİTLER
+================================================== */
+
+const USERS_KEY =
+    "eserkon_users";
+
+const PROGRESS_KEY =
+    "eserkon_visitor_progress";
+
+const CURRENT_USER_KEY =
+    "eserkon_current_user";
+
+const CURRENT_USER_CONTACT_KEY =
+    "eserkon_current_user_contact";
+
+const VISITOR_ID_KEY =
+    "eserkon_visitor_id";
+
+
+let selectedGroup = null;
+
+let selectedPerson = null;
+
+let selectedQuestionIndex = null;
+
+let questionBuilderCount = 0;
+
+
+/* ==================================================
+   GÜVENLİ METİN
+================================================== */
+
+function escapeHTML(value){
+
+    if(
+        value === undefined ||
+        value === null
+    ){
+        return "";
+    }
+
+    return String(value)
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;")
+        .replace(/'/g,"&#039;");
+
+}
+
+
+/* ==================================================
+   KULLANICILAR
+================================================== */
+
+let firebaseUsersCache = null;
+let firebaseSyncStarted = false;
+let firebaseWriteInProgress = false;
+
+async function waitForFirebaseAuth(){
+
+    if(!window.eserkonFirebaseAuthPromise){
+        throw new Error("Firebase Authentication başlatılamadı.");
+    }
+
+    await window.eserkonFirebaseAuthPromise;
+
+    if(!window.eserkonFirebaseAuth || !window.eserkonFirebaseAuth.currentUser){
+        throw new Error("Firebase kullanıcı oturumu bulunamadı.");
+    }
+
+    return window.eserkonFirebaseAuth.currentUser;
+}
+
+async function loadFirebaseUsers(){
+
+    await waitForFirebaseAuth();
+
+    const snapshot = await window.eserkonFirebaseDB.ref("users").once("value");
+    const data = snapshot.val();
+
+    firebaseUsersCache = data && typeof data === "object"
+        ? Object.values(data)
+        : [];
+
+    return firebaseUsersCache;
+}
+
+async function startFirebaseUserSync(){
+
+    if(firebaseSyncStarted){
+        return;
+    }
+
+    try{
+        await waitForFirebaseAuth();
+
+        firebaseSyncStarted = true;
+
+        const ref = window.eserkonFirebaseDB.ref("users");
+
+        ref.on("value", snapshot => {
+
+            const data = snapshot.val();
+
+            firebaseUsersCache = data && typeof data === "object"
+                ? Object.values(data)
+                : [];
+
+            const currentId = localStorage.getItem(CURRENT_USER_KEY);
+
+            if(currentId){
+                const currentUser = firebaseUsersCache.find(user => user && user.id === currentId);
+
+                if(
+                    currentUser &&
+                    typeof renderPanel === "function" &&
+                    document.getElementById("panel")?.classList.contains("active")
+                ){
+                    renderPanel();
+                }
+            }
+        }, error => {
+            console.error("Firebase kullanıcı senkronizasyon hatası:", error);
+        });
+
+    }catch(error){
+        firebaseSyncStarted = false;
+        console.error("Firebase senkronizasyon başlatılamadı:", error);
+    }
+}
+
+function getLocalUsersOnly(){
+    return [];
+}
+
+function getUsers(){
+    return Array.isArray(firebaseUsersCache) ? firebaseUsersCache : [];
+}
+
+async function saveUsers(users){
+
+    const safeUsers = Array.isArray(users) ? users : [];
+
+    await waitForFirebaseAuth();
+
+    const updates = {};
+
+    safeUsers.forEach(user => {
+        if(user && user.id){
+            updates[user.id] = user;
         }
+    });
 
-        function answerQuestion(questionIndex, selectedAnswer) {
-            const currentUser = getCurrentUser();
-            if (!currentUser) return;
+    firebaseWriteInProgress = true;
 
-            const userQuestions = filterQuestionsForUser(currentUser);
-            const q = userQuestions[questionIndex];
+    try{
+        await window.eserkonFirebaseDB.ref("users").set(updates);
+        firebaseUsersCache = safeUsers;
+    }catch(error){
+        console.error("Firebase kayıt hatası:", error);
+        throw error;
+    }finally{
+        firebaseWriteInProgress = false;
+    }
+}
 
-            if (!q) return;
+async function saveSingleUser(user){
 
-            const answers = Array.isArray(q.answers) ? q.answers : [];
-            const given = normalizeAnswer(selectedAnswer);
-            let isCorrect = false;
+    if(!user || !user.id){
+        throw new Error("Geçersiz katılımcı kaydı.");
+    }
 
-            if (typeof q.correctIndex === "number" && answers[q.correctIndex] !== undefined) {
-                isCorrect = normalizeAnswer(answers[q.correctIndex]) === given;
-            } else if (q.correctAnswer) {
-                isCorrect = normalizeAnswer(q.correctAnswer) === given;
+    await waitForFirebaseAuth();
+
+    await window.eserkonFirebaseDB
+        .ref("users/" + user.id)
+        .set(user);
+
+    if(!Array.isArray(firebaseUsersCache)){
+        firebaseUsersCache = [];
+    }
+
+    const index = firebaseUsersCache.findIndex(item => item && item.id === user.id);
+
+    if(index === -1){
+        firebaseUsersCache.push(user);
+    }else{
+        firebaseUsersCache[index] = user;
+    }
+}
+
+
+/* ==================================================
+   BÖLÜM
+================================================== */
+
+function showSection(id){
+
+    document
+        .querySelectorAll(".section")
+        .forEach(section=>{
+
+            section.classList.remove(
+                "active"
+            );
+
+        });
+
+
+    const target =
+        document.getElementById(id);
+
+
+    if(target){
+
+        target.classList.add(
+            "active"
+        );
+
+    }
+
+
+    window.scrollTo({
+        top:0,
+        behavior:"smooth"
+    });
+
+}
+
+
+/* ==================================================
+   KAYIT BAŞLAT
+================================================== */
+
+function startRegistration(){
+
+    selectedGroup = null;
+
+    showSection(
+        "groupSelection"
+    );
+
+}
+
+
+/* ==================================================
+   GRUP SEÇ
+================================================== */
+
+function chooseGroup(group){
+
+    if(
+        group !== "student" &&
+        group !== "nonstudent"
+    ){
+
+        return;
+
+    }
+
+
+    selectedGroup =
+        group;
+
+
+    updateSelectedGroupText();
+
+
+    showSection(
+        "register"
+    );
+
+
+    /*
+       İlk soru alanı yoksa oluştur.
+    */
+
+    if(
+        document.querySelectorAll(
+            ".question-builder"
+        ).length === 0
+    ){
+
+        addQuestionBuilder();
+
+    }
+
+}
+
+
+/* ==================================================
+   GRUP METNİ
+================================================== */
+
+function updateSelectedGroupText(){
+
+    const box =
+        document.getElementById(
+            "selectedGroupBox"
+        );
+
+
+    if(!box){
+
+        return;
+
+    }
+
+
+    if(selectedGroup === "student"){
+
+        box.innerHTML = `
+            Kayıt grubu:
+            <strong>ÖĞRENCİ</strong>
+            <br>
+            Kayıt tamamlandığında yalnızca
+            öğrenci grubundaki katılımcıları
+            keşfedebileceksiniz.
+        `;
+
+        return;
+
+    }
+
+
+    if(selectedGroup === "nonstudent"){
+
+        box.innerHTML = `
+            Kayıt grubu:
+            <strong>ÖĞRENCİ DEĞİL</strong>
+            <br>
+            Kayıt tamamlandığında yalnızca
+            öğrenci olmayan grubundaki
+            katılımcıları keşfedebileceksiniz.
+        `;
+
+        return;
+
+    }
+
+
+    box.innerHTML = "";
+
+}
+
+
+/* ==================================================
+   GRUP DEĞİŞTİR
+================================================== */
+
+function changeGroup(){
+
+    selectedGroup = null;
+
+    showSection(
+        "groupSelection"
+    );
+
+}
+
+
+/* ==================================================
+   ZİYARETÇİ ID
+================================================== */
+
+function getVisitorId(){
+
+    let id =
+        localStorage.getItem(
+            VISITOR_ID_KEY
+        );
+
+
+    if(!id){
+
+        id =
+            "visitor_" +
+            Date.now() +
+            "_" +
+            Math.random()
+                .toString(36)
+                .substring(2,9);
+
+
+        localStorage.setItem(
+            VISITOR_ID_KEY,
+            id
+        );
+
+    }
+
+
+    return id;
+
+}
+
+
+/* ==================================================
+   TARİH
+================================================== */
+
+function getToday(){
+
+    const date =
+        new Date();
+
+
+    return (
+        date.getFullYear() +
+        "-" +
+        String(
+            date.getMonth()+1
+        ).padStart(2,"0") +
+        "-" +
+        String(
+            date.getDate()
+        ).padStart(2,"0")
+    );
+
+}
+
+
+/* ==================================================
+   AVATAR
+================================================== */
+
+function createDefaultAvatar(name){
+
+    const letter =
+        name
+            ? name
+                .trim()
+                .charAt(0)
+                .toUpperCase()
+            : "?";
+
+
+    const svg = `
+
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="600"
+        height="600"
+    >
+
+        <rect
+            width="600"
+            height="600"
+            fill="#17212b"
+        />
+
+        <circle
+            cx="300"
+            cy="220"
+            r="105"
+            fill="#dcb56c"
+        />
+
+        <path
+            d="
+                M110 560
+                C130 425
+                220 360
+                300 360
+                C380 360
+                470 425
+                490 560
+                Z
+            "
+            fill="#dcb56c"
+        />
+
+        <text
+            x="300"
+            y="615"
+            text-anchor="middle"
+            font-family="Arial"
+            font-size="70"
+            fill="#111"
+        >
+            ${escapeHTML(letter)}
+        </text>
+
+    </svg>
+    `;
+
+
+    return (
+        "data:image/svg+xml;charset=UTF-8," +
+        encodeURIComponent(svg)
+    );
+
+}
+
+
+/* ==================================================
+   SORU NORMALİZASYONU
+================================================== */
+
+function normalizeAnswer(value){
+
+    return String(value || "")
+        .trim()
+        .toLocaleLowerCase("tr-TR")
+        .replace(/\s+/g," ");
+
+}
+
+
+function normalizeQuestion(raw){
+
+    if(!raw){
+
+        return null;
+
+    }
+
+
+    const question =
+        String(
+            raw.question ??
+            raw.questionText ??
+            raw.text ??
+            ""
+        );
+
+
+    let answers =
+        raw.answers ??
+        raw.options ??
+        [];
+
+
+    if(!Array.isArray(answers)){
+
+        answers = [];
+
+    }
+
+
+    answers =
+        answers.map(answer=>{
+
+            if(
+                typeof answer === "object" &&
+                answer !== null
+            ){
+
+                return String(
+                    answer.text ??
+                    answer.answer ??
+                    answer.label ??
+                    ""
+                );
+
             }
 
-            if (isCorrect) {
-                alert("Tebrikler! Doğru cevap.");
-            } else {
-                alert("Maalesef yanlış cevap.");
-            }
+
+            return String(answer);
+
+        });
+
+
+    let correctAnswer =
+        raw.correctAnswer ??
+        raw.correct ??
+        raw.answer ??
+        "";
+
+
+    if(
+        typeof correctAnswer === "number"
+    ){
+
+        correctAnswer =
+            answers[
+                correctAnswer
+            ] || "";
+
+    }
+
+
+    let correctIndex =
+        Number(
+            raw.correctIndex
+        );
+
+
+    if(
+        Number.isNaN(
+            correctIndex
+        )
+    ){
+
+        correctIndex =
+            answers.findIndex(
+                answer =>
+                    normalizeAnswer(answer) ===
+                    normalizeAnswer(correctAnswer)
+            );
+
+    }
+
+
+    if(
+        !correctAnswer &&
+        correctIndex >= 0
+    ){
+
+        correctAnswer =
+            answers[
+                correctIndex
+            ] || "";
+
+    }
+
+
+    return {
+
+        id:
+            String(
+                raw.id ||
+                raw.questionId ||
+                (
+                    "q_" +
+                    Math.random()
+                        .toString(36)
+                        .substring(2,10)
+                )
+            ),
+
+        question:
+            question,
+
+        answers:
+            answers,
+
+        correctAnswer:
+            String(correctAnswer),
+
+        correctIndex:
+            correctIndex
+
+    };
+
+}
+
+
+function getPersonQuestions(person){
+
+    if(!person){
+
+        return [];
+
+    }
+
+
+    let questions =
+        person.questions || [];
+
+
+    if(!Array.isArray(questions)){
+
+        return [];
+
+    }
+
+
+    return questions
+        .map(normalizeQuestion)
+        .filter(
+            question =>
+                question &&
+                question.question.trim() &&
+                question.answers.length >= 3
+        );
+
+}
+
+
+/* ==================================================
+   SORU EKLE
+================================================== */
+
+function addQuestionBuilder(){
+
+    questionBuilderCount++;
+
+
+    const index =
+        questionBuilderCount;
+
+
+    const box =
+        document.createElement(
+            "div"
+        );
+
+
+    box.className =
+        "question-builder";
+
+
+    box.dataset.index =
+        index;
+
+
+    box.innerHTML = `
+
+        <div class="question-builder-title">
+
+            <h3>
+                Soru ${index}
+            </h3>
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label>
+                Sorunuz
+            </label>
+
+            <input
+                type="text"
+                class="question-input"
+                placeholder="Örneğin: Yoğurt ne renk?"
+            >
+
+        </div>
+
+
+        <div class="answer-row">
+
+            <label>
+                Cevap 1
+            </label>
+
+            <input
+                type="text"
+                class="answer-input"
+                placeholder="Birinci cevap seçeneği"
+            >
+
+        </div>
+
+
+        <div class="answer-row">
+
+            <label>
+                Cevap 2
+            </label>
+
+            <input
+                type="text"
+                class="answer-input"
+                placeholder="İkinci cevap seçeneği"
+            >
+
+        </div>
+
+
+        <div class="answer-row">
+
+            <label>
+                Cevap 3
+            </label>
+
+            <input
+                type="text"
+                class="answer-input"
+                placeholder="Üçüncü cevap seçeneği"
+            >
+
+        </div>
+
+
+        <div class="correct-box">
+
+            <label>
+                DOĞRU CEVAP
+            </label>
+
+            <input
+                type="text"
+                class="correct-answer-input"
+                placeholder="Doğru cevabı buraya yazın"
+            >
+
+            <div class="correct-help">
+
+                Doğru cevap, yukarıdaki üç seçenekten
+                biriyle aynı olmalıdır.
+
+            </div>
+
+        </div>
+
+
+        <br>
+
+        <button
+            type="button"
+            class="danger-btn"
+            onclick="
+                this.closest('.question-builder').remove()
+            "
+        >
+            BU SORUYU KALDIR
+        </button>
+
+    `;
+
+
+    document
+        .getElementById(
+            "questionsContainer"
+        )
+        .appendChild(box);
+
+}
+
+
+/* ==================================================
+   KAYIT
+================================================== */
+
+async function registerUser(){
+
+    const result = document.getElementById("registerResult");
+
+    if(selectedGroup !== "student" && selectedGroup !== "nonstudent"){
+        result.className = "result-box show error";
+        result.innerHTML = "Önce öğrenci veya öğrenci değil seçeneğinden birini seçmelisiniz.";
+        return;
+    }
+
+    const name = document.getElementById("regName").value.trim();
+    const age = document.getElementById("regAge").value.trim();
+    const city = document.getElementById("regCity").value.trim();
+    const gender = document.getElementById("regGender").value;
+    const email = document.getElementById("regEmail").value.trim().toLowerCase();
+    const password = document.getElementById("regPassword").value;
+    const phone = document.getElementById("regPhone").value.trim();
+    const consent = document.getElementById("regConsent").checked;
+
+    if(!name || !age || !city || !gender || !email || !phone || !password){
+        result.className = "result-box show error";
+        result.innerHTML = "Lütfen zorunlu alanların tamamını doldurun.";
+        return;
+    }
+
+    if(password.length < 6){
+        result.className = "result-box show error";
+        result.innerHTML = "Katılımcı Paneli şifreniz en az 6 karakter olmalıdır.";
+        return;
+    }
+
+    const builders = document.querySelectorAll(".question-builder");
+
+    if(!builders.length){
+        result.className = "result-box show error";
+        result.innerHTML = "En az bir soru oluşturmalısınız.";
+        return;
+    }
+
+    const questions = [];
+    let errorMessage = "";
+
+    builders.forEach((builder,index)=>{
+
+        if(errorMessage){ return; }
+
+        const question = builder.querySelector(".question-input").value.trim();
+        const answers = Array.from(builder.querySelectorAll(".answer-input")).map(input => input.value.trim());
+        const correctAnswer = builder.querySelector(".correct-answer-input").value.trim();
+
+        if(!question){
+            errorMessage = `Soru ${index+1} alanını doldurun.`;
+            return;
         }
 
-        function saveUserMessage(messageText) {
-            const currentUser = getCurrentUser();
-            if (!currentUser || !messageText.trim()) return;
+        if(answers.length !== 3 || answers.some(answer => !answer)){
+            errorMessage = `Soru ${index+1} için üç cevap seçeneğini de doldurun.`;
+            return;
+        }
 
-            const messages = getMessages();
-            const newMessage = {
-                id: Date.now(),
-                userEmail: currentUser.email,
-                userName: currentUser.name,
-                message: messageText.trim(),
-                date: new Date().toISOString(),
-                read: false
+        if(!correctAnswer){
+            errorMessage = `Soru ${index+1} için doğru cevabı yazın.`;
+            return;
+        }
+
+        const correctIndex = answers.findIndex(answer => normalizeAnswer(answer) === normalizeAnswer(correctAnswer));
+
+        if(correctIndex === -1){
+            errorMessage = `Soru ${index+1} için yazdığınız doğru cevap, üç cevap seçeneğinden biri değil.`;
+            return;
+        }
+
+        questions.push({
+            id: "q_" + Date.now() + "_" + Math.random().toString(36).substring(2,9),
+            question: question,
+            answers: answers,
+            correctAnswer: answers[correctIndex],
+            correctIndex: correctIndex
+        });
+    });
+
+    if(errorMessage){
+        result.className = "result-box show error";
+        result.innerHTML = errorMessage;
+        return;
+    }
+
+    const photoInput = document.getElementById("regPhoto");
+
+    result.className = "result-box show";
+    result.innerHTML = "Katılımcı kaydınız oluşturuluyor...";
+
+    try{
+
+        await waitForFirebaseAuth();
+
+        const existingUsers = await loadFirebaseUsers();
+
+        const duplicateEmail = existingUsers.find(function(user){
+            return user && String(user.email || "").trim().toLowerCase() === email;
+        });
+
+        if(duplicateEmail){
+            result.className = "result-box show error";
+            result.innerHTML = `Bu e-posta adresiyle daha önce bir katılımcı kaydı oluşturulmuş. Katılımcı Paneli üzerinden mevcut hesabınızla giriş yapın.`;
+            return;
+        }
+
+        // Kayıt sırasında belirlenen şifre Firebase Authentication'a kaydedilir.
+        // Şifre hiçbir zaman katılımcı kaydının içine düz metin olarak yazılmaz.
+        const authResult = await window.eserkonFirebaseAuth.createUserWithEmailAndPassword(email, password);
+        const currentAuthUser = authResult.user;
+
+        const newUser = {
+            id: "user_" + Date.now() + "_" + Math.random().toString(36).substring(2,9),
+            ownerUid: currentAuthUser.uid,
+            authUid: currentAuthUser.uid,
+            name: name,
+            age: age,
+            city: city,
+            gender: gender,
+            participantGroup: selectedGroup,
+            student: selectedGroup === "student" ? "Evet" : "Hayır",
+            email: email,
+            phone: phone,
+            photo: createDefaultAvatar(name),
+            questions: questions,
+            consent: consent,
+            active: true,
+            stats: { profileViews:0, questionAnswers:0, correctAnswers:0 },
+            messages: [],
+            createdAt: new Date().toISOString()
+        };
+
+        const finishSave = async function(photoData){
+            newUser.photo = photoData || newUser.photo;
+            await saveSingleUser(newUser);
+        };
+
+        if(photoInput.files && photoInput.files.length){
+            const reader = new FileReader();
+            await new Promise((resolve,reject)=>{
+                reader.onload = async function(event){
+                    try{
+                        await finishSave(event.target.result);
+                        resolve();
+                    }catch(error){ reject(error); }
+                };
+                reader.onerror = function(){ reject(new Error("Profil fotoğrafı okunamadı.")); };
+                reader.readAsDataURL(photoInput.files[0]);
+            });
+        }else{
+            await finishSave(null);
+        }
+
+        localStorage.setItem(CURRENT_USER_KEY, newUser.id);
+
+        result.className = "result-box show success";
+        result.innerHTML = `
+            <div class="result-title">Kaydınız başarıyla oluşturuldu.</div>
+            <br>
+            Hoş geldiniz, <strong>${escapeHTML(name)}</strong>.
+            <br><br>
+            Kayıt grubunuz: <strong>${selectedGroup === "student" ? "ÖĞRENCİ" : "ÖĞRENCİ DEĞİL"}</strong>
+            <br><br>
+            Artık yalnızca kendi grubunuzdaki katılımcıların profillerini keşfedebilirsiniz.
+            <br><br>
+            <button class="primary-btn" onclick="openDiscover()">PROFİLLERİ KEŞFET</button>
+            <button class="secondary-btn" onclick="showPanel()">KATILIMCI PANELİ</button>
+        `;
+
+    }catch(error){
+
+        console.error("Katılımcı kayıt hatası:", error);
+
+        const errorText = error && (error.message || error.code)
+            ? String(error.message || error.code)
+            : "Bilinmeyen Firebase hatası.";
+
+        result.className = "result-box show error";
+        result.innerHTML = `
+            <div class="result-title">Kayıt oluşturulamadı.</div>
+            <br>
+            Katılımcı bilgileriniz Firebase sistemine kaydedilemedi.
+            <br><br>
+            Teknik bilgi: ${escapeHTML(errorText)}
+        `;
+    }
+}
+
+
+/* ==================================================
+   FORM TEMİZLE
+================================================== */
+
+function clearRegistrationForm(){
+
+    document.getElementById(
+        "regName"
+    ).value = "";
+
+    document.getElementById(
+        "regAge"
+    ).value = "";
+
+    document.getElementById(
+        "regCity"
+    ).value = "";
+
+    document.getElementById(
+        "regGender"
+    ).value = "";
+
+    document.getElementById(
+        "regEmail"
+    ).value = "";
+
+    document.getElementById(
+        "regPassword"
+    ).value = "";
+
+    document.getElementById(
+        "regPhone"
+    ).value = "";
+
+    document.getElementById(
+        "regPhoto"
+    ).value = "";
+
+    document.getElementById(
+        "regConsent"
+    ).checked = false;
+
+    document.getElementById(
+        "questionsContainer"
+    ).innerHTML = "";
+
+    document.getElementById(
+        "registerResult"
+    ).innerHTML = "";
+
+    questionBuilderCount = 0;
+
+    addQuestionBuilder();
+
+}
+
+
+/* ==================================================
+   MEVCUT KATILIMCI
+================================================== */
+
+function getCurrentUser(){
+
+    const auth = window.eserkonFirebaseAuth;
+    const authUser = auth && auth.currentUser;
+
+    // Anonim Firebase oturumu katılımcı kimliği değildir.
+    if(!authUser || authUser.isAnonymous){
+        return null;
+    }
+
+    const users = getUsers();
+
+    return users.find(function(user){
+        if(!user){ return false; }
+        if(user.authUid && user.authUid === authUser.uid){
+            return true;
+        }
+        return String(user.email || "").trim().toLowerCase() === String(authUser.email || "").trim().toLowerCase();
+    }) || null;
+}
+
+function clearParticipantSession(){
+    localStorage.removeItem(CURRENT_USER_KEY);
+    localStorage.removeItem(CURRENT_USER_CONTACT_KEY);
+}
+
+function openParticipantLogin(){
+    const emailInput = document.getElementById("panelLoginEmail");
+    const passwordInput = document.getElementById("panelLoginPassword");
+    const result = document.getElementById("panelLoginResult");
+
+    if(emailInput){ emailInput.value = ""; }
+    if(passwordInput){ passwordInput.value = ""; }
+    if(result){
+        result.className = "result-box";
+        result.innerHTML = "";
+    }
+
+    showSection("participantLogin");
+}
+
+async function loginParticipant(){
+
+    const emailInput = document.getElementById("panelLoginEmail");
+    const passwordInput = document.getElementById("panelLoginPassword");
+    const result = document.getElementById("panelLoginResult");
+
+    const email = emailInput ? emailInput.value.trim().toLowerCase() : "";
+    const password = passwordInput ? passwordInput.value : "";
+
+    if(!email || !password){
+        result.className = "result-box show error";
+        result.innerHTML = "Lütfen e-posta adresinizi ve şifrenizi girin.";
+        return;
+    }
+
+    result.className = "result-box show";
+    result.innerHTML = "Giriş kontrol ediliyor...";
+
+    try{
+        await waitForFirebaseAuth();
+
+        const credential = await window.eserkonFirebaseAuth.signInWithEmailAndPassword(email, password);
+        const authUser = credential.user;
+        const users = await loadFirebaseUsers();
+
+        const user = users.find(function(item){
+            if(!item){ return false; }
+            if(item.authUid && item.authUid === authUser.uid){ return true; }
+            return String(item.email || "").trim().toLowerCase() === email;
+        });
+
+        if(!user){
+            await window.eserkonFirebaseAuth.signOut();
+            await window.eserkonFirebaseAuth.signInAnonymously();
+            throw new Error("Bu e-posta ile eşleşen katılımcı kaydı bulunamadı.");
+        }
+
+        localStorage.setItem(CURRENT_USER_KEY, user.id);
+        localStorage.setItem(CURRENT_USER_CONTACT_KEY, JSON.stringify({
+            id:user.id,
+            name:user.name,
+            email:user.email,
+            phone:user.phone
+        }));
+
+        renderPanel();
+        showSection("panel");
+
+    }catch(error){
+        console.error("Katılımcı giriş hatası:", error);
+        result.className = "result-box show error";
+        result.innerHTML = `E-posta adresi veya şifre hatalı. Lütfen bilgilerinizi kontrol edin.`;
+    }
+}
+
+async function logoutParticipant(){
+
+    clearParticipantSession();
+
+    try{
+        if(window.eserkonFirebaseAuth){
+            await window.eserkonFirebaseAuth.signOut();
+            await window.eserkonFirebaseAuth.signInAnonymously();
+        }
+    }catch(error){
+        console.error("Katılımcı çıkış hatası:", error);
+    }
+
+    showSection("home");
+}
+
+
+
+/* ==================================================
+   PROFİLLERİ KEŞFET
+================================================== */
+
+function openDiscover(){
+
+    const currentUser = getCurrentUser();
+
+    if(!currentUser){
+        // Giriş yapılmamışsa kullanıcıya seçenek sun
+        showSection("home");
+        alert("Profilleri keşfetmek için önce katılımcı olarak kayıt olmalı veya paneline giriş yapmalısınız.");
+        return;
+    }
+
+    renderProfiles();
+    showSection("discover");
+}
+
+
+/* ==================================================
+   İLERLEME
+================================================== */
+
+function getProgress(){
+
+    try{
+
+        return JSON.parse(
+            localStorage.getItem(
+                PROGRESS_KEY
+            )
+        ) || {};
+
+    }catch(error){
+
+        return {};
+
+    }
+
+}
+
+
+function saveProgress(progress){
+
+    localStorage.setItem(
+        PROGRESS_KEY,
+        JSON.stringify(progress)
+    );
+
+}
+
+
+function getUsedQuestions(
+    personId
+){
+
+    const visitor =
+        getVisitorId();
+
+
+    const today =
+        getToday();
+
+
+    const progress =
+        getProgress();
+
+
+    if(
+        !progress[visitor] ||
+        !progress[visitor][personId] ||
+        !progress[visitor][personId][today]
+    ){
+
+        return [];
+
+    }
+
+
+    return (
+        progress
+            [visitor]
+            [personId]
+            [today]
+            .usedQuestions || []
+    );
+
+}
+
+
+function markQuestionUsed(
+    personId,
+    questionId
+){
+
+    const visitor =
+        getVisitorId();
+
+
+    const today =
+        getToday();
+
+
+    const progress =
+        getProgress();
+
+
+    if(!progress[visitor]){
+
+        progress[visitor] = {};
+
+    }
+
+
+    if(
+        !progress[visitor][personId]
+    ){
+
+        progress[visitor][personId] = {};
+
+    }
+
+
+    if(
+        !progress[visitor][personId][today]
+    ){
+
+        progress
+            [visitor]
+            [personId]
+            [today] = {
+
+                usedQuestions:[]
+
             };
 
-            messages.push(newMessage);
-            localStorage.setItem("messages", JSON.stringify(messages));
+    }
+
+
+    const used =
+        progress
+            [visitor]
+            [personId]
+            [today]
+            .usedQuestions;
+
+
+    if(
+        !used.includes(
+            questionId
+        )
+    ){
+
+        used.push(
+            questionId
+        );
+
+    }
+
+
+    saveProgress(
+        progress
+    );
+
+}
+
+
+/* ==================================================
+   PROFİLLERİ RENDER ET
+================================================== */
+
+function renderProfiles(){
+
+    const currentUser =
+        getCurrentUser();
+
+
+    const container =
+        document.getElementById(
+            "profilesContainer"
+        );
+
+
+    if(!currentUser){
+
+        container.innerHTML = `
+
+            <div class="empty">
+
+                Profilleri görmek için
+                önce kayıt olmalısınız.
+
+                <br><br>
+
+                <button
+                    class="primary-btn"
+                    onclick="startRegistration()"
+                >
+                    KAYIT OL
+                </button>
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    /*
+       KİLİT NOKTA:
+       Öğrenciyse yalnızca öğrenci,
+       öğrenci değilse yalnızca
+       öğrenci olmayan kişiler.
+    */
+
+    const targetGroup =
+        currentUser.participantGroup ||
+        (
+            currentUser.student === "Evet"
+            ? "student"
+            : "nonstudent"
+        );
+
+
+    const users =
+        getUsers()
+            .filter(
+                user =>
+                    user.active !== false
+            )
+            .filter(
+                user =>
+                    user.id !== currentUser.id
+            )
+            .filter(
+                user =>
+                    (
+                        user.participantGroup ||
+                        (
+                            user.student === "Evet"
+                            ? "student"
+                            : "nonstudent"
+                        )
+                    ) === targetGroup
+            );
+
+
+    const title =
+        document.getElementById(
+            "discoverTitle"
+        );
+
+
+    const description =
+        document.getElementById(
+            "discoverDescription"
+        );
+
+
+    if(targetGroup === "student"){
+
+        title.textContent =
+            "Öğrenci Profilleri";
+
+
+        description.textContent =
+            "Öğrenci olarak kayıt olduğunuz için burada yalnızca öğrenci grubundaki diğer katılımcılar gösterilmektedir.";
+
+    }else{
+
+        title.textContent =
+            "Katılımcı Profilleri";
+
+
+        description.textContent =
+            "Öğrenci olmayan katılımcı olarak kayıt olduğunuz için burada yalnızca aynı gruptaki diğer katılımcılar gösterilmektedir.";
+
+    }
+
+
+    if(!users.length){
+
+        container.innerHTML = `
+
+            <div class="empty">
+
+                Şu anda sizin grubunuzda
+                keşfedilebilecek başka aktif
+                bir profil bulunmuyor.
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    container.innerHTML =
+        users
+            .map(
+                user => {
+
+                    const questions =
+                        getPersonQuestions(
+                            user
+                        );
+
+
+                    const used =
+                        getUsedQuestions(
+                            user.id
+                        );
+
+
+                    const available =
+                        questions.filter(
+                            question =>
+                                !used.includes(
+                                    question.id
+                                )
+                        );
+
+
+                    return `
+
+                        <div class="profile-card">
+
+                            <img
+                                class="profile-photo"
+                                src="${
+                                    user.photo ||
+                                    createDefaultAvatar(
+                                        user.name
+                                    )
+                                }"
+                                alt="${escapeHTML(
+                                    user.name
+                                )}"
+                            >
+
+
+                            <div class="profile-body">
+
+                                <span class="group-badge">
+
+                                    ${
+                                        targetGroup === "student"
+                                        ? "ÖĞRENCİ"
+                                        : "ÖĞRENCİ DEĞİL"
+                                    }
+
+                                </span>
+
+
+                                <h3>
+                                    ${escapeHTML(
+                                        user.name
+                                    )}
+                                </h3>
+
+
+                                <div class="profile-info">
+
+                                    ${escapeHTML(
+                                        user.age
+                                    )}
+                                    yaş
+                                    •
+                                    ${escapeHTML(
+                                        user.city
+                                    )}
+
+                                    <br>
+
+                                    ${escapeHTML(
+                                        user.gender
+                                    )}
+
+                                </div>
+
+
+                                ${
+                                    available.length > 0
+
+                                    ?
+
+                                    `
+
+                                    <button
+                                        class="primary-btn"
+                                        onclick="
+                                            selectPerson('${user.id}')
+                                        "
+                                    >
+                                        PROFİLİ SEÇ
+                                    </button>
+
+                                    `
+
+                                    :
+
+                                    `
+
+                                    <button
+                                        class="secondary-btn"
+                                        disabled
+                                    >
+                                        BUGÜN TAMAMLANDI
+                                    </button>
+
+                                    `
+                                }
+
+                            </div>
+
+                        </div>
+
+                    `;
+
+                }
+            )
+            .join("");
+
+}
+
+
+/* ==================================================
+   KİŞİ SEÇ
+================================================== */
+
+function selectPerson(
+    personId
+){
+
+    const currentUser =
+        getCurrentUser();
+
+
+    if(!currentUser){
+
+        openDiscover();
+
+        return;
+
+    }
+
+
+    const users =
+        getUsers();
+
+
+    const person =
+        users.find(
+            user =>
+                user.id === personId
+        );
+
+
+    if(!person){
+
+        return;
+
+    }
+
+
+    /*
+       Güvenlik:
+       Aynı grupta olmayan kişi
+       doğrudan URL/kod üzerinden
+       seçilmeye çalışılırsa da
+       kabul edilmez.
+    */
+
+    const currentGroup =
+        currentUser.participantGroup ||
+        (
+            currentUser.student === "Evet"
+            ? "student"
+            : "nonstudent"
+        );
+
+
+    const personGroup =
+        person.participantGroup ||
+        (
+            person.student === "Evet"
+            ? "student"
+            : "nonstudent"
+        );
+
+
+    if(
+        currentGroup !== personGroup
+    ){
+
+        alert(
+            "Bu profil sizin grubunuzda bulunmuyor."
+        );
+
+        openDiscover();
+
+        return;
+
+    }
+
+
+    if(
+        person.id === currentUser.id
+    ){
+
+        alert(
+            "Kendi profilinizi seçemezsiniz."
+        );
+
+        openDiscover();
+
+        return;
+
+    }
+
+
+    selectedPerson =
+        person;
+
+
+    const questions =
+        getPersonQuestions(
+            person
+        );
+
+
+    const used =
+        getUsedQuestions(
+            person.id
+        );
+
+
+    const nextIndex =
+        questions.findIndex(
+            question =>
+                !used.includes(
+                    question.id
+                )
+        );
+
+
+    if(nextIndex === -1){
+
+        showNoMoreQuestions();
+
+        return;
+
+    }
+
+
+    selectedQuestionIndex =
+        nextIndex;
+
+
+    const userIndex =
+        users.findIndex(
+            user =>
+                user.id === person.id
+        );
+
+
+    if(userIndex !== -1){
+        users[userIndex].stats = users[userIndex].stats || {};
+        users[userIndex].stats.profileViews = (users[userIndex].stats.profileViews || 0) + 1;
+        saveSingleUser(users[userIndex]).catch(function(err){ console.error("Profil görüntüleme istatistiği kaydedilemedi:", err); });
+    }
+
+
+    renderQuestion();
+
+}
+
+
+/* ==================================================
+   SORU YOK
+================================================== */
+
+function showNoMoreQuestions(){
+
+    showSection(
+        "questionSection"
+    );
+
+
+    document.getElementById(
+        "questionContainer"
+    ).innerHTML = `
+
+        <div class="question-wrapper">
+
+            <div class="question-card">
+
+                <div class="question-person">
+
+                    <img
+                        class="question-avatar"
+                        src="${
+                            selectedPerson.photo ||
+                            createDefaultAvatar(
+                                selectedPerson.name
+                            )
+                        }"
+                        alt=""
+                    >
+
+                    <div>
+
+                        <small>
+                            BUGÜN İÇİN
+                        </small>
+
+                        <strong>
+                            ${escapeHTML(
+                                selectedPerson.name
+                            )}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="notice">
+
+                    <strong>
+                        ${escapeHTML(
+                            selectedPerson.name
+                        )}
+                    </strong>
+                    şu an size yeni bir soru sormuyor.
+
+                    <br><br>
+
+                    Bu kişinin bugün için
+                    cevaplayabileceğiniz tüm
+                    sorularını tamamladınız.
+
+                    <br><br>
+
+                    <strong>
+                        Yarın tekrar deneyebilirsiniz.
+                    </strong>
+
+                </div>
+
+
+                <br>
+
+
+                <button
+                    class="secondary-btn"
+                    onclick="openDiscover()"
+                >
+                    PROFİLLERE DÖN
+                </button>
+
+            </div>
+
+        </div>
+
+    `;
+
+}
+
+
+/* ==================================================
+   SORU GÖSTER
+================================================== */
+
+function renderQuestion(){
+
+    const questions =
+        getPersonQuestions(
+            selectedPerson
+        );
+
+
+    const question =
+        questions[
+            selectedQuestionIndex
+        ];
+
+
+    if(!question){
+
+        showNoMoreQuestions();
+
+        return;
+
+    }
+
+
+    showSection(
+        "questionSection"
+    );
+
+
+    document.getElementById(
+        "questionContainer"
+    ).innerHTML = `
+
+        <div class="question-wrapper">
+
+            <div class="question-card">
+
+                <div class="question-person">
+
+                    <img
+                        class="question-avatar"
+                        src="${
+                            selectedPerson.photo ||
+                            createDefaultAvatar(
+                                selectedPerson.name
+                            )
+                        }"
+                        alt=""
+                    >
+
+                    <div>
+
+                        <small>
+                            SİZE BİR SORU SORUYOR
+                        </small>
+
+                        <strong>
+                            ${escapeHTML(
+                                selectedPerson.name
+                            )}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="question-label">
+
+                    ${escapeHTML(
+                        selectedPerson.name
+                    )}'nın sorusu
+
+                </div>
+
+
+                <div class="question-text">
+
+                    ${escapeHTML(
+                        question.question
+                    )}
+
+                </div>
+
+
+                <div class="answer-options">
+
+                    ${
+                        question.answers
+                            .slice(0,3)
+                            .map(
+                                (answer,index)=>`
+
+                                    <button
+                                        class="answer-option"
+                                        onclick="
+                                            answerQuestion(${index})
+                                        "
+                                    >
+                                        ${escapeHTML(
+                                            answer
+                                        )}
+                                    </button>
+
+                                `
+                            )
+                            .join("")
+                    }
+
+                </div>
+
+
+                <div
+                    id="questionResult"
+                    class="result-box"
+                ></div>
+
+            </div>
+
+        </div>
+
+    `;
+
+}
+
+
+/* ==================================================
+   CEVAP
+================================================== */
+
+function answerQuestion(
+    selectedAnswer
+){
+
+    if(
+        !selectedPerson ||
+        selectedQuestionIndex === null
+    ){
+
+        return;
+
+    }
+
+
+    const questions =
+        getPersonQuestions(
+            selectedPerson
+        );
+
+
+    const question =
+        questions[
+            selectedQuestionIndex
+        ];
+
+
+    if(!question){
+
+        return;
+
+    }
+
+
+    /*
+       Soru daha ilk cevaplamada
+       kullanılmış sayılır.
+       Böylece yanlış cevaptan sonra
+       aynı soru tekrar çıkmaz.
+    */
+
+    markQuestionUsed(
+        selectedPerson.id,
+        question.id
+    );
+
+
+    const selectedText =
+        question.answers[
+            selectedAnswer
+        ] || "";
+
+
+    let correct =
+        false;
+
+
+    if(question.correctAnswer){
+
+        correct =
+            normalizeAnswer(
+                selectedText
+            ) ===
+            normalizeAnswer(
+                question.correctAnswer
+            );
+
+    }else{
+
+        correct =
+            Number(selectedAnswer) ===
+            Number(question.correctIndex);
+
+    }
+
+
+    const users =
+        getUsers();
+
+
+    const index =
+        users.findIndex(
+            user =>
+                user.id ===
+                selectedPerson.id
+        );
+
+
+    if(index !== -1){
+        users[index].stats = users[index].stats || {};
+        users[index].stats.questionAnswers = (users[index].stats.questionAnswers || 0) + 1;
+        if(correct){
+            users[index].stats.correctAnswers = (users[index].stats.correctAnswers || 0) + 1;
+        }
+        saveSingleUser(users[index]).catch(function(err){ console.error("Cevap istatistiği kaydedilemedi:", err); });
+    }
+
+
+    const result =
+        document.getElementById(
+            "questionResult"
+        );
+
+
+    /*
+       YANLIŞ
+    */
+
+    if(!correct){
+
+        result.className =
+            "result-box show error";
+
+
+        result.innerHTML = `
+
+            <div class="result-title">
+
+                Cevabınız doğru değil.
+
+            </div>
+
+
+            <div>
+
+                Bu soru bugün tekrar
+                karşınıza çıkmayacaktır.
+
+            </div>
+
+
+            <br>
+
+
+            <button
+                class="secondary-btn"
+                onclick="openDiscover()"
+            >
+                PROFİLLERE DÖN
+            </button>
+
+        `;
+
+
+        return;
+
+    }
+
+
+    /*
+       DOĞRU
+    */
+
+    const canMessage =
+        selectedPerson.consent === true ||
+        selectedPerson.consent === "true" ||
+        selectedPerson.consent === 1 ||
+        selectedPerson.consent === "1";
+
+
+    result.className =
+        "result-box show success";
+
+
+    if(canMessage){
+
+        result.innerHTML = `
+
+            <div class="result-title">
+
+                ✓ Doğru cevap.
+
+            </div>
+
+
+            <div>
+
+                <strong>
+                    ${escapeHTML(
+                        selectedPerson.name
+                    )}
+                </strong>
+                'nın sorusunu doğru cevapladınız.
+
+            </div>
+
+
+            <div class="message-choice">
+
+                <strong>
+
+                    ${escapeHTML(
+                        selectedPerson.name
+                    )}
+                    'ya mesaj göndermek ister misiniz?
+
+                </strong>
+
+
+                <br><br>
+
+
+                <button
+                    class="primary-btn"
+                    onclick="openMessageSection()"
+                >
+                    EVET, MESAJ GÖNDER
+                </button>
+
+
+                <button
+                    class="secondary-btn"
+                    onclick="openDiscover()"
+                >
+                    HAYIR, PROFİLLERE DÖN
+                </button>
+
+            </div>
+
+        `;
+
+    }else{
+
+        result.innerHTML = `
+
+            <div class="result-title">
+
+                ✓ Doğru cevap.
+
+            </div>
+
+
+            <div>
+
+                <strong>
+                    ${escapeHTML(
+                        selectedPerson.name
+                    )}
+                </strong>
+                'nın sorusunu doğru cevapladınız.
+
+            </div>
+
+
+            <br>
+
+
+            <div class="notice">
+
+                Bu katılımcı şu anda
+                mesaj kabul etmiyor.
+
+            </div>
+
+
+            <br>
+
+
+            <button
+                class="secondary-btn"
+                onclick="openDiscover()"
+            >
+                PROFİLLERE DÖN
+            </button>
+
+        `;
+
+    }
+
+}
+
+
+/* ==================================================
+   MESAJ FORMU
+================================================== */
+
+function openMessageSection(){
+
+    if(!selectedPerson){
+
+        return;
+
+    }
+
+
+    document.getElementById(
+        "messageTitle"
+    ).textContent =
+        `${selectedPerson.name}'a Mesaj Gönder`;
+
+
+    document.getElementById(
+        "visitorMessage"
+    ).value = "";
+
+
+    document.getElementById(
+        "messageResult"
+    ).innerHTML = "";
+
+
+    showSection(
+        "messageSection"
+    );
+
+}
+
+
+/* ==================================================
+   MESAJ GÖNDER
+================================================== */
+
+async function sendMessage(){
+
+    const result = document.getElementById("messageResult");
+    const messageInput = document.getElementById("visitorMessage");
+
+    if(!result || !messageInput){ return; }
+
+    if(!selectedPerson){
+        result.className = "result-box show error";
+        result.innerHTML = "Mesaj gönderilecek katılımcı seçilmedi.";
+        return;
+    }
+
+    const message = messageInput.value.trim();
+    const targetEmail = String(selectedPerson.email || "").trim();
+
+    // Gönderen bilgileri doğrudan Firebase'deki mevcut katılımcı kaydından alınır.
+    const sender = getCurrentUser();
+    const senderName = sender && sender.name ? String(sender.name).trim() : "Katılımcı";
+    const senderEmail = sender && sender.email ? String(sender.email).trim() : "";
+    const senderPhone = sender && sender.phone ? String(sender.phone).trim() : "";
+
+    if(!message){
+        result.className = "result-box show error";
+        result.innerHTML = "Lütfen mesajınızı yazın.";
+        return;
+    }
+
+    if(!targetEmail){
+        result.className = "result-box show error";
+        result.innerHTML = `<div class="result-title">Mesaj gönderilemedi.</div><div>Seçtiğiniz katılımcının kayıtlı e-posta adresi bulunamadı.</div>`;
+        return;
+    }
+
+    if(!senderEmail || !senderPhone){
+        result.className = "result-box show error";
+        result.innerHTML = `<div class="result-title">Gönderen iletişim bilgisi bulunamadı.</div><div>Gönderen katılımcının Firebase kaydında e-posta ve telefon bilgileri bulunmalıdır.</div><div style="margin-top:10px;font-size:12px;opacity:.8;">E-posta gönderilmedi; eksik bilgiyle mesaj gönderilmesi engellendi.</div>`;
+        return;
+    }
+
+    if(typeof emailjs === "undefined" || !emailJSReady){
+        result.className = "result-box show error";
+        result.innerHTML = `<div class="result-title">E-posta sistemi hazır değil.</div><div>Sayfayı yenileyip tekrar deneyin.</div>`;
+        return;
+    }
+
+    const now = new Date();
+    const messageId = "message_" + Date.now() + "_" + Math.random().toString(36).substring(2,9);
+    const timeText = now.toLocaleString("tr-TR");
+
+    const newMessage = {
+        id: messageId,
+        message: message,
+        date: now.toISOString(),
+        read: false,
+        fromUserId: localStorage.getItem(CURRENT_USER_KEY) || "",
+        fromName: senderName,
+        fromEmail: senderEmail,
+        fromPhone: senderPhone,
+        toUserId: selectedPerson.id,
+        toName: selectedPerson.name,
+        toEmail: targetEmail,
+        emailSent: false,
+        emailError: ""
+    };
+
+    result.className = "result-box show";
+    result.innerHTML = "Mesajınız gönderiliyor...";
+
+    try{
+        const response = await emailjs.send(
+            EMAILJS_SERVICE_ID,
+            EMAILJS_TEMPLATE_ID,
+            {
+                to_email: targetEmail,
+                to_name: String(selectedPerson.name || "Katılımcı"),
+
+                // Şablonda hangi isim kullanılırsa kullanılsın aynı bilgiler gönderilir.
+                name: senderName,
+                from_name: senderName,
+                from_email: senderEmail,
+                from_phone: senderPhone,
+                email: senderEmail,
+                phone: senderPhone,
+                contact_email: senderEmail,
+                contact_phone: senderPhone,
+
+                message: message,
+                time: timeText,
+                reply_to: senderEmail,
+                subject: "ESERKON Karakter Merkezi - Yeni Mesaj"
+            }
+        );
+
+        if(!response || Number(response.status) !== 200){
+            throw new Error(response && response.text ? response.text : "EmailJS gönderimi başarısız oldu.");
         }
 
-        /* ==================================================
-           5. PANEL RENDER İŞLEVİ (HTML OLUŞTURMA)
-        ================================================== */
+        newMessage.emailSent = true;
 
-        function renderPanel() {
-            const container = document.getElementById("panelContainer");
-            if (!container) return;
+    }catch(error){
+        const errorText = error && (error.text || error.message) ? String(error.text || error.message) : "EmailJS bilinmeyen bir hata döndürdü.";
+        newMessage.emailSent = false;
+        newMessage.emailError = errorText;
+        console.error("EmailJS gönderim hatası:", error);
+        result.className = "result-box show error";
+        result.innerHTML = `<div class="result-title">E-posta gönderilemedi.</div><div>Mesajınız ${escapeHTML(selectedPerson.name)} adlı katılımcının kayıtlı e-posta adresine gönderilemedi.</div><div style="margin-top:10px;font-size:12px;word-break:break-word;opacity:.8;">${escapeHTML(errorText)}</div>`;
+        return;
+    }
 
-            const user = getCurrentUser();
-            if (!user) {
-                container.innerHTML = `<div class="card"><p class="muted">Lütfen önce giriş yapın veya kayıt olun.</p></div>`;
-                return;
+    try{
+        const users = await loadFirebaseUsers();
+        const index = users.findIndex(user => user && user.id === selectedPerson.id);
+
+        if(index === -1){
+            result.className = "result-box show success";
+            result.innerHTML = `<div class="result-title">E-posta başarıyla gönderildi.</div><div>Mesaj doğrudan <strong>${escapeHTML(selectedPerson.name)}</strong> adlı katılımcının e-posta adresine gönderildi.</div><div style="margin-top:10px;">Katılımcı kaydı sistemde bulunamadığı için mesaj ayrıca kaydedilemedi.</div>`;
+            messageInput.value = "";
+            return;
+        }
+
+        users[index].messages = Array.isArray(users[index].messages) ? users[index].messages : [];
+        users[index].messages.push(newMessage);
+        await saveSingleUser(users[index]);
+
+    }catch(error){
+        console.error("Firebase mesaj kayıt hatası:", error);
+        result.className = "result-box show success";
+        result.innerHTML = `<div class="result-title">E-posta başarıyla gönderildi.</div><div>Mesaj doğrudan <strong>${escapeHTML(selectedPerson.name)}</strong> adlı katılımcının e-posta adresine gönderildi.</div><div style="margin-top:10px;">E-posta gönderimi başarılı oldu ancak sistem kaydında bir sorun oluştu.</div>`;
+        messageInput.value = "";
+        return;
+    }
+
+    const refreshed = getUsers().find(user => user && user.id === selectedPerson.id);
+    if(refreshed){ selectedPerson = refreshed; }
+
+    result.className = "result-box show success";
+    result.innerHTML = `<div class="result-title">Mesajınız gönderildi.</div><div>Mesajınız doğrudan <strong>${escapeHTML(selectedPerson.name)}</strong> adlı katılımcının kayıtlı e-posta adresine gönderildi.</div><div style="margin-top:8px;">Mesaj ayrıca sistemde kaydedildi.</div><br><button class="secondary-btn" onclick="openDiscover()">PROFİLLERE DÖN</button>`;
+    messageInput.value = "";
+}
+
+
+/* ==================================================
+   KATILIMCI HESAP YÖNETİMİ
+================================================== */
+
+function toggleAccountEdit(){
+    const box = document.getElementById("accountEditBox");
+    if(!box){ return; }
+    box.classList.toggle("show");
+    if(box.classList.contains("show")){
+        fillAccountEditForm();
+    }
+}
+
+function fillAccountEditForm(){
+    const user = getCurrentUser();
+    if(!user){ return; }
+
+    const fields = {
+        accountEditName:user.name || "",
+        accountEditAge:user.age || "",
+        accountEditCity:user.city || "",
+        accountEditGender:user.gender || "",
+        accountEditPhone:user.phone || "",
+        accountEditConsent:user.consent ? "true" : "false"
+    };
+
+    Object.keys(fields).forEach(id=>{
+        const el=document.getElementById(id);
+        if(el){ el.value=fields[id]; }
+    });
+}
+
+function buildEditableQuestions(user){
+    const questions = getPersonQuestions(user);
+    return questions.map((q,index)=>`
+        <div class="question-edit-item">
+            <label>Soru ${index+1}</label>
+            <input class="account-question-text" data-index="${index}" value="${escapeHTML(q.question || "")}">
+            <div class="answer-row">
+                <label>A Cevabı</label>
+                <input class="account-answer" data-q="${index}" data-a="0" value="${escapeHTML(q.answers?.[0] || "")}">
+            </div>
+            <div class="answer-row">
+                <label>B Cevabı</label>
+                <input class="account-answer" data-q="${index}" data-a="1" value="${escapeHTML(q.answers?.[1] || "")}">
+            </div>
+            <div class="answer-row">
+                <label>C Cevabı</label>
+                <input class="account-answer" data-q="${index}" data-a="2" value="${escapeHTML(q.answers?.[2] || "")}">
+            </div>
+            <div class="answer-row">
+                <label>Doğru Cevap</label>
+                <input class="account-correct" data-index="${index}" value="${escapeHTML(q.correctAnswer || "")}">
+            </div>
+        </div>
+    `).join("");
+}
+
+async function saveParticipantProfile(){
+    const result=document.getElementById("accountEditResult");
+    const user=getCurrentUser();
+    if(!user){
+        result.className="result-box show error";
+        result.innerHTML="Katılımcı oturumu bulunamadı.";
+        return;
+    }
+
+    const name=document.getElementById("accountEditName").value.trim();
+    const age=document.getElementById("accountEditAge").value.trim();
+    const city=document.getElementById("accountEditCity").value.trim();
+    const gender=document.getElementById("accountEditGender").value;
+    const phone=document.getElementById("accountEditPhone").value.trim();
+    const consent=document.getElementById("accountEditConsent").value === "true";
+
+    if(!name || !age || !city || !gender || !phone){
+        result.className="result-box show error";
+        result.innerHTML="Lütfen zorunlu alanların tamamını doldurun.";
+        return;
+    }
+
+    result.className="result-box show";
+    result.innerHTML="Profil bilgileriniz kaydediliyor...";
+
+    try{
+        const updated={...user,name,age,city,gender,phone,consent,updatedAt:new Date().toISOString()};
+        await saveSingleUser(updated);
+        localStorage.setItem(CURRENT_USER_CONTACT_KEY,JSON.stringify({id:updated.id,name:updated.name,email:updated.email,phone:updated.phone}));
+        result.className="result-box show success";
+        result.innerHTML="Profil bilgileriniz başarıyla güncellendi.";
+        renderPanel();
+    }catch(error){
+        console.error(error);
+        result.className="result-box show error";
+        result.innerHTML="Profil bilgileriniz güncellenemedi. Lütfen tekrar deneyin.";
+    }
+}
+
+async function saveParticipantQuestions(){
+    const result=document.getElementById("questionEditResult");
+    const user=getCurrentUser();
+    if(!user){
+        result.className="result-box show error";
+        result.innerHTML="Katılımcı oturumu bulunamadı.";
+        return;
+    }
+
+    const existing=getPersonQuestions(user);
+    const questions=[];
+    let error="";
+
+    existing.forEach((q,index)=>{
+        if(error){return;}
+        const question=document.querySelector(`.account-question-text[data-index="${index}"]`)?.value.trim() || "";
+        const answers=[0,1,2].map(a=>document.querySelector(`.account-answer[data-q="${index}"][data-a="${a}"]`)?.value.trim() || "");
+        const correct=document.querySelector(`.account-correct[data-index="${index}"]`)?.value.trim() || "";
+        if(!question){error=`Soru ${index+1} boş bırakılamaz.`;return;}
+        if(answers.some(a=>!a)){error=`Soru ${index+1} için üç cevap seçeneğini de doldurun.`;return;}
+        const correctIndex=answers.findIndex(a=>normalizeAnswer(a)===normalizeAnswer(correct));
+        if(correctIndex===-1){error=`Soru ${index+1} için doğru cevap, cevap seçeneklerinden biri olmalıdır.`;return;}
+        questions.push({...q,question,answers,correctAnswer:answers[correctIndex],correctIndex});
+    });
+
+    if(error){
+        result.className="result-box show error";
+        result.innerHTML=error;
+        return;
+    }
+
+    result.className="result-box show";
+    result.innerHTML="Sorularınız kaydediliyor...";
+    try{
+        await saveSingleUser({...user,questions,updatedAt:new Date().toISOString()});
+        result.className="result-box show success";
+        result.innerHTML="Sorularınız başarıyla güncellendi.";
+        renderPanel();
+    }catch(error){
+        console.error(error);
+        result.className="result-box show error";
+        result.innerHTML="Sorularınız güncellenemedi. Lütfen tekrar deneyin.";
+    }
+}
+
+async function changeParticipantEmail(){
+    const result=document.getElementById("emailChangeResult");
+    const user=getCurrentUser();
+    const newEmail=document.getElementById("newParticipantEmail").value.trim().toLowerCase();
+    const password=document.getElementById("emailChangePassword").value;
+    if(!user || !window.eserkonFirebaseAuth.currentUser){
+        result.className="result-box show error"; result.innerHTML="Katılımcı oturumu bulunamadı."; return;
+    }
+    if(!newEmail || !password){
+        result.className="result-box show error"; result.innerHTML="Yeni e-posta adresi ve mevcut şifrenizi girin."; return;
+    }
+    if(newEmail===String(user.email||"").toLowerCase()){
+        result.className="result-box show error"; result.innerHTML="Yeni e-posta adresiniz mevcut e-posta adresinizle aynı."; return;
+    }
+    result.className="result-box show"; result.innerHTML="E-posta adresiniz güncelleniyor...";
+    try{
+        const authUser=window.eserkonFirebaseAuth.currentUser;
+        const credential=firebase.auth.EmailAuthProvider.credential(authUser.email,password);
+        await authUser.reauthenticateWithCredential(credential);
+        const users=await loadFirebaseUsers();
+        const duplicate=users.find(u=>u && u.id!==user.id && String(u.email||"").trim().toLowerCase()===newEmail);
+        if(duplicate) throw new Error("Bu e-posta adresi başka bir katılımcı tarafından kullanılıyor.");
+        await authUser.updateEmail(newEmail);
+        await saveSingleUser({...user,email:newEmail,updatedAt:new Date().toISOString()});
+        localStorage.setItem(CURRENT_USER_CONTACT_KEY,JSON.stringify({id:user.id,name:user.name,email:newEmail,phone:user.phone}));
+        result.className="result-box show success"; result.innerHTML="E-posta adresiniz başarıyla değiştirildi.";
+        renderPanel();
+    }catch(error){
+        console.error(error);
+        result.className="result-box show error";
+        result.innerHTML=escapeHTML(error.message||"E-posta adresi değiştirilemedi.");
+    }
+}
+
+async function changeParticipantPhoto(){
+    const result=document.getElementById("photoChangeResult");
+    const input=document.getElementById("newParticipantPhoto");
+    const user=getCurrentUser();
+    if(!user || !input?.files?.length){
+        result.className="result-box show error"; result.innerHTML="Lütfen yeni profil fotoğrafınızı seçin."; return;
+    }
+    const reader=new FileReader();
+    result.className="result-box show"; result.innerHTML="Profil fotoğrafınız güncelleniyor...";
+    reader.onload=async function(event){
+        try{
+            await saveSingleUser({...user,photo:event.target.result,updatedAt:new Date().toISOString()});
+            result.className="result-box show success"; result.innerHTML="Profil fotoğrafınız başarıyla değiştirildi.";
+            renderPanel();
+        }catch(error){
+            console.error(error); result.className="result-box show error"; result.innerHTML="Profil fotoğrafınız değiştirilemedi.";
+        }
+    };
+    reader.onerror=()=>{result.className="result-box show error";result.innerHTML="Fotoğraf okunamadı.";};
+    reader.readAsDataURL(input.files[0]);
+}
+
+async function deleteParticipantAccount(){
+    const user=getCurrentUser();
+    const authUser=window.eserkonFirebaseAuth.currentUser;
+    if(!user || !authUser){return;}
+    const password=prompt("Profilinizi ve katılımcı hesabınızı kalıcı olarak silmek için mevcut şifrenizi girin:");
+    if(password===null){return;}
+    if(!password){alert("Şifre girilmedi. Profiliniz silinmedi.");return;}
+    if(!confirm("Profiliniz, sorularınız ve katılımcı hesabınız kalıcı olarak silinecek. Bu işlem geri alınamaz. Devam etmek istiyor musunuz?")){return;}
+    try{
+        const credential=firebase.auth.EmailAuthProvider.credential(authUser.email,password);
+        await authUser.reauthenticateWithCredential(credential);
+        await window.eserkonFirebaseDB.ref("users/"+user.id).remove();
+        firebaseUsersCache=(firebaseUsersCache||[]).filter(u=>u && u.id!==user.id);
+        clearParticipantSession();
+        await authUser.delete();
+        await window.eserkonFirebaseAuth.signInAnonymously();
+        showSection("home");
+        alert("Katılımcı hesabınız ve profiliniz silindi.");
+    }catch(error){
+        console.error(error);
+        alert("Profiliniz silinemedi. Şifrenizi kontrol edip tekrar deneyin.");
+    }
+}
+
+/* ==================================================
+   PANEL
+================================================== */
+
+async function showPanel(){
+
+    try{
+        await waitForFirebaseAuth();
+    }catch(error){
+        console.error("Katılımcı paneli Firebase oturum hatası:", error);
+    }
+
+    const currentUser = getCurrentUser();
+
+    if(currentUser){
+        renderPanel();
+        showSection("panel");
+        return;
+    }
+
+    clearParticipantSession();
+    openParticipantLogin();
+}
+
+
+
+function renderPanel(){
+
+    const container =
+        document.getElementById(
+            "panelContainer"
+        );
+
+
+    const user =
+        getCurrentUser();
+
+
+    if(!user){
+
+        container.innerHTML = `
+
+            <div class="card">
+
+                Katılımcı profiliniz bulunamadı.
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    const messages =
+        user.messages || [];
+
+
+    const questions =
+        getPersonQuestions(
+            user
+        );
+
+
+    const group =
+        user.participantGroup ||
+        (
+            user.student === "Evet"
+            ? "student"
+            : "nonstudent"
+        );
+
+
+    container.innerHTML = `
+
+        <div class="card">
+
+            <h2>
+                Katılımcı Paneli
+            </h2>
+
+            <p class="muted">
+
+                Hoş geldiniz,
+                <strong>
+                    ${escapeHTML(
+                        user.name
+                    )}
+                </strong>.
+
+            </p>
+
+
+            <br>
+
+
+            <div class="selected-group">
+
+                Kayıt grubunuz:
+                <strong>
+                    ${
+                        group === "student"
+                        ? "ÖĞRENCİ"
+                        : "ÖĞRENCİ DEĞİL"
+                    }
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="stats-grid">
+
+            <div class="stat">
+
+                <div class="stat-number">
+                    ${
+                        user.stats?.profileViews || 0
+                    }
+                </div>
+
+                <div class="stat-label">
+                    Profil Görüntülenmesi
+                </div>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="stat-number">
+                    ${
+                        user.stats?.questionAnswers || 0
+                    }
+                </div>
+
+                <div class="stat-label">
+                    Cevaplanan Soru
+                </div>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="stat-number">
+                    ${
+                        user.stats?.correctAnswers || 0
+                    }
+                </div>
+
+                <div class="stat-label">
+                    Doğru Cevap
+                </div>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="stat-number">
+                    ${messages.length}
+                </div>
+
+                <div class="stat-label">
+                    Gelen Mesaj
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <h2>
+                Profil Bilgileri
+            </h2>
+
+            <br>
+
+            <p class="muted">
+
+                <strong>
+                    Ad Soyad:
+                </strong>
+                ${escapeHTML(user.name)}
+
+                <br>
+
+                <strong>
+                    Yaş:
+                </strong>
+                ${escapeHTML(user.age)}
+
+                <br>
+
+                <strong>
+                    Şehir:
+                </strong>
+                ${escapeHTML(user.city)}
+
+                <br>
+
+                <strong>
+                    Cinsiyet:
+                </strong>
+                ${escapeHTML(user.gender)}
+
+                <br>
+
+                <strong>
+                    Mesaj kabulü:
+                </strong>
+                ${
+                    user.consent
+                    ? "Açık"
+                    : "Kapalı"
+                }
+
+            </p>
+
+        </div>
+
+
+        <div class="card">
+
+            <h2>
+                Sorularınız
+            </h2>
+
+            <br>
+
+
+            ${
+                questions.length
+
+                ?
+
+                questions
+                    .map(
+                        (question,index)=>`
+
+                            <div class="panel-item">
+
+                                <strong>
+                                    Soru ${index+1}
+                                </strong>
+
+                                <br><br>
+
+                                ${escapeHTML(
+                                    question.question
+                                )}
+
+                                <br><br>
+
+                                <small>
+                                    ${question.answers
+                                        .map(
+                                            answer =>
+                                                escapeHTML(
+                                                    answer
+                                                )
+                                        )
+                                        .join(" • ")
+                                    }
+                                </small>
+
+                            </div>
+
+                        `
+                    )
+                    .join("")
+
+                :
+
+                `
+
+                    <div class="empty">
+
+                        Henüz soru bulunmuyor.
+
+                    </div>
+
+                `
             }
 
-            const questions = filterQuestionsForUser(user);
-            const allMessages = getMessages();
-            const messages = allMessages.filter(m => m.userEmail === user.email);
+        </div>
 
-            container.innerHTML = `
-                <!-- PROFİL BİLGİLERİ -->
-                <div class="card">
-                    <h2>Profil Bilgileri</h2>
-                    <div class="profile-preview">
-                        <img 
-                            class="profile-photo" 
-                            src="${user.photo || createDefaultAvatar(user.name)}" 
-                            alt="${escapeHTML(user.name)}"
-                        >
-                        <div class="profile-details">
-                            <p><strong>Ad Soyad:</strong> ${escapeHTML(user.name)}</p>
-                            <p><strong>Yaş:</strong> ${escapeHTML(user.age)}</p>
-                            <p><strong>Şehir:</strong> ${escapeHTML(user.city)}</p>
-                            <p><strong>Cinsiyet:</strong> ${escapeHTML(user.gender)}</p>
-                            <p><strong>E-posta:</strong> ${escapeHTML(user.email)}</p>
-                            <p><strong>Telefon:</strong> ${escapeHTML(user.phone)}</p>
-                            <p><strong>Mesaj İzni:</strong> ${user.consent ? "Açık" : "Kapalı"}</p>
-                        </div>
+
+        <div class="card">
+
+            <h2>
+                Gelen Mesajlar
+            </h2>
+
+            <br>
+
+
+            ${
+                messages.length
+
+                ?
+
+                messages
+                    .slice()
+                    .reverse()
+                    .map(
+                        message=>`
+
+                            <div class="panel-item">
+
+                                ${escapeHTML(
+                                    message.message
+                                )}
+
+                                <br><br>
+
+                                <small>
+
+                                    ${
+                                        new Date(
+                                            message.date
+                                        ).toLocaleString(
+                                            "tr-TR"
+                                        )
+                                    }
+
+                                </small>
+
+                            </div>
+
+                        `
+                    )
+                    .join("")
+
+                :
+
+                `
+
+                    <div class="empty">
+
+                        Henüz gelen mesajınız
+                        bulunmuyor.
+
                     </div>
-                </div>
 
-                <!-- SORULAR -->
-                <div class="card">
-                    <h2>Sorularınız (${questions.length})</h2>
-                    <div class="user-questions-list">
-                        ${
-                            questions.length > 0 
-                            ? questions.map((q, i) => `
-                                <div class="question-item">
-                                    <p><strong>Soru ${i + 1}:</strong>${escapeHTML(q.question)}</p>
-                                    <ul>
-                                        ${(Array.isArray(q.answers) ? q.answers : []).map((ans, aIdx) => {
-                                            const isCorrect = (q.correctIndex === aIdx || normalizeAnswer(ans) === normalizeAnswer(q.correctAnswer));
-                                            return `
-                                                <li class="${isCorrect ? 'correct-answer' : ''}">
-                                                    ${escapeHTML(ans)}
-                                                </li>
-                                            `;
-                                        }).join('')}
-                                    </ul>
-                                </div>
-                            `).join('')
-                            : '<p class="muted">Henüz size uygun eklenmiş soru bulunmuyor.</p>'
-                        }
-                    </div>
-                </div>
+                `
+            }
 
-                <!-- GELEN MESAJLAR -->
-                <div class="card">
-                    <h2>Gelen Mesajlar (${messages.length})</h2>
-                    <div class="messages-list">
-                        ${
-                            messages.length > 0
-                            ? messages.map(m => `
-                                <div class="message-item ${m.read ? 'read' : 'unread'}">
-                                    <p class="message-body">${escapeHTML(m.message)}</p>
-                                    <small class="message-date">${new Date(m.date).toLocaleString('tr-TR')}</small>
-                                </div>
-                            `).join('')
-                            : '<p class="muted">Henüz mesajınız bulunmuyor.</p>'
-                        }
-                    </div>
-                </div>
-            `;
-        }
+        </div>
 
-        /* ==================================================
-           6. BAŞLATMA
-        ================================================== */
-        document.addEventListener("DOMContentLoaded", () => {
-            initMockData(); // Veri yoksa hazırlar
-            renderPanel();   // Paneli ekrana çizer
-        });
-    </script>
+
+        <div class="card">
+            <h2>Profil ve Hesap Yönetimi</h2>
+            <p class="muted">Kendi profil bilgilerinizi, e-posta adresinizi, fotoğrafınızı ve sorularınızı buradan yönetebilirsiniz.</p>
+
+            <div class="account-actions">
+                <button class="secondary-btn" onclick="toggleAccountEdit()">BİLGİLERİMİ DÜZENLE</button>
+                <button class="secondary-btn" onclick="document.getElementById('emailChangeBox').classList.toggle('show')">E-POSTAMI DEĞİŞTİR</button>
+                <button class="secondary-btn" onclick="document.getElementById('photoChangeBox').classList.toggle('show')">FOTOĞRAFIMI DEĞİŞTİR</button>
+                <button class="secondary-btn" onclick="document.getElementById('questionChangeBox').classList.toggle('show')">SORULARIMI DÜZENLE</button>
+            </div>
+
+            <div id="accountEditBox" class="account-edit">
+                <div class="form-grid">
+                    <div class="form-group"><label>Ad Soyad</label><input id="accountEditName" type="text"></div>
+                    <div class="form-group"><label>Yaş</label><input id="accountEditAge" type="number" min="1" max="120"></div>
+                    <div class="form-group"><label>Şehir</label><input id="accountEditCity" type="text"></div>
+                    <div class="form-group"><label>Cinsiyet</label><select id="accountEditGender"><option value="">Seçiniz</option><option value="Kadın">Kadın</option><option value="Erkek">Erkek</option></select></div>
+                    <div class="form-group"><label>Telefon</label><input id="accountEditPhone" type="tel"></div>
+                    <div class="form-group"><label>Mesaj Kabulü</label><select id="accountEditConsent"><option value="true">Açık</option><option value="false">Kapalı</option></select></div>
+                </div>
+                <br><button class="primary-btn" onclick="saveParticipantProfile()">BİLGİLERİ KAYDET</button>
+                <div id="accountEditResult" class="result-box"></div>
+            </div>
+
+            <div id="emailChangeBox" class="account-edit">
+                <div class="form-grid">
+                    <div class="form-group"><label>Yeni E-posta</label><input id="newParticipantEmail" type="email"></div>
+                    <div class="form-group"><label>Mevcut Şifreniz</label><input id="emailChangePassword" type="password" autocomplete="current-password"></div>
+                </div>
+                <br><button class="primary-btn" onclick="changeParticipantEmail()">E-POSTAYI GÜNCELLE</button>
+                <div id="emailChangeResult" class="result-box"></div>
+            </div>
+
+            <div id="photoChangeBox" class="account-edit">
+                <div class="form-group"><label>Yeni Profil Fotoğrafı</label><input id="newParticipantPhoto" type="file" accept="image/*"></div>
+                <br><button class="primary-btn" onclick="changeParticipantPhoto()">FOTOĞRAFI GÜNCELLE</button>
+                <div id="photoChangeResult" class="result-box"></div>
+            </div>
+
+            <div id="questionChangeBox" class="account-edit">
+                <div class="muted" style="margin-bottom:14px;">Sorularınızı ve cevap seçeneklerinizi değiştirebilirsiniz. Mevcut soru sayınız korunur.</div>
+                ${buildEditableQuestions(user)}
+                <button class="primary-btn" onclick="saveParticipantQuestions()">SORULARI KAYDET</button>
+                <div id="questionEditResult" class="result-box"></div>
+            </div>
+
+            <div class="account-danger">
+                <strong>Katılımcı Profilini Sil</strong>
+                <p class="muted" style="margin-top:7px;">Profiliniz ve katılımcı hesabınız kalıcı olarak silinir. Bu işlem geri alınamaz.</p>
+                <button class="danger-btn" onclick="deleteParticipantAccount()">PROFİLİMİ KALICI OLARAK SİL</button>
+            </div>
+        </div>
+
+        <div class="card" style="text-align:center;">
+            <button class="danger-btn" onclick="logoutParticipant()">
+                ÇIKIŞ YAP
+            </button>
+        </div>
+
+    `;
+
+}
+
+
+/* ==================================================
+   BAŞLANGIÇ
+================================================== */
+
+getVisitorId();
+startFirebaseUserSync();
+
+</script>
+
 </body>
 </html>
