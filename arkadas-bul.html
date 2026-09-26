@@ -1246,9 +1246,6 @@ const PROGRESS_KEY =
 const CURRENT_USER_KEY =
     "eserkon_current_user";
 
-const CURRENT_USER_CONTACT_KEY =
-    "eserkon_current_user_contact";
-
 const VISITOR_ID_KEY =
     "eserkon_visitor_id";
 
@@ -2198,12 +2195,6 @@ async function registerUser(){
         }
 
         localStorage.setItem(CURRENT_USER_KEY, newUser.id);
-        localStorage.setItem(CURRENT_USER_CONTACT_KEY, JSON.stringify({
-            id: newUser.id,
-            name: newUser.name,
-            email: newUser.email,
-            phone: newUser.phone
-        }));
 
         result.className = "result-box show success";
         result.innerHTML = `
@@ -3511,63 +3502,12 @@ async function sendMessage(){
 
     const message = messageInput.value.trim();
     const targetEmail = String(selectedPerson.email || "").trim();
+
+    // Gönderen bilgileri doğrudan Firebase'deki mevcut katılımcı kaydından alınır.
     const sender = getCurrentUser();
-
-    /*
-       Gönderen iletişim bilgileri için hem yeni kayıt alanlarını
-       hem de eski kayıt sürümlerinde bulunabilecek alan adlarını
-       kontrol ediyoruz. Böylece eski katılımcı kayıtları da korunur.
-    */
-    const readContactValue = (user, keys) => {
-        if(!user || typeof user !== "object"){ return ""; }
-        for(const key of keys){
-            const value = user[key];
-            if(value !== undefined && value !== null && String(value).trim()){
-                return String(value).trim();
-            }
-        }
-        return "";
-    };
-
-    let senderName = readContactValue(sender, ["name", "fullName", "displayName"]) || "Katılımcı";
-    let senderEmail = readContactValue(sender, ["email", "eMail", "emailAddress", "mail", "contactEmail"]);
-    let senderPhone = readContactValue(sender, ["phone", "telephone", "phoneNumber", "mobile", "gsm", "contactPhone"]);
-
-    /*
-       Kayıt sırasında aynı tarayıcıya ayrıca kaydedilen iletişim
-       bilgilerini de kullan. Bu, Firebase senkronizasyonu gecikse
-       bile gönderen bilgilerinin kaybolmasını önler.
-    */
-    try{
-        const cachedContact = JSON.parse(
-            localStorage.getItem(CURRENT_USER_CONTACT_KEY) || "null"
-        );
-        const currentId = localStorage.getItem(CURRENT_USER_KEY) || "";
-        if(cachedContact && (!cachedContact.id || cachedContact.id === currentId)){
-            senderName = senderName === "Katılımcı"
-                ? String(cachedContact.name || "Katılımcı").trim()
-                : senderName;
-            if(!senderEmail){ senderEmail = String(cachedContact.email || "").trim(); }
-            if(!senderPhone){ senderPhone = String(cachedContact.phone || "").trim(); }
-        }
-    }catch(error){
-        console.warn("Gönderen iletişim önbelleği okunamadı:", error);
-    }
-
-    /* Kayıt formunda bilgi hâlâ bulunuyorsa son güvenli yedek. */
-    if(!senderEmail){
-        const emailInput = document.getElementById("regEmail");
-        if(emailInput && emailInput.value.trim()){
-            senderEmail = emailInput.value.trim();
-        }
-    }
-
-    if(!senderPhone){
-        const phoneInput = document.getElementById("regPhone");
-        if(phoneInput && phoneInput.value.trim()){
-            senderPhone = phoneInput.value.trim();
-        }
-    }
+    const senderName = sender && sender.name ? String(sender.name).trim() : "Katılımcı";
+    const senderEmail = sender && sender.email ? String(sender.email).trim() : "";
+    const senderPhone = sender && sender.phone ? String(sender.phone).trim() : "";
 
     if(!message){
         result.className = "result-box show error";
@@ -3583,7 +3523,7 @@ async function sendMessage(){
 
     if(!senderEmail || !senderPhone){
         result.className = "result-box show error";
-        result.innerHTML = `<div class="result-title">Gönderen iletişim bilgisi bulunamadı.</div><div>Gönderen katılımcının kayıtlı e-posta ve telefon bilgilerinin Firebase kaydında bulunması gerekiyor.</div><div style="margin-top:10px;font-size:12px;opacity:.8;">Mevcut mesaj gönderim sistemi değiştirilmedi; eksik bilgiyle e-posta gönderilmesini engelliyoruz.</div>`;
+        result.innerHTML = `<div class="result-title">Gönderen iletişim bilgisi bulunamadı.</div><div>Gönderen katılımcının Firebase kaydında e-posta ve telefon bilgileri bulunmalıdır.</div><div style="margin-top:10px;font-size:12px;opacity:.8;">E-posta gönderilmedi; eksik bilgiyle mesaj gönderilmesi engellendi.</div>`;
         return;
     }
 
@@ -3623,16 +3563,17 @@ async function sendMessage(){
             {
                 to_email: targetEmail,
                 to_name: String(selectedPerson.name || "Katılımcı"),
+
+                // Şablonda hangi isim kullanılırsa kullanılsın aynı bilgiler gönderilir.
                 name: senderName,
                 from_name: senderName,
                 from_email: senderEmail,
                 from_phone: senderPhone,
-                /* Şablonda farklı isimler kullanılmışsa da bilgilerin
-                   erişilebilir olması için eşdeğer değişkenler. */
                 email: senderEmail,
                 phone: senderPhone,
                 contact_email: senderEmail,
                 contact_phone: senderPhone,
+
                 message: message,
                 time: timeText,
                 reply_to: senderEmail,
