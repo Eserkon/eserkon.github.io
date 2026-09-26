@@ -626,6 +626,46 @@ footer{
     padding:15px;
 }
 
+/* KATILIMCI GİRİŞİ */
+
+.login-card{
+    max-width:480px;
+    margin:45px auto;
+    text-align:center;
+}
+
+.login-card h1{
+    font-size:30px;
+    margin-bottom:10px;
+}
+
+.login-card .muted{
+    margin-bottom:25px;
+}
+
+.login-form{
+    text-align:left;
+}
+
+.login-actions{
+    text-align:center;
+    margin-top:22px;
+}
+
+.login-help{
+    margin-top:16px;
+    color:#8996a1;
+    font-size:12px;
+    line-height:1.6;
+}
+
+.password-help{
+    color:#8996a1;
+    font-size:12px;
+    line-height:1.5;
+    margin-top:2px;
+}
+
 /* MOBİL */
 
 @media(max-width:900px){
@@ -971,6 +1011,26 @@ footer{
         <div class="form-group">
 
             <label>
+                Katılımcı Paneli Şifresi
+            </label>
+
+            <input
+                id="regPassword"
+                type="password"
+                minlength="6"
+                autocomplete="new-password"
+            >
+
+            <div class="password-help">
+                Paneliniz için en az 6 karakterli bir şifre belirleyin.
+            </div>
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label>
                 Telefon
             </label>
 
@@ -1159,6 +1219,58 @@ footer{
 
 
 <!-- ==================================================
+     KATILIMCI GİRİŞİ
+================================================== -->
+
+<section id="participantLogin" class="section">
+
+    <div class="card login-card">
+
+        <h1>Katılımcı Girişi</h1>
+
+        <p class="muted">
+            Kişisel panelinize ulaşmak için kayıt sırasında belirlediğiniz
+            e-posta adresi ve şifreyi kullanın.
+        </p>
+
+        <div class="login-form">
+
+            <div class="form-group">
+                <label>E-posta</label>
+                <input id="panelLoginEmail" type="email" autocomplete="username">
+            </div>
+
+            <br>
+
+            <div class="form-group">
+                <label>Şifre</label>
+                <input id="panelLoginPassword" type="password" autocomplete="current-password">
+            </div>
+
+            <div class="login-actions">
+                <button class="primary-btn" onclick="loginParticipant()">
+                    GİRİŞ YAP
+                </button>
+                <button class="secondary-btn" onclick="showSection('home')">
+                    VAZGEÇ
+                </button>
+            </div>
+
+            <div id="panelLoginResult" class="result-box"></div>
+
+            <div class="login-help">
+                E-posta adresini bilmek tek başına yeterli değildir.
+                Panel yalnızca doğru şifreyle açılır.
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ==================================================
      PANEL
 ================================================== -->
 
@@ -1217,19 +1329,39 @@ window.eserkonFirebaseDB = firebase.database();
 window.eserkonFirebaseAuth = firebase.auth();
 window.eserkonFirebaseReady = false;
 
-window.eserkonFirebaseAuthPromise =
-    window.eserkonFirebaseAuth
-        .signInAnonymously()
-        .then(function(result){
-            console.log("Firebase anonim giriş başarılı:", result.user.uid);
+window.eserkonFirebaseAuthPromise = new Promise(function(resolve, reject){
+
+    let settled = false;
+
+    const unsubscribe = window.eserkonFirebaseAuth.onAuthStateChanged(function(user){
+
+        if(user){
+            settled = true;
+            unsubscribe();
             window.eserkonFirebaseReady = true;
-            return result.user;
-        })
-        .catch(function(error){
-            console.error("Firebase anonim giriş hatası:", error);
-            window.eserkonFirebaseReady = false;
-            throw error;
-        });
+            console.log("Firebase kullanıcı oturumu hazır:", user.uid);
+            resolve(user);
+            return;
+        }
+
+        if(settled){
+            return;
+        }
+
+        window.eserkonFirebaseAuth
+            .signInAnonymously()
+            .catch(function(error){
+                if(!settled){
+                    settled = true;
+                    unsubscribe();
+                    window.eserkonFirebaseReady = false;
+                    console.error("Firebase anonim giriş hatası:", error);
+                    reject(error);
+                }
+            });
+
+    });
+});
 </script>
 <script>
 
@@ -1245,6 +1377,9 @@ const PROGRESS_KEY =
 
 const CURRENT_USER_KEY =
     "eserkon_current_user";
+
+const CURRENT_USER_CONTACT_KEY =
+    "eserkon_current_user_contact";
 
 const VISITOR_ID_KEY =
     "eserkon_visitor_id";
@@ -2074,13 +2209,20 @@ async function registerUser(){
     const age = document.getElementById("regAge").value.trim();
     const city = document.getElementById("regCity").value.trim();
     const gender = document.getElementById("regGender").value;
-    const email = document.getElementById("regEmail").value.trim();
+    const email = document.getElementById("regEmail").value.trim().toLowerCase();
+    const password = document.getElementById("regPassword").value;
     const phone = document.getElementById("regPhone").value.trim();
     const consent = document.getElementById("regConsent").checked;
 
-    if(!name || !age || !city || !gender || !email || !phone){
+    if(!name || !age || !city || !gender || !email || !phone || !password){
         result.className = "result-box show error";
         result.innerHTML = "Lütfen zorunlu alanların tamamını doldurun.";
+        return;
+    }
+
+    if(password.length < 6){
+        result.className = "result-box show error";
+        result.innerHTML = "Katılımcı Paneli şifreniz en az 6 karakter olmalıdır.";
         return;
     }
 
@@ -2150,11 +2292,26 @@ async function registerUser(){
         await waitForFirebaseAuth();
 
         const existingUsers = await loadFirebaseUsers();
-        const currentAuthUser = window.eserkonFirebaseAuth.currentUser;
+
+        const duplicateEmail = existingUsers.find(function(user){
+            return user && String(user.email || "").trim().toLowerCase() === email;
+        });
+
+        if(duplicateEmail){
+            result.className = "result-box show error";
+            result.innerHTML = `Bu e-posta adresiyle daha önce bir katılımcı kaydı oluşturulmuş. Katılımcı Paneli üzerinden mevcut hesabınızla giriş yapın.`;
+            return;
+        }
+
+        // Kayıt sırasında belirlenen şifre Firebase Authentication'a kaydedilir.
+        // Şifre hiçbir zaman katılımcı kaydının içine düz metin olarak yazılmaz.
+        const authResult = await window.eserkonFirebaseAuth.createUserWithEmailAndPassword(email, password);
+        const currentAuthUser = authResult.user;
 
         const newUser = {
             id: "user_" + Date.now() + "_" + Math.random().toString(36).substring(2,9),
             ownerUid: currentAuthUser.uid,
+            authUid: currentAuthUser.uid,
             name: name,
             age: age,
             city: city,
@@ -2257,6 +2414,10 @@ function clearRegistrationForm(){
     ).value = "";
 
     document.getElementById(
+        "regPassword"
+    ).value = "";
+
+    document.getElementById(
         "regPhone"
     ).value = "";
 
@@ -2289,31 +2450,116 @@ function clearRegistrationForm(){
 
 function getCurrentUser(){
 
-    const currentId =
-        localStorage.getItem(
-            CURRENT_USER_KEY
-        );
+    const auth = window.eserkonFirebaseAuth;
+    const authUser = auth && auth.currentUser;
 
-
-    if(!currentId){
-
+    // Anonim Firebase oturumu katılımcı kimliği değildir.
+    if(!authUser || authUser.isAnonymous){
         return null;
-
     }
 
+    const users = getUsers();
 
-    const users =
-        getUsers();
-
-
-    return (
-        users.find(
-            user =>
-                user.id === currentId
-        ) || null
-    );
-
+    return users.find(function(user){
+        if(!user){ return false; }
+        if(user.authUid && user.authUid === authUser.uid){
+            return true;
+        }
+        return String(user.email || "").trim().toLowerCase() === String(authUser.email || "").trim().toLowerCase();
+    }) || null;
 }
+
+function clearParticipantSession(){
+    localStorage.removeItem(CURRENT_USER_KEY);
+    localStorage.removeItem(CURRENT_USER_CONTACT_KEY);
+}
+
+function openParticipantLogin(){
+    const emailInput = document.getElementById("panelLoginEmail");
+    const passwordInput = document.getElementById("panelLoginPassword");
+    const result = document.getElementById("panelLoginResult");
+
+    if(emailInput){ emailInput.value = ""; }
+    if(passwordInput){ passwordInput.value = ""; }
+    if(result){
+        result.className = "result-box";
+        result.innerHTML = "";
+    }
+
+    showSection("participantLogin");
+}
+
+async function loginParticipant(){
+
+    const emailInput = document.getElementById("panelLoginEmail");
+    const passwordInput = document.getElementById("panelLoginPassword");
+    const result = document.getElementById("panelLoginResult");
+
+    const email = emailInput ? emailInput.value.trim().toLowerCase() : "";
+    const password = passwordInput ? passwordInput.value : "";
+
+    if(!email || !password){
+        result.className = "result-box show error";
+        result.innerHTML = "Lütfen e-posta adresinizi ve şifrenizi girin.";
+        return;
+    }
+
+    result.className = "result-box show";
+    result.innerHTML = "Giriş kontrol ediliyor...";
+
+    try{
+        await waitForFirebaseAuth();
+
+        const credential = await window.eserkonFirebaseAuth.signInWithEmailAndPassword(email, password);
+        const authUser = credential.user;
+        const users = await loadFirebaseUsers();
+
+        const user = users.find(function(item){
+            if(!item){ return false; }
+            if(item.authUid && item.authUid === authUser.uid){ return true; }
+            return String(item.email || "").trim().toLowerCase() === email;
+        });
+
+        if(!user){
+            await window.eserkonFirebaseAuth.signOut();
+            await window.eserkonFirebaseAuth.signInAnonymously();
+            throw new Error("Bu e-posta ile eşleşen katılımcı kaydı bulunamadı.");
+        }
+
+        localStorage.setItem(CURRENT_USER_KEY, user.id);
+        localStorage.setItem(CURRENT_USER_CONTACT_KEY, JSON.stringify({
+            id:user.id,
+            name:user.name,
+            email:user.email,
+            phone:user.phone
+        }));
+
+        renderPanel();
+        showSection("panel");
+
+    }catch(error){
+        console.error("Katılımcı giriş hatası:", error);
+        result.className = "result-box show error";
+        result.innerHTML = `E-posta adresi veya şifre hatalı. Lütfen bilgilerinizi kontrol edin.`;
+    }
+}
+
+async function logoutParticipant(){
+
+    clearParticipantSession();
+
+    try{
+        if(window.eserkonFirebaseAuth){
+            await window.eserkonFirebaseAuth.signOut();
+            await window.eserkonFirebaseAuth.signInAnonymously();
+        }
+    }catch(error){
+        console.error("Katılımcı çıkış hatası:", error);
+    }
+
+    showSection("home");
+}
+
 
 
 /* ==================================================
@@ -3633,28 +3879,26 @@ async function sendMessage(){
    PANEL
 ================================================== */
 
-function showPanel(){
+async function showPanel(){
 
-    const currentUser =
-        getCurrentUser();
-
-
-    if(!currentUser){
-
-        startRegistration();
-
-        return;
-
+    try{
+        await waitForFirebaseAuth();
+    }catch(error){
+        console.error("Katılımcı paneli Firebase oturum hatası:", error);
     }
 
+    const currentUser = getCurrentUser();
 
-    renderPanel();
+    if(currentUser){
+        renderPanel();
+        showSection("panel");
+        return;
+    }
 
-    showSection(
-        "panel"
-    );
-
+    clearParticipantSession();
+    openParticipantLogin();
 }
+
 
 
 function renderPanel(){
@@ -3984,6 +4228,13 @@ function renderPanel(){
                 `
             }
 
+        </div>
+
+
+        <div class="card" style="text-align:center;">
+            <button class="danger-btn" onclick="logoutParticipant()">
+                ÇIKIŞ YAP
+            </button>
         </div>
 
     `;
