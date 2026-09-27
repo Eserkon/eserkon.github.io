@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>ESERKON | Karakter Merkezi</title>
+<title>ESERKON |DOSTLUĞA KÖPRÜ KURUYOR</title>                       
 
 <style>
 *{
@@ -959,13 +959,13 @@ footer{
     </div>
 
     <h1>
-        İnsanları <span>cevaplarından</span> tanıyın.
+        Soruyu<span>cevapla</span> dostluk bağını kur
     </h1>
 
     <p>
-        Katılımcıların kendi hazırladığı sorularla
-        birbirlerini keşfettiği, cevapların ve iletişimin
-        merkezde olduğu farklı bir sosyal deneyim.
+        Bir katılımcının sorusuna doğru cevap veremezseniz, katılımcı size küser.
+        Ertesi gün aynı katılımcının sorusunu yeniden cevaplayabilirsiniz. 
+        Size küsen bir katılımcı olsa bile diğer katılımcıların sorularını cevaplayarak onlarla bağ kurabilirsiniz.  
     </p>
 
     <div class="hero-buttons">
@@ -1368,6 +1368,35 @@ footer{
             placeholder="Mesajınızı yazınız..."
         ></textarea>
 
+    </div>
+
+    <br>
+
+    <div class="form-group">
+        <label>Gönderim tercihi</label>
+        <div class="notice" style="margin-top:8px;text-align:left;">
+            <label style="display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;cursor:pointer;font-weight:400;">
+                <input type="radio" name="messageDelivery" id="deliverySiteOnly" value="site" checked style="width:auto;margin-top:3px;">
+                <span>
+                    <strong>Sadece sitede gönder</strong><br>
+                    <span style="color:#8996a1;font-size:12px;">Mesaj yalnızca panelde görünür. E-posta gitmez; iletişim bilgileriniz paylaşılmaz.</span>
+                </span>
+            </label>
+            <label style="display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;cursor:pointer;font-weight:400;">
+                <input type="radio" name="messageDelivery" id="deliveryEmailPrivate" value="email_private" style="width:auto;margin-top:3px;">
+                <span>
+                    <strong>Site + e-posta bildirimi</strong><br>
+                    <span style="color:#8996a1;font-size:12px;">E-postaya da gider; yalnızca adınız ve mesaj metni görünür. Telefon ve e-posta adresiniz gizli kalır.</span>
+                </span>
+            </label>
+            <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-weight:400;">
+                <input type="radio" name="messageDelivery" id="deliveryEmailFull" value="email_full" style="width:auto;margin-top:3px;">
+                <span>
+                    <strong>Site + e-posta (iletişim açık)</strong><br>
+                    <span style="color:#8996a1;font-size:12px;">E-postada adınız, telefonunuz ve e-posta adresiniz de görünür.</span>
+                </span>
+            </label>
+        </div>
     </div>
 
     <br>
@@ -3928,6 +3957,8 @@ function openMessageSection(){
         "messageResult"
     ).innerHTML = "";
 
+    const siteOnly = document.getElementById("deliverySiteOnly");
+    if(siteOnly){ siteOnly.checked = true; }
 
     showSection(
         "messageSection"
@@ -3987,11 +4018,8 @@ async function sendMessage(){
         return;
     }
 
-    if(typeof emailjs === "undefined" || !emailJSReady){
-        result.className = "result-box show error";
-        result.innerHTML = `<div class="result-title">E-posta sistemi hazır değil.</div><div>Sayfayı yenileyip tekrar deneyin.</div>`;
-        return;
-    }
+    const deliveryEl = document.querySelector('input[name="messageDelivery"]:checked');
+    const delivery = deliveryEl ? deliveryEl.value : "site";
 
     const now = new Date();
     const messageId = "message_" + Date.now() + "_" + Math.random().toString(36).substring(2,9);
@@ -4011,55 +4039,88 @@ async function sendMessage(){
         fromPhone: senderPhone,
         fromAge: senderAge,
         fromCity: senderCity,
+        fromPhoto: (sender && sender.photo) ? sender.photo : "",
         toUserId: selectedPerson.id,
         toName: selectedPerson.name,
         toEmail: targetEmail,
         emailSent: false,
-        emailError: ""
+        emailError: "",
+        delivery: delivery
     };
 
     result.className = "result-box show";
     result.innerHTML = "Mesajınız gönderiliyor...";
 
-    try{
-        const response = await emailjs.send(
-            EMAILJS_SERVICE_ID,
-            EMAILJS_TEMPLATE_ID,
-            {
-                to_email: targetEmail,
-                to_name: String(selectedPerson.name || "Katılımcı"),
-
-                // Şablonda hangi isim kullanılırsa kullanılsın aynı bilgiler gönderilir.
-                name: senderName,
-                from_name: senderName,
-                from_email: senderEmail,
-                from_phone: senderPhone,
-                email: senderEmail,
-                phone: senderPhone,
-                contact_email: senderEmail,
-                contact_phone: senderPhone,
-
-                message: message,
-                time: timeText,
-                reply_to: senderEmail,
-                subject: "ESERKON Karakter Merkezi - Yeni Mesaj"
-            }
-        );
-
-        if(!response || Number(response.status) !== 200){
-            throw new Error(response && response.text ? response.text : "EmailJS gönderimi başarısız oldu.");
+    // Sadece sitede: e-posta gönderme
+    if(delivery === "site"){
+        newMessage.emailSent = false;
+        newMessage.emailError = "";
+    } else {
+        if(typeof emailjs === "undefined" || !emailJSReady){
+            result.className = "result-box show error";
+            result.innerHTML = `<div class="result-title">E-posta sistemi hazır değil.</div><div>Sayfayı yenileyip tekrar deneyin. İsterseniz "Sadece sitede gönder" seçeneğini kullanın.</div>`;
+            return;
         }
 
-        newMessage.emailSent = true;
+        // email_private: iletişim bilgisi yok
+        // email_full: iletişim açık
+        const shareContact = (delivery === "email_full");
+        const safeName = senderName || "Bir katılımcı";
+        const mailBody = shareContact
+            ? message
+            : (message + "\n\n---\nBu mesaj ESERKON Karakter Merkezi üzerinden gönderildi. Yanıtlamak için siteye giriş yapın. Gönderenin e-posta ve telefon bilgisi paylaşılmamıştır.");
 
-    }catch(error){
-        const errorText = error && (error.text || error.message) ? String(error.text || error.message) : "EmailJS bilinmeyen bir hata döndürdü.";
-        newMessage.emailSent = false;
-        newMessage.emailError = errorText;
-        console.error("EmailJS gönderim hatası:", error);
-        result.className = "result-box show error";
-        result.innerHTML = `<div class="result-title">E-posta gönderilemedi.</div><div>Mesajınız ${escapeHTML(selectedPerson.name)} adlı katılımcının kayıtlı e-posta adresine gönderilemedi.</div><div style="margin-top:10px;font-size:12px;word-break:break-word;opacity:.8;">${escapeHTML(errorText)}</div>`;
-        return;
+        try{
+            const payload = {
+                to_email: targetEmail,
+                to_name: String(selectedPerson.name || "Katılımcı"),
+                name: safeName,
+                from_name: safeName,
+                message: mailBody,
+                time: timeText,
+                subject: "ESERKON Karakter Merkezi - Yeni Mesaj"
+            };
+
+            if(shareContact){
+                payload.from_email = senderEmail;
+                payload.from_phone = senderPhone;
+                payload.email = senderEmail;
+                payload.phone = senderPhone;
+                payload.contact_email = senderEmail;
+                payload.contact_phone = senderPhone;
+                payload.reply_to = senderEmail;
+            } else {
+                // Şablonda bu alanlar varsa boş / gizli metin gitsin
+                payload.from_email = "";
+                payload.from_phone = "";
+                payload.email = "";
+                payload.phone = "";
+                payload.contact_email = "Gizli (site üzerinden yanıtlayın)";
+                payload.contact_phone = "Gizli";
+                payload.reply_to = "";
+            }
+
+            const response = await emailjs.send(
+                EMAILJS_SERVICE_ID,
+                EMAILJS_TEMPLATE_ID,
+                payload
+            );
+
+            if(!response || Number(response.status) !== 200){
+                throw new Error(response && response.text ? response.text : "EmailJS gönderimi başarısız oldu.");
+            }
+
+            newMessage.emailSent = true;
+
+        }catch(error){
+            const errorText = error && (error.text || error.message) ? String(error.text || error.message) : "EmailJS bilinmeyen bir hata döndürdü.";
+            newMessage.emailSent = false;
+            newMessage.emailError = errorText;
+            console.error("EmailJS gönderim hatası:", error);
+            result.className = "result-box show error";
+            result.innerHTML = `<div class="result-title">E-posta gönderilemedi.</div><div>Mesajınız ${escapeHTML(selectedPerson.name)} adlı katılımcının e-posta adresine iletilemedi.</div><div style="margin-top:10px;font-size:12px;word-break:break-word;opacity:.8;">${escapeHTML(errorText)}</div><div style="margin-top:10px;">İsterseniz "Sadece sitede gönder" seçeneğini deneyin.</div>`;
+            return;
+        }
     }
 
     try{
@@ -4088,8 +4149,17 @@ async function sendMessage(){
     const refreshed = getUsers().find(user => user && user.id === selectedPerson.id);
     if(refreshed){ selectedPerson = refreshed; }
 
+    let successText = "";
+    if(delivery === "site"){
+        successText = `<div class="result-title">Mesajınız sitede gönderildi.</div><div>Mesaj <strong>${escapeHTML(selectedPerson.name)}</strong> adlı katılımcının paneline kaydedildi. E-posta gönderilmedi; iletişim bilgileriniz paylaşılmadı.</div>`;
+    } else if(delivery === "email_private"){
+        successText = `<div class="result-title">Mesajınız gönderildi.</div><div>Mesaj hem siteye kaydedildi hem de e-posta bildirimi gitti. E-postada yalnızca adınız ve mesaj metni görünür; telefon ve e-posta adresiniz gizli tutuldu.</div>`;
+    } else {
+        successText = `<div class="result-title">Mesajınız gönderildi.</div><div>Mesaj hem siteye kaydedildi hem de e-postaya iletildi (iletişim bilgileriniz e-postada görünür).</div>`;
+    }
+
     result.className = "result-box show success";
-    result.innerHTML = `<div class="result-title">Mesajınız gönderildi.</div><div>Mesajınız doğrudan <strong>${escapeHTML(selectedPerson.name)}</strong> adlı katılımcının kayıtlı e-posta adresine gönderildi.</div><div style="margin-top:8px;">Mesaj ayrıca sistemde kaydedildi.</div><br><button class="secondary-btn" onclick="openDiscover()">PROFİLLERE DÖN</button>`;
+    result.innerHTML = successText + `<br><button class="secondary-btn" onclick="openDiscover()">PROFİLLERE DÖN</button><button class="secondary-btn" onclick="showPanel()">PANELE DÖN</button>`;
     messageInput.value = "";
 }
 
@@ -5269,14 +5339,34 @@ function renderPanel(){
                             if(fromAge) metaParts.push(escapeHTML(fromAge) + " yaş");
                             if(fromCity) metaParts.push(escapeHTML(fromCity));
                             const metaText = metaParts.join(" • ");
+
+                            // Fotoğraf: mesajda kayıtlıysa onu kullan, yoksa gönderen kullanıcıdan bul
+                            let fromPhoto = message.fromPhoto || "";
+                            if(!fromPhoto && message.fromUserId){
+                                const senderUser = getUsers().find(u => u && u.id === message.fromUserId);
+                                if(senderUser && senderUser.photo){ fromPhoto = senderUser.photo; }
+                            }
+                            if(!fromPhoto){
+                                fromPhoto = createDefaultAvatar(fromName);
+                            }
+
                             return `
                             <div class="panel-item">
-                                <div style="margin-bottom:10px;">
-                                    <strong style="color:#dcb56c;">${escapeHTML(fromName)}</strong>
-                                    ${metaText ? `<span style="color:#8996a1;font-size:12px;margin-left:8px;">${metaText}</span>` : ""}
-                                </div>
-                                <div style="line-height:1.6;margin-bottom:12px;">
-                                    ${escapeHTML(message.message || "")}
+                                <div style="display:flex;gap:14px;align-items:flex-start;margin-bottom:12px;">
+                                    <img
+                                        src="${fromPhoto}"
+                                        alt=""
+                                        style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #dcb56c;background:#17212b;flex-shrink:0;"
+                                    >
+                                    <div style="min-width:0;flex:1;">
+                                        <div style="margin-bottom:6px;">
+                                            <strong style="color:#dcb56c;">${escapeHTML(fromName)}</strong>
+                                            ${metaText ? `<span style="color:#8996a1;font-size:12px;margin-left:8px;">${metaText}</span>` : ""}
+                                        </div>
+                                        <div style="line-height:1.6;">
+                                            ${escapeHTML(message.message || "")}
+                                        </div>
+                                    </div>
                                 </div>
                                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
                                     <small style="color:#8996a1;">${escapeHTML(dateText)}</small>
