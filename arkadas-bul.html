@@ -16,18 +16,23 @@
 body{
     font-family:Arial,Helvetica,sans-serif;
     background:
-        radial-gradient(circle at 50% -10%,#1b2835 0%,#0c1218 48%,#080c11 100%);
+        radial-gradient(ellipse 120% 80% at 50% -20%, #2a1f4d 0%, transparent 50%),
+        radial-gradient(ellipse 80% 60% at 100% 50%, #1a3a4a 0%, transparent 45%),
+        radial-gradient(ellipse 70% 50% at 0% 80%, #1f2a4a 0%, transparent 40%),
+        linear-gradient(160deg, #0b0f1a 0%, #0c1218 40%, #080c11 100%);
+    background-attachment: fixed;
     color:#f4f6f8;
     min-height:100vh;
 }
 
 header{
-    background:rgba(12,18,24,.97);
-    border-bottom:1px solid #2c3945;
+    background:rgba(12,18,28,.75);
+    border-bottom:1px solid rgba(220,181,108,.15);
     position:sticky;
     top:0;
     z-index:100;
-    backdrop-filter:blur(12px);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
 }
 
 .header-inner{
@@ -137,12 +142,15 @@ nav button:hover{
 /* KART */
 
 .card{
-    background:rgba(16,23,31,.94);
-    border:1px solid #2d3945;
-    border-radius:14px;
+    background:rgba(18,24,36,.72);
+    border:1px solid rgba(220,181,108,.12);
+    border-radius:16px;
     padding:28px;
     margin-bottom:22px;
-    box-shadow:0 18px 50px rgba(0,0,0,.23);
+    box-shadow:0 18px 50px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.04);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    transition:border-color .25s, transform .25s;
 }
 
 .card h2{
@@ -376,17 +384,17 @@ textarea{
 }
 
 .profile-card{
-    background:#111922;
-    border:1px solid #2e3a46;
-    border-radius:14px;
+    background:rgba(17,25,34,.85);
+    border:1px solid rgba(46,58,70,.9);
+    border-radius:16px;
     overflow:hidden;
-    transition:.25s;
+    transition:transform .3s, border-color .3s, box-shadow .3s;
 }
 
 .profile-card:hover{
-    transform:translateY(-4px);
+    transform:translateY(-6px);
     border-color:#dcb56c;
-    box-shadow:0 18px 40px rgba(0,0,0,.3);
+    box-shadow:0 22px 50px rgba(0,0,0,.4), 0 0 0 1px rgba(220,181,108,.2);
 }
 
 .profile-photo{
@@ -612,6 +620,115 @@ textarea{
     width:auto;
     margin-top:3px;
 }
+
+
+/* HAFTANIN İLGİ GÖRENLERİ */
+.popular-section{
+    margin: 10px auto 40px;
+    max-width: 1120px;
+}
+
+.popular-section h2{
+    text-align: center;
+    font-size: 22px;
+    margin-bottom: 8px;
+    color: #fff;
+}
+
+.popular-section .popular-sub{
+    text-align: center;
+    color: #aeb8c1;
+    font-size: 14px;
+    margin-bottom: 22px;
+}
+
+.popular-grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.popular-card{
+    background: linear-gradient(160deg, rgba(40,32,60,.9), rgba(16,22,32,.95));
+    border: 1px solid rgba(220,181,108,.25);
+    border-radius: 16px;
+    padding: 20px 16px;
+    text-align: center;
+    transition: transform .25s, box-shadow .25s;
+    position: relative;
+    overflow: hidden;
+}
+
+.popular-card::before{
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #dcb56c, transparent);
+}
+
+.popular-card:hover{
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(220,181,108,.12);
+}
+
+.popular-rank{
+    display: inline-block;
+    background: rgba(220,181,108,.15);
+    color: #dcb56c;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+}
+
+.popular-photo{
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #dcb56c;
+    margin: 0 auto 12px;
+    display: block;
+    background: #17212b;
+}
+
+.popular-card h3{
+    font-size: 16px;
+    margin-bottom: 4px;
+}
+
+.popular-meta{
+    color: #8f9ba5;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.popular-stats{
+    color: #dcb56c;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.popular-empty{
+    text-align: center;
+    color: #8e9aa5;
+    padding: 24px;
+    border: 1px dashed #35434f;
+    border-radius: 12px;
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.hero, .popular-section, .card {
+    animation: fadeUp .5s ease both;
+}
+
 
 /* FOOTER */
 
@@ -876,6 +993,14 @@ footer{
 
     </div>
 
+</div>
+
+<div class="popular-section" id="popularSection">
+    <h2>⭐ Haftanın İlgi Görenleri</h2>
+    <p class="popular-sub">En çok mesaj alan ve ilgi gören katılımcılar</p>
+    <div class="popular-grid" id="popularGrid">
+        <div class="popular-empty">Yükleniyor...</div>
+    </div>
 </div>
 
 </section>
@@ -4198,21 +4323,48 @@ async function adminBlockUser(userId, block){
 
     let blockMessage = user.blockMessage || "";
     if(block){
-        const custom = prompt("Engellenen kişiye gösterilecek mesaj (boş bırakırsanız varsayılan kullanılır):",
-            "Mesaj gönderme ve soru cevaplama haklarınız yönetici tarafından engellenmiştir.");
+        const custom = prompt(
+            "Engellenen kişiye gösterilecek ve panelinde mesaj olarak kaydedilecek açıklama:\n(Boş bırakırsanız varsayılan metin kullanılır)",
+            "Mesaj gönderme ve soru cevaplama haklarınız yönetici tarafından engellenmiştir. Lütfen kurallara uygun davranın."
+        );
         if(custom === null){ return; }
         blockMessage = custom.trim() || "Mesaj gönderme ve soru cevaplama haklarınız yönetici tarafından engellenmiştir.";
     }
 
     try{
-        await saveSingleUser({
+        const updated = {
             ...user,
             blocked: !!block,
             blockMessage: block ? blockMessage : "",
             blockedAt: block ? new Date().toISOString() : null,
             updatedAt: new Date().toISOString()
-        });
-        alert(block ? "Kullanıcı engellendi." : "Engel kaldırıldı.");
+        };
+
+        // Engelleme mesajını kişinin gelen mesajlarına da ekle
+        if(block && blockMessage){
+            const messages = Array.isArray(updated.messages) ? updated.messages.slice() : [];
+            messages.push({
+                id: "sys_" + Date.now() + "_" + Math.random().toString(36).substring(2, 8),
+                message: "[YÖNETİCİ BİLDİRİMİ] " + blockMessage,
+                date: new Date().toISOString(),
+                read: false,
+                fromUserId: "admin",
+                fromName: "Yönetici",
+                fromEmail: "",
+                fromPhone: "",
+                fromAge: "",
+                fromCity: "",
+                toUserId: user.id,
+                toName: user.name || "",
+                toEmail: user.email || "",
+                emailSent: false,
+                isSystem: true
+            });
+            updated.messages = messages;
+        }
+
+        await saveSingleUser(updated);
+        alert(block ? "Kullanıcı engellendi ve bildirim mesajı paneline eklendi." : "Engel kaldırıldı.");
         renderAdminPanel();
     }catch(error){
         console.error(error);
@@ -4261,6 +4413,54 @@ async function adminViewUserMessages(userId){
     }
     html += `<br><button class="secondary-btn" onclick="renderAdminPanel()">GERİ</button></div>`;
     document.getElementById("adminPanelContainer").innerHTML = html;
+}
+
+
+async function adminSendNotice(userId){
+    if(!isAdminUser()){
+        alert("Yetkiniz yok.");
+        return;
+    }
+    const users = await loadFirebaseUsers();
+    const user = users.find(u => u && u.id === userId);
+    if(!user){
+        alert("Kullanıcı bulunamadı.");
+        return;
+    }
+
+    const text = prompt((user.name || "Katılımcı") + " kişisine gönderilecek yönetici mesajını yazın:");
+    if(text === null){ return; }
+    if(!text.trim()){
+        alert("Mesaj boş olamaz.");
+        return;
+    }
+
+    try{
+        const messages = Array.isArray(user.messages) ? user.messages.slice() : [];
+        messages.push({
+            id: "sys_" + Date.now() + "_" + Math.random().toString(36).substring(2, 8),
+            message: "[YÖNETİCİ BİLDİRİMİ] " + text.trim(),
+            date: new Date().toISOString(),
+            read: false,
+            fromUserId: "admin",
+            fromName: "Yönetici",
+            fromEmail: "",
+            fromPhone: "",
+            fromAge: "",
+            fromCity: "",
+            toUserId: user.id,
+            toName: user.name || "",
+            toEmail: user.email || "",
+            emailSent: false,
+            isSystem: true
+        });
+        await saveSingleUser({...user, messages, updatedAt: new Date().toISOString()});
+        alert("Mesaj katılımcının paneline eklendi.");
+        renderAdminPanel();
+    }catch(error){
+        console.error(error);
+        alert("Mesaj gönderilemedi.");
+    }
 }
 
 async function renderAdminPanel(){
@@ -4375,12 +4575,17 @@ async function renderAdminPanel(){
                                 <div style="font-size:12px;color:#8996a1;margin-top:4px;">
                                     ${escapeHTML(u.age || "")} yaş • ${escapeHTML(u.city || "")} • ${group}
                                     <br>${escapeHTML(u.email || "")}
+                                    ${u.phone ? "<br>Tel: " + escapeHTML(u.phone) : ""}
                                 </div>
                             </div>
                             <div style="display:flex;gap:6px;flex-wrap:wrap;">
                                 <button class="secondary-btn" style="padding:8px 12px;font-size:12px;margin:0;"
                                     onclick="adminViewUserMessages('${escapeHTML(u.id)}')">
                                     MESAJLAR
+                                </button>
+                                <button class="secondary-btn" style="padding:8px 12px;font-size:12px;margin:0;"
+                                    onclick="adminSendNotice('${escapeHTML(u.id)}')">
+                                    MESAJ GÖNDER
                                 </button>
                                 ${blocked ? `
                                     <button class="primary-btn" style="padding:8px 12px;font-size:12px;margin:0;"
@@ -5122,12 +5327,101 @@ function renderPanel(){
 }
 
 
+
+/* ==================================================
+   HAFTANIN İLGİ GÖRENLERİ
+================================================== */
+
+function getMessageCount(user){
+    if(!user || !Array.isArray(user.messages)) return 0;
+    // Son 7 gün içindeki mesajlar
+    const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    return user.messages.filter(m => {
+        if(!m || !m.date) return true;
+        const t = new Date(m.date).getTime();
+        return !isNaN(t) ? t >= weekAgo : true;
+    }).length;
+}
+
+function getEngagementScore(user){
+    if(!user) return 0;
+    const msgs = getMessageCount(user);
+    const views = (user.stats && user.stats.profileViews) ? Number(user.stats.profileViews) : 0;
+    const correct = (user.stats && user.stats.correctAnswers) ? Number(user.stats.correctAnswers) : 0;
+    // Mesaj ağırlıklı skor
+    return msgs * 10 + correct * 3 + views;
+}
+
+async function renderPopular(){
+    const grid = document.getElementById("popularGrid");
+    if(!grid) return;
+
+    try{
+        if(!Array.isArray(firebaseUsersCache) || firebaseUsersCache.length === 0){
+            await loadFirebaseUsers().catch(function(){});
+        }
+
+        const users = getUsers()
+            .filter(u => u && u.active !== false && !isUserBlocked(u))
+            .map(u => ({
+                user: u,
+                score: getEngagementScore(u),
+                msgs: getMessageCount(u)
+            }))
+            .filter(x => x.score > 0 || x.msgs > 0)
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 5);
+
+        if(!users.length){
+            grid.innerHTML = `<div class="popular-empty">Henüz yeterli etkileşim yok. İlk mesajlar gelince burada görünecek.</div>`;
+            return;
+        }
+
+        const ranks = ["1.", "2.", "3.", "4.", "5."];
+
+        grid.innerHTML = users.map((item, i) => {
+            const u = item.user;
+            const photo = u.photo || createDefaultAvatar(u.name);
+            const group = (u.participantGroup === "student" || u.student === "Evet") ? "Öğrenci" : "Öğrenci değil";
+            return `
+                <div class="popular-card">
+                    <div class="popular-rank">${ranks[i] || (i+1) + "."} HAFTA</div>
+                    <img class="popular-photo" src="${photo}" alt="">
+                    <h3>${escapeHTML(u.name || "")}</h3>
+                    <div class="popular-meta">
+                        ${escapeHTML(u.age || "")} yaş • ${escapeHTML(u.city || "")}<br>
+                        ${group}
+                    </div>
+                    <div class="popular-stats">
+                        ${item.msgs} mesaj · ${u.stats && u.stats.correctAnswers ? u.stats.correctAnswers : 0} doğru cevap
+                    </div>
+                </div>
+            `;
+        }).join("");
+
+    }catch(error){
+        console.error("Popular render error:", error);
+        grid.innerHTML = `<div class="popular-empty">Liste yüklenemedi.</div>`;
+    }
+}
+
+
 /* ==================================================
    BAŞLANGIÇ
 ================================================== */
 
 getVisitorId();
 startFirebaseUserSync();
+setTimeout(function(){ renderPopular(); }, 800);
+
+// Ana sayfa her açıldığında popüler listeyi yenile
+const _origShowSection = showSection;
+showSection = function(id){
+    _origShowSection(id);
+    if(id === "home"){
+        setTimeout(function(){ renderPopular(); }, 300);
+    }
+};
 
 </script>
 
