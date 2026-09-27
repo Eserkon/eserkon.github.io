@@ -807,8 +807,16 @@ footer{
             Profilleri Keşfet
         </button>
 
+        <button onclick="openParticipantLogin()">
+            Katılımcı Girişi
+        </button>
+
         <button onclick="showPanel()">
             Katılımcı Paneli
+        </button>
+
+        <button onclick="openAdminLogin()">
+            Yönetici
         </button>
 
     </nav>
@@ -830,20 +838,18 @@ footer{
 <div class="hero">
 
     <div class="badge">
-        ESERKON • DOSTLUĞA KÖPRÜ KURUYOR
+        ESERKON • KARAKTER MERKEZİ
     </div>
 
     <h1>
-        Cevaplarla tanışın,<span>dostluk için</span> bağ kurun.      
+        İnsanları <span>cevaplarından</span> tanıyın.
     </h1>
 
     <p>
-       Klasik sosyal medyanın aksine burada profil değil, sorular konuşur.
-       Cevaplarınız doğruysa gerçek bir bağlantı kurabilirsiniz.
-       Bir profildeki sorulara yanlış cevap verdiğinizde o profil erişiminize  kapanır, 
-       ancak diğer profillere geçerek sorulara cevap vermeye devam edebilirsiniz.
-        
-     </p>
+        Katılımcıların kendi hazırladığı sorularla
+        birbirlerini keşfettiği, cevapların ve iletişimin
+        merkezde olduğu farklı bir sosyal deneyim.
+    </p>
 
     <div class="hero-buttons">
 
@@ -852,6 +858,13 @@ footer{
             onclick="startRegistration()"
         >
             KATILIMCI OL
+        </button>
+
+        <button
+            class="secondary-btn"
+            onclick="openParticipantLogin()"
+        >
+            KATILIMCI GİRİŞİ
         </button>
 
         <button
@@ -1243,6 +1256,13 @@ footer{
 
     <button
         class="secondary-btn"
+        onclick="showPanel()"
+    >
+        PANELE DÖN
+    </button>
+
+    <button
+        class="secondary-btn"
         onclick="openDiscover()"
     >
         PROFİLLERE DÖN
@@ -1255,6 +1275,64 @@ footer{
     ></div>
 
 </div>
+
+</section>
+
+
+
+<!-- ==================================================
+     YÖNETİCİ GİRİŞİ
+================================================== -->
+
+<section id="adminLogin" class="section">
+
+    <div class="card login-card">
+
+        <h1>Yönetici Girişi</h1>
+
+        <p class="muted">
+            Sadece yetkili yöneticiler girebilir.
+        </p>
+
+        <div class="login-form">
+
+            <div class="form-group">
+                <label>Yönetici E-posta</label>
+                <input id="adminLoginEmail" type="email" autocomplete="username">
+            </div>
+
+            <br>
+
+            <div class="form-group">
+                <label>Şifre</label>
+                <input id="adminLoginPassword" type="password" autocomplete="current-password">
+            </div>
+
+            <div class="login-actions">
+                <button class="primary-btn" onclick="loginAdmin()">
+                    GİRİŞ YAP
+                </button>
+                <button class="secondary-btn" onclick="showSection('home')">
+                    VAZGEÇ
+                </button>
+            </div>
+
+            <div id="adminLoginResult" class="result-box"></div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ==================================================
+     YÖNETİCİ PANELİ
+================================================== -->
+
+<section id="adminPanel" class="section">
+
+    <div id="adminPanelContainer"></div>
 
 </section>
 
@@ -1300,8 +1378,8 @@ footer{
             <div id="panelLoginResult" class="result-box"></div>
 
             <div class="login-help">
-                E-posta adresini bilmek tek başına yeterli değildir.
-                Panel yalnızca doğru şifreyle açılır.
+                Daha önce kayıt olduysanız yeni kayıt oluşturmanıza gerek yoktur.
+                E-posta adresiniz ve kayıt sırasında belirlediğiniz şifre ile giriş yapabilirsiniz.
             </div>
 
         </div>
@@ -2611,9 +2689,13 @@ function openDiscover(){
     const currentUser = getCurrentUser();
 
     if(!currentUser){
-        // Giriş yapılmamışsa kullanıcıya seçenek sun
-        showSection("home");
-        alert("Profilleri keşfetmek için önce katılımcı olarak kayıt olmalı veya paneline giriş yapmalısınız.");
+        // Daha önce kayıt olmuş ama bu cihaz/tarayıcıda oturum yoksa girişe yönlendir
+        openParticipantLogin();
+        const result = document.getElementById("panelLoginResult");
+        if(result){
+            result.className = "result-box show";
+            result.innerHTML = "Profilleri keşfetmek için e-posta ve şifrenizle giriş yapın. Daha önce kayıt olduysanız yeni kayıt oluşturmanıza gerek yoktur.";
+        }
         return;
     }
 
@@ -3127,6 +3209,10 @@ function selectPerson(
 
     }
 
+    if(isUserBlocked(currentUser)){
+        alert(getBlockMessage(currentUser) + "\n\nProfilleri görebilirsiniz ancak soru cevaplayamaz ve mesaj gönderemezsiniz.");
+        // Yine de bakmasına izin veriyoruz, sadece cevap/mesaj engelli
+    }
 
     selectedPerson =
         person;
@@ -3421,6 +3507,13 @@ function answerQuestion(
 
         return;
 
+    }
+
+    const currentUserCheck = getCurrentUser();
+    if(isUserBlocked(currentUserCheck)){
+        alert(getBlockMessage(currentUserCheck));
+        openDiscover();
+        return;
     }
 
 
@@ -3728,6 +3821,13 @@ async function sendMessage(){
 
     if(!result || !messageInput){ return; }
 
+    const senderCheck = getCurrentUser();
+    if(isUserBlocked(senderCheck)){
+        result.className = "result-box show error";
+        result.innerHTML = `<div class="result-title">Mesaj gönderemezsiniz.</div><div>${escapeHTML(getBlockMessage(senderCheck))}</div>`;
+        return;
+    }
+
     if(!selectedPerson){
         result.className = "result-box show error";
         result.innerHTML = "Mesaj gönderilecek katılımcı seçilmedi.";
@@ -3771,15 +3871,20 @@ async function sendMessage(){
     const messageId = "message_" + Date.now() + "_" + Math.random().toString(36).substring(2,9);
     const timeText = now.toLocaleString("tr-TR");
 
+    const senderAge = sender && sender.age ? String(sender.age).trim() : "";
+    const senderCity = sender && sender.city ? String(sender.city).trim() : "";
+
     const newMessage = {
         id: messageId,
         message: message,
         date: now.toISOString(),
         read: false,
-        fromUserId: localStorage.getItem(CURRENT_USER_KEY) || "",
+        fromUserId: (sender && sender.id) ? sender.id : (localStorage.getItem(CURRENT_USER_KEY) || ""),
         fromName: senderName,
         fromEmail: senderEmail,
         fromPhone: senderPhone,
+        fromAge: senderAge,
+        fromCity: senderCity,
         toUserId: selectedPerson.id,
         toName: selectedPerson.name,
         toEmail: targetEmail,
@@ -3860,6 +3965,480 @@ async function sendMessage(){
     result.className = "result-box show success";
     result.innerHTML = `<div class="result-title">Mesajınız gönderildi.</div><div>Mesajınız doğrudan <strong>${escapeHTML(selectedPerson.name)}</strong> adlı katılımcının kayıtlı e-posta adresine gönderildi.</div><div style="margin-top:8px;">Mesaj ayrıca sistemde kaydedildi.</div><br><button class="secondary-btn" onclick="openDiscover()">PROFİLLERE DÖN</button>`;
     messageInput.value = "";
+}
+
+
+
+
+/* ==================================================
+   MESAJ SİLME
+================================================== */
+
+async function deleteIncomingMessage(messageId){
+    const user = getCurrentUser();
+    if(!user){
+        alert("Giriş yapmalısınız.");
+        return;
+    }
+    if(!confirm("Bu mesajı silmek istediğinize emin misiniz?")){
+        return;
+    }
+    try{
+        const messages = Array.isArray(user.messages) ? user.messages.filter(m => m && m.id !== messageId) : [];
+        await saveSingleUser({...user, messages, updatedAt: new Date().toISOString()});
+        renderPanel();
+    }catch(error){
+        console.error(error);
+        alert("Mesaj silinemedi. Lütfen tekrar deneyin.");
+    }
+}
+
+
+/* ==================================================
+   ŞİKAYET SİSTEMİ
+================================================== */
+
+async function reportMessage(messageId){
+    const user = getCurrentUser();
+    if(!user){
+        alert("Giriş yapmalısınız.");
+        return;
+    }
+
+    const messages = user.messages || [];
+    const original = messages.find(m => m && m.id === messageId);
+    if(!original){
+        alert("Mesaj bulunamadı.");
+        return;
+    }
+
+    const reason = prompt("Şikayet nedeninizi kısaca yazın (örnek: rahatsız edici / müstehcen içerik):");
+    if(reason === null){ return; }
+    if(!reason.trim()){
+        alert("Şikayet nedeni boş bırakılamaz.");
+        return;
+    }
+
+    try{
+        await waitForFirebaseAuth();
+
+        const reportId = "report_" + Date.now() + "_" + Math.random().toString(36).substring(2,9);
+        const report = {
+            id: reportId,
+            messageId: original.id || "",
+            messageText: original.message || "",
+            reportedUserId: original.fromUserId || "",
+            reportedUserName: original.fromName || "",
+            reportedUserEmail: original.fromEmail || "",
+            reporterId: user.id,
+            reporterName: user.name || "",
+            reporterEmail: user.email || "",
+            reason: reason.trim(),
+            date: new Date().toISOString(),
+            status: "pending"
+        };
+
+        await window.eserkonFirebaseDB.ref("reports/" + reportId).set(report);
+
+        alert("Şikayetiniz yöneticiye iletildi. Teşekkür ederiz.");
+    }catch(error){
+        console.error(error);
+        alert("Şikayet gönderilemedi. Lütfen tekrar deneyin.");
+    }
+}
+
+
+/* ==================================================
+   ENGELLEME KONTROLÜ
+================================================== */
+
+function isUserBlocked(user){
+    if(!user){ return false; }
+    return user.blocked === true || user.blocked === "true" || user.blocked === 1;
+}
+
+function getBlockMessage(user){
+    if(user && user.blockMessage){
+        return String(user.blockMessage);
+    }
+    return "Mesaj gönderme ve soru cevaplama haklarınız yönetici tarafından engellenmiştir.";
+}
+
+
+/* ==================================================
+   YÖNETİCİ SİSTEMİ
+================================================== */
+
+/* Yönetici e-posta adresini buraya yazın. Bu e-posta ile Firebase Auth'ta kayıtlı bir hesap olmalı. */
+const ADMIN_EMAILS = [
+    "s.uymaz@protonmail.com",
+    "nur1997run@gmail.com",
+    "admin@eserkon.com",
+    "yonetici@eserkon.com"
+];
+
+function isAdminUser(){
+    const auth = window.eserkonFirebaseAuth;
+    const authUser = auth && auth.currentUser;
+    if(!authUser || authUser.isAnonymous || !authUser.email){
+        return false;
+    }
+    const email = String(authUser.email).trim().toLowerCase();
+    return ADMIN_EMAILS.some(a => a.toLowerCase() === email);
+}
+
+function openAdminLogin(){
+    if(isAdminUser()){
+        renderAdminPanel();
+        showSection("adminPanel");
+        return;
+    }
+    const emailInput = document.getElementById("adminLoginEmail");
+    const passwordInput = document.getElementById("adminLoginPassword");
+    const result = document.getElementById("adminLoginResult");
+    if(emailInput){ emailInput.value = ""; }
+    if(passwordInput){ passwordInput.value = ""; }
+    if(result){
+        result.className = "result-box";
+        result.innerHTML = "";
+    }
+    showSection("adminLogin");
+}
+
+async function loginAdmin(){
+    const emailInput = document.getElementById("adminLoginEmail");
+    const passwordInput = document.getElementById("adminLoginPassword");
+    const result = document.getElementById("adminLoginResult");
+
+    const email = emailInput ? emailInput.value.trim().toLowerCase() : "";
+    const password = passwordInput ? passwordInput.value : "";
+
+    if(!email || !password){
+        result.className = "result-box show error";
+        result.innerHTML = "E-posta ve şifre girin.";
+        return;
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const isAllowed = ADMIN_EMAILS.some(a => String(a).trim().toLowerCase() === normalizedEmail);
+    if(!isAllowed){
+        result.className = "result-box show error";
+        result.innerHTML = "Bu e-posta yönetici yetkisine sahip değil. (" + escapeHTML(normalizedEmail) + ")";
+        return;
+    }
+
+    result.className = "result-box show";
+    result.innerHTML = "Giriş kontrol ediliyor...";
+
+    try{
+        await waitForFirebaseAuth();
+        await window.eserkonFirebaseAuth.signInWithEmailAndPassword(email, password);
+
+        if(!isAdminUser()){
+            await window.eserkonFirebaseAuth.signOut();
+            await window.eserkonFirebaseAuth.signInAnonymously();
+            throw new Error("Yönetici yetkisi doğrulanamadı.");
+        }
+
+        renderAdminPanel();
+        showSection("adminPanel");
+    }catch(error){
+        console.error(error);
+        result.className = "result-box show error";
+        result.innerHTML = "Giriş başarısız. E-posta veya şifre hatalı.";
+    }
+}
+
+async function logoutAdmin(){
+    try{
+        if(window.eserkonFirebaseAuth){
+            await window.eserkonFirebaseAuth.signOut();
+            await window.eserkonFirebaseAuth.signInAnonymously();
+        }
+    }catch(e){
+        console.error(e);
+    }
+    showSection("home");
+}
+
+async function loadReports(){
+    await waitForFirebaseAuth();
+    const snapshot = await window.eserkonFirebaseDB.ref("reports").once("value");
+    const data = snapshot.val();
+    if(!data || typeof data !== "object"){ return []; }
+    return Object.values(data).sort((a,b) => (b.date || "").localeCompare(a.date || ""));
+}
+
+async function adminBlockUser(userId, block){
+    if(!isAdminUser()){
+        alert("Yetkiniz yok.");
+        return;
+    }
+    const users = await loadFirebaseUsers();
+    const user = users.find(u => u && u.id === userId);
+    if(!user){
+        alert("Kullanıcı bulunamadı.");
+        return;
+    }
+
+    let blockMessage = user.blockMessage || "";
+    if(block){
+        const custom = prompt("Engellenen kişiye gösterilecek mesaj (boş bırakırsanız varsayılan kullanılır):",
+            "Mesaj gönderme ve soru cevaplama haklarınız yönetici tarafından engellenmiştir.");
+        if(custom === null){ return; }
+        blockMessage = custom.trim() || "Mesaj gönderme ve soru cevaplama haklarınız yönetici tarafından engellenmiştir.";
+    }
+
+    try{
+        await saveSingleUser({
+            ...user,
+            blocked: !!block,
+            blockMessage: block ? blockMessage : "",
+            blockedAt: block ? new Date().toISOString() : null,
+            updatedAt: new Date().toISOString()
+        });
+        alert(block ? "Kullanıcı engellendi." : "Engel kaldırıldı.");
+        renderAdminPanel();
+    }catch(error){
+        console.error(error);
+        alert("İşlem başarısız.");
+    }
+}
+
+async function adminResolveReport(reportId, status){
+    if(!isAdminUser()){ return; }
+    try{
+        await waitForFirebaseAuth();
+        await window.eserkonFirebaseDB.ref("reports/" + reportId).update({
+            status: status,
+            resolvedAt: new Date().toISOString()
+        });
+        renderAdminPanel();
+    }catch(error){
+        console.error(error);
+        alert("Şikayet güncellenemedi.");
+    }
+}
+
+async function adminViewUserMessages(userId){
+    if(!isAdminUser()){ return; }
+    const users = await loadFirebaseUsers();
+    const user = users.find(u => u && u.id === userId);
+    if(!user){
+        alert("Kullanıcı bulunamadı.");
+        return;
+    }
+    const messages = Array.isArray(user.messages) ? user.messages : [];
+    let html = `<div class="card"><h2>${escapeHTML(user.name || "")} — Mesajlar (${messages.length})</h2><br>`;
+    if(!messages.length){
+        html += `<div class="empty">Mesaj yok.</div>`;
+    }else{
+        messages.slice().reverse().forEach(m => {
+            html += `
+                <div class="panel-item">
+                    <strong style="color:#dcb56c;">${escapeHTML(m.fromName || "—")}</strong>
+                    <span style="color:#8996a1;font-size:12px;margin-left:8px;">→ ${escapeHTML(m.toName || "")}</span>
+                    <div style="margin:8px 0;line-height:1.6;">${escapeHTML(m.message || "")}</div>
+                    <small style="color:#8996a1;">${m.date ? new Date(m.date).toLocaleString("tr-TR") : ""}</small>
+                </div>
+            `;
+        });
+    }
+    html += `<br><button class="secondary-btn" onclick="renderAdminPanel()">GERİ</button></div>`;
+    document.getElementById("adminPanelContainer").innerHTML = html;
+}
+
+async function renderAdminPanel(){
+    if(!isAdminUser()){
+        openAdminLogin();
+        return;
+    }
+
+    const container = document.getElementById("adminPanelContainer");
+    container.innerHTML = `<div class="card"><p class="muted">Yükleniyor...</p></div>`;
+
+    try{
+        const users = await loadFirebaseUsers();
+        const reports = await loadReports();
+        const pendingReports = reports.filter(r => r.status === "pending");
+
+        let html = `
+            <div class="card">
+                <h2>Yönetici Paneli</h2>
+                <p class="muted">Tüm katılımcıları, mesajları ve şikayetleri buradan yönetebilirsiniz.</p>
+                <br>
+                <button class="danger-btn" onclick="logoutAdmin()">YÖNETİCİ ÇIKIŞI</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat">
+                    <div class="stat-number">${users.length}</div>
+                    <div class="stat-label">Toplam Katılımcı</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">${users.filter(u => isUserBlocked(u)).length}</div>
+                    <div class="stat-label">Engellenen</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">${pendingReports.length}</div>
+                    <div class="stat-label">Bekleyen Şikayet</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">${reports.length}</div>
+                    <div class="stat-label">Toplam Şikayet</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Şikayetler</h2>
+                <br>
+        `;
+
+        if(!reports.length){
+            html += `<div class="empty">Henüz şikayet yok.</div>`;
+        }else{
+            reports.forEach(r => {
+                const statusLabel = r.status === "pending" ? "Bekliyor" : (r.status === "resolved" ? "Çözüldü" : r.status);
+                html += `
+                    <div class="panel-item">
+                        <div style="margin-bottom:8px;">
+                            <strong style="color:#dcb56c;">${escapeHTML(r.reportedUserName || "—")}</strong>
+                            <span style="color:#8996a1;font-size:12px;"> şikayet edildi</span>
+                            <span style="float:right;font-size:11px;color:#8996a1;">${statusLabel}</span>
+                        </div>
+                        <div style="font-size:13px;margin-bottom:6px;"><strong>Neden:</strong> ${escapeHTML(r.reason || "")}</div>
+                        <div style="font-size:13px;line-height:1.6;margin-bottom:8px;background:#0a1016;padding:10px;border-radius:7px;">
+                            ${escapeHTML(r.messageText || "")}
+                        </div>
+                        <div style="font-size:12px;color:#8996a1;margin-bottom:10px;">
+                            Şikayet eden: ${escapeHTML(r.reporterName || "")} •
+                            ${r.date ? new Date(r.date).toLocaleString("tr-TR") : ""}
+                        </div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            ${r.reportedUserId ? `
+                                <button class="danger-btn" style="padding:8px 12px;font-size:12px;margin:0;"
+                                    onclick="adminBlockUser('${escapeHTML(r.reportedUserId)}', true)">
+                                    KİŞİYİ ENGELLE
+                                </button>
+                                <button class="secondary-btn" style="padding:8px 12px;font-size:12px;margin:0;"
+                                    onclick="adminViewUserMessages('${escapeHTML(r.reportedUserId)}')">
+                                    MESAJLARINI GÖR
+                                </button>
+                            ` : ""}
+                            ${r.status === "pending" ? `
+                                <button class="primary-btn" style="padding:8px 12px;font-size:12px;margin:0;"
+                                    onclick="adminResolveReport('${escapeHTML(r.id)}', 'resolved')">
+                                    ÇÖZÜLDÜ İŞARETLE
+                                </button>
+                            ` : ""}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        html += `
+            </div>
+
+            <div class="card">
+                <h2>Tüm Katılımcılar</h2>
+                <br>
+        `;
+
+        if(!users.length){
+            html += `<div class="empty">Katılımcı yok.</div>`;
+        }else{
+            users.forEach(u => {
+                const group = (u.participantGroup === "student" || u.student === "Evet") ? "Öğrenci" : "Öğrenci değil";
+                const blocked = isUserBlocked(u);
+                html += `
+                    <div class="panel-item">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+                            <div>
+                                <strong>${escapeHTML(u.name || "")}</strong>
+                                ${blocked ? ' <span style="color:#e07a7a;font-size:12px;">[ENGELLİ]</span>' : ""}
+                                <div style="font-size:12px;color:#8996a1;margin-top:4px;">
+                                    ${escapeHTML(u.age || "")} yaş • ${escapeHTML(u.city || "")} • ${group}
+                                    <br>${escapeHTML(u.email || "")}
+                                </div>
+                            </div>
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                <button class="secondary-btn" style="padding:8px 12px;font-size:12px;margin:0;"
+                                    onclick="adminViewUserMessages('${escapeHTML(u.id)}')">
+                                    MESAJLAR
+                                </button>
+                                ${blocked ? `
+                                    <button class="primary-btn" style="padding:8px 12px;font-size:12px;margin:0;"
+                                        onclick="adminBlockUser('${escapeHTML(u.id)}', false)">
+                                        ENGELİ KALDIR
+                                    </button>
+                                ` : `
+                                    <button class="danger-btn" style="padding:8px 12px;font-size:12px;margin:0;"
+                                        onclick="adminBlockUser('${escapeHTML(u.id)}', true)">
+                                        ENGELLE
+                                    </button>
+                                `}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        html += `</div>`;
+        container.innerHTML = html;
+
+    }catch(error){
+        console.error(error);
+        container.innerHTML = `<div class="card"><div class="result-box show error">Yönetici paneli yüklenemedi.</div></div>`;
+    }
+}
+
+
+/* ==================================================
+   MESAJ YANITLAMA
+================================================== */
+
+let replyTargetMessage = null;
+
+function openReplyToMessage(messageId){
+    const user = getCurrentUser();
+    if(!user){
+        alert("Yanıt vermek için giriş yapmalısınız.");
+        return;
+    }
+
+    const messages = user.messages || [];
+    const original = messages.find(m => m && m.id === messageId);
+
+    if(!original){
+        alert("Mesaj bulunamadı.");
+        return;
+    }
+
+    if(!original.fromEmail){
+        alert("Bu mesajın gönderen e-posta bilgisi bulunamadı. Yanıt gönderilemiyor.");
+        return;
+    }
+
+    replyTargetMessage = original;
+
+    // selectedPerson benzeri bir hedef oluştur (sendMessage mantığı için)
+    selectedPerson = {
+        id: original.fromUserId || "",
+        name: original.fromName || "Katılımcı",
+        email: original.fromEmail,
+        phone: original.fromPhone || "",
+        consent: true
+    };
+
+    document.getElementById("messageTitle").textContent =
+        (original.fromName || "Katılımcı") + " kişisine yanıt yazın";
+
+    document.getElementById("visitorMessage").value = "";
+    document.getElementById("messageResult").innerHTML = "";
+
+    showSection("messageSection");
 }
 
 
@@ -4195,6 +4774,15 @@ function renderPanel(){
 
             </div>
 
+            ${
+                isUserBlocked(user)
+                ? `<div class="result-box show error" style="margin-top:16px;">
+                    <div class="result-title">Hesabınız kısıtlandı</div>
+                    <div>${escapeHTML(getBlockMessage(user))}</div>
+                   </div>`
+                : ""
+            }
+
         </div>
 
 
@@ -4396,31 +4984,45 @@ function renderPanel(){
                     .slice()
                     .reverse()
                     .map(
-                        message=>`
-
+                        message=>{
+                            const fromName = message.fromName || "Bilinmeyen katılımcı";
+                            const fromAge = message.fromAge || "";
+                            const fromCity = message.fromCity || "";
+                            const msgId = message.id || "";
+                            const dateText = message.date ? new Date(message.date).toLocaleString("tr-TR") : "";
+                            const metaParts = [];
+                            if(fromAge) metaParts.push(escapeHTML(fromAge) + " yaş");
+                            if(fromCity) metaParts.push(escapeHTML(fromCity));
+                            const metaText = metaParts.join(" • ");
+                            return `
                             <div class="panel-item">
-
-                                ${escapeHTML(
-                                    message.message
-                                )}
-
-                                <br><br>
-
-                                <small>
-
-                                    ${
-                                        new Date(
-                                            message.date
-                                        ).toLocaleString(
-                                            "tr-TR"
-                                        )
-                                    }
-
-                                </small>
-
+                                <div style="margin-bottom:10px;">
+                                    <strong style="color:#dcb56c;">${escapeHTML(fromName)}</strong>
+                                    ${metaText ? `<span style="color:#8996a1;font-size:12px;margin-left:8px;">${metaText}</span>` : ""}
+                                </div>
+                                <div style="line-height:1.6;margin-bottom:12px;">
+                                    ${escapeHTML(message.message || "")}
+                                </div>
+                                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                                    <small style="color:#8996a1;">${escapeHTML(dateText)}</small>
+                                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                        <button class="primary-btn" style="padding:8px 12px;font-size:12px;margin:0;"
+                                            onclick="openReplyToMessage('${escapeHTML(msgId)}')">
+                                            YANITLA
+                                        </button>
+                                        <button class="secondary-btn" style="padding:8px 12px;font-size:12px;margin:0;"
+                                            onclick="deleteIncomingMessage('${escapeHTML(msgId)}')">
+                                            SİL
+                                        </button>
+                                        <button class="danger-btn" style="padding:8px 12px;font-size:12px;margin:0;"
+                                            onclick="reportMessage('${escapeHTML(msgId)}')">
+                                            ŞİKAYET ET
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
-
-                        `
+                            `;
+                        }
                     )
                     .join("")
 
