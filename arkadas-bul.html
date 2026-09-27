@@ -1291,7 +1291,8 @@ footer{
         <h1>Yönetici Girişi</h1>
 
         <p class="muted">
-            Sadece yetkili yöneticiler girebilir.
+            Yönetici e-postası ve şifresi ile girin.<br>
+            Alternatif: e-posta alanını boş bırakıp sadece master şifreyi de kullanabilirsiniz.
         </p>
 
         <div class="login-form">
@@ -4069,22 +4070,26 @@ function getBlockMessage(user){
    YÖNETİCİ SİSTEMİ
 ================================================== */
 
-/* Yönetici e-posta adresini buraya yazın. Bu e-posta ile Firebase Auth'ta kayıtlı bir hesap olmalı. */
+/* Yönetici e-postaları (küçük harf) + yedek yönetici şifresi */
 const ADMIN_EMAILS = [
     "s.uymaz@protonmail.com",
-    "nur1997run@gmail.com",
-    "admin@eserkon.com",
-    "yonetici@eserkon.com"
+    "nur1997run@gmail.com"
 ];
 
+/* E-posta ile giriş olmazsa bu şifre ile de yönetici paneline girilebilir */
+const ADMIN_MASTER_PASSWORD = "EserkonYonetici2026";
+
 function isAdminUser(){
+    if(sessionStorage.getItem("eserkon_admin") === "1"){
+        return true;
+    }
     const auth = window.eserkonFirebaseAuth;
     const authUser = auth && auth.currentUser;
     if(!authUser || authUser.isAnonymous || !authUser.email){
         return false;
     }
     const email = String(authUser.email).trim().toLowerCase();
-    return ADMIN_EMAILS.some(a => a.toLowerCase() === email);
+    return ADMIN_EMAILS.some(a => String(a).trim().toLowerCase() === email);
 }
 
 function openAdminLogin(){
@@ -4113,17 +4118,32 @@ async function loginAdmin(){
     const email = emailInput ? emailInput.value.trim().toLowerCase() : "";
     const password = passwordInput ? passwordInput.value : "";
 
-    if(!email || !password){
+    if(!password){
         result.className = "result-box show error";
-        result.innerHTML = "E-posta ve şifre girin.";
+        result.innerHTML = "Şifre girin.";
         return;
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
-    const isAllowed = ADMIN_EMAILS.some(a => String(a).trim().toLowerCase() === normalizedEmail);
+    // 1) Yedek: sadece master şifre ile giriş (e-posta boş veya herhangi biri olabilir)
+    if(password === ADMIN_MASTER_PASSWORD){
+        sessionStorage.setItem("eserkon_admin", "1");
+        result.className = "result-box show success";
+        result.innerHTML = "Yönetici girişi başarılı.";
+        renderAdminPanel();
+        showSection("adminPanel");
+        return;
+    }
+
+    if(!email){
+        result.className = "result-box show error";
+        result.innerHTML = "E-posta girin veya yönetici master şifresini kullanın.";
+        return;
+    }
+
+    const isAllowed = ADMIN_EMAILS.some(a => String(a).trim().toLowerCase() === email);
     if(!isAllowed){
         result.className = "result-box show error";
-        result.innerHTML = "Bu e-posta yönetici yetkisine sahip değil. (" + escapeHTML(normalizedEmail) + ")";
+        result.innerHTML = "Bu e-posta yönetici listesinde değil: " + escapeHTML(email);
         return;
     }
 
@@ -4133,23 +4153,18 @@ async function loginAdmin(){
     try{
         await waitForFirebaseAuth();
         await window.eserkonFirebaseAuth.signInWithEmailAndPassword(email, password);
-
-        if(!isAdminUser()){
-            await window.eserkonFirebaseAuth.signOut();
-            await window.eserkonFirebaseAuth.signInAnonymously();
-            throw new Error("Yönetici yetkisi doğrulanamadı.");
-        }
-
+        sessionStorage.setItem("eserkon_admin", "1");
         renderAdminPanel();
         showSection("adminPanel");
     }catch(error){
         console.error(error);
         result.className = "result-box show error";
-        result.innerHTML = "Giriş başarısız. E-posta veya şifre hatalı.";
+        result.innerHTML = "Firebase girişi başarısız. Şifreyi kontrol edin veya master şifreyi deneyin.<br><small>" + escapeHTML(String(error.message || error.code || "")) + "</small>";
     }
 }
 
 async function logoutAdmin(){
+    sessionStorage.removeItem("eserkon_admin");
     try{
         if(window.eserkonFirebaseAuth){
             await window.eserkonFirebaseAuth.signOut();
