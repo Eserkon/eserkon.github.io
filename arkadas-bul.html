@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>ESERKON |DOSTLUĞA KÖPRÜ KURUYOR</title>
+<title>ESERKON | Karakter Merkezi</title>
 
 <style>
 *{
@@ -955,17 +955,17 @@ footer{
 <div class="hero">
 
     <div class="badge">
-        ESERKON • DOSTLUĞA KÖPRÜ KURUYOR
+        ESERKON • KARAKTER MERKEZİ
     </div>
 
     <h1>
-       Cevaplarla <span>tanışın,</span> dostluk için bağ kurun.
+        İnsanları <span>cevaplarından</span> tanıyın.
     </h1>
 
     <p>
-        Klasik sosyal medyanın aksine burada profil değil, sorular konuşur. 
-        Cevaplarınız doğruysa gerçek bir bağlantı kurabilirsiniz. 
-        Bir profildeki sorulara yanlış cevap verdiğinizde o profil erişiminize kapanır, ancak diğer profillere geçerek sorulara cevap vermeye devam edebilirsiniz.
+        Katılımcıların kendi hazırladığı sorularla
+        birbirlerini keşfettiği, cevapların ve iletişimin
+        merkezde olduğu farklı bir sosyal deneyim.
     </p>
 
     <div class="hero-buttons">
@@ -1019,7 +1019,7 @@ footer{
     </h1>
 
     <p>
-        kayıt olmadan önce
+        Karakter Merkezi'ne kayıt olmadan önce
         hangi gruba dahil olduğunuzu seçin.
     </p>
 
@@ -1530,8 +1530,7 @@ footer{
 
 
 <footer>
-    2026 ESERKON Yaşam Merkezi • DOSTLUĞA KÖPRÜ
-    
+    ESERKON Yaşam Merkezi • Karakter Merkezi
 </footer>
 
 
@@ -4417,6 +4416,47 @@ async function adminViewUserMessages(userId){
 }
 
 
+
+async function adminViewProfilePhoto(userId){
+    if(!isAdminUser()){ return; }
+    const users = await loadFirebaseUsers();
+    const user = users.find(u => u && u.id === userId);
+    if(!user){
+        alert("Kullanıcı bulunamadı.");
+        return;
+    }
+    const photo = user.photo || createDefaultAvatar(user.name || "?");
+    const group = (user.participantGroup === "student" || user.student === "Evet") ? "Öğrenci" : "Öğrenci değil";
+    const questions = getPersonQuestions(user);
+    const container = document.getElementById("adminPanelContainer");
+    container.innerHTML = `
+        <div class="card" style="max-width:520px;margin:0 auto;text-align:center;">
+            <h2>${escapeHTML(user.name || "")}</h2>
+            <p class="muted" style="margin-bottom:18px;">
+                ${escapeHTML(user.age || "")} yaş • ${escapeHTML(user.city || "")} • ${group}
+                ${isUserBlocked(user) ? ' • <span style="color:#e07a7a;">ENGELLİ</span>' : ""}
+            </p>
+            <img
+                src="${photo}"
+                alt=""
+                style="width:min(320px,100%);max-height:420px;object-fit:cover;border-radius:16px;border:2px solid #dcb56c;background:#17212b;"
+            >
+            <div style="margin-top:16px;font-size:13px;color:#aeb8c1;line-height:1.7;text-align:left;">
+                <strong>E-posta:</strong> ${escapeHTML(user.email || "—")}<br>
+                <strong>Telefon:</strong> ${escapeHTML(user.phone || "—")}<br>
+                <strong>Cinsiyet:</strong> ${escapeHTML(user.gender || "—")}<br>
+                <strong>Soru sayısı:</strong> ${questions.length}<br>
+                <strong>Mesaj sayısı:</strong> ${(user.messages || []).length}<br>
+                <strong>Profil görüntülenme:</strong> ${(user.stats && user.stats.profileViews) || 0}
+            </div>
+            <br>
+            <button class="secondary-btn" onclick="renderAdminPanel()">GERİ</button>
+            <button class="secondary-btn" onclick="adminViewUserMessages('${escapeHTML(user.id)}')">MESAJLAR</button>
+            <button class="secondary-btn" onclick="adminSendNotice('${escapeHTML(user.id)}')">MESAJ GÖNDER</button>
+        </div>
+    `;
+}
+
 async function adminSendNotice(userId){
     if(!isAdminUser()){
         alert("Yetkiniz yok.");
@@ -4567,16 +4607,26 @@ async function renderAdminPanel(){
             users.forEach(u => {
                 const group = (u.participantGroup === "student" || u.student === "Evet") ? "Öğrenci" : "Öğrenci değil";
                 const blocked = isUserBlocked(u);
+                const photo = u.photo || createDefaultAvatar(u.name || "?");
                 html += `
                     <div class="panel-item">
-                        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
-                            <div>
-                                <strong>${escapeHTML(u.name || "")}</strong>
-                                ${blocked ? ' <span style="color:#e07a7a;font-size:12px;">[ENGELLİ]</span>' : ""}
-                                <div style="font-size:12px;color:#8996a1;margin-top:4px;">
-                                    ${escapeHTML(u.age || "")} yaş • ${escapeHTML(u.city || "")} • ${group}
-                                    <br>${escapeHTML(u.email || "")}
-                                    ${u.phone ? "<br>Tel: " + escapeHTML(u.phone) : ""}
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+                            <div style="display:flex;gap:14px;align-items:flex-start;min-width:0;flex:1;">
+                                <img
+                                    src="${photo}"
+                                    alt=""
+                                    style="width:64px;height:64px;border-radius:12px;object-fit:cover;border:2px solid #dcb56c;background:#17212b;flex-shrink:0;cursor:pointer;"
+                                    onclick="adminViewProfilePhoto('${escapeHTML(u.id)}')"
+                                    title="Büyütmek için tıklayın"
+                                >
+                                <div style="min-width:0;">
+                                    <strong>${escapeHTML(u.name || "")}</strong>
+                                    ${blocked ? ' <span style="color:#e07a7a;font-size:12px;">[ENGELLİ]</span>' : ""}
+                                    <div style="font-size:12px;color:#8996a1;margin-top:4px;">
+                                        ${escapeHTML(u.age || "")} yaş • ${escapeHTML(u.city || "")} • ${group}
+                                        <br>${escapeHTML(u.email || "")}
+                                        ${u.phone ? "<br>Tel: " + escapeHTML(u.phone) : ""}
+                                    </div>
                                 </div>
                             </div>
                             <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -4587,6 +4637,10 @@ async function renderAdminPanel(){
                                 <button class="secondary-btn" style="padding:8px 12px;font-size:12px;margin:0;"
                                     onclick="adminSendNotice('${escapeHTML(u.id)}')">
                                     MESAJ GÖNDER
+                                </button>
+                                <button class="secondary-btn" style="padding:8px 12px;font-size:12px;margin:0;"
+                                    onclick="adminViewProfilePhoto('${escapeHTML(u.id)}')">
+                                    FOTOĞRAF
                                 </button>
                                 ${blocked ? `
                                     <button class="primary-btn" style="padding:8px 12px;font-size:12px;margin:0;"
