@@ -844,8 +844,8 @@ textarea{
     margin: 0 auto;
 }
 .cafe-room{
-    background: linear-gradient(180deg, rgba(8,10,18,.55) 0%, rgba(8,10,18,.75) 55%, rgba(8,10,18,.92) 100%),
-                url("images/cafe-bg.png") center 25% / cover no-repeat;
+    background: linear-gradient(180deg, rgba(20,16,28,.28) 0%, rgba(12,14,22,.45) 40%, rgba(8,10,16,.78) 100%),
+                url("images/cafe-bg.png") center 20% / cover no-repeat;
     border: 1px solid rgba(220,181,108,.25);
     border-radius: 20px;
     overflow: hidden;
@@ -911,28 +911,36 @@ textarea{
     text-align: center;
 }
 .cafe-stage{
-    padding: 18px 16px 12px;
+    padding: 12px 12px 8px;
     text-align: center;
     position: relative;
+    min-height: 140px;
 }
-/* Arka plan zaten kafe masası; ekstra masa çizimini kaldırdık */
 .cafe-seats{
     display: flex;
-    justify-content: center;
+    justify-content: space-between;
     align-items: flex-start;
-    gap: 48px;
-    max-width: 420px;
-    margin: 0 auto;
-    padding: 8px 10px 4px;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 4px 4px 8px;
+    gap: 12px;
 }
 .cafe-seat{
     text-align: center;
-    width: 120px;
-    background: rgba(8,10,16,.55);
-    border: 1px solid rgba(220,181,108,.25);
+    width: 100px;
+    flex-shrink: 0;
+    background: rgba(8,10,16,.5);
+    border: 1px solid rgba(220,181,108,.3);
     border-radius: 16px;
-    padding: 12px 10px 10px;
-    backdrop-filter: blur(6px);
+    padding: 10px 8px 8px;
+    backdrop-filter: blur(8px);
+}
+.cafe-seat:first-child{
+    margin-right: auto;
+}
+.cafe-seat:last-child{
+    margin-left: auto;
 }
 .cafe-seat img{
     width: 68px;
@@ -956,10 +964,10 @@ textarea{
     font-size: 11px;
 }
 .cafe-messages{
-    background: rgba(6,8,14,.72) !important;
+    background: rgba(6,8,14,.68) !important;
 }
 .cafe-input-row{
-    background: rgba(6,8,14,.85) !important;
+    background: rgba(6,8,14,.82) !important;
 }
 .cafe-messages{
     height: 280px;
@@ -6528,8 +6536,8 @@ function renderCafeRoomUI(room, me){
         <div class="cafe-room">
             <div class="cafe-header">
                 <div>
-                    <strong style="color:#dcb56c;">Sohbet Odası · Kafe</strong>
-                    <div style="font-size:12px;color:#c5cdd6;margin-top:2px;">${escapeHTML(otherDisplayName)} ile özel masa sohbeti</div>
+                    <strong style="color:#dcb56c;">Kafe Sohbet Odası</strong>
+                    <div style="font-size:12px;color:#c5cdd6;margin-top:2px;">${escapeHTML(otherDisplayName)} ile karşılıklı özel sohbet</div>
                 </div>
                 <button class="secondary-btn" style="padding:8px 12px;font-size:12px;margin:0;" onclick="leaveCafeRoom()">ODADAN AYRIL</button>
             </div>
@@ -6834,7 +6842,6 @@ async function renderPopular(){
 ================================================== */
 
 getVisitorId();
-
 startFirebaseUserSync();
 setTimeout(function(){
     renderPopular();
