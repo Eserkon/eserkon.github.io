@@ -844,8 +844,8 @@ textarea{
     margin: 0 auto;
 }
 .cafe-room{
-    background: linear-gradient(180deg, rgba(10,12,20,.82) 0%, rgba(10,12,20,.88) 100%),
-                url("images/cafe-bg.png") center 30% / cover no-repeat;
+    background: linear-gradient(180deg, rgba(8,10,18,.55) 0%, rgba(8,10,18,.75) 55%, rgba(8,10,18,.92) 100%),
+                url("images/cafe-bg.png") center 25% / cover no-repeat;
     border: 1px solid rgba(220,181,108,.25);
     border-radius: 20px;
     overflow: hidden;
@@ -911,60 +911,55 @@ textarea{
     text-align: center;
 }
 .cafe-stage{
-    padding: 28px 20px 16px;
+    padding: 18px 16px 12px;
     text-align: center;
     position: relative;
 }
-.cafe-table{
-    width: min(280px, 70%);
-    height: 28px;
-    margin: 18px auto 0;
-    background: radial-gradient(ellipse at center, #5c4030 0%, #3d2a1f 70%);
-    border-radius: 50%;
-    box-shadow: 0 8px 20px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.08);
-    position: relative;
-}
-.cafe-table::after{
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 40%;
-    height: 35%;
-    transform: translate(-50%, -50%);
-    background: rgba(220,181,108,.12);
-    border-radius: 50%;
-}
+/* Arka plan zaten kafe masası; ekstra masa çizimini kaldırdık */
 .cafe-seats{
     display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    max-width: 340px;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 48px;
+    max-width: 420px;
     margin: 0 auto;
-    padding: 0 10px;
+    padding: 8px 10px 4px;
 }
 .cafe-seat{
     text-align: center;
-    width: 110px;
+    width: 120px;
+    background: rgba(8,10,16,.55);
+    border: 1px solid rgba(220,181,108,.25);
+    border-radius: 16px;
+    padding: 12px 10px 10px;
+    backdrop-filter: blur(6px);
 }
 .cafe-seat img{
-    width: 64px;
-    height: 64px;
+    width: 68px;
+    height: 68px;
     border-radius: 50%;
     object-fit: cover;
     border: 2px solid #dcb56c;
     background: #17212b;
     display: block;
     margin: 0 auto 8px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.4);
 }
 .cafe-seat strong{
     display: block;
     font-size: 13px;
     color: #f0f2f5;
+    text-shadow: 0 1px 3px #000;
 }
 .cafe-seat small{
-    color: #8f9ba5;
+    color: #c5cdd6;
     font-size: 11px;
+}
+.cafe-messages{
+    background: rgba(6,8,14,.72) !important;
+}
+.cafe-input-row{
+    background: rgba(6,8,14,.85) !important;
 }
 .cafe-messages{
     height: 280px;
@@ -6480,8 +6475,14 @@ function renderCafeRoomUI(room, me){
     const other = (room.participants && room.participants[otherId]) ? room.participants[otherId] : { name: "Katılımcı", photo: "" };
     const selfInfo = (room.participants && room.participants[me.id]) ? room.participants[me.id] : { name: me.name, photo: me.photo };
 
-    const otherPhoto = other.photo || createDefaultAvatar(other.name);
-    const myPhoto = selfInfo.photo || me.photo || createDefaultAvatar(me.name);
+    // Güncel profil fotoğraflarını kullanıcı listesinden al (oda kaydı eski kalmasın)
+    const liveUsers = getUsers();
+    const liveOther = liveUsers.find(u => u && u.id === otherId);
+    const liveMe = liveUsers.find(u => u && u.id === me.id);
+    const otherPhoto = (liveOther && liveOther.photo) || other.photo || createDefaultAvatar(other.name);
+    const myPhoto = (liveMe && liveMe.photo) || selfInfo.photo || me.photo || createDefaultAvatar(me.name);
+    const otherDisplayName = (liveOther && liveOther.name) || other.name || "Katılımcı";
+    const myDisplayName = (liveMe && liveMe.name) || selfInfo.name || me.name || "Siz";
 
     // Yazıyor göstergesi
     let typingText = "";
@@ -6528,7 +6529,7 @@ function renderCafeRoomUI(room, me){
             <div class="cafe-header">
                 <div>
                     <strong style="color:#dcb56c;">Sohbet Odası · Kafe</strong>
-                    <div style="font-size:12px;color:#c5cdd6;margin-top:2px;">${escapeHTML(other.name || "")} ile özel masa sohbeti</div>
+                    <div style="font-size:12px;color:#c5cdd6;margin-top:2px;">${escapeHTML(otherDisplayName)} ile özel masa sohbeti</div>
                 </div>
                 <button class="secondary-btn" style="padding:8px 12px;font-size:12px;margin:0;" onclick="leaveCafeRoom()">ODADAN AYRIL</button>
             </div>
@@ -6539,16 +6540,15 @@ function renderCafeRoomUI(room, me){
                 <div class="cafe-seats">
                     <div class="cafe-seat">
                         <img src="${myPhoto}" alt="">
-                        <strong>${escapeHTML(selfInfo.name || me.name || "Siz")}</strong>
+                        <strong>${escapeHTML(myDisplayName)}</strong>
                         <small>Siz</small>
                     </div>
                     <div class="cafe-seat">
                         <img src="${otherPhoto}" alt="">
-                        <strong>${escapeHTML(other.name || "")}</strong>
+                        <strong>${escapeHTML(otherDisplayName)}</strong>
                         <small>Karşınızda</small>
                     </div>
                 </div>
-                <div class="cafe-table" title="Masanız"></div>
             </div>
             <div class="cafe-messages" id="cafeMessagesBox">${msgHtml}</div>
             <div class="cafe-typing" id="cafeTypingLine">${escapeHTML(typingText)}</div>
@@ -6834,6 +6834,7 @@ async function renderPopular(){
 ================================================== */
 
 getVisitorId();
+
 startFirebaseUserSync();
 setTimeout(function(){
     renderPopular();
