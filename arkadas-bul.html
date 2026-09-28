@@ -844,11 +844,52 @@ textarea{
     margin: 0 auto;
 }
 .cafe-room{
-    background: linear-gradient(180deg, #1a1528 0%, #0e121c 45%, #121820 100%);
-    border: 1px solid rgba(220,181,108,.2);
+    background: linear-gradient(180deg, rgba(10,12,20,.82) 0%, rgba(10,12,20,.88) 100%),
+                url("cafe-bg.png") center 30% / cover no-repeat;
+    border: 1px solid rgba(220,181,108,.25);
     border-radius: 20px;
     overflow: hidden;
-    box-shadow: 0 25px 60px rgba(0,0,0,.4);
+    box-shadow: 0 25px 60px rgba(0,0,0,.45);
+}
+.cafe-typing{
+    font-size: 12px;
+    color: #dcb56c;
+    min-height: 18px;
+    padding: 0 18px 6px;
+    font-style: italic;
+}
+.cafe-emoji-bar{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 8px 14px 0;
+}
+.cafe-emoji-bar button{
+    background: transparent;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 2px 4px;
+    line-height: 1;
+}
+.cafe-emoji-bar button:hover{
+    transform: scale(1.2);
+}
+.cafe-bubble img.cafe-img{
+    max-width: 100%;
+    max-height: 200px;
+    border-radius: 10px;
+    display: block;
+    margin-top: 6px;
+}
+.cafe-file-btn{
+    background: #151e27;
+    border: 1px solid #3b4a57;
+    color: #e8edf0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    font-size: 16px;
 }
 .cafe-header{
     padding: 16px 20px;
@@ -4831,6 +4872,84 @@ async function adminViewProfilePhoto(userId){
     `;
 }
 
+
+
+async function adminRenderCafeRoomsList(){
+    const box = document.getElementById("adminCafeRoomsList");
+    if(!box) return;
+    box.innerHTML = "Yükleniyor...";
+    try{
+        const rooms = await adminLoadCafeRooms();
+        if(!rooms.length){
+            box.innerHTML = `<div class="empty">Henüz sohbet odası yok.</div>`;
+            return;
+        }
+        box.innerHTML = rooms.map(r => {
+            const names = (r.participantIds || []).map(id => {
+                const p = r.participants && r.participants[id];
+                return p ? p.name : id;
+            }).join(" · ");
+            const msgCount = r.messages ? Object.keys(r.messages).length : 0;
+            return `<div class="panel-item">
+                <strong>${escapeHTML(names)}</strong>
+                <div style="font-size:12px;color:#8996a1;margin:4px 0;">${msgCount} mesaj · ${r.updatedAt ? new Date(r.updatedAt).toLocaleString("tr-TR") : ""}</div>
+                <button class="secondary-btn" style="padding:8px 12px;font-size:12px;margin:0;" onclick="adminViewCafeRoom('${escapeHTML(r.id)}')">İNCELE</button>
+            </div>`;
+        }).join("");
+    }catch(e){
+        console.error(e);
+        box.innerHTML = `<div class="result-box show error">Odalar yüklenemedi.</div>`;
+    }
+}
+
+async function adminLoadCafeRooms(){
+    if(!isAdminUser()) return [];
+    await waitForFirebaseAuth();
+    const snap = await window.eserkonFirebaseDB.ref("chatRooms").once("value");
+    const data = snap.val() || {};
+    return Object.values(data).sort((a,b) => (b.updatedAt || b.createdAt || "").localeCompare(a.updatedAt || a.createdAt || ""));
+}
+
+async function adminViewCafeRoom(roomId){
+    if(!isAdminUser()) return;
+    await waitForFirebaseAuth();
+    const snap = await window.eserkonFirebaseDB.ref("chatRooms/" + roomId).once("value");
+    const room = snap.val();
+    if(!room){
+        alert("Oda bulunamadı.");
+        return;
+    }
+    const names = (room.participantIds || []).map(id => {
+        const p = room.participants && room.participants[id];
+        return p ? p.name : id;
+    }).join(" · ");
+    let msgs = [];
+    if(room.messages && typeof room.messages === "object"){
+        msgs = Object.values(room.messages).sort((a,b) => (a.date || "").localeCompare(b.date || ""));
+    }
+    let html = `<div class="card"><h2>Kafe odası inceleme</h2>
+        <p class="muted">${escapeHTML(names)}</p><br>`;
+    if(!msgs.length){
+        html += `<div class="empty">Bu odada mesaj yok.</div>`;
+    } else {
+        msgs.forEach(m => {
+            html += `<div class="panel-item">
+                <strong style="color:#dcb56c;">${escapeHTML(m.fromName || "")}</strong>
+                <div style="margin:8px 0;line-height:1.6;">${escapeHTML(m.text || "")}</div>
+                ${m.image ? `<img src="${m.image}" style="max-width:220px;border-radius:8px;margin-top:6px;">` : ""}
+                <small style="color:#8996a1;">${m.date ? new Date(m.date).toLocaleString("tr-TR") : ""}</small>
+            </div>`;
+        });
+    }
+    const pids = room.participantIds || [];
+    html += `<br><div style="display:flex;gap:8px;flex-wrap:wrap;">`;
+    pids.forEach(pid => {
+        html += `<button class="danger-btn" style="padding:8px 12px;font-size:12px;margin:0;" onclick="adminBlockUser('${escapeHTML(pid)}', true)">ENGELLE: ${escapeHTML((room.participants&&room.participants[pid]&&room.participants[pid].name)||pid)}</button>`;
+    });
+    html += `<button class="secondary-btn" onclick="renderAdminPanel()">GERİ</button></div></div>`;
+    document.getElementById("adminPanelContainer").innerHTML = html;
+}
+
 async function adminSendNotice(userId){
     if(!isAdminUser()){
         alert("Yetkiniz yok.");
@@ -4968,6 +5087,13 @@ async function renderAdminPanel(){
         }
 
         html += `
+            </div>
+
+            <div class="card">
+                <h2>Kafe Sohbet Odaları</h2>
+                <p class="muted">Uygunsuz içerik şüphesinde odaları inceleyip kişiyi engelleyebilirsiniz.</p>
+                <br>
+                <div id="adminCafeRoomsList"><button class="secondary-btn" onclick="adminRenderCafeRoomsList()">ODALARI YÜKLE</button></div>
             </div>
 
             <div class="card">
@@ -6357,6 +6483,19 @@ function renderCafeRoomUI(room, me){
     const otherPhoto = other.photo || createDefaultAvatar(other.name);
     const myPhoto = selfInfo.photo || me.photo || createDefaultAvatar(me.name);
 
+    // Yazıyor göstergesi
+    let typingText = "";
+    if(room.typing && typeof room.typing === "object"){
+        const now = Date.now();
+        Object.keys(room.typing).forEach(uid => {
+            if(uid === me.id) return;
+            const t = room.typing[uid];
+            if(t && t.at && (now - new Date(t.at).getTime()) < 4000){
+                typingText = (t.name || other.name || "Karşınızdaki") + " yazıyor…";
+            }
+        });
+    }
+
     let msgs = [];
     if(room.messages && typeof room.messages === "object"){
         msgs = Object.values(room.messages).sort((a,b) => (a.date || "").localeCompare(b.date || ""));
@@ -6366,21 +6505,35 @@ function renderCafeRoomUI(room, me){
         ? msgs.map(m => {
             const isMe = m.fromId === me.id;
             const time = m.date ? new Date(m.date).toLocaleTimeString("tr-TR", {hour:"2-digit", minute:"2-digit"}) : "";
-            return `<div class="cafe-bubble ${isMe ? "me" : "them"}">${escapeHTML(m.text || "")}<time>${escapeHTML(time)}</time></div>`;
+            let body = "";
+            if(m.image){
+                body += `<img class="cafe-img" src="${m.image}" alt="Görsel">`;
+            }
+            if(m.text){
+                body += (body ? "<div style=\"margin-top:6px\">" : "") + escapeHTML(m.text) + (body ? "</div>" : "");
+            }
+            if(!body) body = escapeHTML(m.text || "");
+            return `<div class="cafe-bubble ${isMe ? "me" : "them"}">${body}<time>${escapeHTML(time)}</time></div>`;
         }).join("")
-        : `<div style="text-align:center;color:#8f9ba5;font-size:13px;padding:30px 10px;">Henüz mesaj yok. İlk sözü siz söyleyin ☕</div>`;
+        : `<div style="text-align:center;color:#c5cdd6;font-size:13px;padding:30px 10px;text-shadow:0 1px 4px #000;">Henüz mesaj yok. Masada ilk sözü siz söyleyin ☕</div>`;
+
+    const emojis = ["😊","😂","❤️","☕","🌹","👍","🙏","😍","🥺","✨","🎉","💬"];
+
+    // Preserve input value if re-rendering
+    const prevInput = document.getElementById("cafeMessageInput");
+    const prevVal = prevInput ? prevInput.value : "";
 
     container.innerHTML = `
         <div class="cafe-room">
             <div class="cafe-header">
                 <div>
                     <strong style="color:#dcb56c;">Sohbet Odası · Kafe</strong>
-                    <div style="font-size:12px;color:#8996a1;margin-top:2px;">${escapeHTML(other.name || "")} ile özel sohbet</div>
+                    <div style="font-size:12px;color:#c5cdd6;margin-top:2px;">${escapeHTML(other.name || "")} ile özel masa sohbeti</div>
                 </div>
                 <button class="secondary-btn" style="padding:8px 12px;font-size:12px;margin:0;" onclick="leaveCafeRoom()">ODADAN AYRIL</button>
             </div>
             <div class="cafe-privacy">
-                🔒 Bu oda yalnızca siz ikiniz içindir. Diğer katılımcılar mesajları göremez. Sohbetiniz gizli tutulur.
+                🔒 Bu oda yalnızca siz ikiniz içindir. Diğer katılımcılar mesajları göremez. Yönetici uygunsuz içerik şikayetlerinde odayı inceleyebilir.
             </div>
             <div class="cafe-stage">
                 <div class="cafe-seats">
@@ -6395,11 +6548,21 @@ function renderCafeRoomUI(room, me){
                         <small>Karşınızda</small>
                     </div>
                 </div>
-                <div class="cafe-table"></div>
+                <div class="cafe-table" title="Masanız"></div>
             </div>
             <div class="cafe-messages" id="cafeMessagesBox">${msgHtml}</div>
+            <div class="cafe-typing" id="cafeTypingLine">${escapeHTML(typingText)}</div>
+            <div class="cafe-emoji-bar">
+                ${emojis.map(e => `<button type="button" onclick="insertCafeEmoji('${e}')">${e}</button>`).join("")}
+            </div>
             <div class="cafe-input-row">
+                <label class="cafe-file-btn" title="Görsel gönder">
+                    📎
+                    <input type="file" accept="image/*" style="display:none" onchange="sendCafeImage(this)">
+                </label>
                 <input type="text" id="cafeMessageInput" placeholder="Mesajınızı yazın..." maxlength="1000"
+                    value="${escapeHTML(prevVal)}"
+                    oninput="notifyCafeTyping()"
                     onkeydown="if(event.key==='Enter'){ sendCafeMessage(); }">
                 <button class="primary-btn" style="margin:0;" onclick="sendCafeMessage()">GÖNDER</button>
             </div>
@@ -6408,6 +6571,69 @@ function renderCafeRoomUI(room, me){
 
     const box = document.getElementById("cafeMessagesBox");
     if(box) box.scrollTop = box.scrollHeight;
+}
+
+function insertCafeEmoji(emoji){
+    const input = document.getElementById("cafeMessageInput");
+    if(!input) return;
+    input.value += emoji;
+    input.focus();
+    notifyCafeTyping();
+}
+
+let cafeTypingTimer = null;
+async function notifyCafeTyping(){
+    const me = getCurrentUser();
+    if(!me || !activeCafeRoomId) return;
+    try{
+        await window.eserkonFirebaseDB.ref("chatRooms/" + activeCafeRoomId + "/typing/" + me.id).set({
+            name: me.name || "",
+            at: new Date().toISOString()
+        });
+        if(cafeTypingTimer) clearTimeout(cafeTypingTimer);
+        cafeTypingTimer = setTimeout(async function(){
+            try{
+                await window.eserkonFirebaseDB.ref("chatRooms/" + activeCafeRoomId + "/typing/" + me.id).remove();
+            }catch(e){}
+        }, 2500);
+    }catch(e){}
+}
+
+async function sendCafeImage(inputEl){
+    const me = getCurrentUser();
+    if(!me || !activeCafeRoomId || !inputEl || !inputEl.files || !inputEl.files[0]) return;
+    if(isUserBlocked(me)){
+        alert(getBlockMessage(me));
+        return;
+    }
+    const file = inputEl.files[0];
+    if(file.size > 900000){
+        alert("Görsel çok büyük. Lütfen 1 MB altı bir görsel seçin.");
+        inputEl.value = "";
+        return;
+    }
+    const reader = new FileReader();
+    reader.onload = async function(ev){
+        try{
+            const msgId = "cm_" + Date.now() + "_" + Math.random().toString(36).substring(2, 7);
+            await window.eserkonFirebaseDB.ref("chatRooms/" + activeCafeRoomId + "/messages/" + msgId).set({
+                id: msgId,
+                fromId: me.id,
+                fromName: me.name || "",
+                text: "",
+                image: ev.target.result,
+                date: new Date().toISOString()
+            });
+            await window.eserkonFirebaseDB.ref("chatRooms/" + activeCafeRoomId).update({
+                updatedAt: new Date().toISOString()
+            });
+        }catch(e){
+            console.error(e);
+            alert("Görsel gönderilemedi. Dosya boyutu veya bağlantı sorunu olabilir.");
+        }
+        inputEl.value = "";
+    };
+    reader.readAsDataURL(file);
 }
 
 async function sendCafeMessage(){
