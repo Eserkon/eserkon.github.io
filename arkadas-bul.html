@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="tr">
-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -851,7 +850,7 @@ textarea{
     overflow: hidden;
     box-shadow: 0 25px 60px rgba(0,0,0,.45);
     background-color: #1a1520;
-    background-image: url("images/cafe-bg.png"), url("./cafe-bg.png"), url("images/cafe-bg.png"), url(" images/cafe-bg.png");
+    background-image: url("somine.png");
     background-position: center 20%;
     background-size: cover;
     background-repeat: no-repeat;
@@ -1331,17 +1330,17 @@ footer{
 <div class="hero">
 
     <div class="badge">
-        ESERKON • KARAKTER MERKEZİ
+        ESERKON • DOSTLUĞA KÖPRÜ KURUYOR
     </div>
 
     <h1>
-        İnsanları <span>cevaplarından</span> tanıyın.
+        Dostluk, <span> güvenle başlayan</span> güzel bir yolculuktur.
     </h1>
 
     <p>
-        Katılımcıların kendi hazırladığı sorularla
-        birbirlerini keşfettiği, cevapların ve iletişimin
-        merkezde olduğu farklı bir sosyal deneyim.
+        Bir katılımcının sorusuna doğru cevap veremezseniz, katılımcı size küser.
+        Ertesi gün aynı katılımcının sorusunu yeniden cevaplayabilirsiniz.
+        Size küsen bir katılımcı olsa bile diğer katılımcıların sorularını cevaplamaya ve onları keşfetmeye devam edebilirsiniz.
     </p>
 
     <div class="hero-buttons">
@@ -1947,7 +1946,7 @@ footer{
 
 
 <footer>
-    ESERKON Yaşam Merkezi • Karakter Merkezi
+    2026 • ESERKON Yaşam Merkezi 
 </footer>
 
 <div id="giftOverlay" class="gift-overlay" style="display:none;" onclick="if(event.target===this)closeGiftModal()">
@@ -3827,7 +3826,7 @@ function selectPerson(
             user =>
                 user.id === person.id
         );
-        
+
 
     if(userIndex !== -1){
         users[userIndex].stats = users[userIndex].stats || {};
@@ -6673,8 +6672,43 @@ function renderCafeRoomUI(room, me){
                 </div>
                 <button class="secondary-btn" style="padding:8px 12px;font-size:12px;margin:0;" onclick="leaveCafeRoom()">ODADAN AYRIL</button>
             </div>
-            <div class="cafe-privacy">
-             </div>
+            <div class="cafe-privacy" style="
+                background:rgba(62,207,142,.08);
+                border:1px solid rgba(62,207,142,.30);
+                color:#d9f5e7;
+                text-align:left;
+                padding:16px 18px;
+                line-height:1.65;
+                border-radius:10px;
+                margin:0;
+            ">
+                <div style="font-size:14px;font-weight:800;margin-bottom:10px;color:#9fecc4;">
+                    🔐 Güvenlik ve Gizlilik Koruması
+                </div>
+
+                <div style="font-size:12px;color:#d2ddd7;margin-bottom:10px;">
+                    Bu özel sohbet odası;
+                </div>
+
+                <div style="font-size:12px;color:#c9d6cf;line-height:1.9;">
+                    🔒 Yetkilendirilmiş Erişim Koruması<br>
+                    🛡️ Özel Oda ve Kullanıcı İzolasyonu<br>
+                    🔐 Güvenli Veri İletimi (HTTPS/TLS)<br>
+                    🚫 Yetkisiz Kullanıcı Erişim Engeli<br>
+                    👁️ Diğer Katılımcılara Karşı Mesaj Gizliliği
+                </div>
+
+                <div style="
+                    margin-top:12px;
+                    padding-top:12px;
+                    border-top:1px solid rgba(255,255,255,.08);
+                    font-size:12px;
+                    color:#e5eee9;
+                ">
+                    <strong>Bu oda yalnızca siz ve görüştüğünüz kişi içindir.</strong><br>
+                    Diğer katılımcılar özel sohbet mesajlarınızı göremez, takip edemez veya erişemez.
+                </div>
+            </div>
             <div class="cafe-media-note">
                 📎 Normal boyutlu fotoğraf paylaşabilirsiniz (otomatik küçültülür). Büyük video / çok yüksek çözünürlüklü dosyalar için sınır vardır; dilerseniz e-posta veya başka yöntemle paylaşın.
             </div>
@@ -6869,36 +6903,51 @@ async function sendCafeImage(inputEl){
 
 /* ---- Işık & müzik ---- */
 const CAFE_TRACKS_DEFAULT = [
-    { id: "t1", name: "Tech House Vibes", url: "https://assets.mixkit.co/music/preview/mixkit-tech-house-vibes-130.mp3" },
-    { id: "t2", name: "Hip Hop 02", url: "https://assets.mixkit.co/music/preview/mixkit-hip-hop-02-615.mp3" },
-    { id: "t3", name: "Dreaming Big", url: "https://assets.mixkit.co/music/preview/mixkit-dreaming-big-31.mp3" },
-    { id: "t4", name: "Stylish Deep", url: "https://assets.mixkit.co/music/preview/mixkit-stylish-deep-electronic-2627.mp3" },
-    { id: "t5", name: "Catwalk", url: "https://assets.mixkit.co/music/preview/mixkit-catwalk-light-ambient-1139.mp3" },
-    { id: "t6", name: "Serene View", url: "https://assets.mixkit.co/music/preview/mixkit-serene-view-443.mp3" },
-    { id: "t7", name: "Hazy After Hours", url: "https://assets.mixkit.co/music/preview/mixkit-hazy-after-hours-132.mp3" },
-    { id: "t8", name: "Deep Urban", url: "https://assets.mixkit.co/music/preview/mixkit-deep-urban-623.mp3" },
-    { id: "t9", name: "Silent Descent", url: "https://assets.mixkit.co/music/preview/mixkit-silent-descent-relax-ambient-2692.mp3" },
-    { id: "t10", name: "Sleepy Cat", url: "https://assets.mixkit.co/music/preview/mixkit-sleepy-cat-135.mp3" }
+    { id: "t1", name: "Romantik Müzik 1", url: "music/mp1.mp3" },
+    { id: "t2", name: "Gideýin (Piyano Cover)", url: "music/mp2.mp3" },
+    { id: "t3", name: "Bu mu Sevda (Canlı & Piyano)", url: "music/mp3.mp3" },
+    { id: "t4", name: "Bir Daha Söyle", url: "music/mp4.mp3" },
+    { id: "t5", name: "Yalnız Çoban", url: "music/yalniz-coban.mp3" },
+    { id: "t6", name: "Hip Hop 02", url: "https://assets.mixkit.co/music/preview/mixkit-hip-hop-02-615.mp3" },
+    { id: "t7", name: "Dreaming Big", url: "https://assets.mixkit.co/music/preview/mixkit-dreaming-big-31.mp3" },
+    { id: "t8", name: "Stylish Deep", url: "https://assets.mixkit.co/music/preview/mixkit-stylish-deep-electronic-2627.mp3" },
+    { id: "t9", name: "Serene View", url: "https://assets.mixkit.co/music/preview/mixkit-serene-view-443.mp3" },
+    { id: "t10", name: "Hazy After Hours", url: "https://assets.mixkit.co/music/preview/mixkit-hazy-after-hours-132.mp3" }
 ];
 
 let CAFE_TRACKS = CAFE_TRACKS_DEFAULT.slice();
 
 async function loadCafeTracksFromFirebase(){
+    // Yeni sohbet odası listesi önce gönderilen yerel MP3'leri kullanır.
+    // Firebase'de eski bir liste (ör. Tech House Vibes) kalmışsa eski parça
+    // yeni listenin üzerine yazılmaz. Diğer özel parçalar varsa 10'lu listeye eklenir.
+    const defaults = CAFE_TRACKS_DEFAULT.slice();
     try{
         await waitForFirebaseAuth();
         const snap = await window.eserkonFirebaseDB.ref("cafeTracks").once("value");
         const data = snap.val();
         if(data && typeof data === "object"){
-            const list = Object.values(data).filter(t => t && t.url && t.name);
-            if(list.length){
-                CAFE_TRACKS = list.slice(0, 15);
-                return CAFE_TRACKS;
+            const remote = Object.values(data).filter(t => t && t.url && t.name)
+                .filter(t => String(t.name).trim().toLowerCase() !== "tech house vibes");
+
+            // Yerel 5 müzik sabit kalır; eski Firebase listesinden yalnızca
+            // yerel listenin dışındaki parçalar 6-10. sırayı doldurur.
+            const localIds = new Set(defaults.slice(0,5).map(t => t.id));
+            const extras = remote.filter(t => !localIds.has(t.id) && !defaults.some(d => d.url === t.url));
+            const merged = defaults.slice(0,5).concat(extras).slice(0,10);
+
+            while(merged.length < 10){
+                const fallback = defaults.find(d => !merged.some(m => m.id === d.id));
+                if(!fallback) break;
+                merged.push(fallback);
             }
+            CAFE_TRACKS = merged;
+            return CAFE_TRACKS;
         }
     }catch(e){
         console.warn("cafeTracks yüklenemedi, varsayılanlar kullanılıyor", e);
     }
-    CAFE_TRACKS = CAFE_TRACKS_DEFAULT.slice();
+    CAFE_TRACKS = defaults;
     return CAFE_TRACKS;
 }
 
