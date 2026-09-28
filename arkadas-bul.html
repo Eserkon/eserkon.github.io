@@ -844,12 +844,39 @@ textarea{
     margin: 0 auto;
 }
 .cafe-room{
-    background: linear-gradient(180deg, rgba(20,16,28,.28) 0%, rgba(12,14,22,.45) 40%, rgba(8,10,16,.78) 100%),
-                url("images/cafe-bg.png") center 20% / cover no-repeat;
+    position: relative;
     border: 1px solid rgba(220,181,108,.25);
     border-radius: 20px;
     overflow: hidden;
     box-shadow: 0 25px 60px rgba(0,0,0,.45);
+    background-color: #1a1520;
+    background-image: url("images/cafe-bg.png"), url("./cafe-bg.png"), url("images/cafe-bg.png"), url(" images/cafe-bg.png");
+    background-position: center 20%;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+.cafe-room::before{
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    transition: background .35s ease;
+    background: linear-gradient(180deg, rgba(40,18,28,.32) 0%, rgba(18,12,22,.42) 45%, rgba(8,8,14,.72) 100%);
+}
+.cafe-room.lights-romantic::before{
+    background: linear-gradient(180deg, rgba(80,30,40,.22) 0%, rgba(50,20,35,.32) 40%, rgba(20,10,20,.5) 100%),
+                radial-gradient(ellipse at 50% 25%, rgba(255,150,90,.2), transparent 55%);
+}
+.cafe-room.lights-normal::before{
+    background: linear-gradient(180deg, rgba(30,28,40,.12) 0%, rgba(20,22,30,.22) 45%, rgba(12,14,20,.45) 100%);
+}
+.cafe-room.lights-dim::before{
+    background: linear-gradient(180deg, rgba(0,0,0,.4) 0%, rgba(0,0,0,.5) 50%, rgba(0,0,0,.65) 100%);
+}
+.cafe-room > *{
+    position: relative;
+    z-index: 1;
 }
 .cafe-typing{
     font-size: 12px;
@@ -1038,18 +1065,9 @@ textarea{
 }
 
 
-.cafe-room.lights-romantic{
-    background: linear-gradient(180deg, rgba(40,20,30,.35) 0%, rgba(20,12,24,.5) 45%, rgba(10,8,16,.82) 100%),
-                url("cafe-bg.png") center 20% / cover no-repeat !important;
-}
-.cafe-room.lights-normal{
-    background: linear-gradient(180deg, rgba(30,28,40,.22) 0%, rgba(20,22,32,.4) 45%, rgba(12,14,20,.75) 100%),
-                url("cafe-bg.png") center 20% / cover no-repeat !important;
-}
-.cafe-room.lights-dim{
-    background: linear-gradient(180deg, rgba(8,6,14,.55) 0%, rgba(6,6,12,.7) 50%, rgba(4,4,10,.9) 100%),
-                url("cafe-bg.png") center 20% / cover no-repeat !important;
-}
+
+
+
 .cafe-toolbar{
     display:flex;
     flex-wrap:wrap;
@@ -4953,6 +4971,65 @@ async function adminRenderCafeRoomsList(){
     }
 }
 
+
+async function adminSaveCafeTracks(tracks){
+    if(!isAdminUser()) return;
+    await waitForFirebaseAuth();
+    const obj = {};
+    tracks.forEach((t, i) => {
+        if(t && t.name && t.url){
+            const id = t.id || ("t" + (i+1));
+            obj[id] = { id: id, name: t.name, url: t.url };
+        }
+    });
+    await window.eserkonFirebaseDB.ref("cafeTracks").set(obj);
+    CAFE_TRACKS = Object.values(obj);
+    alert("Müzik listesi kaydedildi (" + CAFE_TRACKS.length + " parça).");
+}
+
+async function adminShowMusicEditor(){
+    if(!isAdminUser()) return;
+    await loadCafeTracksFromFirebase();
+    const tracks = CAFE_TRACKS.length ? CAFE_TRACKS : CAFE_TRACKS_DEFAULT;
+    let rows = "";
+    for(let i = 0; i < 10; i++){
+        const t = tracks[i] || { id: "t"+(i+1), name: "", url: "" };
+        rows += `<div class="panel-item">
+            <strong>Parça ${i+1}</strong>
+            <div class="form-grid" style="margin-top:8px;">
+                <div class="form-group"><label>İsim</label><input id="admTrackName${i}" type="text" value="${escapeHTML(t.name||"")}"></div>
+                <div class="form-group full"><label>MP3 URL</label><input id="admTrackUrl${i}" type="url" value="${escapeHTML(t.url||"")}" placeholder="https://...mp3"></div>
+            </div>
+        </div>`;
+    }
+    document.getElementById("adminPanelContainer").innerHTML = `
+        <div class="card">
+            <h2>Kafe müzikleri (10 parça)</h2>
+            <p class="muted">Sohbet odasında seçilebilecek parçalar. Direkt çalınabilir MP3 linki girin.</p>
+            <br>
+            ${rows}
+            <button class="primary-btn" onclick="adminCollectAndSaveTracks()">KAYDET</button>
+            <button class="secondary-btn" onclick="renderAdminPanel()">GERİ</button>
+        </div>`;
+}
+
+async function adminCollectAndSaveTracks(){
+    const tracks = [];
+    for(let i = 0; i < 10; i++){
+        const name = (document.getElementById("admTrackName"+i)||{}).value || "";
+        const url = (document.getElementById("admTrackUrl"+i)||{}).value || "";
+        if(name.trim() && url.trim()){
+            tracks.push({ id: "t"+(i+1), name: name.trim(), url: url.trim() });
+        }
+    }
+    if(!tracks.length){
+        alert("En az bir parça girin.");
+        return;
+    }
+    await adminSaveCafeTracks(tracks);
+    renderAdminPanel();
+}
+
 async function adminLoadCafeRooms(){
     if(!isAdminUser()) return [];
     await waitForFirebaseAuth();
@@ -5142,9 +5219,11 @@ async function renderAdminPanel(){
 
             <div class="card">
                 <h2>Kafe Sohbet Odaları</h2>
-                <p class="muted">Uygunsuz içerik şüphesinde odaları inceleyip kişiyi engelleyebilirsiniz.</p>
+                <p class="muted">Odaları gizlice inceleyebilir, uygunsuz içerikte kişiyi engelleyebilirsiniz.</p>
                 <br>
-                <div id="adminCafeRoomsList"><button class="secondary-btn" onclick="adminRenderCafeRoomsList()">ODALARI YÜKLE</button></div>
+                <button class="secondary-btn" onclick="adminRenderCafeRoomsList()">ODALARI YÜKLE / YENİLE</button>
+                <button class="secondary-btn" onclick="adminShowMusicEditor()">MÜZİK LİSTESİ (10)</button>
+                <div id="adminCafeRoomsList" style="margin-top:14px;"></div>
             </div>
 
             <div class="card">
@@ -6494,6 +6573,7 @@ async function openCafeRoom(roomId){
     }
     stopCafeListener();
     activeCafeRoomId = roomId;
+    await loadCafeTracksFromFirebase();
 
     const container = document.getElementById("cafeRoomContainer");
     if(!container) return;
@@ -6599,12 +6679,16 @@ function renderCafeRoomUI(room, me){
                 📎 Normal boyutlu fotoğraf paylaşabilirsiniz (otomatik küçültülür). Büyük video / çok yüksek çözünürlüklü dosyalar için sınır vardır; dilerseniz e-posta veya başka yöntemle paylaşın.
             </div>
             <div class="cafe-toolbar">
-                <button type="button" class="secondary-btn" onclick="setCafeLights('romantic')">Romantik ışık</button>
-                <button type="button" class="secondary-btn" onclick="setCafeLights('normal')">Normal ışık</button>
-                <button type="button" class="secondary-btn" onclick="setCafeLights('dim')">Loş ışık</button>
-                <button type="button" class="secondary-btn" onclick="setCafeMusic('soft1', true)">Müzik aç</button>
-                <button type="button" class="secondary-btn" onclick="setCafeMusic('soft1', false)">Müziği durdur</button>
+                <button type="button" class="secondary-btn" onclick="setCafeLights('romantic', true)">Romantik ışık</button>
+                <button type="button" class="secondary-btn" onclick="setCafeLights('normal', true)">Normal ışık</button>
+                <button type="button" class="secondary-btn" onclick="setCafeLights('dim', true)">Loş ışık</button>
+                <select id="cafeTrackSelect" style="background:#151e27;color:#fff;border:1px solid #3b4a57;border-radius:8px;padding:7px 8px;font-size:12px;max-width:160px;">
+                    ${(CAFE_TRACKS.length ? CAFE_TRACKS : CAFE_TRACKS_DEFAULT).map(t => `<option value="${escapeHTML(t.id)}">${escapeHTML(t.name)}</option>`).join("")}
+                </select>
+                <button type="button" class="secondary-btn" onclick="(function(){ var s=document.getElementById('cafeTrackSelect'); setCafeMusic(s?s.value:'t1', true); })()">Müziği çal</button>
+                <button type="button" class="secondary-btn" onclick="setCafeMusic((document.getElementById('cafeTrackSelect')||{}).value||'t1', false)">Durdur</button>
                 <button type="button" class="secondary-btn" id="cafeMuteBtn" onclick="toggleCafeMute()" title="Sadece sizin sesinizi kapatır; karşı taraf bilmez">Sadece bende: sessiz</button>
+                <button type="button" class="primary-btn" id="cafeMusicUnlock" style="display:none;padding:7px 11px;font-size:12px;margin:0;" onclick="unlockCafeMusic()">♪ Müziği burada da çal</button>
                 <span id="cafeMusicLabel" style="font-size:11px;color:#c5cdd6;"></span>
             </div>
             <div class="cafe-stage">
@@ -6784,11 +6868,39 @@ async function sendCafeImage(inputEl){
 }
 
 /* ---- Işık & müzik ---- */
-const CAFE_TRACKS = [
-    { id: "soft1", name: "Sakin Kafe", url: "https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3" },
-    { id: "soft2", name: "Yumuşak Akşam", url: "https://cdn.pixabay.com/download/audio/2022/03/24/audio_c3b5d6d6b2.mp3?filename=chill-abstract-intention-12099.mp3" },
-    { id: "soft3", name: "Hafif Jazz", url: "https://cdn.pixabay.com/download/audio/2021/11/25/audio_911b531a4c.mp3?filename=jazz-cafe-112199.mp3" }
+const CAFE_TRACKS_DEFAULT = [
+    { id: "t1", name: "Tech House Vibes", url: "https://assets.mixkit.co/music/preview/mixkit-tech-house-vibes-130.mp3" },
+    { id: "t2", name: "Hip Hop 02", url: "https://assets.mixkit.co/music/preview/mixkit-hip-hop-02-615.mp3" },
+    { id: "t3", name: "Dreaming Big", url: "https://assets.mixkit.co/music/preview/mixkit-dreaming-big-31.mp3" },
+    { id: "t4", name: "Stylish Deep", url: "https://assets.mixkit.co/music/preview/mixkit-stylish-deep-electronic-2627.mp3" },
+    { id: "t5", name: "Catwalk", url: "https://assets.mixkit.co/music/preview/mixkit-catwalk-light-ambient-1139.mp3" },
+    { id: "t6", name: "Serene View", url: "https://assets.mixkit.co/music/preview/mixkit-serene-view-443.mp3" },
+    { id: "t7", name: "Hazy After Hours", url: "https://assets.mixkit.co/music/preview/mixkit-hazy-after-hours-132.mp3" },
+    { id: "t8", name: "Deep Urban", url: "https://assets.mixkit.co/music/preview/mixkit-deep-urban-623.mp3" },
+    { id: "t9", name: "Silent Descent", url: "https://assets.mixkit.co/music/preview/mixkit-silent-descent-relax-ambient-2692.mp3" },
+    { id: "t10", name: "Sleepy Cat", url: "https://assets.mixkit.co/music/preview/mixkit-sleepy-cat-135.mp3" }
 ];
+
+let CAFE_TRACKS = CAFE_TRACKS_DEFAULT.slice();
+
+async function loadCafeTracksFromFirebase(){
+    try{
+        await waitForFirebaseAuth();
+        const snap = await window.eserkonFirebaseDB.ref("cafeTracks").once("value");
+        const data = snap.val();
+        if(data && typeof data === "object"){
+            const list = Object.values(data).filter(t => t && t.url && t.name);
+            if(list.length){
+                CAFE_TRACKS = list.slice(0, 15);
+                return CAFE_TRACKS;
+            }
+        }
+    }catch(e){
+        console.warn("cafeTracks yüklenemedi, varsayılanlar kullanılıyor", e);
+    }
+    CAFE_TRACKS = CAFE_TRACKS_DEFAULT.slice();
+    return CAFE_TRACKS;
+}
 
 let cafeAudio = null;
 let cafeMusicMuted = false;
@@ -6816,7 +6928,12 @@ async function setCafeMusic(trackId, play){
     if(!activeCafeRoomId) return;
     const me = getCurrentUser();
     if(!me) return;
+    if(!CAFE_TRACKS.length) await loadCafeTracksFromFirebase();
     const track = CAFE_TRACKS.find(t => t.id === trackId) || CAFE_TRACKS[0];
+    if(!track){
+        alert("Parça bulunamadı.");
+        return;
+    }
     try{
         await window.eserkonFirebaseDB.ref("chatRooms/" + activeCafeRoomId + "/music").set({
             trackId: track.id,
@@ -6827,6 +6944,14 @@ async function setCafeMusic(trackId, play){
             byId: me.id,
             at: new Date().toISOString()
         });
+        // Başlatan kişi kendi tarafında hemen çalsın
+        applyCafeMusicLocal({
+            trackId: track.id,
+            trackName: track.name,
+            url: track.url,
+            playing: !!play,
+            by: me.name
+        });
     }catch(e){
         console.error(e);
         alert("Müzik ayarlanamadı.");
@@ -6834,26 +6959,52 @@ async function setCafeMusic(trackId, play){
 }
 
 function applyCafeMusicLocal(music){
-    // music.playing odanın ortak durumu. cafeMusicMuted sadece yerel.
     if(!music || !music.url){
         if(cafeAudio){
             cafeAudio.pause();
             cafeAudio = null;
         }
+        const unlock = document.getElementById("cafeMusicUnlock");
+        if(unlock) unlock.style.display = "none";
         return;
     }
     if(!cafeAudio || cafeAudio.getAttribute("data-src") !== music.url){
-        if(cafeAudio) cafeAudio.pause();
+        if(cafeAudio){ try{ cafeAudio.pause(); }catch(e){} }
         cafeAudio = new Audio(music.url);
         cafeAudio.setAttribute("data-src", music.url);
         cafeAudio.loop = true;
+        cafeAudio.crossOrigin = "anonymous";
     }
-    cafeAudio.volume = cafeMusicMuted ? 0 : 0.35;
+    cafeAudio.volume = cafeMusicMuted ? 0 : 0.4;
+    const unlock = document.getElementById("cafeMusicUnlock");
     if(music.playing && !cafeMusicMuted){
-        cafeAudio.play().catch(function(){});
+        const p = cafeAudio.play();
+        if(p && p.then){
+            p.then(function(){
+                if(unlock) unlock.style.display = "none";
+            }).catch(function(){
+                // Tarayıcı otomatik çalmayı engelledi — kullanıcı bir kez dokunmalı
+                if(unlock){
+                    unlock.style.display = "inline-block";
+                    unlock.textContent = "♪ Müziği burada da çal";
+                }
+            });
+        }
     } else {
-        // Yerel sessiz veya oda durdurulmuş
         cafeAudio.pause();
+        if(unlock) unlock.style.display = "none";
+    }
+}
+
+function unlockCafeMusic(){
+    if(cafeAudio){
+        cafeMusicMuted = false;
+        cafeAudio.volume = 0.4;
+        cafeAudio.play().catch(function(){});
+        const unlock = document.getElementById("cafeMusicUnlock");
+        if(unlock) unlock.style.display = "none";
+        const btn = document.getElementById("cafeMuteBtn");
+        if(btn) btn.textContent = "Sadece bende: sessiz";
     }
 }
 
