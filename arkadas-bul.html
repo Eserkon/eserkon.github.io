@@ -6673,10 +6673,7 @@ function renderCafeRoomUI(room, me){
 
     const emojis = ["😊","😂","❤️","☕","🌹","👍","🙏","😍","🥺","✨","🎉","💬"];
 
-    // Preserve input value if re-rendering
-    const prevInput = document.getElementById("cafeMessageInput");
-    const prevVal = prevInput ? prevInput.value : "";
-
+    // Mesaj kutusu her yeniden oluşturulduğunda boş başlamalıdır.
     container.innerHTML = `
         <div class="cafe-room">
             <div class="cafe-header">
@@ -6764,7 +6761,7 @@ function renderCafeRoomUI(room, me){
                     <input type="file" accept="image/*" style="display:none" onchange="sendCafeImage(this)">
                 </label>
                 <input type="text" id="cafeMessageInput" placeholder="Mesajınızı yazın..." maxlength="1000"
-                    value="${escapeHTML(prevVal)}"
+                    value=""
                     oninput="notifyCafeTyping()"
                     onkeydown="if(event.key==='Enter'){ sendCafeMessage(); }">
                 <button class="primary-btn" style="margin:0;" onclick="sendCafeMessage()">GÖNDER</button>
