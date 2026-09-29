@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>ESERKON |  </title>
+<title>ESERKON | Karakter Merkezi</title>
 
 <style>
 *{
@@ -840,7 +840,7 @@ textarea{
 
 /* SOHBET DAVETİ / KAFE ODASI */
 .cafe-section-wrap{
-    max-width: 720px;
+    max-width: 980px;
     margin: 0 auto;
 }
 .cafe-room{
@@ -850,10 +850,19 @@ textarea{
     overflow: hidden;
     box-shadow: 0 25px 60px rgba(0,0,0,.45);
     background-color: #1a1520;
-    background-image: url("somine.png");
-    background-position: center 20%;
+    background-position: center;
     background-size: cover;
     background-repeat: no-repeat;
+}
+.cafe-fireplace-video{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    z-index:0;
+    pointer-events:none;
+    background:#1a1520 url("https://eserkon.github.io/images/somine.png") center/cover no-repeat;
 }
 .cafe-room::before{
     content: "";
@@ -991,7 +1000,11 @@ textarea{
     font-size: 11px;
 }
 .cafe-messages{
-    background: rgba(6,8,14,.68) !important;
+    background-image: linear-gradient(rgba(12,8,14,.70), rgba(12,8,14,.70)), url("https://eserkon.github.io/images/somine.png") !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: local !important;
 }
 .cafe-input-row{
     background: rgba(6,8,14,.82) !important;
@@ -1092,13 +1105,19 @@ textarea{
     border-bottom:1px solid rgba(220,181,108,.15);
 }
 .cafe-messages.romantic-chat{
-    background: rgba(28,18,28,.62) !important;
+    background-image: linear-gradient(rgba(55,20,30,.62), rgba(20,10,20,.72)), url("https://eserkon.github.io/images/somine.png") !important;
+    background-size: cover !important;
+    background-position: center !important;
 }
 .cafe-messages.normal-chat{
-    background: rgba(16,20,28,.58) !important;
+    background-image: linear-gradient(rgba(16,20,28,.64), rgba(10,12,18,.72)), url("https://eserkon.github.io/images/somine.png") !important;
+    background-size: cover !important;
+    background-position: center !important;
 }
 .cafe-messages.dim-chat{
-    background: rgba(6,8,14,.78) !important;
+    background-image: linear-gradient(rgba(3,4,8,.78), rgba(3,4,8,.84)), url("https://eserkon.github.io/images/somine.png") !important;
+    background-size: cover !important;
+    background-position: center !important;
 }
 
 /* FOOTER */
@@ -1340,7 +1359,7 @@ footer{
     <p>
         Bir katılımcının sorusuna doğru cevap veremezseniz, katılımcı size küser.
         Ertesi gün aynı katılımcının sorusunu yeniden cevaplayabilirsiniz.
-        Size küsen bir katılımcı olsa bile diğer katılımcıların sorularını cevaplamaya ve onlarla bağ kurmaya devam edebilirsiniz.
+        Size küsen bir katılımcı olsa bile diğer katılımcıların sorularını cevaplamaya ve onları keşfetmeye devam edebilirsiniz.
     </p>
 
     <div class="hero-buttons">
@@ -1371,7 +1390,7 @@ footer{
 </div>
 
 <div class="popular-section" id="popularSection">
-    <h2>⭐ İlgi Görenleri ⭐</h2>
+    <h2>⭐ Haftanın İlgi Görenleri</h2>
     <p class="popular-sub">En çok mesaj alan ve ilgi gören katılımcılar</p>
     <div class="popular-grid" id="popularGrid">
         <div class="popular-empty">Yükleniyor...</div>
@@ -6560,14 +6579,8 @@ function stopCafeListener(){
         try{
             window.eserkonFirebaseDB.ref("chatRooms/" + activeCafeRoomId).off("value", cafeRoomListener);
         }catch(e){}
-        try{
-            if(cafeTypingListener){
-                window.eserkonFirebaseDB.ref("chatTyping/" + activeCafeRoomId).off("value", cafeTypingListener);
-            }
-        }catch(e){}
     }
     cafeRoomListener = null;
-    cafeTypingListener = null;
     activeCafeRoomId = null;
 }
 
@@ -6601,24 +6614,6 @@ async function openCafeRoom(roomId){
         };
 
         ref.on("value", cafeRoomListener);
-
-        const typingRef = window.eserkonFirebaseDB.ref("chatTyping/" + roomId);
-        cafeTypingListener = function(snapshot){
-            const typing = snapshot.val() || {};
-            const line = document.getElementById("cafeTypingLine");
-            if(!line) return;
-            let text = "";
-            const now = Date.now();
-            Object.keys(typing).forEach(function(uid){
-                if(uid === me.id) return;
-                const t = typing[uid];
-                if(t && t.at && (now - new Date(t.at).getTime()) < 4000){
-                    text = (t.name || "Karşınızdaki") + " yazıyor…";
-                }
-            });
-            line.textContent = text;
-        };
-        typingRef.on("value", cafeTypingListener);
     }catch(e){
         console.error(e);
         container.innerHTML = `<div class="card"><div class="result-box show error">Oda yüklenemedi.</div>
@@ -6645,7 +6640,17 @@ function renderCafeRoomUI(room, me){
     const myDisplayName = (liveMe && liveMe.name) || selfInfo.name || me.name || "Siz";
 
     // Yazıyor göstergesi
-    const typingText = "";
+    let typingText = "";
+    if(room.typing && typeof room.typing === "object"){
+        const now = Date.now();
+        Object.keys(room.typing).forEach(uid => {
+            if(uid === me.id) return;
+            const t = room.typing[uid];
+            if(t && t.at && (now - new Date(t.at).getTime()) < 4000){
+                typingText = (t.name || other.name || "Karşınızdaki") + " yazıyor…";
+            }
+        });
+    }
 
     let msgs = [];
     if(room.messages && typeof room.messages === "object"){
@@ -6673,9 +6678,15 @@ function renderCafeRoomUI(room, me){
 
     const emojis = ["😊","😂","❤️","☕","🌹","👍","🙏","😍","🥺","✨","🎉","💬"];
 
-    // Mesaj kutusu her yeniden oluşturulduğunda boş başlamalıdır.
+    // Preserve input value if re-rendering
+    const prevInput = document.getElementById("cafeMessageInput");
+    const prevVal = prevInput ? prevInput.value : "";
+
     container.innerHTML = `
         <div class="cafe-room">
+            <video class="cafe-fireplace-video" autoplay muted loop playsinline preload="auto">
+                <source src="https://eserkon.github.io/sominemp4/somine-mp4" type="video/mp4">
+            </video>
             <div class="cafe-header">
                 <div>
                     <strong style="color:#dcb56c;">Kafe Sohbet Odası</strong>
@@ -6761,7 +6772,7 @@ function renderCafeRoomUI(room, me){
                     <input type="file" accept="image/*" style="display:none" onchange="sendCafeImage(this)">
                 </label>
                 <input type="text" id="cafeMessageInput" placeholder="Mesajınızı yazın..." maxlength="1000"
-                    value=""
+                    value="${escapeHTML(prevVal)}"
                     oninput="notifyCafeTyping()"
                     onkeydown="if(event.key==='Enter'){ sendCafeMessage(); }">
                 <button class="primary-btn" style="margin:0;" onclick="sendCafeMessage()">GÖNDER</button>
@@ -6804,16 +6815,14 @@ async function notifyCafeTyping(){
     const me = getCurrentUser();
     if(!me || !activeCafeRoomId) return;
     try{
-        await window.eserkonFirebaseDB.ref("chatTyping/" + activeCafeRoomId + "/" + me.id).set({
+        await window.eserkonFirebaseDB.ref("chatRooms/" + activeCafeRoomId + "/typing/" + me.id).set({
             name: me.name || "",
             at: new Date().toISOString()
         });
         if(cafeTypingTimer) clearTimeout(cafeTypingTimer);
         cafeTypingTimer = setTimeout(async function(){
             try{
-                if(activeCafeRoomId){
-                    await window.eserkonFirebaseDB.ref("chatTyping/" + activeCafeRoomId + "/" + me.id).remove();
-                }
+                await window.eserkonFirebaseDB.ref("chatRooms/" + activeCafeRoomId + "/typing/" + me.id).remove();
             }catch(e){}
         }, 2500);
     }catch(e){}
@@ -6972,7 +6981,7 @@ function setCafeLights(mode, sync){
     cafeLightsMode = mode || "romantic";
     const roomEl = document.querySelector(".cafe-room");
     if(!roomEl) return;
-    roomEl.classList.remove("lights-romantic", "lights-normal", "lights-dim");
+    roomEl.classList.remove("lights-romantic", "lights-normal", "lights-dim", "lights-warm", "lights-night");
     roomEl.classList.add("lights-" + cafeLightsMode);
     const box = document.getElementById("cafeMessagesBox");
     if(box){
