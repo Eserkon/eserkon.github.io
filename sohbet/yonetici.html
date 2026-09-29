@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESERKON | Sohbet Yönetici Paneli</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1117;color:#eef2f5;font-family:Arial,Helvetica,sans-serif}
+header{background:#151b24;border-bottom:1px solid #2b3440;padding:22px 28px;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.logo{font-size:21px;font-weight:700;letter-spacing:.5px}.logo span{color:#dcb56c}
+.container{max-width:1400px;margin:auto;padding:24px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}
+.card{background:#151b24;border:1px solid #2b3440;border-radius:14px;padding:20px;margin-bottom:18px}
+.stat b{display:block;font-size:30px;color:#dcb56c;margin-top:8px}
+.muted{color:#99a5b1}.small{font-size:12px}
+h1,h2,h3{margin-top:0}
+button{border:0;border-radius:9px;padding:10px 14px;cursor:pointer;font-weight:700}
+.primary{background:#dcb56c;color:#17130c}.danger{background:#8f3030;color:white}.secondary{background:#2b3440;color:white}
+.success{background:#285c46;color:white}
+input,select,textarea{width:100%;padding:11px;border-radius:9px;border:1px solid #384352;background:#0e141c;color:white;margin:6px 0 12px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px;border-bottom:1px solid #2b3440;vertical-align:top}th{color:#dcb56c;font-size:13px}
+.badge{display:inline-block;padding:4px 8px;border-radius:20px;background:#2b3440;font-size:11px}.pending{background:#765d24}.blocked{background:#703232}.active{background:#285c46}
+.item{border:1px solid #2b3440;border-radius:10px;padding:14px;margin:9px 0}
+#app{display:none}.login{max-width:460px;margin:90px auto}.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal.open{display:flex}.modal-box{background:#151b24;border:1px solid #3a4553;border-radius:15px;max-width:1000px;width:100%;max-height:90vh;overflow:auto;padding:22px}
+.message{background:#10161e;border-left:3px solid #dcb56c;padding:11px;margin:8px 0;border-radius:7px}
+.media{max-width:260px;max-height:220px;border-radius:8px;margin-top:8px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.container{padding:14px}header{padding:18px 14px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">ESERKON <span>• SOHBET YÖNETİCİ PANELİ</span></div>
+  <button id="logoutBtn" class="danger hidden" onclick="logout()">ÇIKIŞ</button>
+</header>
+
+<section id="loginView" class="login">
+  <div class="card">
+    <h1>Yönetici Girişi</h1>
+    <p class="muted">Bu sayfa yalnızca yetkili yöneticiler içindir.</p>
+    <label>E-posta</label>
+    <input id="email" type="email" autocomplete="username">
+    <label>Şifre</label>
+    <input id="password" type="password" autocomplete="current-password">
+    <button class="primary" style="width:100%" onclick="login()">YÖNETİCİ GİRİŞİ</button>
+    <div id="loginResult" class="muted" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<main id="app">
+<div class="container">
+  <div class="grid">
+    <div class="card stat"><span class="muted">Katılımcılar</span><b id="statUsers">0</b></div>
+    <div class="card stat"><span class="muted">Aktif Odalar</span><b id="statRooms">0</b></div>
+    <div class="card stat"><span class="muted">Bekleyen Şikâyet</span><b id="statReports">0</b></div>
+    <div class="card stat"><span class="muted">Engelli Hesap</span><b id="statBlocked">0</b></div>
+  </div>
+
+  <div class="card">
+    <h2>Yönetim</h2>
+    <div class="toolbar">
+      <button class="primary" onclick="loadAll()">YENİLE</button>
+      <button class="secondary" onclick="showSection('rooms')">AKTİF SOHBETLER</button>
+      <button class="secondary" onclick="showSection('reports')">ŞİKÂYETLER</button>
+      <button class="secondary" onclick="showSection('users')">KATILIMCILAR</button>
+      <button class="secondary" onclick="showSection('music')">KAFE MÜZİKLERİ</button>
+      <button class="secondary" onclick="showSection('audit')">İŞLEM KAYITLARI</button>
+    </div>
+  </div>
+
+  <section id="rooms" class="admin-section card">
+    <h2>Aktif Sohbet Odaları</h2>
+    <div id="roomsList" class="muted">Yükleniyor...</div>
+  </section>
+
+  <section id="reports" class="admin-section card hidden">
+    <h2>Şikâyetler</h2>
+    <div id="reportsList" class="muted">Yükleniyor...</div>
+  </section>
+
+  <section id="users" class="admin-section card hidden">
+    <h2>Katılımcılar</h2>
+    <input id="userSearch" placeholder="Ad, e-posta veya şehir ara..." oninput="renderUsers()">
+    <div id="usersList"></div>
+  </section>
+
+  <section id="music" class="admin-section card hidden">
+    <h2>Kafe Müzikleri</h2>
+    <p class="muted">Mevcut müzik listesini burada görüntüleyebilir ve Firebase'deki listeyi güncelleyebilirsiniz.</p>
+    <textarea id="musicJson" rows="12" placeholder='[{"id":"t1","name":"Romantik Müzik 1","url":"music/mp1.mp3"}]'></textarea>
+    <button class="primary" onclick="saveMusic()">MÜZİK LİSTESİNİ KAYDET</button>
+    <div id="musicResult" class="muted" style="margin-top:10px"></div>
+  </section>
+
+  <section id="audit" class="admin-section card hidden">
+    <h2>İşlem Kayıtları</h2>
+    <div id="auditList" class="muted">Yükleniyor...</div>
+  </section>
+</div>
+</main>
+
+<div id="modal" class="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;gap:10px">
+      <h2 id="modalTitle">Sohbet</h2>
+      <button class="secondary" onclick="closeModal()">KAPAT</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBulqksGKcpWIOPa3nfv6Cw8F72K8Dmdjg",
+  authDomain: "eserkon-karakter-merkezi.firebaseapp.com",
+  databaseURL: "https://eserkon-karakter-merkezi-default-rtdb.firebaseio.com",
+  projectId: "eserkon-karakter-merkezi",
+  storageBucket: "eserkon-karakter-merkezi.firebasestorage.app",
+  messagingSenderId: "416718756965",
+  appId: "1:416718756965:web:a9ac357f4db06a950aba8c"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.database();
+
+const ADMIN_EMAILS = [
+  "s.uymaz@protonmail.com",
+  "nur1997run@gmail.com"
+];
+
+let users = [];
+let rooms = {};
+let reports = {};
+let currentAdmin = null;
+
+function esc(v){
+  return String(v ?? "").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+}
+function isAdmin(){
+  return currentAdmin && ADMIN_EMAILS.includes(String(currentAdmin.email||"").toLowerCase());
+}
+function showSection(id){
+  document.querySelectorAll(".admin-section").forEach(x=>x.classList.add("hidden"));
+  document.getElementById(id)?.classList.remove("hidden");
+}
+function closeModal(){document.getElementById("modal").classList.remove("open")}
+function openModal(title,body){
+  document.getElementById("modalTitle").textContent=title;
+  document.getElementById("modalBody").innerHTML=body;
+  document.getElementById("modal").classList.add("open");
+}
+
+auth.onAuthStateChanged(async user=>{
+  currentAdmin=user;
+  if(user && ADMIN_EMAILS.includes(String(user.email||"").toLowerCase())){
+    document.getElementById("loginView").classList.add("hidden");
+    document.getElementById("app").style.display="block";
+    document.getElementById("logoutBtn").classList.remove("hidden");
+    await loadAll();
+  }else{
+    document.getElementById("loginView").classList.remove("hidden");
+    document.getElementById("app").style.display="none";
+    document.getElementById("logoutBtn").classList.add("hidden");
+  }
+});
+
+async function login(){
+  const email=document.getElementById("email").value.trim().toLowerCase();
+  const password=document.getElementById("password").value;
+  const result=document.getElementById("loginResult");
+  if(!ADMIN_EMAILS.includes(email)){
+    result.textContent="Bu e-posta yönetici olarak yetkilendirilmemiş.";
+    return;
+  }
+  if(!password){result.textContent="Şifre girin.";return;}
+  result.textContent="Giriş kontrol ediliyor...";
+  try{
+    await auth.signInWithEmailAndPassword(email,password);
+    result.textContent="";
+  }catch(e){
+    console.error(e);
+    result.textContent="Giriş başarısız. E-posta veya şifreyi kontrol edin.";
+  }
+}
+async function logout(){await auth.signOut()}
+
+async function read(path){
+  const snap=await db.ref(path).once("value");
+  return snap.val();
+}
+async function loadAll(){
+  if(!isAdmin()) return;
+  try{
+    const [u,r,rep]=await Promise.all([read("users"),read("chatRooms"),read("reports")]);
+    users=Object.values(u||{}).filter(Boolean);
+    rooms=r||{};
+    reports=rep||{};
+    updateStats();
+    renderUsers();
+    renderRooms();
+    renderReports();
+    await loadMusic();
+    await loadAudit();
+  }catch(e){
+    console.error(e);
+    alert("Veriler yüklenemedi. Firebase güvenlik kurallarını kontrol edin.");
+  }
+}
+function updateStats(){
+  const reportArr=Object.values(reports||{});
+  document.getElementById("statUsers").textContent=users.length;
+  document.getElementById("statRooms").textContent=Object.keys(rooms||{}).length;
+  document.getElementById("statReports").textContent=reportArr.filter(x=>x.status!=="resolved").length;
+  document.getElementById("statBlocked").textContent=users.filter(x=>x.blocked).length;
+}
+function renderRooms(){
+  const box=document.getElementById("roomsList");
+  const arr=Object.entries(rooms||{});
+  if(!arr.length){box.innerHTML='<div class="muted">Aktif sohbet odası bulunamadı.</div>';return;}
+  box.innerHTML=arr.map(([id,room])=>{
+    const pids=Array.isArray(room.participantIds)?room.participantIds:[];
+    const names=pids.map(pid=>esc(room.participants?.[pid]?.name||users.find(u=>u.id===pid)?.name||pid)).join(" • ");
+    return `<div class="item">
+      <strong>${esc(id)}</strong><br>
+      <span class="muted">${names||"Katılımcı bilgisi yok"} • ${pids.length} katılımcı</span>
+      <div class="toolbar" style="margin-top:10px">
+        <button class="primary" onclick="inspectRoom('${esc(id)}')">SOHBETİ İNCELE</button>
+        <button class="danger" onclick="endRoom('${esc(id)}')">SOHBETİ SONLANDIR</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+function renderReports(){
+  const box=document.getElementById("reportsList");
+  const arr=Object.entries(reports||{}).sort((a,b)=>String(b[1].date||"").localeCompare(String(a[1].date||"")));
+  if(!arr.length){box.innerHTML='<div class="muted">Şikâyet bulunamadı.</div>';return;}
+  box.innerHTML=arr.map(([id,r])=>{
+    const status=r.status==="resolved"?"resolved":"pending";
+    return `<div class="item">
+      <span class="badge ${status==='pending'?'pending':'active'}">${status==='pending'?'BEKLEYEN':'ÇÖZÜLDÜ'}</span>
+      <h3 style="margin:8px 0">${esc(r.reason||r.title||"Şikâyet")}</h3>
+      <div class="muted">${esc(r.reporterName||r.fromName||"Bildirici")} → ${esc(r.reportedName||r.toName||"Bildirilen")}</div>
+      <p>${esc(r.message||r.description||"")}</p>
+      <small class="muted">${r.date?new Date(r.date).toLocaleString("tr-TR"):""}</small>
+      <div class="toolbar" style="margin-top:10px">
+        ${r.roomId?`<button class="primary" onclick="inspectRoom('${esc(r.roomId)}')">ODAYI İNCELE</button>`:""}
+        ${(r.reportedUserId||r.toUserId)?`<button class="danger" onclick="blockUser('${esc(r.reportedUserId||r.toUserId)}',true)">KULLANICIYI ENGELLE</button>`:""}
+        ${status==='pending'?`<button class="secondary" onclick="resolveReport('${esc(id)}')">ŞİKÂYETİ KAPAT</button>`:""}
+      </div>
+    </div>`;
+  }).join("");
+}
+function renderUsers(){
+  const q=(document.getElementById("userSearch")?.value||"").trim().toLowerCase();
+  const arr=users.filter(u=>{
+    const s=[u.name,u.email,u.city,u.phone].join(" ").toLowerCase();
+    return !q||s.includes(q);
+  });
+  document.getElementById("usersList").innerHTML=arr.map(u=>`
+    <div class="item">
+      <strong>${esc(u.name||"İsimsiz")}</strong>
+      ${u.blocked?'<span class="badge blocked">ENGELLİ</span>':''}
+      <div class="muted small">${esc(u.email||"")} ${u.city?"• "+esc(u.city):""}</div>
+      <div class="toolbar" style="margin-top:10px">
+        <button class="primary" onclick="viewUser('${esc(u.id)}')">DETAY</button>
+        ${u.blocked
+          ?`<button class="success" onclick="blockUser('${esc(u.id)}',false)">ENGELİ KALDIR</button>`
+          :`<button class="danger" onclick="blockUser('${esc(u.id)}',true)">ENGELLE</button>`}
+        <button class="secondary" onclick="sendNotice('${esc(u.id)}')">BİLDİRİM GÖNDER</button>
+      </div>
+    </div>`).join("")||'<div class="muted">Katılımcı bulunamadı.</div>';
+}
+async function inspectRoom(roomId){
+  const room=await read("chatRooms/"+roomId);
+  if(!room){alert("Oda bulunamadı.");return;}
+  const messages=Array.isArray(room.messages)?room.messages:Object.values(room.messages||{});
+  const pids=Array.isArray(room.participantIds)?room.participantIds:[];
+  let body=`<p class="muted">Katılımcılar: ${pids.map(id=>esc(room.participants?.[id]?.name||id)).join(" • ")}</p>`;
+  if(!messages.length) body+='<div class="muted">Mesaj bulunamadı.</div>';
+  else body+=messages.map(m=>`
+    <div class="message">
+      <strong>${esc(m.senderName||m.fromName||"Katılımcı")}</strong>
+      <span class="muted small"> ${m.date?new Date(m.date).toLocaleString("tr-TR"):""}</span>
+      <div style="margin-top:7px">${esc(m.message||m.text||"")}</div>
+      ${m.image?`<img class="media" src="${esc(m.image)}" alt="Görsel">`:""}
+      ${m.video?`<video class="media" controls src="${esc(m.video)}"></video>`:""}
+    </div>`).join("");
+  body+=`<div class="toolbar" style="margin-top:16px">
+    ${pids.map(id=>`<button class="danger" onclick="blockUser('${esc(id)}',true);closeModal()">ENGELLE: ${esc(room.participants?.[id]?.name||id)}</button>`).join("")}
+    <button class="danger" onclick="endRoom('${esc(roomId)}');closeModal()">SOHBETİ SONLANDIR</button>
+  </div>`;
+  openModal("Sohbet İnceleme • "+roomId,body);
+}
+async function blockUser(userId,block){
+  if(!isAdmin())return;
+  const user=users.find(u=>u.id===userId);
+  if(!user){alert("Kullanıcı bulunamadı.");return;}
+  let msg="";
+  if(block){
+    msg=prompt((user.name||"Katılımcı")+" için engelleme gerekçesi:");
+    if(msg===null)return;
+  }
+  try{
+    await db.ref("users/"+userId).update({
+      blocked:block,
+      blockMessage:block?msg:"",
+      blockedAt:block?new Date().toISOString():null,
+      updatedAt:new Date().toISOString()
+    });
+    await writeAudit(block?"Kullanıcı engellendi":"Kullanıcı engeli kaldırıldı",userId);
+    await loadAll();
+    alert(block?"Kullanıcı engellendi.":"Kullanıcının engeli kaldırıldı.");
+  }catch(e){console.error(e);alert("İşlem yapılamadı.");}
+}
+async function endRoom(roomId){
+  if(!confirm("Bu sohbet odasını sonlandırmak istediğinizden emin misiniz?"))return;
+  try{
+    await db.ref("chatRooms/"+roomId).update({ended:true,endedAt:new Date().toISOString(),endedBy:currentAdmin.uid});
+    await writeAudit("Sohbet sonlandırıldı",roomId);
+    await loadAll();
+  }catch(e){console.error(e);alert("Sohbet sonlandırılamadı.");}
+}
+async function resolveReport(id){
+  await db.ref("reports/"+id).update({status:"resolved",resolvedAt:new Date().toISOString(),resolvedBy:currentAdmin.uid});
+  await writeAudit("Şikâyet kapatıldı",id);
+  await loadAll();
+}
+async function viewUser(id){
+  const u=users.find(x=>x.id===id);
+  if(!u)return;
+  const messages=Array.isArray(u.messages)?u.messages:[];
+  openModal("Katılımcı Detayı",`
+    <p><strong>${esc(u.name||"")}</strong></p>
+    <p class="muted">${esc(u.email||"")} ${u.phone?"• "+esc(u.phone):""} ${u.city?"• "+esc(u.city):""}</p>
+    <p>Durum: ${u.blocked?'<span class="badge blocked">ENGELLİ</span>':'<span class="badge active">AKTİF</span>'}</p>
+    <p>Mesaj kaydı: ${messages.length}</p>
+    <div class="toolbar">
+      ${u.blocked?`<button class="success" onclick="blockUser('${esc(id)}',false);closeModal()">ENGELİ KALDIR</button>`:`<button class="danger" onclick="blockUser('${esc(id)}',true);closeModal()">ENGELLE</button>`}
+      <button class="secondary" onclick="sendNotice('${esc(id)}')">BİLDİRİM GÖNDER</button>
+    </div>`);
+}
+async function sendNotice(userId){
+  const u=users.find(x=>x.id===userId);if(!u)return;
+  const text=prompt((u.name||"Katılımcı")+" kişisine gönderilecek yönetici bildirimini yazın:");
+  if(text===null||!text.trim())return;
+  const messages=Array.isArray(u.messages)?u.messages.slice():[];
+  messages.push({
+    id:"admin_"+Date.now(),message:"[YÖNETİCİ BİLDİRİMİ] "+text.trim(),
+    date:new Date().toISOString(),read:false,fromUserId:"admin",
+    fromName:"Yönetici",toUserId:u.id,toName:u.name||"",isSystem:true
+  });
+  await db.ref("users/"+u.id).update({messages,updatedAt:new Date().toISOString()});
+  await writeAudit("Yönetici bildirimi gönderildi",u.id);
+  alert("Bildirim katılımcının paneline eklendi.");
+}
+async function writeAudit(action,target){
+  if(!currentAdmin)return;
+  const key=db.ref("adminAudit").push().key;
+  await db.ref("adminAudit/"+key).set({
+    action,target,adminUid:currentAdmin.uid,adminEmail:currentAdmin.email,
+    at:new Date().toISOString()
+  });
+}
+async function loadAudit(){
+  const data=await read("adminAudit");
+  const arr=Object.values(data||{}).sort((a,b)=>String(b.at||"").localeCompare(String(a.at||""))).slice(0,100);
+  document.getElementById("auditList").innerHTML=arr.map(x=>`
+    <div class="item"><strong>${esc(x.action||"")}</strong>
+    <div class="muted small">${esc(x.target||"")} • ${esc(x.adminEmail||"")} • ${x.at?new Date(x.at).toLocaleString("tr-TR"):""}</div></div>`).join("")||'<div class="muted">Kayıt yok.</div>';
+}
+async function loadMusic(){
+  const data=await read("cafeTracks");
+  const arr=Object.values(data||{});
+  document.getElementById("musicJson").value=JSON.stringify(arr,null,2);
+}
+async function saveMusic(){
+  try{
+    const arr=JSON.parse(document.getElementById("musicJson").value);
+    if(!Array.isArray(arr))throw new Error("Liste dizi olmalı.");
+    await db.ref("cafeTracks").set(arr);
+    await writeAudit("Kafe müzik listesi güncellendi","cafeTracks");
+    document.getElementById("musicResult").textContent="Müzik listesi kaydedildi.";
+  }catch(e){
+    document.getElementById("musicResult").textContent="Kaydedilemedi: "+e.message;
+  }
+}
+document.getElementById("password").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+</script>
+</body>
+</html>
