@@ -1496,6 +1496,59 @@ footer{
     }
 }
 
+
+/* ==================================================
+   HIZLI SESLİ MESAJ BUTONLARI
+================================================== */
+.cafe-quick-voice-title{
+    margin:8px 0 6px;
+    font-size:11px;
+    color:#dcb56c;
+    font-weight:700;
+    text-align:center;
+}
+.cafe-quick-voice-bar{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:6px;
+    padding:6px 4px 8px;
+}
+.cafe-quick-voice-bar button{
+    border:1px solid rgba(220,181,108,.55);
+    background:rgba(10,16,22,.82);
+    color:#fff;
+    border-radius:8px;
+    padding:7px 9px;
+    font-size:11px;
+    cursor:pointer;
+}
+.cafe-quick-voice-bar button:hover{
+    background:rgba(220,181,108,.18);
+    border-color:#dcb56c;
+}
+.cafe-voice-listen{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:38px;
+    height:30px;
+    border:1px solid rgba(220,181,108,.6);
+    border-radius:8px;
+    background:rgba(10,16,22,.82);
+    color:#fff;
+    cursor:pointer;
+    font-size:15px;
+}
+@media(max-width:600px){
+    .cafe-quick-voice-bar{
+        gap:5px;
+    }
+    .cafe-quick-voice-bar button{
+        padding:6px 7px;
+        font-size:10px;
+    }
+}
 </style>
 </head>
 
@@ -6564,6 +6617,36 @@ function buildProfileActions(targetUserId, targetName){
 
 let activeCafeRoomId = null;
 let cafeRoomListener = null;
+let cafePlayedAudioIds = new Set();
+
+/* ==================================================
+   HIZLI SESLİ MESAJLAR
+   Her dosyayı daha sonra audio/ klasöründen değiştirebilirsiniz.
+================================================== */
+const CAFE_QUICK_VOICE_DEFS = [
+    { key:"love",  label:"Seni seviyorum",       icon:"❤️", male:"audio/seni-seviyorum-erkek.mp3", female:"audio/seni-seviyorum-kadin.mp3" },
+    { key:"like",  label:"Seni beğeniyorum",     icon:"💗", male:"audio/seni-begeniyorum-erkek.mp3", female:"audio/seni-begeniyorum-kadin.mp3" },
+    { key:"kiss",  label:"Bir öpücük",           icon:"💋", common:"audio/opmek.mp3" },
+    { key:"thanks",label:"İyi ki varsın",        icon:"✨", male:"audio/iyi-ki-varsin-erkek.mp3", female:"audio/iyi-ki-varsin-kadin.mp3" },
+    { key:"talk",  label:"Seninle konuşmak güzel",icon:"🌹", male:"audio/seninle-konusmak-guzel-erkek.mp3", female:"audio/seninle-konusmak-guzel-kadin.mp3" }
+];
+
+function cafeGenderKey(user){
+    return String(user && user.gender || "").trim().toLowerCase() === "kadın" ? "female" : "male";
+}
+
+function getCafeQuickVoiceButtons(user){
+    const gender = cafeGenderKey(user);
+    return CAFE_QUICK_VOICE_DEFS.map(function(v){
+        return {
+            key:v.key,
+            label:v.label,
+            icon:v.icon,
+            url:v.common || v[gender]
+        };
+    });
+}
+
 let lastCafeRenderSignature = "";
 
 async function sendCafeInvite(targetUserId, targetName){
@@ -6904,6 +6987,8 @@ function renderCafeRoomUI(room, me){
         msgs = Object.values(room.messages).sort((a,b) => (a.date || "").localeCompare(b.date || ""));
     }
 
+    maybePlayIncomingCafeAudios(msgs, me);
+
     const msgHtml = msgs.length
         ? msgs.map(m => {
             const isMe = m.fromId === me.id;
@@ -6914,6 +6999,9 @@ function renderCafeRoomUI(room, me){
             }
             if(m.video){
                 body += `<video class="cafe-img" src="${m.video}" controls playsinline style="max-width:100%;max-height:240px;border-radius:10px;"></video>`;
+            }
+            if(m.audioUrl){
+                body += `<button type="button" class="cafe-voice-listen" title="Sesi dinle" onclick="playCafeAudioUrl('${escapeHTML(m.audioUrl)}','${escapeHTML(m.id || "")}')">🔊</button>`;
             }
             if(m.text){
                 body += (body ? "<div style=\"margin-top:6px\">" : "") + escapeHTML(m.text) + (body ? "</div>" : "");
@@ -7026,6 +7114,12 @@ function renderCafeRoomUI(room, me){
             <div class="cafe-typing" id="cafeTypingLine">${escapeHTML(typingText)}</div>
             <div class="cafe-emoji-bar">
                 ${emojis.map(e => `<button type="button" onclick="insertCafeEmoji('${e}')">${e}</button>`).join("")}
+            </div>
+            <div class="cafe-quick-voice-title">🎙️ Hızlı Sesli Mesajlar</div>
+            <div class="cafe-quick-voice-bar">
+                ${getCafeQuickVoiceButtons(me).map(v => `
+                    <button type="button" onclick="sendCafeVoice('${escapeHTML(v.key)}')">${v.icon} ${escapeHTML(v.label)}</button>
+                `).join("")}
             </div>
             <div class="cafe-input-row">
                 <label class="cafe-file-btn" title="Görsel gönder">
@@ -7364,6 +7458,74 @@ function stopCafeMusicLocal(){
     }
 }
 
+
+function getCafeQuickVoiceByKey(key, user){
+    const voice = getCafeQuickVoiceButtons(user).find(function(v){ return v.key === key; });
+    return voice || null;
+}
+
+function playCafeAudioUrl(url, messageId){
+    if(!url) return;
+    try{
+        const audio = new Audio(url);
+        audio.preload = "auto";
+        audio.play().catch(function(err){
+            console.warn("Ses otomatik çalınamadı:", err);
+        });
+    }catch(e){
+        console.error(e);
+    }
+}
+
+async function sendCafeVoice(key){
+    const me = getCurrentUser();
+    if(!me || !activeCafeRoomId) return;
+
+    if(isUserBlocked(me)){
+        alert(getBlockMessage(me));
+        return;
+    }
+
+    const voice = getCafeQuickVoiceByKey(key, me);
+    if(!voice || !voice.url){
+        alert("Bu sesli mesaj için ses dosyası henüz eklenmemiş.");
+        return;
+    }
+
+    try{
+        const msgId = "cm_voice_" + Date.now() + "_" + Math.random().toString(36).substring(2,7);
+        const msg = {
+            id: msgId,
+            fromId: me.id,
+            fromName: me.name || "",
+            text: "",
+            audioUrl: voice.url,
+            voiceKey: voice.key,
+            voiceGender: CAFE_QUICK_VOICE_DEFS.find(function(v){ return v.key === voice.key; }).common ? "common" : cafeGenderKey(me),
+            messageType: "voice",
+            date: new Date().toISOString()
+        };
+
+        await window.eserkonFirebaseDB.ref("chatRooms/" + activeCafeRoomId + "/messages/" + msgId).set(msg);
+        await window.eserkonFirebaseDB.ref("chatRooms/" + activeCafeRoomId).update({
+            updatedAt: new Date().toISOString()
+        });
+    }catch(e){
+        console.error(e);
+        alert("Sesli mesaj gönderilemedi.");
+    }
+}
+
+function maybePlayIncomingCafeAudios(msgs, me){
+    const now = Date.now();
+    (msgs || []).forEach(function(m){
+        if(!m || !m.audioUrl || m.fromId === me.id || !m.id || cafePlayedAudioIds.has(m.id)) return;
+        const when = m.date ? new Date(m.date).getTime() : 0;
+        if(!when || (now - when) > 30000) return;
+        cafePlayedAudioIds.add(m.id);
+        setTimeout(function(){ playCafeAudioUrl(m.audioUrl, m.id); }, 120);
+    });
+}
 
 async function sendCafeMessage(){
     const me = getCurrentUser();
