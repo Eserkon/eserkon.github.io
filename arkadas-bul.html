@@ -1330,17 +1330,17 @@ footer{
 <div class="hero">
 
     <div class="badge">
-        ESERKON • KARAKTER MERKEZİ
+        ESERKON • DOSTLUĞA KÖPRÜ KURUYOR
     </div>
 
     <h1>
-        İnsanları <span>cevaplarından</span> tanıyın.
+        Dostluk, <span> güvenle başlayan</span> güzel bir yolculuktur.
     </h1>
 
     <p>
-        Katılımcıların kendi hazırladığı sorularla
-        birbirlerini keşfettiği, cevapların ve iletişimin
-        merkezde olduğu farklı bir sosyal deneyim.
+        Bir katılımcının sorusuna doğru cevap veremezseniz, katılımcı size küser.
+        Ertesi gün aynı katılımcının sorusunu yeniden cevaplayabilirsiniz.
+        Size küsen bir katılımcı olsa bile diğer katılımcıların sorularını cevaplamaya ve onları keşfetmeye devam edebilirsiniz.
     </p>
 
     <div class="hero-buttons">
@@ -1946,7 +1946,7 @@ footer{
 
 
 <footer>
-    ESERKON Yaşam Merkezi • Karakter Merkezi
+    2026 • ESERKON Yaşam Merkezi 
 </footer>
 
 <div id="giftOverlay" class="gift-overlay" style="display:none;" onclick="if(event.target===this)closeGiftModal()">
@@ -6560,8 +6560,14 @@ function stopCafeListener(){
         try{
             window.eserkonFirebaseDB.ref("chatRooms/" + activeCafeRoomId).off("value", cafeRoomListener);
         }catch(e){}
+        try{
+            if(cafeTypingListener){
+                window.eserkonFirebaseDB.ref("chatTyping/" + activeCafeRoomId).off("value", cafeTypingListener);
+            }
+        }catch(e){}
     }
     cafeRoomListener = null;
+    cafeTypingListener = null;
     activeCafeRoomId = null;
 }
 
@@ -6595,6 +6601,24 @@ async function openCafeRoom(roomId){
         };
 
         ref.on("value", cafeRoomListener);
+
+        const typingRef = window.eserkonFirebaseDB.ref("chatTyping/" + roomId);
+        cafeTypingListener = function(snapshot){
+            const typing = snapshot.val() || {};
+            const line = document.getElementById("cafeTypingLine");
+            if(!line) return;
+            let text = "";
+            const now = Date.now();
+            Object.keys(typing).forEach(function(uid){
+                if(uid === me.id) return;
+                const t = typing[uid];
+                if(t && t.at && (now - new Date(t.at).getTime()) < 4000){
+                    text = (t.name || "Karşınızdaki") + " yazıyor…";
+                }
+            });
+            line.textContent = text;
+        };
+        typingRef.on("value", cafeTypingListener);
     }catch(e){
         console.error(e);
         container.innerHTML = `<div class="card"><div class="result-box show error">Oda yüklenemedi.</div>
@@ -6621,17 +6645,7 @@ function renderCafeRoomUI(room, me){
     const myDisplayName = (liveMe && liveMe.name) || selfInfo.name || me.name || "Siz";
 
     // Yazıyor göstergesi
-    let typingText = "";
-    if(room.typing && typeof room.typing === "object"){
-        const now = Date.now();
-        Object.keys(room.typing).forEach(uid => {
-            if(uid === me.id) return;
-            const t = room.typing[uid];
-            if(t && t.at && (now - new Date(t.at).getTime()) < 4000){
-                typingText = (t.name || other.name || "Karşınızdaki") + " yazıyor…";
-            }
-        });
-    }
+    const typingText = "";
 
     let msgs = [];
     if(room.messages && typeof room.messages === "object"){
@@ -6793,14 +6807,16 @@ async function notifyCafeTyping(){
     const me = getCurrentUser();
     if(!me || !activeCafeRoomId) return;
     try{
-        await window.eserkonFirebaseDB.ref("chatRooms/" + activeCafeRoomId + "/typing/" + me.id).set({
+        await window.eserkonFirebaseDB.ref("chatTyping/" + activeCafeRoomId + "/" + me.id).set({
             name: me.name || "",
             at: new Date().toISOString()
         });
         if(cafeTypingTimer) clearTimeout(cafeTypingTimer);
         cafeTypingTimer = setTimeout(async function(){
             try{
-                await window.eserkonFirebaseDB.ref("chatRooms/" + activeCafeRoomId + "/typing/" + me.id).remove();
+                if(activeCafeRoomId){
+                    await window.eserkonFirebaseDB.ref("chatTyping/" + activeCafeRoomId + "/" + me.id).remove();
+                }
             }catch(e){}
         }, 2500);
     }catch(e){}
