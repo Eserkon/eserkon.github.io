@@ -859,11 +859,12 @@ textarea{
 .cafe-privacy-grid{
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:7px 18px;
+    gap:6px 14px;
     text-align:left;
+    width:100%;
 }
 .cafe-privacy-grid span{
-    font-size:13px;
+    font-size:12px;
     color:#c9d6cf;
     line-height:1.35;
 }
@@ -902,7 +903,6 @@ textarea{
     cursor:pointer;
 }
 @media(max-width:600px){
-    .cafe-privacy-grid{grid-template-columns:1fr;}
     .cafe-fireplace-video video{max-height:240px;}
 }
 
@@ -6037,7 +6037,7 @@ function renderCafeRoomUI(room, me){
             }
             if(m.audioUrl){
                 const safeAudio = String(m.audioUrl).replace(/\"/g, "&quot;");
-                body += `<div class="cafe-voice-bubble"><span>🔊 ${escapeHTML(m.voiceText || "Sesli mesaj")}</span><button type="button" class="cafe-voice-listen" onclick="playCafeAudioUrl('${safeAudio}', '${escapeHTML(m.id || "")}')">▶ Tekrar dinle</button></div>`;
+                body += `<div class="cafe-voice-bubble"><button type="button" class="cafe-voice-listen" title="Sesli mesajı dinle" aria-label="Sesli mesajı dinle" onclick="playCafeAudioUrl('${safeAudio}', '${escapeHTML(m.id || "")}')">🔊</button></div>`;
             }
             if(m.text){
                 body += (body ? "<div style=\"margin-top:6px\">" : "") + escapeHTML(m.text) + (body ? "</div>" : "");
