@@ -843,13 +843,77 @@ textarea{
     max-width: 720px;
     margin: 0 auto;
 }
+.cafe-fireplace-video{
+    width:100%;
+    background:#080a0f;
+    border-bottom:1px solid rgba(220,181,108,.25);
+    overflow:hidden;
+}
+.cafe-fireplace-video video{
+    display:block;
+    width:100%;
+    max-height:360px;
+    object-fit:cover;
+    margin:0 auto;
+}
+.cafe-privacy-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:7px 18px;
+    text-align:left;
+}
+.cafe-privacy-grid span{
+    font-size:13px;
+    color:#c9d6cf;
+    line-height:1.35;
+}
+.cafe-quick-voices{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    padding:9px 14px;
+    background:rgba(8,10,16,.72);
+    border-top:1px solid rgba(255,255,255,.06);
+    border-bottom:1px solid rgba(255,255,255,.06);
+}
+.cafe-quick-voices button{
+    font-size:12px;
+    padding:8px 10px;
+    margin:0;
+}
+.cafe-messages{
+    background-image:linear-gradient(rgba(6,8,14,.62),rgba(6,8,14,.78)),url("images/sohbet-masa.png") !important;
+    background-size:cover !important;
+    background-position:center !important;
+    background-attachment:scroll;
+}
+.cafe-voice-bubble{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+}
+.cafe-voice-listen{
+    border:1px solid rgba(220,181,108,.4);
+    background:rgba(0,0,0,.22);
+    color:#fff;
+    border-radius:8px;
+    padding:5px 8px;
+    cursor:pointer;
+}
+@media(max-width:600px){
+    .cafe-privacy-grid{grid-template-columns:1fr;}
+    .cafe-fireplace-video video{max-height:240px;}
+}
+
 .cafe-room{
     position: relative;
     border: 1px solid rgba(220,181,108,.25);
     border-radius: 20px;
     overflow: hidden;
     box-shadow: 0 25px 60px rgba(0,0,0,.45);
-    background-color: #11151b;
+    background-color: #1a1520;
+    background-image: none;
 }
 .cafe-room::before{
     content: "";
@@ -924,108 +988,20 @@ textarea{
     flex-wrap: wrap;
 }
 .cafe-privacy{
-    background: rgba(62,207,142,.08);
-    border: 1px solid rgba(62,207,142,.28);
-    color: #d9f5e7;
+    background: rgba(62,207,142,.1);
+    border: 1px solid rgba(62,207,142,.35);
+    color: #9fecc4;
     font-size: 12px;
-    line-height: 1.35;
-    padding: 8px 12px;
+    line-height: 1.5;
+    padding: 12px 16px;
     margin: 0;
     text-align: center;
 }
-.cafe-privacy-title{
-    font-size: 14px;
-    font-weight: 800;
-    color: #9fecc4;
-    margin-bottom: 5px;
-}
-.cafe-privacy-items{
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:4px 14px;
-    text-align:left;
-}
-.cafe-privacy-item{
-    white-space:nowrap;
-}
-.cafe-privacy-note{
-    margin-top:6px;
-    padding-top:6px;
-    border-top:1px solid rgba(255,255,255,.08);
-    font-size:11px;
-    color:#e5eee9;
-}
-@media(max-width:620px){
-    .cafe-privacy-items{grid-template-columns:1fr;}
-    .cafe-privacy-item{white-space:normal;}
-}
-.cafe-fireplace{
-    width:100%;
-    display:block;
-    max-height:240px;
-    object-fit:cover;
-    background:#080a0e;
-    border-bottom:1px solid rgba(220,181,108,.18);
-}
-.cafe-fireplace-missing{
-    display:none;
-    padding:18px 12px;
-    color:#ff4d4d;
-    background:#190b0b;
-    font-weight:800;
-    text-align:center;
-}
-.cafe-table-scene-wrap{
-    padding:8px 10px 2px;
-    text-align:center;
-}
-.cafe-table-scene{
-    width:100%;
-    max-height:300px;
-    object-fit:contain;
-    display:block;
-    border-radius:12px;
-    border:1px solid rgba(220,181,108,.22);
-    background:#080a0e;
-}
-.cafe-table-scene-missing{
-    display:none;
-    color:#ff4d4d;
-    background:#190b0b;
-    border:1px solid #ff4d4d;
-    border-radius:10px;
-    padding:16px;
-    font-weight:800;
-}
-.cafe-voice-panel{
-    padding:8px 12px 4px;
-    display:flex;
-    flex-wrap:wrap;
-    justify-content:center;
-    gap:6px;
-}
-.cafe-voice-btn{
-    border:1px solid rgba(220,181,108,.35);
-    background:rgba(21,30,39,.92);
-    color:#f1f4f6;
-    border-radius:9px;
-    padding:7px 10px;
-    cursor:pointer;
-    font-size:12px;
-}
-.cafe-voice-btn:hover{transform:translateY(-1px);border-color:#dcb56c;}
-.cafe-voice-note{
-    width:100%;
-    text-align:center;
-    color:#ff4d4d;
-    font-size:11px;
-    font-weight:800;
-}
 .cafe-stage{
-    padding: 4px 8px 6px;
+    padding: 12px 12px 8px;
     text-align: center;
     position: relative;
-    min-height: 0;
+    min-height: 140px;
 }
 .cafe-seats{
     display: flex;
@@ -1351,6 +1327,13 @@ footer{
 
 }
 
+
+<!-- ==================================================
+     MEDYA DOSYALARI - DOSYA YOLLARI
+     🔥 ŞÖMİNE MP4: audio/somine.mp4
+     🖼️ SOHBET ARKAPLAN GÖRSELİ: images/sohbet-masa.png
+     🎵 MP3 DOSYALARI: audio/*.mp3
+================================================== -->
 </style>
 </head>
 
@@ -1390,7 +1373,9 @@ footer{
         <button onclick="logoutParticipant()" id="navLogoutBtn" style="display:none;">
             Güvenli Çıkış
         </button>
-</nav>
+
+
+    </nav>
 
 </div>
 
@@ -4696,6 +4681,7 @@ function getBlockMessage(user){
 }
 
 
+
 /* ==================================================
    MESAJ YANITLAMA
 ================================================== */
@@ -5987,6 +5973,10 @@ async function openCafeRoom(roomId){
                 <button class="secondary-btn" onclick="showPanel()">PANELE DÖN</button></div>`;
                 return;
             }
+            if(room.messages && typeof room.messages === "object"){
+                const incomingCafeMsgs = Object.values(room.messages).sort((a,b) => (a.date || "").localeCompare(b.date || ""));
+                maybePlayIncomingCafeAudios(incomingCafeMsgs, me);
+            }
             renderCafeRoomUI(room, me);
         };
 
@@ -5996,113 +5986,6 @@ async function openCafeRoom(roomId){
         container.innerHTML = `<div class="card"><div class="result-box show error">Oda yüklenemedi.</div>
         <button class="secondary-btn" onclick="showPanel()">PANELE DÖN</button></div>`;
     }
-}
-
-const CAFE_QUICK_VOICE_DEFS = [
-    { key:"love",  label:"Seni seviyorum", icon:"❤️", male:"audio/seni-seviyorum-erkek.mp3", female:"audio/seni-seviyorum-kadin.mp3" },
-    { key:"like",  label:"Seni beğeniyorum", icon:"💗", male:"audio/seni-begeniyorum-erkek.mp3", female:"audio/seni-begeniyorum-kadin.mp3" },
-    { key:"kiss",  label:"Bir öpücük", icon:"💋", common:"audio/opmek.mp3" },
-    { key:"thanks", label:"İyi ki varsın", icon:"✨", male:"audio/iyi-ki-varsin-erkek.mp3", female:"audio/iyi-ki-varsin-kadin.mp3" },
-    { key:"talk",  label:"Seninle konuşmak güzel", icon:"🌹", male:"audio/seninle-konusmak-guzel-erkek.mp3", female:"audio/seninle-konusmak-guzel-kadin.mp3" }
-];
-
-function cafeGenderKey(user){
-    return String(user && user.gender || "").trim().toLowerCase() === "kadın" ? "female" : "male";
-}
-
-function getCafeQuickVoiceButtons(user){
-    const gender = cafeGenderKey(user);
-    return CAFE_QUICK_VOICE_DEFS.map(v => ({
-        key:v.key,
-        label:v.label,
-        icon:v.icon,
-        url:v.common || v[gender]
-    }));
-}
-
-const cafePlayedAudioIds = new Set();
-const cafePendingAudioUrls = [];
-let cafeVoiceUnlockBound = false;
-
-function playCafeAudioUrl(url, messageId){
-    if(!url) return;
-    const audio = new Audio(url);
-    audio.preload = "auto";
-    audio.onended = function(){ try{ audio.remove(); }catch(e){} };
-    const p = audio.play();
-    if(p && p.catch){
-        p.catch(function(){
-            if(!cafePendingAudioUrls.some(x => x.url === url && x.id === messageId)){
-                cafePendingAudioUrls.push({url:url,id:messageId});
-            }
-            bindCafeVoiceUnlock();
-        });
-    }
-}
-
-function bindCafeVoiceUnlock(){
-    if(cafeVoiceUnlockBound) return;
-    cafeVoiceUnlockBound = true;
-    const unlock = function(){
-        while(cafePendingAudioUrls.length){
-            const item = cafePendingAudioUrls.shift();
-            playCafeAudioUrl(item.url, item.id);
-        }
-        document.removeEventListener("click", unlock, true);
-        document.removeEventListener("touchstart", unlock, true);
-        cafeVoiceUnlockBound = false;
-    };
-    document.addEventListener("click", unlock, true);
-    document.addEventListener("touchstart", unlock, true);
-}
-
-async function sendCafeVoice(voiceKey){
-    const me = getCurrentUser();
-    if(!me || !activeCafeRoomId) return;
-    if(isUserBlocked(me)){
-        alert(getBlockMessage(me));
-        return;
-    }
-    const voice = CAFE_QUICK_VOICE_DEFS.find(v => v.key === voiceKey);
-    if(!voice) return;
-    const gender = cafeGenderKey(me);
-    const url = voice.common || voice[gender];
-    if(!url){
-        alert("Bu ses dosyası henüz tanımlanmadı.");
-        return;
-    }
-
-    try{
-        const msgId = "cv_" + Date.now() + "_" + Math.random().toString(36).substring(2,7);
-        const msg = {
-            id: msgId,
-            fromId: me.id,
-            fromName: me.name || "",
-            text: "",
-            voiceText: voice.label,
-            audioUrl: url,
-            voiceKey: voice.key,
-            voiceGender: voice.common ? "common" : gender,
-            messageType: "voice",
-            date: new Date().toISOString()
-        };
-        await window.eserkonFirebaseDB.ref("chatRooms/" + activeCafeRoomId + "/messages/" + msgId).set(msg);
-        await window.eserkonFirebaseDB.ref("chatRooms/" + activeCafeRoomId).update({updatedAt:new Date().toISOString()});
-    }catch(e){
-        console.error(e);
-        alert("Sesli mesaj gönderilemedi.");
-    }
-}
-
-function maybePlayIncomingCafeAudios(msgs, me){
-    const now = Date.now();
-    (msgs || []).forEach(function(m){
-        if(!m || !m.audioUrl || m.fromId === me.id || !m.id || cafePlayedAudioIds.has(m.id)) return;
-        const when = m.date ? new Date(m.date).getTime() : 0;
-        if(!when || (now - when) > 30000) return;
-        cafePlayedAudioIds.add(m.id);
-        setTimeout(function(){ playCafeAudioUrl(m.audioUrl, m.id); }, 120);
-    });
 }
 
 function renderCafeRoomUI(room, me){
@@ -6152,8 +6035,9 @@ function renderCafeRoomUI(room, me){
             if(m.video){
                 body += `<video class="cafe-img" src="${m.video}" controls playsinline style="max-width:100%;max-height:240px;border-radius:10px;"></video>`;
             }
-            if(m.messageType === "voice" && m.audioUrl){
-                body += `<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:18px;">🔊</span><strong>${escapeHTML(m.voiceText || "Sesli mesaj")}</strong><audio src="${escapeHTML(m.audioUrl)}" controls preload="metadata" style="max-width:220px;height:32px;"></audio></div>`;
+            if(m.audioUrl){
+                const safeAudio = String(m.audioUrl).replace(/\"/g, "&quot;");
+                body += `<div class="cafe-voice-bubble"><span>🔊 ${escapeHTML(m.voiceText || "Sesli mesaj")}</span><button type="button" class="cafe-voice-listen" onclick="playCafeAudioUrl('${safeAudio}', '${escapeHTML(m.id || "")}')">▶ Tekrar dinle</button></div>`;
             }
             if(m.text){
                 body += (body ? "<div style=\"margin-top:6px\">" : "") + escapeHTML(m.text) + (body ? "</div>" : "");
@@ -6178,18 +6062,31 @@ function renderCafeRoomUI(room, me){
                 </div>
                 <button class="secondary-btn" style="padding:8px 12px;font-size:12px;margin:0;" onclick="leaveCafeRoom()">ODADAN AYRIL</button>
             </div>
-            <div class="cafe-privacy">
-                <div class="cafe-privacy-title">🔐 Güvenlik ve Gizlilik Koruması</div>
-                <div class="cafe-privacy-items">
-                    <span class="cafe-privacy-item">🔒 Yetkilendirilmiş Erişim Koruması</span>
-                    <span class="cafe-privacy-item">🛡️ Özel Oda ve Kullanıcı İzolasyonu</span>
-                    <span class="cafe-privacy-item">🔐 Güvenli Veri İletimi (HTTPS/TLS)</span>
-                    <span class="cafe-privacy-item">🚫 Yetkisiz Kullanıcı Erişim Engeli</span>
-                    <span class="cafe-privacy-item">👁️ Diğer Katılımcılara Karşı Mesaj Gizliliği</span>
-                    <span class="cafe-privacy-item">🔐 Yapılan sohbetler ve paylaşımlar korunmaktadır</span>
+            <div class="cafe-fireplace-video">
+                <video src="audio/somine.mp4" autoplay muted loop playsinline preload="auto"></video>
+            </div>
+            <div class="cafe-privacy" style="
+                background:rgba(62,207,142,.08);
+                border:1px solid rgba(62,207,142,.30);
+                color:#d9f5e7;
+                text-align:left;
+                padding:12px 16px;
+                line-height:1.5;
+                border-radius:0;
+                margin:0;
+            ">
+                <div style="font-size:15px;font-weight:800;margin-bottom:8px;color:#9fecc4;">🔐 Güvenlik ve Gizlilik Koruması</div>
+                <div style="font-size:12px;color:#d2ddd7;margin-bottom:7px;">Bu özel sohbet odası;</div>
+                <div class="cafe-privacy-grid">
+                    <span>🔒 Yetkilendirilmiş Erişim Koruması</span>
+                    <span>🛡️ Özel Oda ve Kullanıcı İzolasyonu</span>
+                    <span>🔐 Güvenli Veri İletimi (HTTPS/TLS)</span>
+                    <span>🚫 Yetkisiz Kullanıcı Erişim Engeli</span>
+                    <span>👁️ Diğer Katılımcılara Karşı Mesaj Gizliliği</span>
                 </div>
-                <div class="cafe-privacy-note">
-                    <strong>Bu oda yalnızca siz ve görüştüğünüz kişi içindir.</strong> Diğer katılımcılar özel sohbet mesajlarınızı göremez, takip edemez veya erişemez.
+                <div style="margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;color:#e5eee9;">
+                    <strong>Bu oda yalnızca siz ve görüştüğünüz kişi içindir.</strong><br>
+                    Diğer katılımcılar özel sohbet mesajlarınızı göremez, takip edemez veya erişemez.
                 </div>
             </div>
             <div class="cafe-media-note">
@@ -6208,27 +6105,27 @@ function renderCafeRoomUI(room, me){
                 <button type="button" class="primary-btn" id="cafeMusicUnlock" style="display:none;padding:7px 11px;font-size:12px;margin:0;" onclick="unlockCafeMusic()">♪ Müziği burada da çal</button>
                 <span id="cafeMusicLabel" style="font-size:11px;color:#c5cdd6;"></span>
             </div>
-            <video class="cafe-fireplace" autoplay muted loop playsinline preload="auto"
-                src="somine.mp4"
-                onerror="this.style.display='none';this.nextElementSibling.style.display='block';"></video>
-            <div class="cafe-fireplace-missing">🔴 BURAYA somine.mp4 EKLE</div>
-
-            <div class="cafe-table-scene-wrap">
-                <img class="cafe-table-scene" src="sohbet-masa.png" alt="Kadın ve erkek masada sohbet ediyor"
-                    onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
-                <div class="cafe-table-scene-missing">🔴 BURAYA KADIN VE ERKEĞİN MASADA OTURDUĞU SOHBET GÖRSELİNİ EKLE<br><small>Dosya adı: sohbet-masa.png</small></div>
-            </div>
-
-            <div class="cafe-voice-panel">
-                <div class="cafe-voice-note">Sesli hızlı mesajlar: Butona bastığınızda ses dosyası karşı tarafa doğrudan gönderilir ve otomatik oynatılır.</div>
-                ${getCafeQuickVoiceButtons(me).map(v => `
-                    <button type="button" class="cafe-voice-btn" onclick="sendCafeVoice('${escapeHTML(v.key)}')">${v.icon} ${escapeHTML(v.label)}</button>
-                `).join("")}
+            <div class="cafe-stage">
+                <div class="cafe-seats">
+                    <div class="cafe-seat">
+                        <img src="${myPhoto}" alt="">
+                        <strong>${escapeHTML(myDisplayName)}</strong>
+                        <small>Siz</small>
+                    </div>
+                    <div class="cafe-seat">
+                        <img src="${otherPhoto}" alt="">
+                        <strong>${escapeHTML(otherDisplayName)}</strong>
+                        <small>Karşınızda</small>
+                    </div>
+                </div>
             </div>
             <div class="cafe-messages" id="cafeMessagesBox">${msgHtml}</div>
             <div class="cafe-typing" id="cafeTypingLine">${escapeHTML(typingText)}</div>
             <div class="cafe-emoji-bar">
                 ${emojis.map(e => `<button type="button" onclick="insertCafeEmoji('${e}')">${e}</button>`).join("")}
+            </div>
+            <div class="cafe-quick-voices">
+                ${getCafeQuickVoiceButtons(me).map(v => `<button type="button" class="secondary-btn" onclick="sendCafeVoice('${escapeHTML(v.key)}')">${v.icon} ${escapeHTML(v.label)}</button>`).join("")}
             </div>
             <div class="cafe-input-row">
                 <label class="cafe-file-btn" title="Görsel gönder">
@@ -6246,8 +6143,6 @@ function renderCafeRoomUI(room, me){
 
     const box = document.getElementById("cafeMessagesBox");
     if(box) box.scrollTop = box.scrollHeight;
-
-    maybePlayIncomingCafeAudios(msgs, me);
 
     // Işık (oda kaydından veya yerel)
     const lights = room.lights || cafeLightsMode || "romantic";
@@ -6570,6 +6465,115 @@ function stopCafeMusicLocal(){
 }
 
 
+/* ==================================================
+   HIZLI SESLİ MESAJLAR
+   Mevcut dosyalar:
+   audio/seni-seviyorum-erkek.mp3
+   audio/seni-seviyorum-kadin.mp3
+   audio/seni-begeniyorum-erkek.mp3
+   audio/seni-begeniyorum-kadin.mp3
+
+   Henüz eklenmemiş dosyalar:
+   audio/opmek.mp3
+   audio/iyi-ki-varsin-erkek.mp3
+   audio/iyi-ki-varsin-kadin.mp3
+   audio/seninle-konusmak-guzel-erkek.mp3
+   audio/seninle-konusmak-guzel-kadin.mp3
+================================================== */
+const CAFE_QUICK_VOICE_DEFS = [
+    { key:"love",   label:"Seni seviyorum",        icon:"❤️", male:"audio/seni-seviyorum-erkek.mp3",        female:"audio/seni-seviyorum-kadin.mp3" },
+    { key:"like",   label:"Seni beğeniyorum",     icon:"💗", male:"audio/seni-begeniyorum-erkek.mp3",      female:"audio/seni-begeniyorum-kadin.mp3" },
+    { key:"kiss",   label:"Bir öpücük",           icon:"💋", common:"audio/opmek.mp3" },
+    { key:"thanks", label:"İyi ki varsın",        icon:"✨", male:"audio/iyi-ki-varsin-erkek.mp3",         female:"audio/iyi-ki-varsin-kadin.mp3" },
+    { key:"talk",   label:"Seninle konuşmak güzel",icon:"🌹", male:"audio/seninle-konusmak-guzel-erkek.mp3", female:"audio/seninle-konusmak-guzel-kadin.mp3" }
+];
+
+function cafeGenderKey(user){
+    return String(user && user.gender || "").trim().toLowerCase() === "kadın" ? "female" : "male";
+}
+
+function getCafeQuickVoiceButtons(user){
+    const gender = cafeGenderKey(user);
+    return CAFE_QUICK_VOICE_DEFS.map(function(v){
+        return {
+            key:v.key,
+            label:v.label,
+            icon:v.icon,
+            url:v.common || v[gender]
+        };
+    });
+}
+
+let cafePlayedAudioIds = new Set();
+
+function playCafeAudioUrl(url, messageId){
+    if(!url) return;
+    const audio = new Audio(url);
+    audio.preload = "auto";
+    audio.play().catch(function(){
+        // Tarayıcı otomatik sesi engellerse mesaj balonundaki tekrar dinle butonu kullanılabilir.
+    });
+}
+
+function maybePlayIncomingCafeAudios(msgs, me){
+    const now = Date.now();
+    (msgs || []).forEach(function(m){
+        if(!m || !m.audioUrl || m.fromId === me.id || !m.id || cafePlayedAudioIds.has(m.id)) return;
+        const when = m.date ? new Date(m.date).getTime() : 0;
+        if(!when || (now - when) > 30000) return;
+        cafePlayedAudioIds.add(m.id);
+        setTimeout(function(){ playCafeAudioUrl(m.audioUrl, m.id); }, 120);
+    });
+}
+
+async function sendCafeVoice(voiceKey){
+    const me = getCurrentUser();
+    if(!me || !activeCafeRoomId) return;
+    if(isUserBlocked(me)){
+        alert(getBlockMessage(me));
+        return;
+    }
+
+    const voice = CAFE_QUICK_VOICE_DEFS.find(function(v){ return v.key === voiceKey; });
+    if(!voice) return;
+
+    const gender = cafeGenderKey(me);
+    const url = voice.common || voice[gender];
+    if(!url) return;
+
+    try{
+        const response = await fetch(url, {method:"HEAD", cache:"no-store"});
+        if(!response.ok){
+            alert("Bu ses için MP3 henüz eklenmemiş.\n\n" + url);
+            return;
+        }
+    }catch(e){
+        alert("Bu ses için MP3 henüz eklenmemiş.\n\n" + url);
+        return;
+    }
+
+    try{
+        const msgId = "voice_" + Date.now() + "_" + Math.random().toString(36).substring(2,7);
+        const msg = {
+            id:msgId,
+            fromId:me.id,
+            fromName:me.name || "",
+            text:"",
+            voiceText:voice.label,
+            audioUrl:url,
+            voiceKey:voice.key,
+            voiceGender:voice.common ? "common" : gender,
+            messageType:"voice",
+            date:new Date().toISOString()
+        };
+        await window.eserkonFirebaseDB.ref("chatRooms/" + activeCafeRoomId + "/messages/" + msgId).set(msg);
+        await window.eserkonFirebaseDB.ref("chatRooms/" + activeCafeRoomId).update({updatedAt:new Date().toISOString()});
+    }catch(e){
+        console.error(e);
+        alert("Sesli mesaj gönderilemedi.");
+    }
+}
+
 async function sendCafeMessage(){
     const me = getCurrentUser();
     const input = document.getElementById("cafeMessageInput");
@@ -6787,12 +6791,5 @@ showSection = function(id){
 
 </script>
 
-
-<!-- ==================================================
-     MEDYA DOSYALARI - DOSYA YOLLARI
-     🔥 BURAYA ŞÖMİNE MP4 EKLE: somine.mp4
-     🖼️ BURAYA KADIN VE ERKEĞİN MASADA OTURDUĞU GÖRSELİ EKLE: sohbet-masa.png
-     🎵 BURAYA MP3 EKLE: audio/seni-seviyorum-erkek.mp3 vb.
-================================================== -->
 </body>
 </html>
