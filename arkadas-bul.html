@@ -861,7 +861,7 @@ Buradaki CSS yalnızca varsayılan görünümü belirler.
 .cafe-fireplace video{
     display:block;
     width:100%;
-    height:300px;
+    height:250px;
     object-fit:cover;
     background:#08090c;
 }
@@ -869,26 +869,26 @@ Buradaki CSS yalnızca varsayılan görünümü belirler.
     background:rgba(8,12,16,.90);
     border:1px solid rgba(62,207,142,.32);
     border-top:0;
-    padding:14px 20px;
+    padding:10px 16px;
     color:#e8f4ed;
 }
 .cafe-security-title{
-    font-size:18px;
+    font-size:17px;
     font-weight:800;
     color:#b8f1cf;
-    margin-bottom:7px;
+    margin-bottom:5px;
 }
 .cafe-security-line{
     font-size:14px;
-    line-height:1.55;
-    margin:2px 0;
+    line-height:1.38;
+    margin:1px 0;
     color:#dce9e1;
 }
 .cafe-security-note{
     font-size:13px;
-    line-height:1.55;
+    line-height:1.4;
     color:#c8d6ce;
-    margin-top:6px;
+    margin-top:4px;
 }
 .cafe-voice-bar{
     display:flex;
@@ -1088,10 +1088,14 @@ Buradaki CSS yalnızca varsayılan görünümü belirler.
     background: rgba(6,8,14,.82) !important;
 }
 .cafe-messages{
-    height: 280px;
+    height: 330px;
     overflow-y: auto;
-    padding: 16px 18px;
-    background: rgba(0,0,0,.2);
+    padding: 14px 16px;
+    background-color:#120d12 !important;
+    background-image:linear-gradient(rgba(8,8,14,.24),rgba(8,8,14,.40)),url("images/somine.png") !important;
+    background-size:contain !important;
+    background-position:center center !important;
+    background-repeat:no-repeat !important;
     border-top: 1px solid rgba(255,255,255,.06);
     display: flex;
     flex-direction: column;
@@ -1183,17 +1187,18 @@ Buradaki CSS yalnızca varsayılan görünümü belirler.
     border-bottom:1px solid rgba(220,181,108,.15);
 }
 .cafe-messages.romantic-chat{
-    background: rgba(28,18,28,.62) !important;
+    background-color: rgba(28,18,28,.62) !important;
 }
 .cafe-messages.normal-chat{
-    background: rgba(16,20,28,.58) !important;
+    background-color: rgba(16,20,28,.58) !important;
 }
 .cafe-messages.dim-chat{
-    background: rgba(6,8,14,.78) !important;
+    background-color: rgba(6,8,14,.78) !important;
 }
 
 .cafe-fireplace video{
-    height:300px;
+    height:250px;
+    object-fit:cover;
 }
 
 /* FOOTER */
@@ -1303,6 +1308,13 @@ footer{
 }
 
 @media(max-width:650px){
+
+    .cafe-fireplace video{height:190px;}
+    .cafe-security{padding:9px 12px;}
+    .cafe-security-title{font-size:15px;}
+    .cafe-security-line{font-size:12px;line-height:1.32;}
+    .cafe-security-note{font-size:11px;line-height:1.35;}
+    .cafe-messages{height:300px;}
 
     .header-inner{
         padding:15px 0;
@@ -6190,7 +6202,7 @@ function renderCafeRoomUI(room, me){
                     </div>
                 </div>
             </div>
-            <div class="cafe-messages" id="cafeMessagesBox" style="background-image:linear-gradient(rgba(8,8,14,.42),rgba(8,8,14,.66)),url('${escapeHTML(CAFE_MEDIA_CONFIG.CHAT_BACKGROUND_IMAGE)}') !important;background-size:cover;background-position:center;background-repeat:no-repeat;">${msgHtml}</div>
+            <div class="cafe-messages" id="cafeMessagesBox" style="background-image:linear-gradient(rgba(8,8,14,.42),rgba(8,8,14,.66)),url('${escapeHTML(CAFE_MEDIA_CONFIG.CHAT_BACKGROUND_IMAGE)}') !important;background-size:contain;background-position:center center;background-repeat:no-repeat;">${msgHtml}</div>
             <div class="cafe-typing" id="cafeTypingLine">${escapeHTML(typingText)}</div>
             <div class="cafe-emoji-bar">
                 ${emojis.map(e => `<button type="button" onclick="insertCafeEmoji('${e}')">${e}</button>`).join("")}
