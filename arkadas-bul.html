@@ -5717,6 +5717,7 @@ function buildProfileActions(targetUserId, targetName){
 
 let activeCafeRoomId = null;
 let cafeRoomListener = null;
+let lastCafeRenderSignature = "";
 
 async function sendCafeInvite(targetUserId, targetName){
     const me = getCurrentUser();
@@ -5945,6 +5946,7 @@ function stopCafeListener(){
     }
     cafeRoomListener = null;
     activeCafeRoomId = null;
+    lastCafeRenderSignature = "";
 }
 
 async function openCafeRoom(roomId){
@@ -5973,10 +5975,29 @@ async function openCafeRoom(roomId){
                 <button class="secondary-btn" onclick="showPanel()">PANELE DÖN</button></div>`;
                 return;
             }
+
+            // Yazarken Firebase'e typing bilgisi yazılır. Bu bilgi değiştiğinde
+            // sohbet ekranını baştan oluşturmuyoruz; aksi halde input yeniden oluşur
+            // ve sayfa yukarı sıçrar / imleç kaybolur.
+            updateCafeTypingIndicator(room, me);
+
             if(room.messages && typeof room.messages === "object"){
                 const incomingCafeMsgs = Object.values(room.messages).sort((a,b) => (a.date || "").localeCompare(b.date || ""));
                 maybePlayIncomingCafeAudios(incomingCafeMsgs, me);
             }
+
+            // Sadece sohbet ekranının gerçekten değişmesini gerektiren alanlar
+            // değiştiğinde tam render yap. typing alanı bu imzaya dahil değildir.
+            const renderSignature = JSON.stringify({
+                participantIds: room.participantIds || [],
+                participants: room.participants || {},
+                messages: room.messages || {},
+                lights: room.lights || "",
+                music: room.music || null
+            });
+
+            if(renderSignature === lastCafeRenderSignature) return;
+            lastCafeRenderSignature = renderSignature;
             renderCafeRoomUI(room, me);
         };
 
@@ -5986,6 +6007,24 @@ async function openCafeRoom(roomId){
         container.innerHTML = `<div class="card"><div class="result-box show error">Oda yüklenemedi.</div>
         <button class="secondary-btn" onclick="showPanel()">PANELE DÖN</button></div>`;
     }
+}
+
+function updateCafeTypingIndicator(room, me){
+    const line = document.getElementById("cafeTypingLine");
+    if(!line) return;
+
+    let typingText = "";
+    if(room && room.typing && typeof room.typing === "object"){
+        const now = Date.now();
+        Object.keys(room.typing).forEach(function(uid){
+            if(uid === me.id) return;
+            const t = room.typing[uid];
+            if(t && t.at && (now - new Date(t.at).getTime()) < 4000){
+                typingText = (t.name || "Karşınızdaki") + " yazıyor…";
+            }
+        });
+    }
+    line.textContent = typingText;
 }
 
 function renderCafeRoomUI(room, me){
