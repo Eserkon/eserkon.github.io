@@ -850,10 +850,6 @@ textarea{
     overflow: hidden;
     box-shadow: 0 25px 60px rgba(0,0,0,.45);
     background-color: #1a1520;
-    background-image: url("images/sohbet-masa.png");
-    background-position: center 20%;
-    background-size: cover;
-    background-repeat: no-repeat;
 }
 .cafe-room::before{
     content: "";
@@ -1285,6 +1281,70 @@ footer{
 
 }
 
+
+/* ==================================================
+   SON DÜZELTME - SOHBET ODASI GÖRSEL DÜZENİ
+================================================== */
+.cafe-room{
+    background-image:none !important;
+}
+
+/* 🔥 ŞÖMİNE: odanın en üstünde */
+.cafe-fireplace{
+    position:relative !important;
+    z-index:5 !important;
+    width:100% !important;
+    padding:10px !important;
+    background:#080a0f !important;
+    border-bottom:1px solid rgba(220,181,108,.20) !important;
+}
+.cafe-fireplace video{
+    display:block !important;
+    width:100% !important;
+    height:auto !important;
+    max-height:220px !important;
+    object-fit:cover !important;
+    border-radius:10px !important;
+}
+
+/* 🖼️ KADIN + ERKEK MASADA: sohbet alanının ana görseli */
+.cafe-messages,
+.cafe-messages.romantic-chat,
+.cafe-messages.normal-chat,
+.cafe-messages.dim-chat{
+    background-image:linear-gradient(rgba(6,8,14,.18),rgba(6,8,14,.36)),url("images/sohbet-masa.png") !important;
+    background-size:100% 100% !important;
+    background-position:center center !important;
+    background-repeat:no-repeat !important;
+    background-color:#111 !important;
+}
+
+/* Katılımcı kartları ve sohbet alanları görselin üzerinde */
+.cafe-stage,
+.cafe-messages,
+.cafe-typing,
+.cafe-emoji-bar,
+.cafe-input-row{
+    position:relative;
+    z-index:2;
+}
+
+/* ✍️ MESAJ YAZMA ALANI */
+.cafe-input-row{
+    background-image:linear-gradient(rgba(6,8,14,.42),rgba(6,8,14,.58)),url("images/sohbet-masa.png") !important;
+    background-size:100% 100% !important;
+    background-position:center bottom !important;
+    background-repeat:no-repeat !important;
+}
+
+@media(max-width:600px){
+    .cafe-fireplace video{
+        max-height:180px !important;
+    }
+    .cafe-messages{
+        height:300px !important;
+    }
+}
 </style>
 </head>
 
@@ -6683,6 +6743,10 @@ function renderCafeRoomUI(room, me){
 
     container.innerHTML = `
         <div class="cafe-room">
+            <!-- 🔥 BURAYA ŞÖMİNE MP4 EKLE: audio/somine.mp4 -->
+            <div class="cafe-fireplace">
+                <video src="audio/somine.mp4" autoplay muted loop playsinline preload="auto"></video>
+            </div>
             <div class="cafe-header">
                 <div>
                     <strong style="color:#dcb56c;">Kafe Sohbet Odası</strong>
@@ -6742,10 +6806,6 @@ function renderCafeRoomUI(room, me){
                 <button type="button" class="secondary-btn" id="cafeMuteBtn" onclick="toggleCafeMute()" title="Sadece sizin sesinizi kapatır; karşı taraf bilmez">Sadece bende: sessiz</button>
                 <button type="button" class="primary-btn" id="cafeMusicUnlock" style="display:none;padding:7px 11px;font-size:12px;margin:0;" onclick="unlockCafeMusic()">♪ Müziği burada da çal</button>
                 <span id="cafeMusicLabel" style="font-size:11px;color:#c5cdd6;"></span>
-            </div>
-            <!-- 🔥 BURAYA ŞÖMİNE MP4 EKLE: audio/somine.mp4 -->
-            <div class="cafe-fireplace">
-                <video src="audio/somine.mp4" autoplay muted loop playsinline preload="auto"></video>
             </div>
             <div class="cafe-stage">
                 <div class="cafe-seats">
