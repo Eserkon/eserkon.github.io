@@ -1345,6 +1345,85 @@ footer{
         height:300px !important;
     }
 }
+
+/* ==================================================
+   SOHBET ODASI - KATILIMCI FOTOĞRAFLARI
+   Fotoğraflar güvenlik kutusunun sağ ve solunda,
+   masa görseli ise tamamen ayrı sohbet alanındadır.
+================================================== */
+.cafe-privacy{
+    position:relative !important;
+    min-height:145px !important;
+    padding:16px 86px !important;
+    box-sizing:border-box !important;
+}
+.cafe-privacy-content{
+    position:relative !important;
+    z-index:2 !important;
+}
+.cafe-privacy-profile{
+    position:absolute !important;
+    top:14px !important;
+    width:62px !important;
+    text-align:center !important;
+    z-index:4 !important;
+}
+.cafe-privacy-profile.left{left:12px !important;}
+.cafe-privacy-profile.right{right:12px !important;}
+.cafe-privacy-profile img{
+    width:58px !important;
+    height:58px !important;
+    object-fit:cover !important;
+    border-radius:50% !important;
+    display:block !important;
+    margin:0 auto 4px !important;
+    border:2px solid #dcb56c !important;
+    box-shadow:0 0 0 2px rgba(0,0,0,.55),0 4px 12px rgba(0,0,0,.55) !important;
+    background:#111 !important;
+}
+.cafe-privacy-profile strong,
+.cafe-privacy-profile small{
+    display:block !important;
+    white-space:nowrap !important;
+    overflow:hidden !important;
+    text-overflow:ellipsis !important;
+    text-shadow:0 1px 3px #000 !important;
+}
+.cafe-privacy-profile strong{
+    color:#f3dfb0 !important;
+    font-size:10px !important;
+}
+.cafe-privacy-profile small{
+    color:#c5cdd6 !important;
+    font-size:9px !important;
+}
+/* Masa görseli yalnızca mesajların olduğu sahnede kalır. */
+.cafe-stage{
+    display:none !important;
+}
+.cafe-messages{
+    background-image:linear-gradient(rgba(6,8,14,.08),rgba(6,8,14,.22)),url("images/sohbet-masa.png") !important;
+    background-size:100% 100% !important;
+    background-position:center center !important;
+    background-repeat:no-repeat !important;
+}
+@media(max-width:600px){
+    .cafe-privacy{
+        min-height:150px !important;
+        padding:16px 72px !important;
+    }
+    .cafe-privacy-profile{
+        width:54px !important;
+        top:16px !important;
+    }
+    .cafe-privacy-profile.left{left:8px !important;}
+    .cafe-privacy-profile.right{right:8px !important;}
+    .cafe-privacy-profile img{
+        width:50px !important;
+        height:50px !important;
+    }
+}
+
 </style>
 </head>
 
@@ -6759,36 +6838,49 @@ function renderCafeRoomUI(room, me){
                 border:1px solid rgba(62,207,142,.30);
                 color:#d9f5e7;
                 text-align:left;
-                padding:16px 18px;
                 line-height:1.65;
                 border-radius:10px;
                 margin:0;
             ">
-                <div style="font-size:14px;font-weight:800;margin-bottom:10px;color:#9fecc4;">
-                    🔐 Güvenlik ve Gizlilik Koruması
+                <div class="cafe-privacy-profile left">
+                    <img src="${myPhoto}" alt="${escapeHTML(myDisplayName)}">
+                    <strong>${escapeHTML(myDisplayName)}</strong>
+                    <small>Siz</small>
                 </div>
 
-                <div style="font-size:12px;color:#d2ddd7;margin-bottom:10px;">
-                    Bu özel sohbet odası;
+                <div class="cafe-privacy-profile right">
+                    <img src="${otherPhoto}" alt="${escapeHTML(otherDisplayName)}">
+                    <strong>${escapeHTML(otherDisplayName)}</strong>
+                    <small>Karşınızda</small>
                 </div>
 
-                <div style="font-size:12px;color:#c9d6cf;line-height:1.9;">
-                    🔒 Yetkilendirilmiş Erişim Koruması<br>
-                    🛡️ Özel Oda ve Kullanıcı İzolasyonu<br>
-                    🔐 Güvenli Veri İletimi (HTTPS/TLS)<br>
-                    🚫 Yetkisiz Kullanıcı Erişim Engeli<br>
-                    👁️ Diğer Katılımcılara Karşı Mesaj Gizliliği
-                </div>
+                <div class="cafe-privacy-content">
+                    <div style="font-size:14px;font-weight:800;margin-bottom:10px;color:#9fecc4;">
+                        🔐 Güvenlik ve Gizlilik Koruması
+                    </div>
 
-                <div style="
-                    margin-top:12px;
-                    padding-top:12px;
-                    border-top:1px solid rgba(255,255,255,.08);
-                    font-size:12px;
-                    color:#e5eee9;
-                ">
-                    <strong>Bu oda yalnızca siz ve görüştüğünüz kişi içindir.</strong><br>
-                    Diğer katılımcılar özel sohbet mesajlarınızı göremez, takip edemez veya erişemez.
+                    <div style="font-size:12px;color:#d2ddd7;margin-bottom:10px;">
+                        Bu özel sohbet odası;
+                    </div>
+
+                    <div style="font-size:12px;color:#c9d6cf;line-height:1.9;">
+                        🔒 Yetkilendirilmiş Erişim Koruması<br>
+                        🛡️ Özel Oda ve Kullanıcı İzolasyonu<br>
+                        🔐 Güvenli Veri İletimi (HTTPS/TLS)<br>
+                        🚫 Yetkisiz Kullanıcı Erişim Engeli<br>
+                        👁️ Diğer Katılımcılara Karşı Mesaj Gizliliği
+                    </div>
+
+                    <div style="
+                        margin-top:12px;
+                        padding-top:12px;
+                        border-top:1px solid rgba(255,255,255,.08);
+                        font-size:12px;
+                        color:#e5eee9;
+                    ">
+                        <strong>Bu oda yalnızca siz ve görüştüğünüz kişi içindir.</strong><br>
+                        Diğer katılımcılar özel sohbet mesajlarınızı göremez, takip edemez veya erişemez.
+                    </div>
                 </div>
             </div>
             <div class="cafe-media-note">
