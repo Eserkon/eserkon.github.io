@@ -174,12 +174,12 @@ body.eserkon-auth-locked .app{display:none!important}
   <div class="eserkon-auth-card">
     <div class="eserkon-auth-brand">
       <strong>ESERKON Platformu</strong>
-      <span>Öğrenci ve öğretmen üyeleri için güvenli giriş alanı</span>
+	  <strong>Hoş Geldiniz</strong>
+      <h4><span>Öğrenci ve öğretmen üyeleri için güvenli giriş paneli</span><h4>
     </div>
     <section id="eserkonLoginPanel" class="eserkon-auth-panel active">
       <h2>Katılımcı Paneli Girişi</h2>
-      <p>ESERKON yetkilisinin size verdiği katılım şifresi ile giriş yapınız. Bu şifre aynı zamanda kayıtta kullandığınız koddur.</p>
-      <form id="eserkonLoginForm">
+<h4><p>ESERKON'a resmî üyelik işleminiz tamamlandıktan sonra, ESERKON tarafından size özel olarak verilen katılım şifresi ile profilinizi oluşturabilir fotoğraf ve video paylaşabilir, etüt odalarına katılabilir, öğretmenleriniz ve diğer ESERKON üyeleriyle iletişim kurabilirsiniz.</p><h4>      <form id="eserkonLoginForm">
         <div class="eserkon-auth-field"><label for="eserkonLoginEmail">E-posta</label><input id="eserkonLoginEmail" type="email" autocomplete="email" required></div>
         <div class="eserkon-auth-field"><label for="eserkonLoginPassword">Katılım Şifresi</label><input id="eserkonLoginPassword" type="password" autocomplete="current-password" required></div>
         <div id="eserkonLoginMsg" class="eserkon-auth-msg" aria-live="polite"></div>
@@ -251,8 +251,17 @@ body.eserkon-auth-locked .app{display:none!important}
 
 <div class="app">
 <header class="topbar">
-  <div class="brand"><div class="brandmark">🎓</div><div><h1>ESERKON Platformu</h1><p>Öğrenci ve öğretmen üyeleri için kişisel iletişim ve çalışma alanı</p></div></div>
-  <div class="top-actions"><button class="btn icon-btn" onclick="showView('notifications')" title="Bildirimler">✉️</button><button class="btn gold" onclick="showView('social')">🌐 ESERKON SOSYAL PLATFORM</button><button class="btn red" type="button" onclick="eserkonSecureLogout()" title="Güvenli çıkış">🚪 Çıkış</button></div>
+<div class="brand">
+  <div class="brandmark">
+    <img src="images/dur1.png" alt="">
+  </div>
+  <div>
+    <h1>ESERKON</h1>
+    
+      <h2><p>Öğretmenler ve öğrenciler için güvenli iletişim, eğitim ve ortak çalışma platformu.</p><h2/>
+    
+  </div>
+</div>  <div class="top-actions"><button class="btn icon-btn" onclick="showView('notifications')" title="Bildirimler">✉️</button><button class="btn gold" onclick="showView('social')">🌐 ESERKON SOSYAL PLATFORM</button><button class="btn red" type="button" onclick="eserkonSecureLogout()" title="Güvenli çıkış">🚪 Çıkış</button></div>
 </header>
 
 <div class="layout">
@@ -261,8 +270,8 @@ body.eserkon-auth-locked .app{display:none!important}
     <div class="avatar" id="sidebarAvatar">Ü</div>
     <h2 id="sidebarName">ESERKON Üyesi</h2>
     <small id="sidebarEmail">Hesabınız</small>
-    <div class="role" id="sidebarRole">🎓 ÜYE</div>
-    <div class="profile-photo-actions">
+<div class="role" id="sidebarRole">🎓 ✓ DOĞRULANMIŞ ÜYE</div>   
+ <div class="profile-photo-actions">
       <label class="btn" style="cursor:pointer;margin:0">📷 Fotoğraf
         <input id="sidebarPhotoInput" type="file" accept="image/*" style="display:none" onchange="previewProfilePhoto(event)">
       </label>
@@ -1040,6 +1049,286 @@ window.renderProfilePhoto=async function(){
     else sa.textContent=initials(eserkonProfile.name||'Üye');
   }
 };
+
+
+/* ========== ESERKON AUTH (giriş / kayıt / şifre sıfırlama) ========== */
+const ESERKON_SECRET_STORE = "eserkon_local_secret_questions_v1";
+let eserkonResetEmail = "";
+let eserkonResetSecret = null;
+
+function eserkonAuthPanel(id){
+  document.querySelectorAll(".eserkon-auth-panel").forEach(x=>x.classList.remove("active"));
+  const el=document.getElementById(id); if(el) el.classList.add("active");
+}
+function eserkonMessage(id,text,type){
+  const el=document.getElementById(id); if(!el)return;
+  el.textContent=text||""; el.className="eserkon-auth-msg show "+(type||"error");
+}
+function eserkonClearMessage(id){const el=document.getElementById(id);if(el){el.textContent="";el.className="eserkon-auth-msg";}}
+function eserkonNormalizeAnswer(v){
+  return String(v||"").trim().toLocaleLowerCase("tr-TR").replace(/\s+/g," ");
+}
+function eserkonNormalizeEmail(v){return String(v||"").trim().toLowerCase();}
+function eserkonReadSecretStore(){
+  try{return JSON.parse(localStorage.getItem(ESERKON_SECRET_STORE)||"{}");}
+  catch(_){return {};}
+}
+function eserkonWriteSecret(email,question,answer){
+  const store=eserkonReadSecretStore();
+  store[eserkonNormalizeEmail(email)]={question,answer:eserkonNormalizeAnswer(answer),savedAt:Date.now()};
+  localStorage.setItem(ESERKON_SECRET_STORE,JSON.stringify(store));
+}
+function eserkonFindLocalSecret(email){
+  const store=eserkonReadSecretStore();
+  return store[eserkonNormalizeEmail(email)]||null;
+}
+
+async function eserkonFindParticipant(code){
+  const clean=String(code||"").trim().toUpperCase().replace(/\s+/g,"");
+  if(!clean)return null;
+  const snap=await eserkonDB.ref("participantCodes").orderByChild("participationCode").equalTo(clean).once("value");
+  const val=snap.val()||{};
+  const entries=Object.entries(val);
+  if(!entries.length)return null;
+  return {id:entries[0][0],data:entries[0][1]};
+}
+function eserkonRoleFromCode(data){
+  const r=String((data&&data.role)||"").toLowerCase();
+  if(r==="teacher"||r==="ogretmen"||r==="öğretmen")return "Öğretmen";
+  return "Öğrenci";
+}
+async function eserkonClaimParticipant(ref,user,email){
+  try{
+    const res=await ref.transaction(current=>{
+      if(!current)return;
+      if(current.status!=="available")return;
+      return Object.assign({},current,{
+        status:"used",
+        accountCreated:true,
+        uid:user.uid,
+        email:email,
+        usedAt:firebase.database.ServerValue.TIMESTAMP
+      });
+    });
+    return !!(res&&res.committed);
+  }catch(err){
+    console.error("claim error",err);
+    return false;
+  }
+}
+
+async function eserkonRegister(e){
+  e.preventDefault();
+  const btn=e.target.querySelector("button[type=submit]");
+  if(btn)btn.disabled=true;
+  eserkonClearMessage("eserkonRegisterMsg");
+  let createdUser=null;
+  try{
+    const name=document.getElementById("eserkonRegName").value.trim();
+    const email=eserkonNormalizeEmail(document.getElementById("eserkonRegEmail").value);
+    const code=document.getElementById("eserkonRegCode").value.trim().toUpperCase().replace(/\s+/g,"");
+    const code2=document.getElementById("eserkonRegCode2").value.trim().toUpperCase().replace(/\s+/g,"");
+    const question=document.getElementById("eserkonSecretQuestion").value;
+    const answer=document.getElementById("eserkonSecretAnswer").value.trim();
+
+    if(!name||!email||!code||!code2||!question||!answer)throw new Error("Lütfen tüm alanları doldurunuz.");
+    if(code!==code2)throw new Error("Katılım şifresi ve tekrarı aynı olmalıdır.");
+    if(answer.length<2)throw new Error("Gizli soru cevabınızı biraz daha açık yazınız.");
+
+    const participant=await eserkonFindParticipant(code);
+    if(!participant)throw new Error("Bu katılım şifresi ESERKON kayıtlarında bulunamadı.");
+    if(participant.data.status!=="available")throw new Error("Bu katılım şifresi daha önce kullanılmış.");
+
+    const role=eserkonRoleFromCode(participant.data);
+    const cred=await eserkonAuth.createUserWithEmailAndPassword(email,code);
+    createdUser=cred.user;
+
+    const claimed=await eserkonClaimParticipant(eserkonDB.ref("participantCodes/"+participant.id),cred.user,email);
+    if(!claimed)throw new Error("Katılım şifresi başka bir işlem tarafından kullanılmış. Lütfen yeni bir kod deneyiniz.");
+
+    const profile={
+      name,role,email,uid:cred.user.uid,
+      participantCodeId:participant.id,
+      createdAt:firebase.database.ServerValue.TIMESTAMP
+    };
+    await eserkonDB.ref("publicProfiles/"+cred.user.uid).set(profile);
+    await eserkonDB.ref("users/"+cred.user.uid+"/privateProfile").set(profile);
+
+    eserkonWriteSecret(email,question,answer);
+
+    let verificationNote="";
+    try{await cred.user.sendEmailVerification();verificationNote=" E-posta doğrulama bağlantısı da gönderildi.";}catch(_){}
+
+    eserkonMessage("eserkonRegisterMsg","Kaydınız başarıyla oluşturuldu. "+role+" hesabınız hazır."+verificationNote,"success");
+    setTimeout(()=>{
+      eserkonAuthPanel("eserkonLoginPanel");
+      document.getElementById("eserkonLoginEmail").value=email;
+      document.getElementById("eserkonLoginPassword").value=code;
+    },1200);
+  }catch(error){
+    console.error(error);
+    if(createdUser){try{await createdUser.delete();}catch(_){} }
+    const code=error&&error.code||"";
+    let msg=error&&error.message||"Kayıt oluşturulamadı.";
+    if(code==="auth/email-already-in-use")msg="Bu e-posta adresi Firebase'de zaten kayıtlı.";
+    if(code==="auth/invalid-email")msg="Geçerli bir e-posta adresi giriniz.";
+    if(code==="auth/weak-password")msg="Katılım şifresi en az 6 karakter olmalıdır.";
+    if(code==="auth/network-request-failed")msg="İnternet bağlantısı kurulamadı. Bağlantınızı kontrol edin.";
+    if(code==="database/permission-denied"||code==="PERMISSION_DENIED")msg="Firebase veritabanı izni reddedildi. Rules ayarını kontrol ediniz.";
+    eserkonMessage("eserkonRegisterMsg",msg,"error");
+  }finally{if(btn)btn.disabled=false;}
+}
+
+async function eserkonLogin(e){
+  e.preventDefault();
+  const btn=e.target.querySelector("button[type=submit]");if(btn)btn.disabled=true;
+  eserkonClearMessage("eserkonLoginMsg");
+  try{
+    const email=eserkonNormalizeEmail(document.getElementById("eserkonLoginEmail").value);
+    const password=document.getElementById("eserkonLoginPassword").value;
+    if(!email||!password){
+      eserkonMessage("eserkonLoginMsg","E-posta ve katılım şifresini yazınız.","error");
+      return;
+    }
+    eserkonMessage("eserkonLoginMsg","Giriş yapılıyor…","success");
+    const result=await eserkonAuth.signInWithEmailAndPassword(email,password);
+    localStorage.setItem("eserkon_current_user_email",email);
+    window.eserkonCurrentAuthUser=result.user;
+    // Kapıyı onAuthStateChanged kapatır; yine de hemen gizle
+    const gate=document.getElementById("eserkonAuthGate");
+    if(gate) gate.hidden=true;
+    document.body.classList.remove("eserkon-auth-locked");
+  }catch(error){
+    console.error(error);
+    let msg="E-posta veya katılım şifresi hatalı.";
+    const c=error&&error.code||"";
+    if(c==="auth/too-many-requests")msg="Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyiniz.";
+    if(c==="auth/user-not-found")msg="Bu e-posta ile kayıtlı hesap bulunamadı. Önce Katılımcı Ol ile kayıt olun.";
+    if(c==="auth/wrong-password")msg="Katılım şifresi hatalı.";
+    if(c==="auth/invalid-email")msg="E-posta adresi geçerli değil.";
+    if(c==="auth/invalid-credential")msg="E-posta veya katılım şifresi hatalı.";
+    if(c==="auth/network-request-failed")msg="İnternet bağlantısı kurulamadı.";
+    eserkonMessage("eserkonLoginMsg",msg,"error");
+  }finally{if(btn)btn.disabled=false;}
+}
+
+function eserkonShowSecretStep(email,secret){
+  eserkonResetEmail=eserkonNormalizeEmail(email);
+  eserkonResetSecret=secret;
+  document.getElementById("eserkonResetAccountPick").hidden=true;
+  document.getElementById("eserkonFirebaseReset").hidden=true;
+  document.getElementById("eserkonSecretCheck").hidden=false;
+  document.getElementById("eserkonResetQuestion").textContent=secret.question||"Gizli soru";
+  document.getElementById("eserkonResetAnswer").value="";
+  eserkonClearMessage("eserkonResetMsg");
+  setTimeout(()=>document.getElementById("eserkonResetAnswer").focus(),80);
+}
+
+function eserkonOpenReset(){
+  eserkonAuthPanel("eserkonResetPanel");
+  eserkonResetEmail="";
+  eserkonResetSecret=null;
+  document.getElementById("eserkonSecretCheck").hidden=true;
+  document.getElementById("eserkonFirebaseReset").hidden=true;
+  document.getElementById("eserkonResetAccountPick").hidden=true;
+  eserkonClearMessage("eserkonResetMsg");
+
+  const store=eserkonReadSecretStore();
+  const emails=Object.keys(store);
+  const loginEmail=eserkonNormalizeEmail((document.getElementById("eserkonLoginEmail")||{}).value||"");
+
+  if(loginEmail && store[loginEmail]){eserkonShowSecretStep(loginEmail,store[loginEmail]);return;}
+  if(emails.length===1){eserkonShowSecretStep(emails[0],store[emails[0]]);return;}
+  if(emails.length>1){
+    const sel=document.getElementById("eserkonResetAccountSelect");
+    sel.innerHTML=emails.map(em=>'<option value="'+em+'">'+em+'</option>').join("");
+    document.getElementById("eserkonResetAccountPick").hidden=false;
+    eserkonMessage("eserkonResetMsg","Bu tarayıcıda birden fazla gizli soru kaydı var. Hesap seçiniz.","error");
+    return;
+  }
+  eserkonMessage("eserkonResetMsg","Bu tarayıcıda gizli soru kaydı bulunamadı. Kayıt olduğunuz tarayıcıdan deneyin veya ESERKON yetkilisine başvurun.","error");
+}
+
+function eserkonPickResetAccount(){
+  const email=document.getElementById("eserkonResetAccountSelect").value;
+  const secret=eserkonFindLocalSecret(email);
+  if(!secret){eserkonMessage("eserkonResetMsg","Gizli soru bulunamadı.","error");return;}
+  eserkonShowSecretStep(email,secret);
+}
+
+function eserkonVerifySecret(){
+  if(!eserkonResetSecret){
+    eserkonMessage("eserkonResetMsg","Önce gizli soru yüklenmeli.","error");
+    return;
+  }
+  const answer=eserkonNormalizeAnswer(document.getElementById("eserkonResetAnswer").value);
+  if(answer!==eserkonResetSecret.answer){
+    eserkonMessage("eserkonResetMsg","Gizli soruya verdiğiniz cevap doğru değil. Firebase'e şifre yenileme isteği gönderilmedi.","error");
+    document.getElementById("eserkonFirebaseReset").hidden=true;
+    return;
+  }
+  document.getElementById("eserkonSecretCheck").hidden=true;
+  document.getElementById("eserkonResetAccountPick").hidden=true;
+  document.getElementById("eserkonFirebaseReset").hidden=false;
+  document.getElementById("eserkonResetEmail").value=eserkonResetEmail||"";
+  eserkonMessage("eserkonResetMsg","Gizli sorunuz başarıyla cevapladınız.","success");
+  setTimeout(()=>document.getElementById("eserkonResetEmail").focus(),80);
+}
+
+async function eserkonSendFirebaseReset(){
+  const typedEmail=eserkonNormalizeEmail(document.getElementById("eserkonResetEmail").value);
+  if(!typedEmail){
+    eserkonMessage("eserkonResetMsg","Lütfen e-posta adresinizi yazınız.","error");
+    return;
+  }
+  if(eserkonResetEmail && typedEmail!==eserkonResetEmail){
+    eserkonMessage("eserkonResetMsg","Girdiğiniz e-posta, gizli sorunun bağlı olduğu hesapla eşleşmiyor.","error");
+    return;
+  }
+  const targetEmail=typedEmail||eserkonResetEmail;
+  const btn=document.getElementById("eserkonSendFirebaseReset");
+  btn.disabled=true;
+  try{
+    await eserkonAuth.sendPasswordResetEmail(targetEmail);
+    eserkonMessage("eserkonResetMsg","Şifre yenileme bağlantısı e-posta adresinize gönderildi. E-posta kutunuzu kontrol ediniz.","success");
+  }catch(error){
+    let msg="Şifre yenileme bağlantısı gönderilemedi.";
+    if(error&&error.code==="auth/user-not-found")msg="Bu e-posta adresi Firebase'de kayıtlı değil.";
+    if(error&&error.code==="auth/invalid-email")msg="E-posta adresi geçerli değil.";
+    eserkonMessage("eserkonResetMsg",msg,"error");
+  }finally{btn.disabled=false;}
+}
+
+async function eserkonSecureLogout(){
+  try{
+    await eserkonAuth.signOut();
+  }catch(err){console.error(err);}
+  const gate=document.getElementById("eserkonAuthGate");
+  if(gate) gate.hidden=false;
+  document.body.classList.add("eserkon-auth-locked");
+  eserkonAuthPanel("eserkonLoginPanel");
+  showToast("Güvenli çıkış yapıldı.");
+}
+window.eserkonSecureLogout=eserkonSecureLogout;
+
+function eserkonBindAuthForms(){
+  const login=document.getElementById("eserkonLoginForm");
+  const reg=document.getElementById("eserkonRegisterForm");
+  if(login) login.addEventListener("submit",eserkonLogin);
+  if(reg) reg.addEventListener("submit",eserkonRegister);
+  const vs=document.getElementById("eserkonVerifySecret"); if(vs) vs.addEventListener("click",eserkonVerifySecret);
+  const sf=document.getElementById("eserkonSendFirebaseReset"); if(sf) sf.addEventListener("click",eserkonSendFirebaseReset);
+  const pa=document.getElementById("eserkonPickAccount"); if(pa) pa.addEventListener("click",eserkonPickResetAccount);
+  const or=document.getElementById("eserkonOpenRegister"); if(or) or.addEventListener("click",()=>eserkonAuthPanel("eserkonRegisterPanel"));
+  const oreset=document.getElementById("eserkonOpenReset"); if(oreset) oreset.addEventListener("click",()=>eserkonOpenReset());
+  ["eserkonBackLogin1","eserkonBackLogin2","eserkonBackLogin2a","eserkonBackLogin2b"].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.addEventListener("click",()=>eserkonAuthPanel("eserkonLoginPanel"));
+  });
+}
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",eserkonBindAuthForms,{once:true});
+else eserkonBindAuthForms();
+/* ========== /ESERKON AUTH ========== */
 
 eserkonAuth.onAuthStateChanged(async user=>{
   eserkonCurrentUser=user;
