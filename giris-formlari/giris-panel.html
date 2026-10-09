@@ -1,543 +1,858 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex,nofollow">
-<title>ESERKON | Erişim Talebi</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-    background: #0b0f1a;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    color: #e2e8f0;
-  }
-  .container {
-    width: min(920px, 100%);
-    display: flex;
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-  }
-  /* SOL PANEL */
-  .left {
-    width: 38%;
-    background: linear-gradient(180deg, #1e1b4b 0%, #0f172a 100%);
-    padding: 40px 28px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-  }
-  .profile-img {
-    width: 110px;
-    height: 110px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid #818cf8;
-    margin-bottom: 16px;
-    background: #1e293b;
-  }
-  .name {
-    font-size: 18px;
-    font-weight: 700;
-    margin-bottom: 4px;
-  }
-  .title {
-    font-size: 12px;
-    color: #a5b4fc;
-    margin-bottom: 28px;
-  }
-  .menu {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .menu-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 16px;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 12px;
-    font-size: 13px;
-    color: #cbd5e1;
-    cursor: default;
-  }
-  .menu-item i {
-    width: 20px;
-    text-align: center;
-    color: #818cf8;
-  }
-  .menu-item.locked {
-    opacity: 0.7;
-  }
-  /* SAĞ PANEL */
-  .right {
-    width: 62%;
-    background: #0f172a;
-    padding: 40px 36px;
-  }
-  .icon-box {
-    width: 48px;
-    height: 48px;
-    background: #3b82f6;
-    border-radius: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 20px;
-  }
-  .icon-box i {
-    color: white;
-    font-size: 20px;
-  }
-  .right h1 {
-    font-size: 22px;
-    font-weight: 700;
-    margin-bottom: 10px;
-  }
-  .desc {
-    font-size: 13px;
-    color: #94a3b8;
-    line-height: 1.6;
-    margin-bottom: 28px;
-  }
-  .form-group {
-    margin-bottom: 18px;
-  }
-  .form-group label {
-    display: block;
-    font-size: 12px;
-    color: #94a3b8;
-    margin-bottom: 6px;
-  }
-  .input-wrap {
-    position: relative;
-  }
-  .input-wrap i {
-    position: absolute;
-    left: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #64748b;
-    font-size: 14px;
-  }
-  .form-group input {
-    width: 100%;
-    height: 46px;
-    background: #1e293b;
-    border: 1px solid #334155;
-    border-radius: 12px;
-    padding: 0 14px 0 42px;
-    color: #f1f5f9;
-    font-size: 14px;
-    outline: none;
-    transition: border-color 0.2s;
-  }
-  .form-group input:focus {
-    border-color: #3b82f6;
-  }
-  .form-group input::placeholder {
-    color: #64748b;
-  }
-  .submit-btn {
-    width: 100%;
-    height: 48px;
-    background: linear-gradient(90deg, #3b82f6, #2563eb);
-    border: none;
-    border-radius: 12px;
-    color: white;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    margin-top: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    transition: opacity 0.2s;
-  }
-  .submit-btn:hover {
-    opacity: 0.9;
-  }
-  .submit-btn:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-  .note {
-    margin-top: 18px;
-    font-size: 12px;
-    color: #22c55e;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .status {
-    margin-top: 14px;
-    font-size: 13px;
-    text-align: center;
-    min-height: 20px;
-  }
-  .status.success { color: #4ade80; }
-  .status.error { color: #f87171; }
-  .status.info { color: #60a5fa; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noimageindex">
+  <title>Özel Erişim Paneli</title>
 
-  /* Kullanıcı Girişi için sekmeler */
-  .tabs {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 24px;
-  }
-  .tab {
-    flex: 1;
-    padding: 10px;
-    background: #1e293b;
-    border: 1px solid #334155;
-    border-radius: 10px;
-    color: #94a3b8;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    text-align: center;
-  }
-  .tab.active {
-    background: #3b82f6;
-    border-color: #3b82f6;
-    color: white;
-  }
-  .content { display: none; }
-  .content.active { display: block; }
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-  .code-input {
-    text-align: center;
-    letter-spacing: 8px;
-    font-size: 20px;
-    font-weight: 700;
-    padding-left: 14px !important;
-  }
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
 
-  @media (max-width: 700px) {
-    .container { flex-direction: column; }
-    .left, .right { width: 100%; }
-    .left { padding: 30px 20px; }
-    .right { padding: 30px 20px; }
-  }
-</style>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Inter", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(37, 99, 235, 0.25), transparent 30%),
+        radial-gradient(circle at 90% 90%, rgba(124, 58, 237, 0.22), transparent 35%),
+        #07111f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: white;
+    }
+
+    /* ANA PANEL */
+    .login-container {
+      width: 100%;
+      max-width: 1100px;
+      min-height: 620px;
+      display: flex;
+      border-radius: 28px;
+      overflow: hidden;
+      background: rgba(10, 18, 33, 0.95);
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.55);
+    }
+
+    /* SOL TARAF */
+    .left-panel {
+      width: 42%;
+      padding: 45px 35px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      background: linear-gradient(145deg, #172554, #1e1b4b, #0f172a);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .left-panel::before {
+      content: "";
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(59,130,246,0.28), transparent 70%);
+      top: -100px;
+      right: -100px;
+    }
+
+    .left-panel::after {
+      content: "";
+      position: absolute;
+      width: 250px;
+      height: 250px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(139,92,246,0.25), transparent 70%);
+      bottom: -100px;
+      left: -100px;
+    }
+
+    .secure-badge {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 30px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #93c5fd;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      margin-bottom: 28px;
+    }
+
+    .profile-border {
+      position: relative;
+      z-index: 2;
+      width: 155px;
+      height: 155px;
+      border-radius: 50%;
+      padding: 5px;
+      margin: 0 auto 22px auto;
+      background: linear-gradient(135deg, #60a5fa, #8b5cf6, #38bdf8);
+      box-shadow: 0 0 40px rgba(96,165,250,0.35);
+      overflow: hidden;
+    }
+
+    .profile-image {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 4px solid #111827;
+      background: #111827;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .profile-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .profile-name {
+      position: relative;
+      z-index: 2;
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .profile-role {
+      position: relative;
+      z-index: 2;
+      font-size: 13px;
+      color: #7dd3fc;
+      line-height: 1.6;
+      font-weight: 600;
+      max-width: 280px;
+    }
+
+    .info-list {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      margin-top: 35px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.07);
+      font-size: 12px;
+      color: #dbeafe;
+      text-align: left;
+      transition: 0.25s;
+    }
+
+    .info-item:hover {
+      transform: translateX(5px);
+      background: rgba(255,255,255,0.09);
+    }
+
+    .info-icon {
+      width: 32px;
+      height: 32px;
+      min-width: 32px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(59,130,246,0.18);
+      color: #60a5fa;
+    }
+
+    /* SAĞ TARAF */
+    .right-panel {
+      width: 58%;
+      padding: 45px 55px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #111a2b, #08111f);
+    }
+
+    .form-container {
+      width: 100%;
+      max-width: 450px;
+    }
+
+    .tab-switch {
+      display: flex;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 4px;
+      margin-bottom: 30px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #3b82f6, #4f46e5);
+      color: white;
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .form-icon {
+      width: 55px;
+      height: 55px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      font-size: 22px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      box-shadow: 0 10px 25px rgba(37,99,235,0.30);
+    }
+
+    .form-container h1 {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .form-description {
+      color: #94a3b8;
+      font-size: 14px;
+      line-height: 1.7;
+      margin-bottom: 25px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .input-box {
+      position: relative;
+    }
+
+    .input-box i {
+      position: absolute;
+      left: 17px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+      font-size: 15px;
+    }
+
+    .input-box input {
+      width: 100%;
+      height: 52px;
+      border-radius: 13px;
+      border: 1px solid #263247;
+      background: #111a2b;
+      color: white;
+      padding-left: 50px;
+      padding-right: 15px;
+      font-size: 14px;
+      outline: none;
+      transition: 0.25s;
+    }
+
+    .input-box input::placeholder {
+      color: #64748b;
+    }
+
+    .input-box input:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 4px rgba(59,130,246,0.10);
+    }
+
+    .submit-button {
+      width: 100%;
+      height: 52px;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      color: white;
+      font-size: 14px;
+      font-weight: 800;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      box-shadow: 0 15px 30px rgba(37,99,235,0.25);
+      transition: 0.25s;
+    }
+
+    .submit-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 40px rgba(37,99,235,0.35);
+    }
+
+    .security-text {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #64748b;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .security-text i {
+      color: #22c55e;
+    }
+
+    /* ERİŞİM TALEBİ ONAY BİLDİRİMİ */
+    .success-box {
+      display: none;
+      width: 100%;
+      margin: 0 0 22px 0;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: rgba(34,197,94,0.06);
+      border: 1px solid rgba(34,197,94,0.22);
+      color: #d1fae5;
+      text-align: left;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .success-box .success-inline {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .success-box .success-inline i {
+      color: #22c55e;
+      font-size: 15px;
+      margin-top: 2px;
+      flex: 0 0 auto;
+    }
+
+    .success-box strong {
+      color: #86efac;
+      font-weight: 700;
+    }
+
+    .success-box p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .success-box .submit-button {
+      margin-top: 12px;
+      padding: 10px 14px;
+      font-size: 12px;
+    }
+
+    @media (max-width: 800px) {
+      body { padding: 12px; }
+      .login-container { flex-direction: column; }
+      .left-panel, .right-panel { width: 100%; }
+      .left-panel { padding: 35px 25px; }
+      .right-panel { padding: 40px 25px; }
+      .info-list { max-width: 450px; }
+    }
+
+    @media (max-width: 480px) {
+      .right-panel { padding: 35px 20px; }
+      .form-container h1 { font-size: 25px; }
+      .profile-border { width: 130px; height: 130px; }
+    }
+  </style>
 </head>
-<body>
-  <div class="container">
-    <!-- SOL PANEL -->
-    <div class="left">
-      <img src="../images/rema.png" alt="Rema Al Zahrani" class="profile-img"
-           onerror="this.src='https://ui-avatars.com/api/?name=Rema+Al+Zahrani&background=818cf8&color=fff&size=128'">
-      <div class="name">Rema Al Zahrani</div>
-      <div class="title">Sekreter ve Dış İlişkiler Koordinatörü</div>
 
-      <div class="menu">
-        <div class="menu-item locked">
-          <i class="fa-solid fa-user"></i>
-          <span>Eserkon Başkanı Hakkında Bilgiler</span>
+<body>
+
+  <div class="login-container">
+
+    <!-- SOL PANEL -->
+    <div class="left-panel">
+      <div class="secure-badge">
+        <i class="fa-solid fa-shield-halved"></i> GÜVENLİ ÖZEL ERİŞİM
+      </div>
+
+      <div class="profile-border">
+        <div class="profile-image">
+          <img src="../images/rema.png" alt="Rema Al Zahrani" onerror="this.onerror=null; this.src='images/rema.png';">
         </div>
-        <div class="menu-item locked">
-          <i class="fa-solid fa-circle-info"></i>
-          <span>Eserkon Başkanı Kimdir?</span>
+      </div>
+
+      <div class="profile-name">Rema Al Zahrani</div>
+      <div class="profile-role">Sekreter ve Dış İlişkiler Koordinatörü</div>
+
+      <div class="info-list">
+        <div class="info-item">
+          <div class="info-icon"><i class="fa-solid fa-user-tie"></i></div>
+          Eserkon Başkanı Hakkında Bilgiler
         </div>
-        <div class="menu-item locked">
-          <i class="fa-solid fa-book"></i>
-          <span>Başkanın Özgeçmişi</span>
+        <div class="info-item">
+          <div class="info-icon"><i class="fa-solid fa-user-tie"></i></div>
+          Eserkon Başkanı Kimdir?
         </div>
-        <div class="menu-item locked">
-          <i class="fa-solid fa-lock"></i>
-          <span>Başkanın Görevleri ve Çalışma Hayatı</span>
+        <div class="info-item">
+          <div class="info-icon"><i class="fa-solid fa-book-open"></i></div>
+          Başkanın Özgeçmişi
+        </div>
+        <div class="info-item">
+          <div class="info-icon"><i class="fa-solid fa-lock"></i></div>
+          Başkanın Görevleri ve Çalışma Hayatı
         </div>
       </div>
     </div>
 
     <!-- SAĞ PANEL -->
-    <div class="right">
-      <div class="tabs">
-        <div class="tab active" onclick="switchTab('request')">Erişim Talebi</div>
-        <div class="tab" onclick="switchTab('login')">Kullanıcı Girişi</div>
-      </div>
+    <div class="right-panel">
+      
+      <!-- FORM KAPSAYICISI -->
+      <div class="form-container" id="formContainer">
 
-      <!-- ERİŞİM TALEBİ -->
-      <div id="requestContent" class="content active">
-        <div class="icon-box">
-          <i class="fa-solid fa-paper-plane"></i>
+        <!-- TAB BUTONLARI -->
+        <div class="tab-switch">
+          <button class="tab-btn active" id="btnRequest" onclick="switchTab('request')">
+            <i class="fa-solid fa-paper-plane"></i> Erişim Talebi
+          </button>
+          <button class="tab-btn" id="btnLogin" onclick="switchTab('login')">
+            <i class="fa-solid fa-key"></i> Kullanıcı Girişi
+          </button>
         </div>
-        <h1>Erişim Talebi</h1>
-        <p class="desc">
-          Bu alan, Eserkon Yönetim Kurulu Başkanı'nın kariyer geçmişi ve kurumsal çalışmalarını içeren özel erişim bölgesidir.<br><br>
-          Form üzerinden erişim talebi oluşturabilirsiniz. Başvurunuz onaylandıktan sonra erişim sağlayabilirsiniz. Önceden onay aldıysanız sadece kullanıcı girişini kullanarak bilgilere ulaşabilirsiniz.
-        </p>
 
-        <div class="form-group">
-          <label>Adınız Soyadınız</label>
-          <div class="input-wrap">
-            <i class="fa-regular fa-user"></i>
-            <input type="text" id="reqName" placeholder="Adınızı ve soyadınızı giriniz">
+        <!-- 1. SEKME: ERİŞİM TALEBİ -->
+        <div class="tab-content active" id="tabRequest">
+          <div class="form-icon">
+            <i class="fa-solid fa-paper-plane"></i>
+          </div>
+
+          <h1>Erişim Talebi</h1>
+
+          <div class="form-description">
+            <p style="color: #ffffff; margin-bottom: 12px;">
+              Bu alan, Eserkon Yönetim Kurulu Başkanı’nın kariyer geçmişi ve kurumsal çalışmalarını içeren özel erişim bölgesidir.
+            </p>
+            <p style="color: #ffffff;">
+              Form üzerinden erişim talebi oluşturabilirsiniz. Başvurunuz onaylandıktan sonra erişim sağlayabilirsiniz.
+              Önceden onay aldıysanız sadece kullanıcı girişini kullanarak bilgilere ulaşabilirsiniz. 
+            </p>
+          </div>
+
+          <!-- FORMSUBMIT YÖNLENDİRMESİ VE E-POSTA ADRESİ -->
+          <form id="requestForm" action="https://formsubmit.co/eserkon.yasam.merkezi@protonmail.com" method="POST">
+            <input type="hidden" name="_subject" value="Özel Erişim Talebi">
+            <input type="hidden" name="_captcha" value="false">
+
+            <div class="form-group">
+              <label for="fullName">Adınız Soyadınız</label>
+              <div class="input-box">
+                <i class="fa-solid fa-user"></i>
+                <input type="text" id="fullName" name="ad_soyad" placeholder="Adınızı ve soyadınızı giriniz" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="email">E-posta Adresiniz</label>
+              <div class="input-box">
+                <i class="fa-solid fa-envelope"></i>
+                <input type="email" id="email" name="email" placeholder="ornek@email.com" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="phone">Telefon Numaranız</label>
+              <div class="input-box">
+                <i class="fa-solid fa-phone"></i>
+                <input type="tel" id="phone" name="telefon" placeholder="05XX XXX XX XX" required>
+              </div>
+            </div>
+
+            <button type="submit" class="submit-button">
+              Erişim Talebi Gönder <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </form>
+
+          <div class="security-text">
+            <i class="fa-solid fa-circle-check"></i> Bilgileriniz asla kayıt edilmemektedir.
           </div>
         </div>
 
-        <div class="form-group">
-          <label>E-posta Adresiniz</label>
-          <div class="input-wrap">
-            <i class="fa-regular fa-envelope"></i>
-            <input type="email" id="reqEmail" placeholder="ornek@email.com">
+        <!-- 2. SEKME: KULLANICI GİRİŞİ -->
+        <div class="tab-content" id="tabLogin">
+          <div class="form-icon">
+            <i class="fa-solid fa-key"></i>
+          </div>
+
+          <h1>Kullanıcı Girişi</h1>
+
+          <div class="form-description">
+            <p style="color: #ffffff;">
+              Tarafınıza tanımlanan 6 haneli erişim kodunu girerek sisteme doğrudan erişebilirsiniz.
+            </p>
+          </div>
+
+          <form id="userLoginForm">
+            <div class="form-group">
+              <label for="accessCode">6 Haneli Erişim Kodu</label>
+              <div class="input-box">
+                <i class="fa-solid fa-lock"></i>
+                <input 
+                  type="text" 
+                  id="accessCode" 
+                  placeholder="6 haneli kodunuzu giriniz" 
+                  maxlength="6" 
+                  pattern="[0-9]{6}"
+                  inputmode="numeric"
+                  required
+                >
+              </div>
+            </div>
+
+            <button type="submit" class="submit-button">
+              Giriş Yap <i class="fa-solid fa-right-to-bracket"></i>
+            </button>
+          </form>
+
+          <div class="security-text">
+            <i class="fa-solid fa-shield-halved"></i> KVKK GEREĞİ BİLGİLERİNİZ ASLA KAYIT EDİLMEMEKTEDİR.
           </div>
         </div>
 
-        <div class="form-group">
-          <label>Telefon Numaranız</label>
-          <div class="input-wrap">
-            <i class="fa-solid fa-phone"></i>
-            <input type="tel" id="reqPhone" placeholder="05XX XXX XX XX">
+        <div class="success-box" id="successBox">
+          <div class="success-inline">
+            <i class="fa-solid fa-circle-check"></i>
+            <p>
+              <strong>Erişim talebiniz alınmıştır.</strong>
+              Başvurunuz değerlendirildikten sonra 6 haneli erişim kodunuz tarafınıza iletilecektir.
+            </p>
           </div>
         </div>
 
-        <button class="submit-btn" id="requestButton" onclick="handleSendRequest()">
-          Erişim Talebi Gönder <i class="fa-solid fa-arrow-right"></i>
-        </button>
-
-        <div id="requestStatus" class="status"></div>
-
-        <div class="note">
-          <i class="fa-solid fa-circle-check"></i>
-          Bilgileriniz asla kayıt edilmemektedir.
-        </div>
-      </div>
-
-      <!-- KULLANICI GİRİŞİ -->
-      <div id="loginContent" class="content">
-        <div class="icon-box">
-          <i class="fa-solid fa-shield-halved"></i>
-        </div>
-        <h1>Kullanıcı Girişi</h1>
-        <p class="desc">
-          Size e-posta ile gönderilen 6 haneli erişim kodunu aşağıya girerek özel alana ulaşabilirsiniz.
-        </p>
-
-        <div class="form-group">
-          <label>6 Haneli Erişim Kodu</label>
-          <div class="input-wrap">
-            <input type="text" id="loginCode" class="code-input" maxlength="6" placeholder="000000"
-                   oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)"
-                   onkeydown="if(event.key==='Enter') handleLogin()">
-          </div>
-        </div>
-
-        <button class="submit-btn" id="loginButton" onclick="handleLogin()">
-          Giriş Yap <i class="fa-solid fa-arrow-right"></i>
-        </button>
-
-        <div id="loginStatus" class="status"></div>
       </div>
     </div>
+
   </div>
 
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyAGRDmBpq-Gfk8w3j8qZ8laA6bXvNrVC3Q",
-  authDomain: "eserkon-ozgecmis.firebaseapp.com",
-  databaseURL: "https://eserkon-ozgecmis-default-rtdb.firebaseio.com",
-  projectId: "eserkon-ozgecmis",
-  storageBucket: "eserkon-ozgecmis.firebasestorage.app",
-  messagingSenderId: "420867493169",
-  appId: "1:420867493169:web:fd3c3d8d503fc651da7410"
-};
-firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
+  <script>
+    function switchTab(type) {
+      const btnRequest = document.getElementById("btnRequest");
+      const btnLogin = document.getElementById("btnLogin");
+      const tabRequest = document.getElementById("tabRequest");
+      const tabLogin = document.getElementById("tabLogin");
 
-// EmailJS
-const EMAILJS_PUBLIC_KEY = "iD25PRIO9JPLrKxnp";
-const EMAILJS_SERVICE_ID = "service_cqriom";
-const EMAILJS_TEMPLATE_ID = "template_b8ezwkh";
-emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
-
-function switchTab(tab) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
-  
-  if (tab === 'request') {
-    document.querySelectorAll('.tab')[0].classList.add('active');
-    document.getElementById('requestContent').classList.add('active');
-  } else {
-    document.querySelectorAll('.tab')[1].classList.add('active');
-    document.getElementById('loginContent').classList.add('active');
-  }
-  document.getElementById('requestStatus').textContent = '';
-  document.getElementById('loginStatus').textContent = '';
-}
-
-function setStatus(id, text, type) {
-  const el = document.getElementById(id);
-  el.textContent = text;
-  el.className = 'status ' + type;
-}
-
-function validEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
-
-function createCode() {
-  return String(Math.floor(100000 + Math.random() * 900000));
-}
-
-async function sendNotificationEmail(name, email, phone, code) {
-  const message = `Yeni Erişim Talebi Geldi!
-
-Ad Soyad: ${name}
-E-posta: ${email}
-Telefon: ${phone}
-Oluşturulan Kod: ${code}
-Durum: Onay bekliyor
-
-Sekreter paneline girerek onaylayabilirsiniz.`;
-
-  try {
-    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-      to_email: "eserkon@protonmail.com",
-      name: "ESERKON Sistem",
-      subject: "Yeni Erişim Talebi - " + name,
-      message: message,
-      time: new Date().toLocaleString("tr-TR")
-    });
-  } catch (e) {
-    console.error("Bildirim gönderilemedi:", e);
-  }
-}
-
-async function handleSendRequest() {
-  const name = document.getElementById("reqName").value.trim();
-  const email = document.getElementById("reqEmail").value.trim().toLowerCase();
-  const phone = document.getElementById("reqPhone").value.trim();
-  const button = document.getElementById("requestButton");
-
-  if (!name || !email || !phone) {
-    setStatus("requestStatus", "Lütfen tüm alanları doldurunuz.", "error");
-    return;
-  }
-  if (!validEmail(email)) {
-    setStatus("requestStatus", "Geçerli bir e-posta giriniz.", "error");
-    return;
-  }
-
-  button.disabled = true;
-  setStatus("requestStatus", "Talebiniz gönderiliyor...", "info");
-
-  try {
-    let code = createCode();
-    let snap = await db.ref("one_time_tokens/" + code).once("value");
-    while (snap.exists()) {
-      code = createCode();
-      snap = await db.ref("one_time_tokens/" + code).once("value");
+      if (type === 'request') {
+        btnRequest.classList.add("active");
+        btnLogin.classList.remove("active");
+        tabRequest.classList.add("active");
+        tabLogin.classList.remove("active");
+      } else {
+        btnLogin.classList.add("active");
+        btnRequest.classList.remove("active");
+        tabLogin.classList.add("active");
+        tabRequest.classList.remove("active");
+      }
     }
 
-    const now = new Date().toISOString();
+    /* =========================================================
+       FIREBASE AYARLARI
+       Selin panelinde çalışan sistemle aynı Firebase projesi.
+       ========================================================= */
 
-    await db.ref("one_time_tokens/" + code).set({
-      createdAt: now,
-      isUsed: false,
-      approved: false,
-      status: "pending",
-      email: email,
-      fullName: name,
-      phone: phone
-    });
+    const firebaseConfig = {
+      projectId: "eserkon-d383d",
+      databaseURL: "https://eserkon-d383d-default-rtdb.europe-west1.firebasedatabase.app"
+    };
 
-    await db.ref("requests").push().set({
-      name: name,
-      fullName: name,
-      email: email,
-      phone: phone,
-      code: code,
-      status: "pending",
-      approved: false,
-      timestamp: now,
-      createdAt: now
-    });
+    let db = null;
 
-    await sendNotificationEmail(name, email, phone, code);
-
-    document.getElementById("reqName").value = "";
-    document.getElementById("reqEmail").value = "";
-    document.getElementById("reqPhone").value = "";
-
-    setStatus("requestStatus", "Talebiniz başarıyla alındı. Onay sonrası kod e-posta adresinize gönderilecektir.", "success");
-  } catch (error) {
-    console.error(error);
-    setStatus("requestStatus", "Bir hata oluştu. Lütfen tekrar deneyiniz.", "error");
-  } finally {
-    button.disabled = false;
-  }
-}
-
-async function handleLogin() {
-  const code = document.getElementById("loginCode").value.trim();
-  const button = document.getElementById("loginButton");
-
-  if (code.length !== 6) {
-    setStatus("loginStatus", "6 haneli kodu eksiksiz giriniz.", "error");
-    return;
-  }
-
-  button.disabled = true;
-  setStatus("loginStatus", "Kod kontrol ediliyor...", "info");
-
-  try {
-    const snap = await db.ref("one_time_tokens/" + code).once("value");
-    if (!snap.exists()) {
-      setStatus("loginStatus", "Geçersiz veya kullanılmış kod.", "error");
-      return;
+    try {
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      db = firebase.database();
+    } catch (error) {
+      console.error("Firebase başlatılamadı:", error);
     }
 
-    const data = snap.val();
+    /* =========================================================
+       SEKME SİSTEMİ
+       ========================================================= */
 
-    if (data.approved !== true || data.status !== "approved") {
-      setStatus("loginStatus", "Bu kod henüz onaylanmamış.", "error");
-      return;
+    function switchTab(type) {
+      const requestTab = document.getElementById("tabRequest");
+      const loginTab = document.getElementById("tabLogin");
+      const btnRequest = document.getElementById("btnRequest");
+      const btnLogin = document.getElementById("btnLogin");
+
+      if (type === "request") {
+        requestTab.classList.add("active");
+        loginTab.classList.remove("active");
+
+        btnRequest.classList.add("active");
+        btnLogin.classList.remove("active");
+      } else {
+        requestTab.classList.remove("active");
+        loginTab.classList.add("active");
+
+        btnLogin.classList.add("active");
+        btnRequest.classList.remove("active");
+      }
     }
 
-    if (data.isUsed === true) {
-      setStatus("loginStatus", "Bu kod daha önce kullanılmış.", "error");
-      return;
-    }
+    /* =========================================================
+       ERİŞİM TALEBİ
+       Talep sırasında kod üretilmez. Kod yalnızca sekreter
+       onayından sonra sekreter panelinden oluşturulur.
+       ========================================================= */
+    document.getElementById("requestForm").addEventListener("submit", async function(event) {
+      event.preventDefault();
+      const submitBtn = document.querySelector("#requestForm .submit-button");
+      const fullname = document.getElementById("fullName").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const phone = document.getElementById("phone").value.trim();
 
-    // Tek kullanımlık yap
-    await db.ref("one_time_tokens/" + code).update({
-      isUsed: true,
-      usedAt: new Date().toISOString()
+      if (!fullname || !email || !phone) {
+        alert("Lütfen tüm alanları eksiksiz doldurunuz.");
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        alert("Lütfen geçerli bir e-posta adresi giriniz.");
+        return;
+      }
+      if (!db) {
+        alert("Firebase bağlantısı kurulamadı. Lütfen daha sonra tekrar deneyin.");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>İletiliyor...</span>';
+      try {
+        const requestRef = db.ref("requests").push();
+        const createdAt = new Date().toISOString();
+        await requestRef.set({
+          fullName: fullname,
+          email,
+          phone,
+          createdAt,
+          timestamp: createdAt,
+          status: "pending",
+          approved: false,
+          sent: false,
+          source: "ozgecmis-access-request"
+        });
+
+        // Sekretere yalnızca yeni talep bildirimi gider; erişim kodu gönderilmez.
+        const formData = new FormData();
+        formData.append("_subject", "ESERKON - Yeni Özel Erişim Talebi");
+        formData.append("_captcha", "false");
+        formData.append("_template", "table");
+        formData.append("Ad Soyad", fullname);
+        formData.append("E-posta", email);
+        formData.append("Telefon", phone);
+        formData.append("Talep No", requestRef.key);
+        const response = await fetch("https://formsubmit.co/ajax/eserkon.yasam.merkezi@protonmail.com", {
+          method: "POST", body: formData, headers: { "Accept": "application/json" }
+        });
+        if (!response.ok) throw new Error("Sekreter bildirim e-postası gönderilemedi.");
+
+        document.getElementById("successBox").style.display = "block";
+        switchTab("login");
+        alert("Erişim talebiniz alındı. Değerlendirme sonrasında size e-posta ile bilgi verilecektir.");
+      } catch (error) {
+        console.error("Erişim talebi hatası:", error);
+        alert("Talep gönderilirken hata oluştu. Bağlantınızı kontrol edip yeniden deneyin.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = 'Erişim Talebi Gönder <i class="fa-solid fa-arrow-right"></i>';
+      }
     });
 
-    sessionStorage.setItem("eserkon_access", "approved");
-    sessionStorage.setItem("eserkon_access_time", Date.now().toString());
-    sessionStorage.setItem("eserkon_access_email", data.email || "");
+    /* =========================================================
+       TEK KULLANIMLIK KOD DOĞRULAMA
+       SELİN PANELİNDE ÇALIŞAN YÖNTEMİN AYNISI
+       ========================================================= */
 
-    setStatus("loginStatus", "Giriş başarılı! Yönlendiriliyorsunuz...", "success");
+    async function consumeOneTimeCode(code) {
+      if (!db) throw new Error("Firebase bağlantısı yok.");
+      if (!/^\d{6}$/.test(code)) return false;
+      const tokenRef = db.ref("one_time_tokens/" + code);
+      let accepted = false;
+      const result = await tokenRef.transaction(function(current) {
+        if (!current || current.approved !== true || current.isUsed === true || current.status === "rejected" || current.status === "blocked") {
+          return; // Abort transaction; invalid, unapproved or already consumed.
+        }
+        accepted = true;
+        return { ...current, isUsed: true, status: "used", usedAt: new Date().toISOString() };
+      }, undefined, false);
+      return !!(result.committed && accepted && result.snapshot.exists() && result.snapshot.val().isUsed === true);
+    }
 
-    setTimeout(() => {
-      window.location.href = "../ozgecmis.html";
-    }, 900);
+    /* =========================================================
+       KULLANICI GİRİŞİ
+       Selin panelindeki 6 haneli kod kontrolünün aynısı.
+       Başarılı olunca yalnızca Özgeçmişim açılır.
+       ========================================================= */
 
-  } catch (error) {
-    console.error(error);
-    setStatus("loginStatus", "Bir hata oluştu. Tekrar deneyiniz.", "error");
-  } finally {
-    button.disabled = false;
-  }
-}
-</script>
+    document.getElementById("userLoginForm").addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      const codeInput = document.getElementById("accessCode");
+      const loginBtn = document.querySelector("#userLoginForm .submit-button");
+      const enteredCode = codeInput.value.trim();
+
+      if (!/^\d{6}$/.test(enteredCode)) {
+        alert("Lütfen 6 haneli erişim kodunu tam giriniz.");
+        return;
+      }
+
+      loginBtn.disabled = true;
+      loginBtn.innerHTML =
+        'Kontrol Ediliyor... <i class="fa-solid fa-spinner fa-spin"></i>';
+
+      try {
+        const success = await consumeOneTimeCode(enteredCode);
+
+        if (success) {
+          sessionStorage.setItem("eserkon_ozgecmis_access", "true");
+          sessionStorage.setItem("eserkon_ozgecmis_token", enteredCode);
+
+          /*
+             ESERKON sitesinin geneli açık kalır.
+             Kod yalnızca Özgeçmişim için kullanılır.
+          */
+          window.location.href = "../ozgecmis.html";
+          return;
+        }
+
+        alert(
+          "Bu kod geçersiz, onaylanmamış veya daha önce kullanılmış. Yeni bir erişim kodu gereklidir."
+        );
+
+      } catch (error) {
+        console.error("Rema giriş hatası:", error);
+        alert("Bağlantı hatası oluştu. Lütfen tekrar deneyin.");
+      }
+
+      loginBtn.disabled = false;
+      loginBtn.innerHTML =
+        'Giriş Yap <i class="fa-solid fa-right-to-bracket"></i>';
+    });
+
+    /* =========================================================
+       TEK TIKLA GİRİŞ
+       ?code=123456 kullanılırsa aynı tek kullanımlık sistem çalışır.
+       ========================================================= */
+
+    async function checkOneClickAccess() {
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const code = urlParams.get("code");
+
+      if (!code || !/^\d{6}$/.test(code)) {
+        return;
+      }
+
+      try {
+        const success = await consumeOneTimeCode(code);
+
+        if (success) {
+          sessionStorage.setItem("eserkon_ozgecmis_access", "true");
+          sessionStorage.setItem("eserkon_ozgecmis_token", code);
+
+          window.location.href = "../ozgecmis.html";
+          return;
+        }
+
+        alert(
+          "Bu erişim bağlantısı daha önce kullanılmış veya artık geçerli değildir."
+        );
+
+        window.history.replaceState(
+          {},
+          document.title,
+          window.location.pathname
+        );
+
+      } catch (error) {
+        console.error("Tek tık giriş hatası:", error);
+      }
+    }
+
+    /* =========================================================
+       SAYFA AÇILIŞI
+       ========================================================= */
+
+    document.addEventListener("DOMContentLoaded", function() {
+
+      /*
+         Daha önce Rema üzerinden Özgeçmişim'e giriş yapılmışsa
+         doğrudan Özgeçmişim'e geç.
+      */
+      // Önceden tüketilmiş kodla giriş panelinden yeniden yönlendirme yapılmaz.
+      sessionStorage.removeItem("eserkon_ozgecmis_access");
+      sessionStorage.removeItem("eserkon_ozgecmis_token");
+      checkOneClickAccess();
+    });
+  </script>
+
+  <script src="takip.js"></script>
 </body>
 </html>
