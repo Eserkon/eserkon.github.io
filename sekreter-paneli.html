@@ -85,8 +85,6 @@ td{color:#d8e3ec}tr:last-child td{border-bottom:0}
 .modal h3{margin:0 0 15px;font-size:17px}.detail{display:grid;grid-template-columns:145px 1fr;gap:8px;border-bottom:1px solid var(--line);padding:9px 0;font-size:12px}.detail b{color:#7890a6;font-weight:500}.modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 .toast{position:fixed;right:20px;bottom:20px;background:#10263b;border:1px solid #284660;color:#eaf4fb;padding:12px 15px;border-radius:10px;font-size:12px;opacity:0;transform:translateY(10px);pointer-events:none;transition:.25s;z-index:50;max-width:380px}
 .toast.show{opacity:1;transform:none}.toast.ok{border-color:#246f43}.toast.err{border-color:#7d3038}
-.incoming{border-left:3px solid var(--blue);padding-left:12px}
-.muted{color:var(--muted)}.danger-text{color:#fca5a5}.success-text{color:#86efac}
 @media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
 @media(max-width:780px){.sidebar{position:relative;width:100%;height:auto;border-right:0;border-bottom:1px solid var(--line)}.app{display:block}.main{margin-left:0;width:100%;padding:18px}.nav{display:grid;grid-template-columns:1fr 1fr}.topbar{align-items:flex-start;gap:12px}.form-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}}
 </style>
@@ -243,21 +241,16 @@ td{color:#d8e3ec}tr:last-child td{border-bottom:0}
     </div>
   </section>
 
-  <!-- BLOCKED -->
+  <!-- SIGNATURE -->
   <section id="signature" class="section">
     <div class="card">
-      <div class="card-head"><div><h2>Kurumsal E-posta İmzası</h2><small>Erişim onay e-postalarında kullanılacak sabit ESERKON tasarımı.</small></div></div>
-      <p class="muted" style="font-size:12px;line-height:1.6">Logo ve QR görselleri için herkese açık, doğrudan görsel bağlantısı girin. Kaydettiğiniz ayarlar bu tarayıcıda saklanır. E-postada kurumsal tasarımın görünmesi için EmailJS şablonunda mesaj alanı {{{message_html}}} olmalıdır. Görsel adresleri herkese açık doğrudan PNG/JPG bağlantıları olmalıdır.</p>
-      <div class="form-grid">
-        <div class="form-group full"><label>ESERKON LOGO GÖRSEL URL'Sİ</label><input class="input" id="sigLogo" placeholder="https://.../logo.png"></div>
-        <div class="form-group"><label>ESERKON QR KODU URL'Sİ</label><input class="input" id="sigQr" placeholder="https://.../eserkon-qr.png"></div>
-        <div class="form-group"><label>GİRİŞ İÇİN QR KODU URL'Sİ</label><input class="input" id="sigLoginQr" placeholder="https://.../giris-qr.png"></div>
-        <div class="form-group full"><label>KURUMSAL SLOGAN</label><input class="input" id="sigTagline" value="DOSTLUĞA KÖPRÜ KURUYOR"></div>
-      </div>
-      <div class="toolbar" style="margin-top:14px"><button class="btn primary" onclick="saveSignatureSettings()">İmza Ayarlarını Kaydet</button><button class="btn" onclick="previewSignature()">Önizlemeyi Yenile</button><button class="btn gold" onclick="copySignatureHtml()">İmza HTML'sini Kopyala</button></div>
+      <div class="card-head"><div><h2>Kurumsal E-posta İmzası ve Onay Şablonu</h2><small>Erişim onay e-postalarında kullanılacak sabit ESERKON tasarımı.</small></div></div>
+      <p class="muted" style="font-size:12px;line-height:1.6"><b>Bilgi:</b> Onay şablonu ve kurumsal imza panele sabit olarak tanımlıdır; dışarıdan dosya yüklemeniz gerekmez. Sekreter “Kodu Gönder” butonuna bastığında alıcı bu sabit tasarımı ve Firebase tarafından üretilen dinamik erişim kodunu görür.</p>
+      <div class="toolbar" style="margin-top:14px"><button class="btn" onclick="previewSignature()">Önizlemeyi Yenile</button><button class="btn gold" onclick="copySignatureHtml()">İmza HTML'sini Kopyala</button></div>
     </div>
-    <div class="card"><div class="card-head"><h2>E-posta İmzası Önizlemesi</h2></div><div id="signaturePreview" style="background:#fff;color:#10264b;border-radius:10px;padding:18px;overflow:auto"></div></div>
+    <div class="card"><div class="card-head"><h2>E-posta Tasarım Önizlemesi</h2></div><div id="signaturePreview" style="background:#fff;color:#10264b;border-radius:10px;padding:18px;overflow:auto"></div></div>
   </section>
+
   <section id="blocked" class="section">
     <div class="card">
       <div class="card-head"><div><h2>Engellenen Kişiler</h2><small>Engellenen kişiler mesaj ve toplu duyuru alıcılarından çıkarılır.</small></div></div>
@@ -288,18 +281,19 @@ const storage=firebase.storage();
 
 const EMAILJS_PUBLIC_KEY="iD25PRIO9JPLrKxnp";
 const EMAILJS_SERVICE_ID="service_cqriom";
-const EMAILJS_TEMPLATE_ID="template_b8ezwkh";
+const EMAILJS_TEMPLATE_ID="template_h3kkjdf";
 emailjs.init({publicKey:EMAILJS_PUBLIC_KEY});
 
 let requests={},tokens={},contacts={},blocked={},messages={},announcements={};
 let currentSection="dashboard";
 
 const titles={
- dashboard:"Ana Panel",requests:"Erişim Talepleri",contacts:"Kayıtlı Kişiler",messages:"Bireysel Mesaj",
- inbox:"Gelen Mesajlar",bulk:"Toplu Duyuru",history:"Gönderim Geçmişi",blocked:"Engellenenler"
+  dashboard:"Ana Panel",requests:"Erişim Talepleri",contacts:"Kayıtlı Kişiler",messages:"Bireysel Mesaj",
+  inbox:"Gelen Mesajlar",bulk:"Toplu Duyuru",history:"Gönderim Geçmişi",blocked:"Engellenenler",
+  signature:"Kurumsal E-posta İmzası"
 };
 
-function esc(v){return String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function esc(v){return String(v ?? "").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
 function fmt(v){if(!v)return "-";const d=new Date(v);return isNaN(d)?String(v):d.toLocaleString("tr-TR")}
 function delay(ms){return new Promise(r=>setTimeout(r,ms))}
 function keyForEmail(email){
@@ -317,6 +311,7 @@ function showSection(id,btn){
   document.getElementById("pageTitle").textContent=titles[id]||id;
   if(id==="messages")populateIndividualRecipients();
   if(id==="bulk")renderRecipients();
+  if(id==="signature")previewSignature();
 }
 function closeModal(){document.getElementById("modalBg").classList.remove("show")}
 function modal(title,body){document.getElementById("modalTitle").textContent=title;document.getElementById("modalBody").innerHTML=body;document.getElementById("modalBg").classList.add("show")}
@@ -443,24 +438,94 @@ function viewRequest(id){
   `);
 }
 
-
-const SIGNATURE_KEY="eserkon_email_signature_settings_v1";
-function signatureSettings(){try{return JSON.parse(localStorage.getItem(SIGNATURE_KEY)||"{}")}catch(_){return {}}}
-function saveSignatureSettings(){
- const data={logo:document.getElementById("sigLogo").value.trim(),qr:document.getElementById("sigQr").value.trim(),loginQr:document.getElementById("sigLoginQr").value.trim(),tagline:document.getElementById("sigTagline").value.trim()||"DOSTLUĞA KÖPRÜ KURUYOR"};
- localStorage.setItem(SIGNATURE_KEY,JSON.stringify(data));previewSignature();toast("İmza ayarları bu tarayıcıya kaydedildi.");
-}
 function signatureHtml(){
- const d=signatureSettings();const escAttr=v=>String(v||"").replace(/&/g,"&amp;").replace(/\"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
- const logo=d.logo?`<img src="${escAttr(d.logo)}" alt="ESERKON" width="112" style="display:block;width:112px;max-width:100%;height:auto;margin:0 auto 10px">`:"";
- const qr=d.qr?`<img src="${escAttr(d.qr)}" alt="ESERKON QR" width="130" style="display:block;width:130px;max-width:100%;height:auto;margin:0 auto 6px">`:"";
- const login=d.loginQr?`<img src="${escAttr(d.loginQr)}" alt="Giriş için QR Kodu" width="110" style="display:block;width:110px;max-width:100%;height:auto;margin:12px auto 4px">`:"";
- return `<div style="font-family:Arial,sans-serif;color:#102b55;max-width:680px;margin:0 auto;background:#fff;border:1px solid #dce5f0"><div style="background:#082e5b;color:#fff;text-align:center;padding:20px 16px;border-bottom:4px solid #d7b46a">${logo}<div style="font-size:27px;letter-spacing:3px;font-weight:bold;color:#f3cf78">ESERKON</div><div style="font-size:15px;letter-spacing:4px;margin-top:4px">YAŞAM MERKEZİ</div><div style="font-style:italic;color:#f3cf78;margin-top:9px">${escAttr(d.tagline||"DOSTLUĞA KÖPRÜ KURUYOR")}</div></div><div style="padding:24px 22px;font-size:15px;line-height:1.65"><p style="margin-top:0">Sayın Ziyaretçimiz,</p><h2 style="color:#0b3268;font-size:24px;margin:18px 0">Erişim Talebiniz Onaylandı</h2><p>Yapmış olduğunuz erişim talebi değerlendirilmiş ve kabul edilmiştir.</p><p>Sisteme giriş yapmak için giriş panelindeki <b>KULLANICI GİRİŞ</b> bölümüne aşağıdaki erişim kodunu yazınız.</p><div style="text-align:center;margin:24px auto;padding:17px;background:#082e5b;border:3px solid #d7b46a;border-radius:12px;color:white;max-width:330px"><div style="font-size:16px">Erişim Kodunuz:</div><div style="font-size:38px;font-weight:bold;letter-spacing:5px">{{ACCESS_CODE}}</div></div><p>Saygılarımızla,</p></div><div style="background:#f1f7fc;padding:20px;text-align:center;border-top:1px solid #d9e6f2">${qr}<div style="font-weight:bold;color:#124b92">ESERKON</div>${login}<div style="font-size:12px;font-weight:bold;color:#124b92">Giriş için QR Kodu</div><hr style="border:0;border-top:1px solid #b8d2ed;margin:18px 0"><div style="font-size:12px;line-height:1.6;color:#27476d">ESERKON; eğitim, sosyal dayanışma, gönüllülük, rehberlik ve sosyal sorumluluk alanlarında faaliyet gösteren bağımsız bir sivil toplum kuruluşudur.</div><div style="font-size:11px;color:#52708d;margin-top:12px">Eğitim Desteği&nbsp; • &nbsp;Sosyal Dayanışma&nbsp; • &nbsp;Gönüllülük&nbsp; • &nbsp;Toplumsal Sorumluluk</div></div></div>`;
+  return `
+<div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #c5d4e8;overflow:hidden">
+  <!-- ÜST BAŞLIK -->
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:#0a2d5c">
+    <tr>
+      <td style="padding:22px 18px;text-align:center">
+        <div style="font-size:28px;letter-spacing:4px;font-weight:bold;color:#f3cf78;line-height:1.15">ESERKON</div>
+        <div style="font-size:14px;letter-spacing:3px;color:#ffffff;margin-top:5px;font-weight:600">YAŞAM MERKEZİ</div>
+        <div style="font-size:12px;font-style:italic;color:#f3cf78;margin-top:7px">Dostluğa Köprü Kuruyor</div>
+      </td>
+    </tr>
+    <tr><td style="height:4px;background:#d7b46a;font-size:0;line-height:0">&nbsp;</td></tr>
+  </table>
+
+  <!-- MESAJ VE KOD KUTUSU -->
+  <div style="padding:26px 26px 10px;font-size:15px;line-height:1.7;color:#1a3558">
+    <p style="margin:0 0 16px">Sayın Ziyaretçimiz,</p>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 16px">
+      <tr>
+        <td style="width:18%;vertical-align:middle"><div style="height:1px;background:#d7b46a">&nbsp;</div></td>
+        <td style="text-align:center;padding:0 8px;white-space:nowrap">
+          <span style="display:inline-block;width:24px;height:24px;background:#22c55e;border-radius:50%;color:#fff;font-size:13px;font-weight:bold;line-height:24px;text-align:center">&#10003;</span>
+          <span style="font-size:17px;font-weight:bold;color:#0b3268;padding-left:6px">Erişim Talebiniz Onaylandı</span>
+        </td>
+        <td style="width:18%;vertical-align:middle"><div style="height:1px;background:#d7b46a">&nbsp;</div></td>
+      </tr>
+    </table>
+
+    <p style="margin:0 0 10px">Yapmış olduğunuz erişim talebi değerlendirilmiş ve kabul edilmiştir.</p>
+    <p style="margin:0 0 20px">Sisteme giriş yapmak için giriş panelindeki <b style="color:#0b3268">KULLANICI GİRİŞ</b> bölümüne aşağıdaki erişim kodunu yazınız.</p>
+
+    <!-- DİNAMİK KOD KUTUSU -->
+    <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 auto 22px">
+      <tr>
+        <td style="background:#0a2d5c;border:3px solid #d7b46a;border-radius:14px;padding:14px 28px;text-align:center">
+          <div style="font-size:13px;color:#ffffff;margin-bottom:6px">Erişim Kodunuz:</div>
+          <div style="font-size:30px;font-weight:bold;letter-spacing:6px;background:#ffffff;color:#0a2d5c;border-radius:8px;padding:10px 18px;min-width:160px">{{ACCESS_CODE}}</div>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- GÖNDEREN / TANITIM -->
+  <div style="padding:14px 26px 18px;border-top:1px solid #e2ebf5;background:#f7fafd">
+    <div style="font-size:11px;color:#7a93ad;margin-bottom:4px">Gönderen birim</div>
+    <div style="font-size:16px;font-weight:bold;color:#0a2d5c;margin-bottom:8px">ESERKON</div>
+    <div style="font-size:12px;color:#27476d;line-height:1.75">
+      &#127760; https://www.eserkon.com.tr<br>
+      &#9993; eserkon.yasam.merkezi@protonmail.com<br>
+      &#128100; Rema Al Zahrani (Sekreter ve Dış İlişkiler Koordinatörü)<br>
+      &#128222; Zangi No: 84-7190-7407<br>
+      &#128205; Eskişehir / Türkiye
+    </div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-top:14px">
+      <tr>
+        <td style="text-align:center;width:25%;font-size:11px;color:#3d5a7a">&#127891;<br>Eğitim<br>Desteği</td>
+        <td style="text-align:center;width:25%;font-size:11px;color:#3d5a7a;border-left:1px solid #c5d5e8">&#128101;<br>Sosyal<br>Dayanışma</td>
+        <td style="text-align:center;width:25%;font-size:11px;color:#3d5a7a;border-left:1px solid #c5d5e8">&#127807;<br>Gönüllülük</td>
+        <td style="text-align:center;width:25%;font-size:11px;color:#3d5a7a;border-left:1px solid #c5d5e8">&#129309;<br>Toplumsal<br>Sorumluluk</td>
+      </tr>
+    </table>
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:#0a2d5c">
+    <tr><td style="height:3px;background:#d7b46a;font-size:0">&nbsp;</td></tr>
+    <tr><td style="padding:11px 14px;text-align:center;font-size:12px;color:#f3cf78;font-style:italic">Daha iyi bir gelecek için birlikte...</td></tr>
+  </table>
+</div>`;
 }
-function previewSignature(){const el=document.getElementById("signaturePreview");if(!el)return;el.innerHTML=signatureHtml().replace("{{ACCESS_CODE}}","247351");}
+
+function previewSignature(){
+  const el=document.getElementById("signaturePreview");
+  if(!el)return;
+  el.innerHTML=signatureHtml().replace("{{ACCESS_CODE}}","247351");
+}
 function approvalEmailHtml(code){return signatureHtml().replace("{{ACCESS_CODE}}",String(code||""));}
-function loadSignatureSettings(){const d=signatureSettings();for(const [id,key] of [["sigLogo","logo"],["sigQr","qr"],["sigLoginQr","loginQr"],["sigTagline","tagline"]]){const el=document.getElementById(id);if(el)el.value=d[key]||el.value||"";}previewSignature();}
-function copySignatureHtml(){const html=signatureHtml();if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(html).then(()=>toast("İmza HTML'si kopyalandı. EmailJS şablonunda HTML olarak kullanın.")).catch(()=>toast("Kopyalama başarısız oldu.","err"));}else{const t=document.createElement("textarea");t.value=html;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();toast("İmza HTML'si kopyalandı.");}}
+function loadSignatureSettings(){previewSignature();}
+function copySignatureHtml(){
+  const html=signatureHtml();
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(html).then(()=>toast("İmza HTML'si kopyalandı.")).catch(()=>toast("Kopyalama başarısız.","err"));
+  }else{
+    const t=document.createElement("textarea");t.value=html;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();
+    toast("İmza HTML'si kopyalandı.");
+  }
+}
 
 loadSignatureSettings();
 
@@ -471,7 +536,6 @@ async function approveRequest(id){
   if(!confirm(`${r.fullName||r.name} için erişim kodu oluşturulup gönderilsin mi?`))return;
   try{
     let code="";
-    // Her onay için benzersiz kod üret; mevcut/kullanılmış kod yeniden etkinleştirilmez.
     for(let i=0;i<12;i++){
       const candidate=String(crypto.getRandomValues(new Uint32Array(1))[0]%900000+100000);
       const snap=await db.ref("one_time_tokens/"+candidate).once("value");
@@ -501,19 +565,19 @@ async function approveRequest(id){
 async function resendCode(id){
   const r=findRequest(id); if(!r)return;
   if(isBlocked(r.email)){toast("Bu kişi engellenmiş durumda.","err");return}
-  if(!r.code){toast("Bu talep için kullanılabilir bir kod yok. Onay işlemini yeniden değerlendirin.","err");return}
+  if(!r.code){toast("Bu talep için kullanılabilir bir kod yok.","err");return}
   try{
     const snap=await db.ref("one_time_tokens/"+r.code).once("value");
     const token=snap.val();
     if(!token||token.approved!==true||token.isUsed===true){
-      toast("Bu kod geçersiz veya kullanılmış. Aynı kod yeniden etkinleştirilemez.","err");return;
+      toast("Bu kod geçersiz veya kullanılmış.","err");return;
     }
-    if(!confirm("Henüz kullanılmamış mevcut erişim kodu yeniden gönderilsin mi?"))return;
+    if(!confirm("Mevcut erişim kodu yeniden gönderilsin mi?"))return;
     const body=approvalEmailHtml(r.code);
     await sendEmail(r.email,r.fullName||r.name,"Erişim Kodunuz Yeniden Gönderildi",body);
     await db.ref("one_time_tokens/"+r.code).update({resentAt:new Date().toISOString()});
     await logHistory("Erişim Kodu Yeniden Gönderildi",r.email,"Erişim Kodu",true);
-    toast("E-posta gönderim servisine yeniden gönderim isteği iletildi.");
+    toast("E-posta yeniden gönderildi.");
   }catch(e){
     console.error(e);
     await logHistory("Erişim Kodu Yeniden Gönderilemedi",r.email,"Erişim Kodu",false,e.message).catch(()=>{});
@@ -524,18 +588,7 @@ async function resendCode(id){
 async function rejectRequest(id){
   const r=findRequest(id);if(!r)return;
   if(!confirm(`${r.fullName||r.name} için erişim talebi olumsuz sonuçlandırılsın mı?`))return;
-  const body=`Yapmış olduğunuz erişim talebi değerlendirilmiş ve olumsuz sonuçlanmıştır.
-
-İlginiz ve anlayışınız için teşekkür ederiz.
-
-Saygılarımızla,
-
-ESERKON
-DOSTLUĞA KÖPRÜ KURUYOR
-
-Rema Al Zahrani
-Sekreter ve Dış İlişkiler Koordinatörü
-eserkon.yasam.merkezi@protonmail.com`;
+  const body=`Yapmış olduğunuz erişim talebi değerlendirilmiş ve olumsuz sonuçlanmıştır.\n\nİlginiz için teşekkür ederiz.\n\nSaygılarımızla,\n\nESERKON\nRema Al Zahrani\nSekreter ve Dış İlişkiler Koordinatörü`;
   try{
     await sendEmail(r.email,r.fullName||r.name,"Erişim Talebiniz Hakkında",body);
     if(r.code)await db.ref("one_time_tokens/"+r.code).update({approved:false,status:"rejected",revokedAt:new Date().toISOString()});
@@ -623,7 +676,7 @@ async function blockContact(id){
 }
 async function deleteContact(id){
   const c=contacts[id];if(!c)return;
-  if(!confirm(`${c.name} kayıtlı kişilerden silinsin mi?`))return;
+  if(!confirm(`${c.name} silinsin mi?`))return;
   await db.ref("secretary_archive/"+id).update({deleted:true,deletedAt:new Date().toISOString()});
   toast("Kişi silindi.");
 }
@@ -675,6 +728,7 @@ async function sendEmail(to,name,subject,message){
   return emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID,{
     to_email:to,name:name||"ESERKON",subject:subject||"",
     message:plainTextFromHtml(raw),message_html:htmlMessage,
+    access_code:window.__lastAccessCode||"",
     time:new Date().toLocaleString("tr-TR")
   });
 }
@@ -699,6 +753,7 @@ async function sendIndividual(){
       const url=await uploadFile(file,"individualProgress");
       finalBody+=`\n\nEklenen dosya: ${file.name}\nİndirme bağlantısı: ${url}`;
     }
+    window.__lastAccessCode="";
     await sendEmail(c.email,c.name,subject,finalBody);
     const ref=db.ref("messages").push();
     await ref.set({direction:"outbound",type:"individual",to:c.email,toName:c.name,subject,body:finalBody,fileName:file?.name||"",createdAt:new Date().toISOString(),sender:"Rema Al Zahrani",status:"sent"});
@@ -732,6 +787,7 @@ async function sendBulk(){
       const c=contacts[chk.value];
       if(!c||isBlocked(c.email))continue;
       try{
+        window.__lastAccessCode="";
         await sendEmail(c.email,c.name,subject,finalBody);
         ok++;
         await db.ref("messages").push().set({direction:"outbound",type:"bulk",to:c.email,toName:c.name,subject,body:finalBody,fileName:file?.name||"",createdAt:new Date().toISOString(),sender:"Rema Al Zahrani",status:"sent"});
@@ -796,7 +852,7 @@ function renderBlocked(){
   </tr>`).join("");
 }
 async function unblock(id){
-  if(!confirm("Bu kişinin engeli kaldırılmış olacak. Devam edilsin mi?"))return;
+  if(!confirm("Bu kişinin engeli kaldırılsın mı?"))return;
   await db.ref("blocked_people/"+id).remove();toast("Engel kaldırıldı.");
 }
 
