@@ -119,6 +119,7 @@ td{color:#d8e3ec}tr:last-child td{border-bottom:0}
     <button onclick="showSection('bulk',this)"><i class="fa-solid fa-bullhorn"></i> Toplu Duyuru</button>
     <button onclick="showSection('history',this)"><i class="fa-solid fa-clock-rotate-left"></i> Gönderim Geçmişi</button>
     <button onclick="showSection('blocked',this)"><i class="fa-solid fa-user-slash"></i> Engellenenler</button>
+    <button onclick="showSection('signature',this)"><i class="fa-solid fa-signature"></i> Kurumsal E-posta İmzası</button>
   </nav>
 
   <div class="nav-title">SİSTEM</div>
@@ -243,6 +244,20 @@ td{color:#d8e3ec}tr:last-child td{border-bottom:0}
   </section>
 
   <!-- BLOCKED -->
+  <section id="signature" class="section">
+    <div class="card">
+      <div class="card-head"><div><h2>Kurumsal E-posta İmzası</h2><small>Erişim onay e-postalarında kullanılacak sabit ESERKON tasarımı.</small></div></div>
+      <p class="muted" style="font-size:12px;line-height:1.6">Logo ve QR görselleri için herkese açık, doğrudan görsel bağlantısı girin. Kaydettiğiniz ayarlar bu tarayıcıda saklanır. E-postada HTML görünmesi için EmailJS şablonundaki mesaj alanı HTML'yi ham olarak göstermelidir.</p>
+      <div class="form-grid">
+        <div class="form-group full"><label>ESERKON LOGO GÖRSEL URL'Sİ</label><input class="input" id="sigLogo" placeholder="https://.../logo.png"></div>
+        <div class="form-group"><label>ESERKON QR KODU URL'Sİ</label><input class="input" id="sigQr" placeholder="https://.../eserkon-qr.png"></div>
+        <div class="form-group"><label>GİRİŞ İÇİN QR KODU URL'Sİ</label><input class="input" id="sigLoginQr" placeholder="https://.../giris-qr.png"></div>
+        <div class="form-group full"><label>KURUMSAL SLOGAN</label><input class="input" id="sigTagline" value="DOSTLUĞA KÖPRÜ KURUYOR"></div>
+      </div>
+      <div class="toolbar" style="margin-top:14px"><button class="btn primary" onclick="saveSignatureSettings()">İmza Ayarlarını Kaydet</button><button class="btn" onclick="previewSignature()">Önizlemeyi Yenile</button><button class="btn gold" onclick="copySignatureHtml()">İmza HTML'sini Kopyala</button></div>
+    </div>
+    <div class="card"><div class="card-head"><h2>E-posta İmzası Önizlemesi</h2></div><div id="signaturePreview" style="background:#fff;color:#10264b;border-radius:10px;padding:18px;overflow:auto"></div></div>
+  </section>
   <section id="blocked" class="section">
     <div class="card">
       <div class="card-head"><div><h2>Engellenen Kişiler</h2><small>Engellenen kişiler mesaj ve toplu duyuru alıcılarından çıkarılır.</small></div></div>
@@ -428,6 +443,27 @@ function viewRequest(id){
   `);
 }
 
+
+const SIGNATURE_KEY="eserkon_email_signature_settings_v1";
+function signatureSettings(){try{return JSON.parse(localStorage.getItem(SIGNATURE_KEY)||"{}")}catch(_){return {}}}
+function saveSignatureSettings(){
+ const data={logo:document.getElementById("sigLogo").value.trim(),qr:document.getElementById("sigQr").value.trim(),loginQr:document.getElementById("sigLoginQr").value.trim(),tagline:document.getElementById("sigTagline").value.trim()||"DOSTLUĞA KÖPRÜ KURUYOR"};
+ localStorage.setItem(SIGNATURE_KEY,JSON.stringify(data));previewSignature();toast("İmza ayarları bu tarayıcıya kaydedildi.");
+}
+function signatureHtml(){
+ const d=signatureSettings();const escAttr=v=>String(v||"").replace(/&/g,"&amp;").replace(/\"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+ const logo=d.logo?`<img src="${escAttr(d.logo)}" alt="ESERKON" width="112" style="display:block;width:112px;max-width:100%;height:auto;margin:0 auto 10px">`:"";
+ const qr=d.qr?`<img src="${escAttr(d.qr)}" alt="ESERKON QR" width="130" style="display:block;width:130px;max-width:100%;height:auto;margin:0 auto 6px">`:"";
+ const login=d.loginQr?`<img src="${escAttr(d.loginQr)}" alt="Giriş için QR Kodu" width="110" style="display:block;width:110px;max-width:100%;height:auto;margin:12px auto 4px">`:"";
+ return `<div style="font-family:Arial,sans-serif;color:#102b55;max-width:680px;margin:0 auto;background:#fff;border:1px solid #dce5f0"><div style="background:#082e5b;color:#fff;text-align:center;padding:20px 16px;border-bottom:4px solid #d7b46a">${logo}<div style="font-size:27px;letter-spacing:3px;font-weight:bold;color:#f3cf78">ESERKON</div><div style="font-size:15px;letter-spacing:4px;margin-top:4px">YAŞAM MERKEZİ</div><div style="font-style:italic;color:#f3cf78;margin-top:9px">${escAttr(d.tagline||"DOSTLUĞA KÖPRÜ KURUYOR")}</div></div><div style="padding:24px 22px;font-size:15px;line-height:1.65"><p style="margin-top:0">Sayın Ziyaretçimiz,</p><h2 style="color:#0b3268;font-size:24px;margin:18px 0">Erişim Talebiniz Onaylandı</h2><p>Yapmış olduğunuz erişim talebi değerlendirilmiş ve kabul edilmiştir.</p><p>Sisteme giriş yapmak için giriş panelindeki <b>KULLANICI GİRİŞ</b> bölümüne aşağıdaki erişim kodunu yazınız.</p><div style="text-align:center;margin:24px auto;padding:17px;background:#082e5b;border:3px solid #d7b46a;border-radius:12px;color:white;max-width:330px"><div style="font-size:16px">Erişim Kodunuz:</div><div style="font-size:38px;font-weight:bold;letter-spacing:5px">{{ACCESS_CODE}}</div></div><p>Saygılarımızla,</p></div><div style="background:#f1f7fc;padding:20px;text-align:center;border-top:1px solid #d9e6f2">${qr}<div style="font-weight:bold;color:#124b92">ESERKON</div>${login}<div style="font-size:12px;font-weight:bold;color:#124b92">Giriş için QR Kodu</div><hr style="border:0;border-top:1px solid #b8d2ed;margin:18px 0"><div style="font-size:12px;line-height:1.6;color:#27476d">ESERKON; eğitim, sosyal dayanışma, gönüllülük, rehberlik ve sosyal sorumluluk alanlarında faaliyet gösteren bağımsız bir sivil toplum kuruluşudur.</div><div style="font-size:11px;color:#52708d;margin-top:12px">Eğitim Desteği&nbsp; • &nbsp;Sosyal Dayanışma&nbsp; • &nbsp;Gönüllülük&nbsp; • &nbsp;Toplumsal Sorumluluk</div></div></div>`;
+}
+function previewSignature(){const el=document.getElementById("signaturePreview");if(!el)return;el.innerHTML=signatureHtml().replace("{{ACCESS_CODE}}","247351");}
+function approvalEmailHtml(code){return signatureHtml().replace("{{ACCESS_CODE}}",String(code||""));}
+function loadSignatureSettings(){const d=signatureSettings();for(const [id,key] of [["sigLogo","logo"],["sigQr","qr"],["sigLoginQr","loginQr"],["sigTagline","tagline"]]){const el=document.getElementById(id);if(el)el.value=d[key]||el.value||"";}previewSignature();}
+function copySignatureHtml(){const html=signatureHtml();if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(html).then(()=>toast("İmza HTML'si kopyalandı. EmailJS şablonunda HTML olarak kullanın.")).catch(()=>toast("Kopyalama başarısız oldu.","err"));}else{const t=document.createElement("textarea");t.value=html;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();toast("İmza HTML'si kopyalandı.");}}
+
+loadSignatureSettings();
+
 async function approveRequest(id){
   const r=findRequest(id); if(!r)return;
   if(isBlocked(r.email)){toast("Bu kişi engellenmiş durumda.","err");return}
@@ -449,19 +485,7 @@ async function approveRequest(id){
       requestId:r.source==="request"?r.id:null,approvedAt:now
     });
     if(r.source==="request") await db.ref("requests/"+r.id).update({code,approved:true,status:"approved",sent:false,approvedAt:now});
-    const body=`Yaptığınız erişim talebi kabul edilmiştir.
-
-Giriş panelindeki KULLANICI GİRİŞ bölümüne aşağıdaki erişim kodunu yazarak sisteme giriş yapabilirsiniz.
-
-Kodunuz: ${code}
-
-Saygılarımızla,
-ESERKON
-DOSTLUĞA KÖPRÜ KURUYOR
-
-Rema Al Zahrani
-Sekreter ve Dış İlişkiler Koordinatörü
-eserkon.yasam.merkezi@protonmail.com`;
+    const body=approvalEmailHtml(code);
     await sendEmail(r.email,r.fullName||r.name,"Erişim Talebiniz Hakkında",body);
     if(r.source==="request")await db.ref("requests/"+r.id).update({sent:true,sentAt:new Date().toISOString()});
     await saveContact(r);
@@ -485,19 +509,7 @@ async function resendCode(id){
       toast("Bu kod geçersiz veya kullanılmış. Aynı kod yeniden etkinleştirilemez.","err");return;
     }
     if(!confirm("Henüz kullanılmamış mevcut erişim kodu yeniden gönderilsin mi?"))return;
-    const body=`Yaptığınız erişim talebi kabul edilmiştir.
-
-Giriş panelindeki KULLANICI GİRİŞ bölümüne aşağıdaki erişim kodunu yazarak sisteme giriş yapabilirsiniz.
-
-Kodunuz: ${r.code}
-
-Saygılarımızla,
-ESERKON
-DOSTLUĞA KÖPRÜ KURUYOR
-
-Rema Al Zahrani
-Sekreter ve Dış İlişkiler Koordinatörü
-eserkon.yasam.merkezi@protonmail.com`;
+    const body=approvalEmailHtml(r.code);
     await sendEmail(r.email,r.fullName||r.name,"Erişim Kodunuz Yeniden Gönderildi",body);
     await db.ref("one_time_tokens/"+r.code).update({resentAt:new Date().toISOString()});
     await logHistory("Erişim Kodu Yeniden Gönderildi",r.email,"Erişim Kodu",true);
