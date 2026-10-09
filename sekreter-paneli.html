@@ -310,12 +310,21 @@ function setClock(){document.getElementById("clock").textContent=new Date().toLo
 setClock();setInterval(setClock,1000);
 
 function bindData(){
-  db.ref("requests").on("value",s=>{requests=s.val()||{};renderAll()});
-  db.ref("one_time_tokens").on("value",s=>{tokens=s.val()||{};renderAll()});
-  db.ref("secretary_archive").on("value",s=>{contacts=s.val()||{};renderAll()});
-  db.ref("blocked_people").on("value",s=>{blocked=s.val()||{};renderAll()});
-  db.ref("messages").on("value",s=>{messages=s.val()||{};renderAll()});
-  db.ref("announcement_logs").on("value",s=>{announcements=s.val()||{};renderAll()});
+  const watch=(path,assign,label)=>{
+    db.ref(path).on("value",s=>{
+      assign(s.val()||{});
+      renderAll();
+    },err=>{
+      console.error("Firebase okuma hatası ["+path+"]:",err);
+      toast(label+" okunamadı: "+(err.message||err.code||"Firebase bağlantı hatası"),"err");
+    });
+  };
+  watch("requests",v=>requests=v,"Erişim talepleri");
+  watch("one_time_tokens",v=>tokens=v,"Erişim kodları");
+  watch("secretary_archive",v=>contacts=v,"Kişi kayıtları");
+  watch("blocked_people",v=>blocked=v,"Engellenen kişiler");
+  watch("messages",v=>messages=v,"Mesajlar");
+  watch("announcement_logs",v=>announcements=v,"Gönderim geçmişi");
 }
 bindData();
 
