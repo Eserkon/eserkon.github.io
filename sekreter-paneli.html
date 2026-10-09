@@ -247,7 +247,7 @@ td{color:#d8e3ec}tr:last-child td{border-bottom:0}
   <section id="signature" class="section">
     <div class="card">
       <div class="card-head"><div><h2>Kurumsal E-posta İmzası</h2><small>Erişim onay e-postalarında kullanılacak sabit ESERKON tasarımı.</small></div></div>
-      <p class="muted" style="font-size:12px;line-height:1.6">Logo ve QR görselleri için herkese açık, doğrudan görsel bağlantısı girin. Kaydettiğiniz ayarlar bu tarayıcıda saklanır. E-postada HTML görünmesi için EmailJS şablonundaki mesaj alanı HTML'yi ham olarak göstermelidir.</p>
+      <p class="muted" style="font-size:12px;line-height:1.6">Logo ve QR görselleri için herkese açık, doğrudan görsel bağlantısı girin. Kaydettiğiniz ayarlar bu tarayıcıda saklanır. E-postada kurumsal tasarımın görünmesi için EmailJS şablonunda mesaj alanı {{{message_html}}} olmalıdır. Görsel adresleri herkese açık doğrudan PNG/JPG bağlantıları olmalıdır.</p>
       <div class="form-grid">
         <div class="form-group full"><label>ESERKON LOGO GÖRSEL URL'Sİ</label><input class="input" id="sigLogo" placeholder="https://.../logo.png"></div>
         <div class="form-group"><label>ESERKON QR KODU URL'Sİ</label><input class="input" id="sigQr" placeholder="https://.../eserkon-qr.png"></div>
@@ -663,10 +663,19 @@ async function uploadFile(file,progressId){
   return await ref.getDownloadURL();
 }
 
+function plainTextFromHtml(value){
+  const box=document.createElement("div");box.innerHTML=String(value||"");
+  return (box.innerText||box.textContent||"").replace(/\n{3,}/g,"\n\n").trim();
+}
 async function sendEmail(to,name,subject,message){
   if(!to)throw new Error("Alıcı e-posta adresi bulunamadı.");
+  const raw=String(message||"");
+  const looksHtml=/<[a-z][\s\S]*>/i.test(raw);
+  const htmlMessage=looksHtml?raw:`<div style="font-family:Arial,sans-serif;white-space:pre-line;line-height:1.6;color:#18345b">${raw.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>")}</div>`;
   return emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID,{
-    to_email:to,name:name||"ESERKON",subject:subject||"",message,time:new Date().toLocaleString("tr-TR")
+    to_email:to,name:name||"ESERKON",subject:subject||"",
+    message:plainTextFromHtml(raw),message_html:htmlMessage,
+    time:new Date().toLocaleString("tr-TR")
   });
 }
 
