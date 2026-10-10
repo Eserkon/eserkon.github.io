@@ -156,6 +156,28 @@ td{color:#d8e3ec}tr:last-child td{border-bottom:0}
     <div class="clock" id="clock">--</div>
   </div>
 
+  <!-- BİLDİRİM SESİ AYAR KARTI -->
+  <div class="card" style="margin-bottom: 20px; background: linear-gradient(145deg, #0e243d, #091727);">
+    <div class="card-head" style="margin-bottom: 10px;">
+      <h2><i class="fa-solid fa-bell" style="color:var(--gold); margin-right:8px;"></i> Bildirim Sesi Ayarları</h2>
+      <small>Yeni talep ve mesajlar için uyarı sesi</small>
+    </div>
+    <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+      <div style="flex: 1; min-width: 220px;">
+        <label style="display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px;">SES SEÇENEĞİ</label>
+        <select id="notificationSoundSelect" class="select" onchange="saveSelectedSound()">
+          <option value="chime">Zil Sesi (Çift Ton)</option>
+          <option value="bell">Klasik Çan</option>
+          <option value="beep">Dijital Bip</option>
+          <option value="soft">Yumuşak Akor</option>
+        </select>
+      </div>
+      <div style="padding-top: 16px;">
+        <button class="btn primary" onclick="testCurrentSound()"><i class="fa-solid fa-volume-high"></i> Sesi Test Et</button>
+      </div>
+    </div>
+  </div>
+
   <!-- DASHBOARD -->
   <section id="dashboard" class="section active">
     <div class="stats">
@@ -315,6 +337,76 @@ emailjs.init({publicKey:EMAILJS_PUBLIC_KEY});
 let requests={},tokens={},contacts={},blocked={},messages={},announcements={};
 let currentSection="dashboard";
 
+// --- BİLDİRİM SESİ YÖNETİMİ ---
+function saveSelectedSound() {
+  const soundType = document.getElementById("notificationSoundSelect").value;
+  localStorage.setItem("eserkon_notification_sound", soundType);
+  playNotificationSound(soundType);
+}
+
+function testCurrentSound() {
+  const soundType = document.getElementById("notificationSoundSelect").value;
+  playNotificationSound(soundType);
+}
+
+function playNotificationSound(type = "chime") {
+  try {
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const now = audioCtx.currentTime;
+
+    if (type === "bell") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(1046.50, now);
+      gain.gain.setValueAtTime(0.3, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.8);
+    } else if (type === "beep") {
+      osc.type = "square";
+      osc.frequency.setValueAtTime(800, now);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.2);
+    } else if (type === "soft") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.setValueAtTime(554.37, now + 0.1);
+      osc.frequency.setValueAtTime(659.25, now + 0.2);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.6);
+    } else {
+      // Varsayılan Çift Ton (Chime)
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(587.33, now);
+      osc.frequency.setValueAtTime(880, now + 0.15);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.5);
+    }
+  } catch(e) {
+    console.error("Ses çalınamadı:", e);
+  }
+}
+
+function triggerNotificationSound() {
+  const activeSound = localStorage.getItem("eserkon_notification_sound") || "chime";
+  playNotificationSound(activeSound);
+}
+
 const titles={
   dashboard:"Ana Panel",requests:"Erişim Talepleri",contacts:"Kayıtlı Kişiler",messages:"Bireysel Mesaj",
   inbox:"Gelen Mesajlar",bulk:"Toplu Duyuru",history:"Gönderim Geçmişi",blocked:"Engellenenler",
@@ -347,21 +439,39 @@ function modal(title,body){document.getElementById("modalTitle").textContent=tit
 function setClock(){document.getElementById("clock").textContent=new Date().toLocaleString("tr-TR")}
 setClock();setInterval(setClock,1000);
 
+let isInitialLoadRequests = true;
+let isInitialLoadMessages = true;
+
 function bindData(){
-  const watch=(path,assign,label)=>{
+  const watch=(path,assign,label,isMsgOrReq=false)=>{
     db.ref(path).on("value",s=>{
-      assign(s.val()||{});
+      const val = s.val()||{};
+      // Yeni veri geldiğinde (ilk yükleme hariç) ses çal
+      if(isMsgOrReq) {
+        if(path === "requests" && !isInitialLoadRequests) {
+          triggerNotificationSound();
+        }
+        if(path === "messages" && !isInitialLoadMessages) {
+          // Sadece gelen (inbound) mesajlarda ses çal
+          const incoming = Object.values(val).some(m => m && m.direction === "inbound" && !m.read);
+          if(incoming) triggerNotificationSound();
+        }
+      }
+      if(path === "requests") isInitialLoadRequests = false;
+      if(path === "messages") isInitialLoadMessages = false;
+
+      assign(val);
       renderAll();
     },err=>{
       console.error("Firebase okuma hatası ["+path+"]:",err);
       toast(label+" okunamadı: "+(err.message||err.code||"Firebase bağlantı hatası"),"err");
     });
   };
-  watch("requests",v=>requests=v,"Erişim talepleri");
+  watch("requests",v=>requests=v,"Erişim talepleri",true);
   watch("one_time_tokens",v=>tokens=v,"Erişim kodları");
   watch("secretary_archive",v=>contacts=v,"Kişi kayıtları");
   watch("blocked_people",v=>blocked=v,"Engellenen kişiler");
-  watch("messages",v=>messages=v,"Mesajlar");
+  watch("messages",v=>messages=v,"Mesajlar",true);
   watch("announcement_logs",v=>announcements=v,"Gönderim geçmişi");
 }
 
@@ -540,18 +650,18 @@ function signatureHtml(){
     <div style="font-size:11px;color:#7a93ad;margin-bottom:4px">Gönderen birim</div>
     <div style="font-size:16px;font-weight:bold;color:#0a2d5c;margin-bottom:8px">ESERKON</div>
     <div style="font-size:12px;color:#27476d;line-height:1.75">
-      &#127760; https://www.eserkon.com.tr<br>
-      &#9993; eserkon.yasam.merkezi@protonmail.com<br>
-      &#128100; Rema Al Zahrani (Sekreter ve Dış İlişkiler Koordinatörü)<br>
-      &#128222; Zangi No: 84-7190-7407<br>
-      &#128205; Eskişehir / Türkiye
+      🌐 https://www.eserkon.com.tr<br>
+      ✉️ eserkon.yasam.merkezi@protonmail.com<br>
+      👤 Rema Al Zahrani (Sekreter ve Dış İlişkiler Koordinatörü)<br>
+      💬 Zangi No: 84-7190-7407<br>
+      📍 Eskişehir / Türkiye
     </div>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-top:14px">
       <tr>
-        <td style="text-align:center;width:25%;font-size:11px;color:#3d5a7a">&#127891;<br>Eğitim<br>Desteği</td>
-        <td style="text-align:center;width:25%;font-size:11px;color:#3d5a7a;border-left:1px solid #c5d5e8">&#128101;<br>Sosyal<br>Dayanışma</td>
-        <td style="text-align:center;width:25%;font-size:11px;color:#3d5a7a;border-left:1px solid #c5d5e8">&#127807;<br>Gönüllülük</td>
-        <td style="text-align:center;width:25%;font-size:11px;color:#3d5a7a;border-left:1px solid #c5d5e8">&#129309;<br>Toplumsal<br>Sorumluluk</td>
+        <td style="text-align:center;width:25%;font-size:11px;color:#3d5a7a">🎓<br>Eğitim<br>Desteği</td>
+        <td style="text-align:center;width:25%;font-size:11px;color:#3d5a7a;border-left:1px solid #c5d5e8">👥<br>Sosyal<br>Dayanışma</td>
+        <td style="text-align:center;width:25%;font-size:11px;color:#3d5a7a;border-left:1px solid #c5d5e8">🌿<br>Gönüllülük</td>
+        <td style="text-align:center;width:25%;font-size:11px;color:#3d5a7a;border-left:1px solid #c5d5e8">🤝<br>Toplumsal<br>Sorumluluk</td>
       </tr>
     </table>
   </div>
@@ -569,7 +679,15 @@ function previewSignature(){
   el.innerHTML=signatureHtml().replace("{{access_code}}","247351");
 }
 function approvalEmailHtml(code){return signatureHtml().replace("{{access_code}}",String(code||""));}
-function loadSignatureSettings(){previewSignature();}
+function loadSignatureSettings(){
+  previewSignature();
+  // Kaydedilmiş ses tercihini seçili getir
+  const saved = localStorage.getItem("eserkon_notification_sound");
+  if (saved) {
+    const sel = document.getElementById("notificationSoundSelect");
+    if (sel) sel.value = saved;
+  }
+}
 function copySignatureHtml(){
   const html=signatureHtml();
   if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -603,7 +721,6 @@ async function approveRequest(id){
     });
     if(r.source==="request") await db.ref("requests/"+r.id).update({code,approved:true,status:"approved",sent:false,approvedAt:now});
     
-    // Erişim kodunu global değişkene atayarak EmailJS'e aktarıyoruz
     window.__lastAccessCode = code;
     
     const body=approvalEmailHtml(code);
@@ -631,7 +748,6 @@ async function resendCode(id){
     }
     if(!confirm("Mevcut erişim kodu yeniden gönderilsin mi?"))return;
     
-    // Kod yeniden gönderilirken de global değişkene atanır
     window.__lastAccessCode = r.code;
     
     const body=approvalEmailHtml(r.code);
@@ -776,11 +892,6 @@ async function uploadFile(file,progressId){
   });
   await task;
   return await ref.getDownloadURL();
-}
-
-function plainTextFromHtml(value){
-  const box=document.createElement("div");box.innerHTML=String(value||"");
-  return (box.innerText||box.textContent||"").replace(/\n{3,}/g,"\n\n").trim();
 }
 
 async function sendEmail(to,name,subject,message){
