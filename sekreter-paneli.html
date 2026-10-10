@@ -47,6 +47,7 @@ button{cursor:pointer}
 .nav button{width:100%;border:0;background:transparent;color:#aebfd0;text-align:left;padding:12px 11px;border-radius:10px;margin:2px 0;display:flex;align-items:center;gap:11px;font-size:13px}
 .nav button i{width:18px;text-align:center}
 .nav button:hover,.nav button.active{background:rgba(56,189,248,.10);color:#fff}
+.nav button.btn-logout:hover{background:rgba(248,113,113,.15);color:#f87171}
 .main{margin-left:270px;width:calc(100% - 270px);padding:28px}
 .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
 .topbar h1{font-size:23px;margin:0}.topbar p{color:var(--muted);font-size:12px;margin:7px 0 0}
@@ -147,6 +148,7 @@ td{color:#d8e3ec}tr:last-child td{border-bottom:0}
   <div class="nav-title">SİSTEM</div>
   <nav class="nav">
     <button onclick="refreshData()"><i class="fa-solid fa-arrows-rotate"></i> Verileri Yenile</button>
+    <button onclick="logoutSecretary()" class="btn-logout" style="color:#f87171"><i class="fa-solid fa-right-from-bracket"></i> Güvenli Çıkış</button>
   </nav>
 </aside>
 
@@ -408,6 +410,22 @@ const titles={
 };
 
 /* =========================================================
+   GÜVENLİ ÇIKIŞ İŞLEMİ
+   ========================================================= */
+async function logoutSecretary() {
+  if (!confirm("Sekreter panelinden çıkış yapmak istediğinize emin misiniz?")) return;
+  try {
+    await auth.signOut();
+    toast("Başarıyla çıkış yapıldı.");
+    document.body.classList.remove("secretary-authenticated");
+    document.getElementById("secretaryLogin").style.display = "flex";
+    document.getElementById("secretaryPassword").value = "";
+  } catch (err) {
+    toast("Çıkış yapılırken hata oluştu: " + err.message, "err");
+  }
+}
+
+/* =========================================================
    SES BİLDİRİM SİSTEMİ
    ========================================================= */
 function playSound(type) {
@@ -418,27 +436,23 @@ function playSound(type) {
   const ctx = new (window.AudioContext || window.webkitAudioContext)();
   
   if (choice === "bell") {
-    // 1. Klasik Zil
     const osc = ctx.createOscillator(); const gain = ctx.createGain();
     osc.type = 'sine'; osc.frequency.setValueAtTime(880, ctx.currentTime);
     osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.4);
     gain.gain.setValueAtTime(0.3, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
     osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.4);
   } else if (choice === "soft") {
-    // 2. Soft Bildirim
     const osc = ctx.createOscillator(); const gain = ctx.createGain();
     osc.type = 'triangle'; osc.frequency.setValueAtTime(523.25, ctx.currentTime);
     osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.15);
     gain.gain.setValueAtTime(0.2, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
     osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.35);
   } else if (choice === "digital") {
-    // 3. Dijital Bip
     const osc = ctx.createOscillator(); const gain = ctx.createGain();
     osc.type = 'square'; osc.frequency.setValueAtTime(1046.50, ctx.currentTime);
     gain.gain.setValueAtTime(0.1, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.15);
     osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.15);
   } else if (choice === "chime") {
-    // 4. Kurumsal Melodi
     [523.25, 659.25, 783.99].forEach((freq, idx) => {
       const osc = ctx.createOscillator(); const gain = ctx.createGain();
       osc.type = 'sine'; osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.1);
