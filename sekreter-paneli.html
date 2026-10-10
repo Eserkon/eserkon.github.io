@@ -13,6 +13,7 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-storage-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
@@ -24,6 +25,14 @@
   --gold:#d7b46a;--blue:#38bdf8;--green:#4ade80;--red:#f87171;--orange:#fbbf24;
 }
 body{margin:0;background:#06111e;color:var(--text);font-family:Inter,Arial,sans-serif}
+body:not(.secretary-authenticated) .app{display:none!important}
+#secretaryLogin{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at top,#15304b,#06111e 65%)}
+#secretaryLogin .login-card{width:min(100%,420px);padding:30px;border:1px solid rgba(215,180,106,.35);border-radius:18px;background:#0c1d31;box-shadow:0 20px 60px #0008}
+#secretaryLogin h1{font-size:21px;margin:0 0 8px;color:#d7b46a}
+#secretaryLogin p{color:#91a5ba;line-height:1.5;font-size:13px}
+#secretaryLogin input{width:100%;margin:8px 0;padding:13px;border-radius:9px;border:1px solid #31465d;background:#071525;color:#edf4fb}
+#secretaryLogin button{width:100%;margin-top:10px;padding:13px;border:0;border-radius:9px;background:#d7b46a;color:#071525;font-weight:800}
+#secretaryLogin .login-error{color:#f87171;min-height:18px;font-size:13px}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 .app{display:flex;min-height:100vh}
@@ -91,6 +100,18 @@ td{color:#d8e3ec}tr:last-child td{border-bottom:0}
 </head>
 
 <body>
+<div id="secretaryLogin">
+  <form class="login-card" id="secretaryLoginForm">
+    <h1>ESERKON Sekreter Paneli</h1>
+    <p>Yalnızca yetkili sekreter hesabıyla giriş yapılabilir.</p>
+    <label for="secretaryEmail">E-posta adresi</label>
+    <input id="secretaryEmail" type="email" autocomplete="username" required placeholder="Yetkili e-posta">
+    <label for="secretaryPassword">Şifre</label>
+    <input id="secretaryPassword" type="password" autocomplete="current-password" required placeholder="Firebase Auth şifresi">
+    <button id="secretaryLoginButton" type="submit">Güvenli Giriş</button>
+    <div id="secretaryLoginError" class="login-error" role="alert"></div>
+  </form>
+</div>
 <div class="app">
 
 <aside class="sidebar">
@@ -270,12 +291,19 @@ td{color:#d8e3ec}tr:last-child td{border-bottom:0}
 <div id="toast" class="toast"></div>
 
 <script>
-const firebaseConfig={
-  projectId:"eserkon-d383d",
-  databaseURL:"https://eserkon-d383d-default-rtdb.europe-west1.firebasedatabase.app",
-  storageBucket:"eserkon-d383d.firebasestorage.app"
+const firebaseConfig = {
+  apiKey: "AIzaSyDYWDjR8NCBd03BeuitXxoD8lKQEpp-1Vg",
+  authDomain: "eserkon-d383d.firebaseapp.com",
+  databaseURL: "https://eserkon-d383d-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "eserkon-d383d",
+  storageBucket: "eserkon-d383d.firebasestorage.app",
+  messagingSenderId: "385331009090",
+  appId: "1:385331009090:web:5226a6863ee1b031dc3fdb",
+  measurementId: "G-LMT1YD1WVL"
 };
-firebase.initializeApp(firebaseConfig);
+
+if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
 const db=firebase.database();
 const storage=firebase.storage();
 
@@ -336,7 +364,32 @@ function bindData(){
   watch("messages",v=>messages=v,"Mesajlar");
   watch("announcement_logs",v=>announcements=v,"Gönderim geçmişi");
 }
-bindData();
+
+let listenersStarted=false;
+auth.onAuthStateChanged(user=>{
+  if(user && String(user.email||"").toLowerCase()==="eserkon.yasam.merkezi@protonmail.com"){
+    document.body.classList.add("secretary-authenticated");
+    document.getElementById("secretaryLogin").style.display="none";
+    if(!listenersStarted){listenersStarted=true;bindData();}
+  }else{
+    document.body.classList.remove("secretary-authenticated");
+    document.getElementById("secretaryLogin").style.display="flex";
+    if(user)auth.signOut().catch(()=>{});
+  }
+});
+
+document.getElementById("secretaryLoginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const btn=document.getElementById("secretaryLoginButton");
+  const errorBox=document.getElementById("secretaryLoginError");
+  errorBox.textContent="";btn.disabled=true;btn.textContent="Kontrol ediliyor...";
+  try{
+    const email=document.getElementById("secretaryEmail").value.trim().toLowerCase();
+    if(email!=="eserkon.yasam.merkezi@protonmail.com")throw new Error("Bu panel için yetkili sekreter e-posta adresi kullanılmalıdır.");
+    await auth.signInWithEmailAndPassword(email,document.getElementById("secretaryPassword").value);
+  }catch(err){errorBox.textContent=err.code==="auth/invalid-credential"||err.code==="auth/wrong-password"?"E-posta veya şifre hatalı.":(err.message||"Giriş yapılamadı.");}
+  finally{btn.disabled=false;btn.textContent="Güvenli Giriş";}
+});
 
 function getPendingRequests(){
   const arr=[];
@@ -544,7 +597,7 @@ async function approveRequest(id){
     if(!code)throw new Error("Benzersiz erişim kodu üretilemedi; yeniden deneyin.");
     const now=new Date().toISOString();
     await db.ref("one_time_tokens/"+code).set({
-      createdAt:now,approved:true,status:"approved",isUsed:false,
+      createdAt:now,expiresAt:Date.now()+7*24*60*60*1000,approved:true,status:"approved",isUsed:false,
       email:r.email,fullName:r.fullName||r.name||"",phone:r.phone||"",
       requestId:r.source==="request"?r.id:null,approvedAt:now
     });
@@ -816,6 +869,7 @@ function renderInbox(){
     <td><button class="btn" onclick='viewMessage(${JSON.stringify(id)})'>Görüntüle</button></td>
   </tr>`).join("");
 }
+
 function viewMessage(id){
   const m=messages[id];if(!m)return;
   modal("Gelen Mesaj",`
@@ -851,6 +905,7 @@ function renderBlocked(){
     <td><button class="btn green" onclick='unblock(${JSON.stringify(id)})'>Engeli Kaldır</button></td>
   </tr>`).join("");
 }
+
 async function unblock(id){
   if(!confirm("Bu kişinin engeli kaldırılsın mı?"))return;
   await db.ref("blocked_people/"+id).remove();toast("Engel kaldırıldı.");
