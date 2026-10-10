@@ -47,11 +47,12 @@ button{cursor:pointer}
 .nav button{width:100%;border:0;background:transparent;color:#aebfd0;text-align:left;padding:12px 11px;border-radius:10px;margin:2px 0;display:flex;align-items:center;gap:11px;font-size:13px}
 .nav button i{width:18px;text-align:center}
 .nav button:hover,.nav button.active{background:rgba(56,189,248,.10);color:#fff}
-.nav button.btn-logout:hover{background:rgba(248,113,113,.15);color:#f87171}
+.nav button.btn-logout{color:#f87171;margin-top:10px;border:1px solid rgba(248,113,113,.2)}
+.nav button.btn-logout:hover{background:rgba(248,113,113,.15);color:#fff}
 .main{margin-left:270px;width:calc(100% - 270px);padding:28px}
 .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
 .topbar h1{font-size:23px;margin:0}.topbar p{color:var(--muted);font-size:12px;margin:7px 0 0}
-.topbar-right{display:flex;gap:10px;align-items:center}
+.topbar-right{display:flex;gap:12px;align-items:center}
 .clock{border:1px solid var(--line);padding:10px 13px;border-radius:10px;color:#b8c9d9;font-size:12px;background:rgba(255,255,255,.025)}
 .section{display:none}.section.active{display:block}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
@@ -70,15 +71,15 @@ button{cursor:pointer}
 .btn:hover{filter:brightness(1.15)}
 .btn.primary{background:#0c5576;border-color:#16779f;color:white}.btn.gold{background:#6e572a;border-color:#a4823d;color:#fff}.btn.green{background:#14562f;border-color:#247a46}.btn.red{background:#5a2026;border-color:#86343c}.btn.orange{background:#624b12;border-color:#8c6d18}
 .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:11px}
-table{width:100%;border-collapse:collapse;min-width:850px}
+table{width:100%;border-collapse:collapse;min-width:900px}
 th,td{padding:12px 11px;border-bottom:1px solid var(--line);font-size:11px;text-align:left;vertical-align:middle}
 th{color:#71879c;font-weight:600;background:rgba(255,255,255,.025)}
 td{color:#d8e3ec}tr:last-child td{border-bottom:0}
 .badge{display:inline-flex;padding:5px 8px;border-radius:20px;font-size:10px;border:1px solid var(--line)}
 .badge.green{color:#86efac;background:rgba(74,222,128,.08)}.badge.red{color:#fca5a5;background:rgba(248,113,113,.08)}
 .badge.gold{color:#fcd34d;background:rgba(251,191,36,.08)}.badge.blue{color:#7dd3fc;background:rgba(56,189,248,.08)}
-.actions{display:flex;gap:5px;flex-wrap:wrap}
-.actions .btn{padding:7px 8px;font-size:10px}
+.actions{display:flex;gap:5px;flex-wrap:nowrap}
+.actions .btn{padding:7px 8px;font-size:10px;white-space:nowrap}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form-group label{display:block;color:#8398ac;font-size:10px;margin-bottom:6px;letter-spacing:.5px}
 .form-group.full{grid-column:1/-1}
@@ -148,7 +149,7 @@ td{color:#d8e3ec}tr:last-child td{border-bottom:0}
   <div class="nav-title">SİSTEM</div>
   <nav class="nav">
     <button onclick="refreshData()"><i class="fa-solid fa-arrows-rotate"></i> Verileri Yenile</button>
-    <button onclick="logoutSecretary()" class="btn-logout" style="color:#f87171"><i class="fa-solid fa-right-from-bracket"></i> Güvenli Çıkış</button>
+    <button onclick="logoutSecretary()" class="btn-logout"><i class="fa-solid fa-right-from-bracket"></i> Güvenli Çıkış</button>
   </nav>
 </aside>
 
@@ -160,6 +161,7 @@ td{color:#d8e3ec}tr:last-child td{border-bottom:0}
     </div>
     <div class="topbar-right">
       <div class="clock" id="clock">--</div>
+      <button class="btn red" onclick="logoutSecretary()"><i class="fa-solid fa-right-from-bracket"></i> Çıkış Yap</button>
     </div>
   </div>
 
@@ -628,7 +630,7 @@ function renderDashboard(){
 }
 
 /* =========================================================
-   ERİŞİM TALEPLERİ RENDER & SİLME İŞLEMLERİ
+   ERİŞİM TALEPLERİ RENDER (ENGELLE BUTONU EKLENDİ)
    ========================================================= */
 function renderRequests(){
   const q=(document.getElementById("requestSearch")?.value||"").toLowerCase().trim();
@@ -652,6 +654,7 @@ function renderRequests(){
         <button class="btn" onclick='viewRequest(${JSON.stringify(r.id)})'>Detay</button>
         ${approved?`<button class="btn primary" onclick='resendCode(${JSON.stringify(r.id)})'>Kodu Yeniden Gönder</button>`:`<button class="btn green" onclick='approveRequest(${JSON.stringify(r.id)})'>Kodu Gönder</button>`}
         <button class="btn red" onclick='rejectRequest(${JSON.stringify(r.id)})'>Olumsuz</button>
+        <button class="btn orange" onclick='blockRequest(${JSON.stringify(r.id)})'>Engelle</button>
         <button class="btn red" onclick='deleteRequestSingle(${JSON.stringify(r.id)})'><i class="fa-solid fa-trash"></i> Sil</button>
       </div></td>
     </tr>`;
@@ -862,6 +865,19 @@ async function rejectRequest(id){
     await logHistory("Erişim Talebi Olumsuz Sonuçlandı",r.email,"Erişim Talebi",true);
     toast("Olumsuz sonuç bildirimi gönderildi.");
   }catch(e){toast("İşlem başarısız: "+e.message,"err")}
+}
+
+async function blockRequest(id){
+  const r=findRequest(id);if(!r)return;
+  if(!confirm(`${r.fullName||r.name} engellensin mi?`))return;
+  try{
+    await db.ref("blocked_people/"+keyForEmail(r.email)).set({
+      name:r.fullName||r.name,email:r.email,phone:r.phone||"",blockedAt:new Date().toISOString()
+    });
+    if(r.code)await db.ref("one_time_tokens/"+r.code).update({approved:false,status:"blocked",revokedAt:new Date().toISOString()});
+    if(r.source==="request")await db.ref("requests/"+r.id).update({status:"blocked",blocked:true,blockedAt:new Date().toISOString()});
+    toast("Kişi engellendi.");
+  }catch(e){toast("Engelleme başarısız: "+e.message,"err")}
 }
 
 async function saveContact(r,extra={}){
