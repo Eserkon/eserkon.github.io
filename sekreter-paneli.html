@@ -48,7 +48,7 @@ button{cursor:pointer}
 .nav button i{width:18px;text-align:center}
 .nav button:hover,.nav button.active{background:rgba(56,189,248,.10);color:#fff}
 .nav button.btn-logout{color:#f87171;margin-top:10px;border:1px solid rgba(248,113,113,.2)}
-.nav button.btn-logout:hover{background:rgba(248,113,113,.15);color:#fff}
+.nav button.btn-logout:hover{background:rgba(248,113,113,.25);color:#fff}
 .main{margin-left:270px;width:calc(100% - 270px);padding:28px}
 .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
 .topbar h1{font-size:23px;margin:0}.topbar p{color:var(--muted);font-size:12px;margin:7px 0 0}
@@ -71,14 +71,14 @@ button{cursor:pointer}
 .btn:hover{filter:brightness(1.15)}
 .btn.primary{background:#0c5576;border-color:#16779f;color:white}.btn.gold{background:#6e572a;border-color:#a4823d;color:#fff}.btn.green{background:#14562f;border-color:#247a46}.btn.red{background:#5a2026;border-color:#86343c}.btn.orange{background:#624b12;border-color:#8c6d18}
 .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:11px}
-table{width:100%;border-collapse:collapse;min-width:900px}
-th,td{padding:12px 11px;border-bottom:1px solid var(--line);font-size:11px;text-align:left;vertical-align:middle}
+table{width:100%;border-collapse:collapse;min-width:980px}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line);font-size:11px;text-align:left;vertical-align:middle}
 th{color:#71879c;font-weight:600;background:rgba(255,255,255,.025)}
 td{color:#d8e3ec}tr:last-child td{border-bottom:0}
 .badge{display:inline-flex;padding:5px 8px;border-radius:20px;font-size:10px;border:1px solid var(--line)}
 .badge.green{color:#86efac;background:rgba(74,222,128,.08)}.badge.red{color:#fca5a5;background:rgba(248,113,113,.08)}
 .badge.gold{color:#fcd34d;background:rgba(251,191,36,.08)}.badge.blue{color:#7dd3fc;background:rgba(56,189,248,.08)}
-.actions{display:flex;gap:5px;flex-wrap:nowrap}
+.actions{display:flex;gap:4px;flex-wrap:nowrap}
 .actions .btn{padding:7px 8px;font-size:10px;white-space:nowrap}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form-group label{display:block;color:#8398ac;font-size:10px;margin-bottom:6px;letter-spacing:.5px}
@@ -215,7 +215,7 @@ td{color:#d8e3ec}tr:last-child td{border-bottom:0}
               <th>İletişim</th>
               <th>Tarih</th>
               <th>Durum</th>
-              <th>İşlemler</th>
+              <th>İşlemler (Kod Gönder, Olumsuz, Engelle, Sil)</th>
             </tr>
           </thead>
           <tbody id="requestsTable"></tbody>
@@ -630,7 +630,7 @@ function renderDashboard(){
 }
 
 /* =========================================================
-   ERİŞİM TALEPLERİ RENDER (ENGELLE BUTONU EKLENDİ)
+   ERİŞİM TALEPLERİ RENDER (KOD GÖNDER, OLUMSUZ, ENGELLE, SİL)
    ========================================================= */
 function renderRequests(){
   const q=(document.getElementById("requestSearch")?.value||"").toLowerCase().trim();
@@ -652,10 +652,10 @@ function renderRequests(){
       <td>${approved?'<span class="badge green">ONAYLANDI</span>':'<span class="badge gold">BEKLİYOR</span>'}</td>
       <td><div class="actions">
         <button class="btn" onclick='viewRequest(${JSON.stringify(r.id)})'>Detay</button>
-        ${approved?`<button class="btn primary" onclick='resendCode(${JSON.stringify(r.id)})'>Kodu Yeniden Gönder</button>`:`<button class="btn green" onclick='approveRequest(${JSON.stringify(r.id)})'>Kodu Gönder</button>`}
+        ${approved?`<button class="btn primary" onclick='resendCode(${JSON.stringify(r.id)})'>Kodu Gönder</button>`:`<button class="btn green" onclick='approveRequest(${JSON.stringify(r.id)})'>Kodu Gönder</button>`}
         <button class="btn red" onclick='rejectRequest(${JSON.stringify(r.id)})'>Olumsuz</button>
         <button class="btn orange" onclick='blockRequest(${JSON.stringify(r.id)})'>Engelle</button>
-        <button class="btn red" onclick='deleteRequestSingle(${JSON.stringify(r.id)})'><i class="fa-solid fa-trash"></i> Sil</button>
+        <button class="btn red" onclick='deleteRequestSingle(${JSON.stringify(r.id)})'>Sil</button>
       </div></td>
     </tr>`;
   }).join("");
@@ -1092,7 +1092,7 @@ function renderInbox(){
     <td>${m.read?'<span class="badge green">OKUNDU</span>':'<span class="badge blue">YENİ</span>'}</td>
     <td><div class="actions">
       <button class="btn" onclick='viewMessage(${JSON.stringify(id)})'>Görüntüle</button>
-      <button class="btn red" onclick='deleteInboxSingle(${JSON.stringify(id)})'><i class="fa-solid fa-trash"></i> Sil</button>
+      <button class="btn red" onclick='deleteInboxSingle(${JSON.stringify(id)})'>Sil</button>
     </div></td>
   </tr>`).join("");
 }
