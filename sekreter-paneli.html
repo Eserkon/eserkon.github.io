@@ -529,7 +529,7 @@ function signatureHtml(){
       <tr>
         <td style="background:#0a2d5c;border:3px solid #d7b46a;border-radius:14px;padding:14px 28px;text-align:center">
           <div style="font-size:13px;color:#ffffff;margin-bottom:6px">Erişim Kodunuz:</div>
-          <div style="font-size:30px;font-weight:bold;letter-spacing:6px;background:#ffffff;color:#0a2d5c;border-radius:8px;padding:10px 18px;min-width:160px">{{ACCESS_CODE}}</div>
+          <div style="font-size:30px;font-weight:bold;letter-spacing:6px;background:#ffffff;color:#0a2d5c;border-radius:8px;padding:10px 18px;min-width:160px">{{access_code}}</div>
         </td>
       </tr>
     </table>
@@ -566,9 +566,9 @@ function signatureHtml(){
 function previewSignature(){
   const el=document.getElementById("signaturePreview");
   if(!el)return;
-  el.innerHTML=signatureHtml().replace("{{ACCESS_CODE}}","247351");
+  el.innerHTML=signatureHtml().replace("{{access_code}}","247351");
 }
-function approvalEmailHtml(code){return signatureHtml().replace("{{ACCESS_CODE}}",String(code||""));}
+function approvalEmailHtml(code){return signatureHtml().replace("{{access_code}}",String(code||""));}
 function loadSignatureSettings(){previewSignature();}
 function copySignatureHtml(){
   const html=signatureHtml();
@@ -602,6 +602,10 @@ async function approveRequest(id){
       requestId:r.source==="request"?r.id:null,approvedAt:now
     });
     if(r.source==="request") await db.ref("requests/"+r.id).update({code,approved:true,status:"approved",sent:false,approvedAt:now});
+    
+    // Erişim kodunu global değişkene atayarak EmailJS'e aktarıyoruz
+    window.__lastAccessCode = code;
+    
     const body=approvalEmailHtml(code);
     await sendEmail(r.email,r.fullName||r.name,"Erişim Talebiniz Hakkında",body);
     if(r.source==="request")await db.ref("requests/"+r.id).update({sent:true,sentAt:new Date().toISOString()});
@@ -626,6 +630,10 @@ async function resendCode(id){
       toast("Bu kod geçersiz veya kullanılmış.","err");return;
     }
     if(!confirm("Mevcut erişim kodu yeniden gönderilsin mi?"))return;
+    
+    // Kod yeniden gönderilirken de global değişkene atanır
+    window.__lastAccessCode = r.code;
+    
     const body=approvalEmailHtml(r.code);
     await sendEmail(r.email,r.fullName||r.name,"Erişim Kodunuz Yeniden Gönderildi",body);
     await db.ref("one_time_tokens/"+r.code).update({resentAt:new Date().toISOString()});
@@ -643,6 +651,7 @@ async function rejectRequest(id){
   if(!confirm(`${r.fullName||r.name} için erişim talebi olumsuz sonuçlandırılsın mı?`))return;
   const body=`Yapmış olduğunuz erişim talebi değerlendirilmiş ve olumsuz sonuçlanmıştır.\n\nİlginiz için teşekkür ederiz.\n\nSaygılarımızla,\n\nESERKON\nRema Al Zahrani\nSekreter ve Dış İlişkiler Koordinatörü`;
   try{
+    window.__lastAccessCode = "";
     await sendEmail(r.email,r.fullName||r.name,"Erişim Talebiniz Hakkında",body);
     if(r.code)await db.ref("one_time_tokens/"+r.code).update({approved:false,status:"rejected",revokedAt:new Date().toISOString()});
     if(r.source==="request")await db.ref("requests/"+r.id).update({status:"rejected",rejected:true,rejectedAt:new Date().toISOString()});
@@ -773,14 +782,19 @@ function plainTextFromHtml(value){
   const box=document.createElement("div");box.innerHTML=String(value||"");
   return (box.innerText||box.textContent||"").replace(/\n{3,}/g,"\n\n").trim();
 }
+
 async function sendEmail(to,name,subject,message){
   if(!to)throw new Error("Alıcı e-posta adresi bulunamadı.");
   const raw=String(message||"");
   const looksHtml=/<[a-z][\s\S]*>/i.test(raw);
   const htmlMessage=looksHtml?raw:`<div style="font-family:Arial,sans-serif;white-space:pre-line;line-height:1.6;color:#18345b">${raw.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>")}</div>`;
+  
   return emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID,{
-    to_email:to,name:name||"ESERKON",subject:subject||"",
-    message:plainTextFromHtml(raw),message_html:htmlMessage,
+    to_email:to,
+    name:name||"ESERKON",
+    subject:subject||"",
+    message:"",
+    message_html:htmlMessage,
     access_code:window.__lastAccessCode||"",
     time:new Date().toLocaleString("tr-TR")
   });
