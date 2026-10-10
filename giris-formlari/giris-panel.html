@@ -13,6 +13,7 @@
 
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-functions-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
   <style>
@@ -361,7 +362,6 @@
       color: #22c55e;
     }
 
-    /* ERİŞİM TALEBİ ONAY BİLDİRİMİ */
     .success-box {
       display: none;
       width: 100%;
@@ -399,12 +399,6 @@
       color: #cbd5e1;
       font-size: 12px;
       line-height: 1.55;
-    }
-
-    .success-box .submit-button {
-      margin-top: 12px;
-      padding: 10px 14px;
-      font-size: 12px;
     }
 
     @media (max-width: 800px) {
@@ -465,8 +459,6 @@
 
     <!-- SAĞ PANEL -->
     <div class="right-panel">
-      
-      <!-- FORM KAPSAYICISI -->
       <div class="form-container" id="formContainer">
 
         <!-- TAB BUTONLARI -->
@@ -493,15 +485,10 @@
             </p>
             <p style="color: #ffffff;">
               Form üzerinden erişim talebi oluşturabilirsiniz. Başvurunuz onaylandıktan sonra erişim sağlayabilirsiniz.
-              Önceden onay aldıysanız sadece kullanıcı girişini kullanarak bilgilere ulaşabilirsiniz. 
             </p>
           </div>
 
-          <!-- FORMSUBMIT YÖNLENDİRMESİ VE E-POSTA ADRESİ -->
-          <form id="requestForm" action="https://formsubmit.co/eserkon.yasam.merkezi@protonmail.com" method="POST">
-            <input type="hidden" name="_subject" value="Özel Erişim Talebi">
-            <input type="hidden" name="_captcha" value="false">
-
+          <form id="requestForm">
             <div class="form-group">
               <label for="fullName">Adınız Soyadınız</label>
               <div class="input-box">
@@ -593,50 +580,36 @@
   </div>
 
   <script>
-    function switchTab(type) {
-      const btnRequest = document.getElementById("btnRequest");
-      const btnLogin = document.getElementById("btnLogin");
-      const tabRequest = document.getElementById("tabRequest");
-      const tabLogin = document.getElementById("tabLogin");
-
-      if (type === 'request') {
-        btnRequest.classList.add("active");
-        btnLogin.classList.remove("active");
-        tabRequest.classList.add("active");
-        tabLogin.classList.remove("active");
-      } else {
-        btnLogin.classList.add("active");
-        btnRequest.classList.remove("active");
-        tabLogin.classList.add("active");
-        tabRequest.classList.remove("active");
-      }
-    }
-
     /* =========================================================
-       FIREBASE AYARLARI
-       Selin panelinde çalışan sistemle aynı Firebase projesi.
+       FIREBASE VE EMAILJS AYARLARI
        ========================================================= */
-
     const firebaseConfig = {
+      apiKey: "AIzaSyDYWDjR8NCBd03BeuitXxoD8lKQEpp-1Vg",
+      authDomain: "eserkon-d383d.firebaseapp.com",
+      databaseURL: "https://eserkon-d383d-default-rtdb.europe-west1.firebasedatabase.app",
       projectId: "eserkon-d383d",
-      databaseURL: "https://eserkon-d383d-default-rtdb.europe-west1.firebasedatabase.app"
+      storageBucket: "eserkon-d383d.firebasestorage.app",
+      messagingSenderId: "385331009090",
+      appId: "1:385331009090:web:5226a6863ee1b031dc3fdb",
+      measurementId: "G-LMT1YD1WVL"
     };
 
     let db = null;
+    let functions = null;
 
     try {
       if (!firebase.apps.length) {
         firebase.initializeApp(firebaseConfig);
       }
       db = firebase.database();
+      functions = firebase.app().functions("europe-west1");
     } catch (error) {
       console.error("Firebase başlatılamadı:", error);
     }
 
     /* =========================================================
-       SEKME SİSTEMİ
+       SEKME DEĞİŞTİRME
        ========================================================= */
-
     function switchTab(type) {
       const requestTab = document.getElementById("tabRequest");
       const loginTab = document.getElementById("tabLogin");
@@ -646,22 +619,18 @@
       if (type === "request") {
         requestTab.classList.add("active");
         loginTab.classList.remove("active");
-
         btnRequest.classList.add("active");
         btnLogin.classList.remove("active");
       } else {
         requestTab.classList.remove("active");
         loginTab.classList.add("active");
-
         btnLogin.classList.add("active");
         btnRequest.classList.remove("active");
       }
     }
 
     /* =========================================================
-       ERİŞİM TALEBİ
-       Talep sırasında kod üretilmez. Kod yalnızca sekreter
-       onayından sonra sekreter panelinden oluşturulur.
+       ERİŞİM TALEBİ FORMU
        ========================================================= */
     document.getElementById("requestForm").addEventListener("submit", async function(event) {
       event.preventDefault();
@@ -685,9 +654,11 @@
 
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>İletiliyor...</span>';
+      
       try {
         const requestRef = db.ref("requests").push();
         const createdAt = new Date().toISOString();
+        
         await requestRef.set({
           fullName: fullname,
           email,
@@ -700,35 +671,26 @@
           source: "ozgecmis-access-request"
         });
 
-        // Talep önce Firebase'e kaydedilir. E-posta bildirimi ayrı kontrol edilir.
-        let emailNoticeSent = false;
-        let emailNoticeError = "";
         try {
           emailjs.init({ publicKey: "iD25PRIO9JPLrKxnp" });
-          const emailResult = await emailjs.send("service_cqriom", "template_b8ezwkh", {
+          await emailjs.send("service_cqriom", "template_b8ezwkh", {
             to_email: "eserkon.yasam.merkezi@protonmail.com",
             name: "ESERKON erişim talebi",
             subject: "ESERKON - Yeni Özel Erişim Talebi",
-            message: `Yeni özel erişim talebi kaydedildi.\n\nAd Soyad: ${fullname}\nE-posta: ${email}\nTelefon: ${phone}\nTalep No: ${requestRef.key}\nTarih: ${createdAt}\n\nErişim kodu henüz oluşturulmadı. Kod yalnızca sekreter onayından sonra oluşturulmalıdır.`,
+            message: `Yeni özel erişim talebi kaydedildi.\n\nAd Soyad: ${fullname}\nE-posta: ${email}\nTelefon: ${phone}\nTalep No: ${requestRef.key}\nTarih: ${createdAt}`,
             time: createdAt
           });
-          emailNoticeSent = !!emailResult && emailResult.status >= 200 && emailResult.status < 300;
-          if (!emailNoticeSent) emailNoticeError = "E-posta servisi başarılı yanıt vermedi.";
         } catch (mailError) {
-          emailNoticeError = mailError && mailError.text ? mailError.text : (mailError.message || String(mailError));
-          console.error("Sekreter e-posta bildirimi başarısız:", mailError);
+          console.error("Sekreter e-posta bildirimi gönderilemedi:", mailError);
         }
 
         document.getElementById("successBox").style.display = "block";
         switchTab("login");
-        if (emailNoticeSent) {
-          alert("Erişim talebiniz Firebase'e kaydedildi. Sekreter e-posta bildirim isteği e-posta servisine iletildi. Bu, gelen kutusuna teslim edildiğini garanti etmez.");
-        } else {
-          alert("Erişim talebiniz Firebase'e kaydedildi (Talep No: " + requestRef.key + "). Ancak sekretere e-posta bildirimi gönderilemedi. Bu nedenle yalnızca e-posta gönderildiğini varsaymayın. Hata: " + emailNoticeError);
-        }
+        alert("Erişim talebiniz başarıyla kaydedilmiştir. İncelemenin ardından tarafınıza kod iletilecektir.");
+        
       } catch (error) {
         console.error("Erişim talebi kaydetme hatası:", error);
-        alert("Erişim talebi Firebase'e kaydedilemedi. Sekreter panelinde görünmeyebilir. Hata: " + (error.message || error));
+        alert("Bir hata oluştu. Lütfen tekrar deneyin.");
       } finally {
         submitBtn.disabled = false;
         submitBtn.innerHTML = 'Erişim Talebi Gönder <i class="fa-solid fa-arrow-right"></i>';
@@ -736,30 +698,14 @@
     });
 
     /* =========================================================
-       TEK KULLANIMLIK KOD DOĞRULAMA
-       SELİN PANELİNDE ÇALIŞAN YÖNTEMİN AYNISI
+       KOD DOĞRULAMA
        ========================================================= */
-
     async function consumeOneTimeCode(code) {
-      if (!db) throw new Error("Firebase bağlantısı yok.");
+      if (!functions) throw new Error("Güvenli doğrulama servisi başlatılamadı.");
       if (!/^\d{6}$/.test(code)) return false;
-      const tokenRef = db.ref("one_time_tokens/" + code);
-      let accepted = false;
-      const result = await tokenRef.transaction(function(current) {
-        if (!current || current.approved !== true || current.isUsed === true || current.status === "rejected" || current.status === "blocked") {
-          return; // Abort transaction; invalid, unapproved or already consumed.
-        }
-        accepted = true;
-        return { ...current, isUsed: true, status: "used", usedAt: new Date().toISOString() };
-      }, undefined, false);
-      return !!(result.committed && accepted && result.snapshot.exists() && result.snapshot.val().isUsed === true);
+      const result = await functions.httpsCallable("consumeOneTimeCode")({ code });
+      return !!(result && result.data && result.data.success === true);
     }
-
-    /* =========================================================
-       KULLANICI GİRİŞİ
-       Selin panelindeki 6 haneli kod kontrolünün aynısı.
-       Başarılı olunca yalnızca Özgeçmişim açılır.
-       ========================================================= */
 
     document.getElementById("userLoginForm").addEventListener("submit", async function(event) {
       event.preventDefault();
@@ -774,8 +720,7 @@
       }
 
       loginBtn.disabled = true;
-      loginBtn.innerHTML =
-        'Kontrol Ediliyor... <i class="fa-solid fa-spinner fa-spin"></i>';
+      loginBtn.innerHTML = 'Kontrol Ediliyor... <i class="fa-solid fa-spinner fa-spin"></i>';
 
       try {
         const success = await consumeOneTimeCode(enteredCode);
@@ -783,86 +728,50 @@
         if (success) {
           sessionStorage.setItem("eserkon_ozgecmis_access", "true");
           sessionStorage.setItem("eserkon_ozgecmis_token", enteredCode);
-
-          /*
-             ESERKON sitesinin geneli açık kalır.
-             Kod yalnızca Özgeçmişim için kullanılır.
-          */
           window.location.href = "../ozgecmis.html";
           return;
         }
 
-        alert(
-          "Bu kod geçersiz, onaylanmamış veya daha önce kullanılmış. Yeni bir erişim kodu gereklidir."
-        );
+        alert("Bu kod geçersiz, onaylanmamış veya daha önce kullanılmış.");
 
       } catch (error) {
-        console.error("Rema giriş hatası:", error);
+        console.error("Giriş hatası:", error);
         alert("Bağlantı hatası oluştu. Lütfen tekrar deneyin.");
       }
 
       loginBtn.disabled = false;
-      loginBtn.innerHTML =
-        'Giriş Yap <i class="fa-solid fa-right-to-bracket"></i>';
+      loginBtn.innerHTML = 'Giriş Yap <i class="fa-solid fa-right-to-bracket"></i>';
     });
 
     /* =========================================================
-       TEK TIKLA GİRİŞ
-       ?code=123456 kullanılırsa aynı tek kullanımlık sistem çalışır.
+       TEK TIKLA GİRİŞ KONTROLÜ (?code=XXXXXX)
        ========================================================= */
-
     async function checkOneClickAccess() {
-
       const urlParams = new URLSearchParams(window.location.search);
       const code = urlParams.get("code");
 
-      if (!code || !/^\d{6}$/.test(code)) {
-        return;
-      }
+      if (!code || !/^\d{6}$/.test(code)) return;
 
       try {
         const success = await consumeOneTimeCode(code);
-
         if (success) {
           sessionStorage.setItem("eserkon_ozgecmis_access", "true");
           sessionStorage.setItem("eserkon_ozgecmis_token", code);
-
           window.location.href = "../ozgecmis.html";
-          return;
+        } else {
+          alert("Bu erişim bağlantısı daha önce kullanılmış veya geçerli değildir.");
+          window.history.replaceState({}, document.title, window.location.pathname);
         }
-
-        alert(
-          "Bu erişim bağlantısı daha önce kullanılmış veya artık geçerli değildir."
-        );
-
-        window.history.replaceState(
-          {},
-          document.title,
-          window.location.pathname
-        );
-
       } catch (error) {
         console.error("Tek tık giriş hatası:", error);
       }
     }
 
-    /* =========================================================
-       SAYFA AÇILIŞI
-       ========================================================= */
-
     document.addEventListener("DOMContentLoaded", function() {
-
-      /*
-         Daha önce Rema üzerinden Özgeçmişim'e giriş yapılmışsa
-         doğrudan Özgeçmişim'e geç.
-      */
-      // Önceden tüketilmiş kodla giriş panelinden yeniden yönlendirme yapılmaz.
       sessionStorage.removeItem("eserkon_ozgecmis_access");
       sessionStorage.removeItem("eserkon_ozgecmis_token");
       checkOneClickAccess();
     });
   </script>
-
-  <script src="takip.js"></script>
 </body>
 </html>
