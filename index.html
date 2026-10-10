@@ -4332,35 +4332,34 @@ document.head.appendChild(style);
 
 
 
-// ---- Gerekli tanımlar ----
-const SESSION_KEY = "visitor_session";
-const SESSION_TIMEOUT = 30 * 60 * 1000; // 30 dakika
+// Oturum ve zaman aşımı sabitleri (Eğer başka yerde tanımlı değilse eklemelisiniz)
+const SESSION_KEY = "last_visit_time";
+const SESSION_TIMEOUT = 5 * 60 * 1000; // 5 dakika
 
-// Firebase Realtime Database referansı (kendi path'ine göre ayarla)
-const counterRef = ref(database, "visitorCount");
-
-// Kutuyu ekranın sağ altına ekle
+// Kutuyu Ekranın Sağ Altına Ekleme
 const box = document.createElement("div");
 box.id = "visitor-counter";
 box.innerHTML = '👤 Ziyaretçi: <strong id="visitor-count" class="count-num">Yükleniyor...</strong>';
 document.body.appendChild(box);
 
-// Ziyaretçi sayma fonksiyonu
 async function countVisit() {
   const last = Number(localStorage.getItem(SESSION_KEY) || 0);
   const now = Date.now();
-
+  
+  // Süre dolmadıysa sayacı artırma işleminden çık
   if (now - last < SESSION_TIMEOUT) return;
 
   try {
+    // Firebase transaction ile sayacı güvenli şekilde artırma
     await runTransaction(counterRef, (v) => (v === null ? 1896 : v + 1));
+    // Son ziyaret zamanını güncelle
     localStorage.setItem(SESSION_KEY, String(now));
   } catch (err) {
     console.error("Sayaç artırma hatası:", err);
   }
 }
 
-// Canlı dinleme
+// Canlı Veri Dinleme ve Ekrana Yazma
 onValue(counterRef, (s) => {
   const countEl = document.getElementById("visitor-count");
   if (countEl) {
@@ -4368,6 +4367,9 @@ onValue(counterRef, (s) => {
     countEl.textContent = new Intl.NumberFormat("tr-TR").format(val);
   }
 });
+
+// Ziyaretçi sayma fonksiyonunu çalıştır
+countVisit();
 
 // Sayacı çalıştır
 countVisit();
