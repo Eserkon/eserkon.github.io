@@ -50,6 +50,7 @@ button{cursor:pointer}
 .main{margin-left:270px;width:calc(100% - 270px);padding:28px}
 .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
 .topbar h1{font-size:23px;margin:0}.topbar p{color:var(--muted);font-size:12px;margin:7px 0 0}
+.topbar-right{display:flex;gap:10px;align-items:center}
 .clock{border:1px solid var(--line);padding:10px 13px;border-radius:10px;color:#b8c9d9;font-size:12px;background:rgba(255,255,255,.025)}
 .section{display:none}.section.active{display:block}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
@@ -57,9 +58,9 @@ button{cursor:pointer}
 .stat .ico{width:38px;height:38px;border-radius:10px;background:rgba(56,189,248,.1);display:grid;place-items:center;color:var(--blue);margin-bottom:12px}
 .stat b{font-size:25px}.stat span{display:block;color:var(--muted);font-size:11px;margin-top:4px}
 .card{background:linear-gradient(145deg,#0b1d30,#091725);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
-.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px;flex-wrap:wrap}
 .card-head h2{font-size:15px;margin:0}.card-head small{color:var(--muted)}
-.toolbar{display:flex;gap:9px;flex-wrap:wrap}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
 .input,.select,.textarea{width:100%;background:#071421;border:1px solid rgba(255,255,255,.11);color:#eaf2f8;border-radius:9px;padding:11px 12px;outline:none}
 .input:focus,.select:focus,.textarea:focus{border-color:rgba(56,189,248,.55)}
 .textarea{min-height:130px;resize:vertical}
@@ -112,6 +113,7 @@ td{color:#d8e3ec}tr:last-child td{border-bottom:0}
     <div id="secretaryLoginError" class="login-error" role="alert"></div>
   </form>
 </div>
+
 <div class="app">
 
 <aside class="sidebar">
@@ -139,6 +141,7 @@ td{color:#d8e3ec}tr:last-child td{border-bottom:0}
     <button onclick="showSection('history',this)"><i class="fa-solid fa-clock-rotate-left"></i> Gönderim Geçmişi</button>
     <button onclick="showSection('blocked',this)"><i class="fa-solid fa-user-slash"></i> Engellenenler</button>
     <button onclick="showSection('signature',this)"><i class="fa-solid fa-signature"></i> Kurumsal E-posta İmzası</button>
+    <button onclick="showSection('settings',this)"><i class="fa-solid fa-sliders"></i> Panel & Ses Ayarları</button>
   </nav>
 
   <div class="nav-title">SİSTEM</div>
@@ -153,28 +156,8 @@ td{color:#d8e3ec}tr:last-child td{border-bottom:0}
       <h1 id="pageTitle">Ana Panel</h1>
       <p>ESERKON kurumsal iletişim ve erişim yönetimi</p>
     </div>
-    <div class="clock" id="clock">--</div>
-  </div>
-
-  <!-- BİLDİRİM SESİ AYAR KARTI -->
-  <div class="card" style="margin-bottom: 20px; background: linear-gradient(145deg, #0e243d, #091727);">
-    <div class="card-head" style="margin-bottom: 10px;">
-      <h2><i class="fa-solid fa-bell" style="color:var(--gold); margin-right:8px;"></i> Bildirim Sesi Ayarları</h2>
-      <small>Yeni talep ve mesajlar için uyarı sesi</small>
-    </div>
-    <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
-      <div style="flex: 1; min-width: 220px;">
-        <label style="display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px;">SES SEÇENEĞİ</label>
-        <select id="notificationSoundSelect" class="select" onchange="saveSelectedSound()">
-          <option value="chime">Zil Sesi (Çift Ton)</option>
-          <option value="bell">Klasik Çan</option>
-          <option value="beep">Dijital Bip</option>
-          <option value="soft">Yumuşak Akor</option>
-        </select>
-      </div>
-      <div style="padding-top: 16px;">
-        <button class="btn primary" onclick="testCurrentSound()"><i class="fa-solid fa-volume-high"></i> Sesi Test Et</button>
-      </div>
+    <div class="topbar-right">
+      <div class="clock" id="clock">--</div>
     </div>
   </div>
 
@@ -203,10 +186,37 @@ td{color:#d8e3ec}tr:last-child td{border-bottom:0}
   <section id="requests" class="section">
     <div class="card">
       <div class="card-head">
-        <div><h2>Erişim Talepleri</h2><small>Yeni başvurular burada görüntülenir.</small></div>
-        <div class="toolbar"><input id="requestSearch" class="input search" placeholder="Ad, e-posta veya telefon..." oninput="renderRequests()"><select id="requestFilter" class="select" style="width:150px" onchange="renderRequests()"><option value="all">Tümü</option><option value="pending">Bekleyen</option><option value="approved">Onaylanan</option><option value="rejected">Olumsuz</option></select></div>
+        <div>
+          <h2>Erişim Talepleri</h2>
+          <small>Yeni başvurular burada görüntülenir.</small>
+        </div>
+        <div class="toolbar">
+          <button class="btn" onclick="toggleSelectAllRequests()">Tümünü Seç / Kaldır</button>
+          <button class="btn red" onclick="deleteSelectedRequests()"><i class="fa-solid fa-trash"></i> Seçilenleri Sil</button>
+          <input id="requestSearch" class="input search" placeholder="Ad, e-posta veya telefon..." oninput="renderRequests()">
+          <select id="requestFilter" class="select" style="width:140px" onchange="renderRequests()">
+            <option value="all">Tümü</option>
+            <option value="pending">Bekleyen</option>
+            <option value="approved">Onaylanan</option>
+            <option value="rejected">Olumsuz</option>
+          </select>
+        </div>
       </div>
-      <div class="table-wrap"><table><thead><tr><th>Kişi</th><th>İletişim</th><th>Tarih</th><th>Durum</th><th>İşlemler</th></tr></thead><tbody id="requestsTable"></tbody></table></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:30px"><input type="checkbox" id="selectAllReq" onchange="toggleSelectAllRequests(this.checked)"></th>
+              <th>Kişi</th>
+              <th>İletişim</th>
+              <th>Tarih</th>
+              <th>Durum</th>
+              <th>İşlemler</th>
+            </tr>
+          </thead>
+          <tbody id="requestsTable"></tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -254,8 +264,31 @@ td{color:#d8e3ec}tr:last-child td{border-bottom:0}
   <!-- INBOX -->
   <section id="inbox" class="section">
     <div class="card">
-      <div class="card-head"><div><h2>Gelen Mesajlar</h2><small>Öğrenci, öğretmen, veli, vatandaş ve diğer göndericilerden gelen mesajlar.</small></div><input id="inboxSearch" class="input search" placeholder="Mesaj ara..." oninput="renderInbox()"></div>
-      <div class="table-wrap"><table><thead><tr><th>Gönderen</th><th>Konu</th><th>Mesaj</th><th>Ek</th><th>Tarih</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="inboxTable"></tbody></table></div>
+      <div class="card-head">
+        <div><h2>Gelen Mesajlar</h2><small>Öğrenci, öğretmen, veli ve diğer göndericilerden gelen mesajlar.</small></div>
+        <div class="toolbar">
+          <button class="btn" onclick="toggleSelectAllInbox()">Tümünü Seç / Kaldır</button>
+          <button class="btn red" onclick="deleteSelectedInbox()"><i class="fa-solid fa-trash"></i> Seçilenleri Sil</button>
+          <input id="inboxSearch" class="input search" placeholder="Mesaj ara..." oninput="renderInbox()">
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:30px"><input type="checkbox" id="selectAllInbox" onchange="toggleSelectAllInbox(this.checked)"></th>
+              <th>Gönderen</th>
+              <th>Konu</th>
+              <th>Mesaj</th>
+              <th>Ek</th>
+              <th>Tarih</th>
+              <th>Durum</th>
+              <th>İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="inboxTable"></tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -288,10 +321,40 @@ td{color:#d8e3ec}tr:last-child td{border-bottom:0}
   <section id="signature" class="section">
     <div class="card">
       <div class="card-head"><div><h2>Kurumsal E-posta İmzası ve Onay Şablonu</h2><small>Erişim onay e-postalarında kullanılacak sabit ESERKON tasarımı.</small></div></div>
-      <p class="muted" style="font-size:12px;line-height:1.6"><b>Bilgi:</b> Onay şablonu ve kurumsal imza panele sabit olarak tanımlıdır; dışarıdan dosya yüklemeniz gerekmez. Sekreter “Kodu Gönder” butonuna bastığında alıcı bu sabit tasarımı ve Firebase tarafından üretilen dinamik erişim kodunu görür.</p>
+      <p class="muted" style="font-size:12px;line-height:1.6"><b>Bilgi:</b> Onay şablonu ve kurumsal imza panele sabit olarak tanımlıdır; dışarıdan dosya yüklemeniz gerekmez.</p>
       <div class="toolbar" style="margin-top:14px"><button class="btn" onclick="previewSignature()">Önizlemeyi Yenile</button><button class="btn gold" onclick="copySignatureHtml()">İmza HTML'sini Kopyala</button></div>
     </div>
     <div class="card"><div class="card-head"><h2>E-posta Tasarım Önizlemesi</h2></div><div id="signaturePreview" style="background:#fff;color:#10264b;border-radius:10px;padding:18px;overflow:auto"></div></div>
+  </section>
+
+  <!-- SETTINGS / SOUND -->
+  <section id="settings" class="section">
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Sesli Bildirim Ayarları</h2><small>Yeni talep veya gelen mesajlarda çalacak bildirim sesini seçin.</small></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>BİLDİRİM SESİ</label>
+          <select id="soundSelect" class="select" onchange="updateSoundChoice()">
+            <option value="bell">1. Klasik Zil Ses Tonu (Default)</option>
+            <option value="soft">2. Zarif Soft Bildirim</option>
+            <option value="digital">3. Dijital Bip Bildirimi</option>
+            <option value="chime">4. Kurumsal Melodi</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>DURUM</label>
+          <select id="soundEnabled" class="select" onchange="updateSoundChoice()">
+            <option value="true">Sesli Bildirimler AÇIK</option>
+            <option value="false">Sesli Bildirimler KAPALI</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:14px">
+        <button class="btn primary" onclick="testNotificationSound()"><i class="fa-solid fa-volume-high"></i> Seçili Sesi Test Et</button>
+      </div>
+    </div>
   </section>
 
   <section id="blocked" class="section">
@@ -336,82 +399,73 @@ emailjs.init({publicKey:EMAILJS_PUBLIC_KEY});
 
 let requests={},tokens={},contacts={},blocked={},messages={},announcements={};
 let currentSection="dashboard";
-
-// --- BİLDİRİM SESİ YÖNETİMİ ---
-function saveSelectedSound() {
-  const soundType = document.getElementById("notificationSoundSelect").value;
-  localStorage.setItem("eserkon_notification_sound", soundType);
-  playNotificationSound(soundType);
-}
-
-function testCurrentSound() {
-  const soundType = document.getElementById("notificationSoundSelect").value;
-  playNotificationSound(soundType);
-}
-
-function playNotificationSound(type = "chime") {
-  try {
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    const now = audioCtx.currentTime;
-
-    if (type === "bell") {
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(1046.50, now);
-      gain.gain.setValueAtTime(0.3, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.8);
-    } else if (type === "beep") {
-      osc.type = "square";
-      osc.frequency.setValueAtTime(800, now);
-      gain.gain.setValueAtTime(0.15, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.2);
-    } else if (type === "soft") {
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(440, now);
-      osc.frequency.setValueAtTime(554.37, now + 0.1);
-      osc.frequency.setValueAtTime(659.25, now + 0.2);
-      gain.gain.setValueAtTime(0.2, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.6);
-    } else {
-      // Varsayılan Çift Ton (Chime)
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(587.33, now);
-      osc.frequency.setValueAtTime(880, now + 0.15);
-      gain.gain.setValueAtTime(0.2, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.5);
-    }
-  } catch(e) {
-    console.error("Ses çalınamadı:", e);
-  }
-}
-
-function triggerNotificationSound() {
-  const activeSound = localStorage.getItem("eserkon_notification_sound") || "chime";
-  playNotificationSound(activeSound);
-}
+let initialLoadComplete = false;
 
 const titles={
   dashboard:"Ana Panel",requests:"Erişim Talepleri",contacts:"Kayıtlı Kişiler",messages:"Bireysel Mesaj",
   inbox:"Gelen Mesajlar",bulk:"Toplu Duyuru",history:"Gönderim Geçmişi",blocked:"Engellenenler",
-  signature:"Kurumsal E-posta İmzası"
+  signature:"Kurumsal E-posta İmzası",settings:"Panel & Ses Ayarları"
 };
+
+/* =========================================================
+   SES BİLDİRİM SİSTEMİ
+   ========================================================= */
+function playSound(type) {
+  const isEnabled = localStorage.getItem("eserkon_sound_enabled") !== "false";
+  if (!isEnabled && type !== "test") return;
+
+  const choice = localStorage.getItem("eserkon_sound_choice") || "bell";
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  
+  if (choice === "bell") {
+    // 1. Klasik Zil
+    const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.setValueAtTime(880, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.4);
+    gain.gain.setValueAtTime(0.3, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+    osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.4);
+  } else if (choice === "soft") {
+    // 2. Soft Bildirim
+    const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.type = 'triangle'; osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+    osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.15);
+    gain.gain.setValueAtTime(0.2, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+    osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.35);
+  } else if (choice === "digital") {
+    // 3. Dijital Bip
+    const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.type = 'square'; osc.frequency.setValueAtTime(1046.50, ctx.currentTime);
+    gain.gain.setValueAtTime(0.1, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.15);
+    osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.15);
+  } else if (choice === "chime") {
+    // 4. Kurumsal Melodi
+    [523.25, 659.25, 783.99].forEach((freq, idx) => {
+      const osc = ctx.createOscillator(); const gain = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.1);
+      gain.gain.setValueAtTime(0.2, ctx.currentTime + idx * 0.1); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + idx * 0.1 + 0.3);
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(ctx.currentTime + idx * 0.1); osc.stop(ctx.currentTime + idx * 0.1 + 0.3);
+    });
+  }
+}
+
+function updateSoundChoice() {
+  const sel = document.getElementById("soundSelect").value;
+  const en = document.getElementById("soundEnabled").value;
+  localStorage.setItem("eserkon_sound_choice", sel);
+  localStorage.setItem("eserkon_sound_enabled", en);
+  toast("Ses ayarları kaydedildi.");
+}
+
+function testNotificationSound() {
+  playSound("test");
+}
+
+function loadSoundSettings() {
+  const choice = localStorage.getItem("eserkon_sound_choice") || "bell";
+  const en = localStorage.getItem("eserkon_sound_enabled") || "true";
+  if (document.getElementById("soundSelect")) document.getElementById("soundSelect").value = choice;
+  if (document.getElementById("soundEnabled")) document.getElementById("soundEnabled").value = en;
+}
 
 function esc(v){return String(v ?? "").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
 function fmt(v){if(!v)return "-";const d=new Date(v);return isNaN(d)?String(v):d.toLocaleString("tr-TR")}
@@ -432,6 +486,7 @@ function showSection(id,btn){
   if(id==="messages")populateIndividualRecipients();
   if(id==="bulk")renderRecipients();
   if(id==="signature")previewSignature();
+  if(id==="settings")loadSoundSettings();
 }
 function closeModal(){document.getElementById("modalBg").classList.remove("show")}
 function modal(title,body){document.getElementById("modalTitle").textContent=title;document.getElementById("modalBody").innerHTML=body;document.getElementById("modalBg").classList.add("show")}
@@ -439,40 +494,40 @@ function modal(title,body){document.getElementById("modalTitle").textContent=tit
 function setClock(){document.getElementById("clock").textContent=new Date().toLocaleString("tr-TR")}
 setClock();setInterval(setClock,1000);
 
-let isInitialLoadRequests = true;
-let isInitialLoadMessages = true;
-
 function bindData(){
-  const watch=(path,assign,label,isMsgOrReq=false)=>{
+  let reqCountPrev = 0, msgCountPrev = 0;
+  
+  const watch=(path,assign,label,onNewData)=>{
     db.ref(path).on("value",s=>{
-      const val = s.val()||{};
-      // Yeni veri geldiğinde (ilk yükleme hariç) ses çal
-      if(isMsgOrReq) {
-        if(path === "requests" && !isInitialLoadRequests) {
-          triggerNotificationSound();
-        }
-        if(path === "messages" && !isInitialLoadMessages) {
-          // Sadece gelen (inbound) mesajlarda ses çal
-          const incoming = Object.values(val).some(m => m && m.direction === "inbound" && !m.read);
-          if(incoming) triggerNotificationSound();
-        }
-      }
-      if(path === "requests") isInitialLoadRequests = false;
-      if(path === "messages") isInitialLoadMessages = false;
-
+      const val = s.val() || {};
       assign(val);
+      if(initialLoadComplete && onNewData) onNewData(val);
       renderAll();
     },err=>{
       console.error("Firebase okuma hatası ["+path+"]:",err);
       toast(label+" okunamadı: "+(err.message||err.code||"Firebase bağlantı hatası"),"err");
     });
   };
-  watch("requests",v=>requests=v,"Erişim talepleri",true);
+
+  watch("requests",v=>requests=v,"Erişim talepleri",(v)=>{
+    const cnt = Object.keys(v).length;
+    if(cnt > reqCountPrev) { playSound(); toast("Yeni erişim talebi düştü!"); }
+    reqCountPrev = cnt;
+  });
+  
   watch("one_time_tokens",v=>tokens=v,"Erişim kodları");
   watch("secretary_archive",v=>contacts=v,"Kişi kayıtları");
   watch("blocked_people",v=>blocked=v,"Engellenen kişiler");
-  watch("messages",v=>messages=v,"Mesajlar",true);
+  
+  watch("messages",v=>messages=v,"Mesajlar",(v)=>{
+    const cnt = Object.keys(v).length;
+    if(cnt > msgCountPrev) { playSound(); toast("Yeni mesaj geldi!"); }
+    msgCountPrev = cnt;
+  });
+  
   watch("announcement_logs",v=>announcements=v,"Gönderim geçmişi");
+  
+  setTimeout(() => { initialLoadComplete = true; }, 3000);
 }
 
 let listenersStarted=false;
@@ -506,6 +561,7 @@ function getPendingRequests(){
   const seen=new Set();
 
   Object.entries(requests).forEach(([id,r])=>{
+    if(!r) return;
     const status=r.status||((r.approved===true||r.sent===true)?"approved":"pending");
     if(status==="rejected")return;
     const obj={...r,id,source:"request",status,code:r.code||""};
@@ -557,6 +613,9 @@ function renderDashboard(){
     </div>`).join(""):`<div class="empty">Gelen mesaj bulunmuyor.</div>`;
 }
 
+/* =========================================================
+   ERİŞİM TALEPLERİ RENDER & SİLME İŞLEMLERİ
+   ========================================================= */
 function renderRequests(){
   const q=(document.getElementById("requestSearch")?.value||"").toLowerCase().trim();
   const f=document.getElementById("requestFilter")?.value||"all";
@@ -566,10 +625,11 @@ function renderRequests(){
     return (!q||hay.includes(q))&&(f==="all"||r.status===f);
   });
   const tb=document.getElementById("requestsTable");
-  if(!arr.length){tb.innerHTML='<tr><td colspan="5"><div class="empty">Kayıt bulunamadı.</div></td></tr>';return}
+  if(!arr.length){tb.innerHTML='<tr><td colspan="6"><div class="empty">Kayıt bulunamadı.</div></td></tr>';return}
   tb.innerHTML=arr.map(r=>{
     const approved=r.status==="approved";
     return `<tr>
+      <td><input type="checkbox" class="reqCheck" value="${esc(r.id)}"></td>
       <td><b>${esc(r.fullName||r.name||"-")}</b></td>
       <td>${esc(r.email||"-")}<br><span class="muted">${esc(r.phone||"-")}</span></td>
       <td>${fmt(r.timestamp||r.createdAt)}</td>
@@ -578,10 +638,48 @@ function renderRequests(){
         <button class="btn" onclick='viewRequest(${JSON.stringify(r.id)})'>Detay</button>
         ${approved?`<button class="btn primary" onclick='resendCode(${JSON.stringify(r.id)})'>Kodu Yeniden Gönder</button>`:`<button class="btn green" onclick='approveRequest(${JSON.stringify(r.id)})'>Kodu Gönder</button>`}
         <button class="btn red" onclick='rejectRequest(${JSON.stringify(r.id)})'>Olumsuz</button>
-        <button class="btn orange" onclick='blockRequest(${JSON.stringify(r.id)})'>Engelle</button>
+        <button class="btn red" onclick='deleteRequestSingle(${JSON.stringify(r.id)})'><i class="fa-solid fa-trash"></i> Sil</button>
       </div></td>
     </tr>`;
   }).join("");
+}
+
+function toggleSelectAllRequests(checked) {
+  const chks = document.querySelectorAll(".reqCheck");
+  chks.forEach(c => c.checked = typeof checked === "boolean" ? checked : !c.checked);
+}
+
+async function deleteRequestSingle(id) {
+  if(!confirm("Bu erişim talebini silmek istediğinize emin misiniz?")) return;
+  try {
+    if(id.startsWith("token:")) {
+      await db.ref("one_time_tokens/" + id.replace("token:", "")).remove();
+    } else {
+      await db.ref("requests/" + id).remove();
+    }
+    toast("Erişim talebi silindi.");
+  } catch(e) {
+    toast("Silme işlemi başarısız: " + e.message, "err");
+  }
+}
+
+async function deleteSelectedRequests() {
+  const selected = [...document.querySelectorAll(".reqCheck:checked")].map(c => c.value);
+  if(!selected.length) { toast("Lütfen silinecek talepleri seçiniz.", "err"); return; }
+  if(!confirm(`${selected.length} adet talebi silmek istediğinize emin misiniz?`)) return;
+
+  try {
+    for(const id of selected) {
+      if(id.startsWith("token:")) {
+        await db.ref("one_time_tokens/" + id.replace("token:", "")).remove();
+      } else {
+        await db.ref("requests/" + id).remove();
+      }
+    }
+    toast(`${selected.length} adet talep başarıyla silindi.`);
+  } catch(e) {
+    toast("Toplu silme başarısız: " + e.message, "err");
+  }
 }
 
 function findRequest(id){
@@ -604,7 +702,6 @@ function viewRequest(id){
 function signatureHtml(){
   return `
 <div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #c5d4e8;overflow:hidden">
-  <!-- ÜST BAŞLIK -->
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:#0a2d5c">
     <tr>
       <td style="padding:22px 18px;text-align:center">
@@ -616,7 +713,6 @@ function signatureHtml(){
     <tr><td style="height:4px;background:#d7b46a;font-size:0;line-height:0">&nbsp;</td></tr>
   </table>
 
-  <!-- MESAJ VE KOD KUTUSU -->
   <div style="padding:26px 26px 10px;font-size:15px;line-height:1.7;color:#1a3558">
     <p style="margin:0 0 16px">Sayın Ziyaretçimiz,</p>
 
@@ -634,7 +730,6 @@ function signatureHtml(){
     <p style="margin:0 0 10px">Yapmış olduğunuz erişim talebi değerlendirilmiş ve kabul edilmiştir.</p>
     <p style="margin:0 0 20px">Sisteme giriş yapmak için giriş panelindeki <b style="color:#0b3268">KULLANICI GİRİŞ</b> bölümüne aşağıdaki erişim kodunu yazınız.</p>
 
-    <!-- DİNAMİK KOD KUTUSU -->
     <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 auto 22px">
       <tr>
         <td style="background:#0a2d5c;border:3px solid #d7b46a;border-radius:14px;padding:14px 28px;text-align:center">
@@ -645,7 +740,6 @@ function signatureHtml(){
     </table>
   </div>
 
-  <!-- GÖNDEREN / TANITIM -->
   <div style="padding:14px 26px 18px;border-top:1px solid #e2ebf5;background:#f7fafd">
     <div style="font-size:11px;color:#7a93ad;margin-bottom:4px">Gönderen birim</div>
     <div style="font-size:16px;font-weight:bold;color:#0a2d5c;margin-bottom:8px">ESERKON</div>
@@ -656,20 +750,7 @@ function signatureHtml(){
       💬 Zangi No: 84-7190-7407<br>
       📍 Eskişehir / Türkiye
     </div>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-top:14px">
-      <tr>
-        <td style="text-align:center;width:25%;font-size:11px;color:#3d5a7a">🎓<br>Eğitim<br>Desteği</td>
-        <td style="text-align:center;width:25%;font-size:11px;color:#3d5a7a;border-left:1px solid #c5d5e8">👥<br>Sosyal<br>Dayanışma</td>
-        <td style="text-align:center;width:25%;font-size:11px;color:#3d5a7a;border-left:1px solid #c5d5e8">🌿<br>Gönüllülük</td>
-        <td style="text-align:center;width:25%;font-size:11px;color:#3d5a7a;border-left:1px solid #c5d5e8">🤝<br>Toplumsal<br>Sorumluluk</td>
-      </tr>
-    </table>
   </div>
-
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:#0a2d5c">
-    <tr><td style="height:3px;background:#d7b46a;font-size:0">&nbsp;</td></tr>
-    <tr><td style="padding:11px 14px;text-align:center;font-size:12px;color:#f3cf78;font-style:italic">Daha iyi bir gelecek için birlikte...</td></tr>
-  </table>
 </div>`;
 }
 
@@ -679,15 +760,7 @@ function previewSignature(){
   el.innerHTML=signatureHtml().replace("{{access_code}}","247351");
 }
 function approvalEmailHtml(code){return signatureHtml().replace("{{access_code}}",String(code||""));}
-function loadSignatureSettings(){
-  previewSignature();
-  // Kaydedilmiş ses tercihini seçili getir
-  const saved = localStorage.getItem("eserkon_notification_sound");
-  if (saved) {
-    const sel = document.getElementById("notificationSoundSelect");
-    if (sel) sel.value = saved;
-  }
-}
+function loadSignatureSettings(){previewSignature();}
 function copySignatureHtml(){
   const html=signatureHtml();
   if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -775,19 +848,6 @@ async function rejectRequest(id){
     await logHistory("Erişim Talebi Olumsuz Sonuçlandı",r.email,"Erişim Talebi",true);
     toast("Olumsuz sonuç bildirimi gönderildi.");
   }catch(e){toast("İşlem başarısız: "+e.message,"err")}
-}
-
-async function blockRequest(id){
-  const r=findRequest(id);if(!r)return;
-  if(!confirm(`${r.fullName||r.name} engellensin mi?`))return;
-  try{
-    await db.ref("blocked_people/"+keyForEmail(r.email)).set({
-      name:r.fullName||r.name,email:r.email,phone:r.phone||"",blockedAt:new Date().toISOString()
-    });
-    if(r.code)await db.ref("one_time_tokens/"+r.code).update({approved:false,status:"blocked",revokedAt:new Date().toISOString()});
-    if(r.source==="request")await db.ref("requests/"+r.id).update({status:"blocked",blocked:true,blockedAt:new Date().toISOString()});
-    toast("Kişi engellendi.");
-  }catch(e){toast("Engelleme başarısız: "+e.message,"err")}
 }
 
 async function saveContact(r,extra={}){
@@ -894,6 +954,11 @@ async function uploadFile(file,progressId){
   return await ref.getDownloadURL();
 }
 
+function plainTextFromHtml(value){
+  const box=document.createElement("div");box.innerHTML=String(value||"");
+  return (box.innerText||box.textContent||"").replace(/\n{3,}/g,"\n\n").trim();
+}
+
 async function sendEmail(to,name,subject,message){
   if(!to)throw new Error("Alıcı e-posta adresi bulunamadı.");
   const raw=String(message||"");
@@ -977,22 +1042,59 @@ async function sendBulk(){
   }catch(e){toast("Toplu gönderim başarısız: "+e.message,"err")}
 }
 
+/* =========================================================
+   GELEN MESAJLAR RENDER & SİLME İŞLEMLERİ
+   ========================================================= */
 function renderInbox(){
   const q=(document.getElementById("inboxSearch")?.value||"").toLowerCase().trim();
   const arr=Object.entries(messages).filter(([,m])=>m&&m.direction==="inbound"&&!m.deleted).filter(([,m])=>{
     return !q||[m.name,m.email,m.subject,m.body,m.message].join(" ").toLowerCase().includes(q);
   }).sort((a,b)=>new Date(b[1].createdAt||0)-new Date(a[1].createdAt||0));
   const tb=document.getElementById("inboxTable");
-  if(!arr.length){tb.innerHTML='<tr><td colspan="7"><div class="empty">Gelen mesaj bulunmuyor.</div></td></tr>';return}
+  if(!arr.length){tb.innerHTML='<tr><td colspan="8"><div class="empty">Gelen mesaj bulunmuyor.</div></td></tr>';return}
   tb.innerHTML=arr.map(([id,m])=>`<tr>
+    <td><input type="checkbox" class="inboxCheck" value="${esc(id)}"></td>
     <td><b>${esc(m.name||m.fromName||"-")}</b><br><span class="muted">${esc(m.email||"")}</span></td>
     <td>${esc(m.subject||"-")}</td>
     <td style="max-width:250px">${esc((m.body||m.message||"").slice(0,130))}${(m.body||m.message||"").length>130?"…":""}</td>
     <td>${m.fileUrl?`<a href="${esc(m.fileUrl)}" target="_blank" class="btn">Dosya</a>`:"-"}</td>
     <td>${fmt(m.createdAt)}</td>
     <td>${m.read?'<span class="badge green">OKUNDU</span>':'<span class="badge blue">YENİ</span>'}</td>
-    <td><button class="btn" onclick='viewMessage(${JSON.stringify(id)})'>Görüntüle</button></td>
+    <td><div class="actions">
+      <button class="btn" onclick='viewMessage(${JSON.stringify(id)})'>Görüntüle</button>
+      <button class="btn red" onclick='deleteInboxSingle(${JSON.stringify(id)})'><i class="fa-solid fa-trash"></i> Sil</button>
+    </div></td>
   </tr>`).join("");
+}
+
+function toggleSelectAllInbox(checked) {
+  const chks = document.querySelectorAll(".inboxCheck");
+  chks.forEach(c => c.checked = typeof checked === "boolean" ? checked : !c.checked);
+}
+
+async function deleteInboxSingle(id) {
+  if(!confirm("Bu mesajı silmek istediğinize emin misiniz?")) return;
+  try {
+    await db.ref("messages/" + id).update({ deleted: true, deletedAt: new Date().toISOString() });
+    toast("Mesaj silindi.");
+  } catch(e) {
+    toast("Silme başarısız: " + e.message, "err");
+  }
+}
+
+async function deleteSelectedInbox() {
+  const selected = [...document.querySelectorAll(".inboxCheck:checked")].map(c => c.value);
+  if(!selected.length) { toast("Lütfen silinecek mesajları seçiniz.", "err"); return; }
+  if(!confirm(`${selected.length} adet mesajı silmek istediğinize emin misiniz?`)) return;
+
+  try {
+    for(const id of selected) {
+      await db.ref("messages/" + id).update({ deleted: true, deletedAt: new Date().toISOString() });
+    }
+    toast(`${selected.length} adet mesaj silindi.`);
+  } catch(e) {
+    toast("Toplu silme başarısız: " + e.message, "err");
+  }
 }
 
 function viewMessage(id){
