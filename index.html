@@ -4332,33 +4332,23 @@ document.head.appendChild(style);
 
 
 
-// Oturum ve zaman aşımı sabitleri (Eğer başka yerde tanımlı değilse eklemelisiniz)
-const SESSION_KEY = "last_visit_time";
-const SESSION_TIMEOUT = 5 * 60 * 1000; // 5 dakika
-
 // Kutuyu Ekranın Sağ Altına Ekleme
 const box = document.createElement("div");
 box.id = "visitor-counter";
 box.innerHTML = '👤 Ziyaretçi: <strong id="visitor-count" class="count-num">Yükleniyor...</strong>';
 document.body.appendChild(box);
-
 async function countVisit() {
   const last = Number(localStorage.getItem(SESSION_KEY) || 0);
   const now = Date.now();
   
-  // Süre dolmadıysa sayacı artırma işleminden çık
   if (now - last < SESSION_TIMEOUT) return;
-
   try {
-    // Firebase transaction ile sayacı güvenli şekilde artırma
     await runTransaction(counterRef, (v) => (v === null ? 1896 : v + 1));
-    // Son ziyaret zamanını güncelle
     localStorage.setItem(SESSION_KEY, String(now));
   } catch (err) {
     console.error("Sayaç artırma hatası:", err);
   }
 }
-
 // Canlı Veri Dinleme ve Ekrana Yazma
 onValue(counterRef, (s) => {
   const countEl = document.getElementById("visitor-count");
