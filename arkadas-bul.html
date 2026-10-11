@@ -3847,6 +3847,55 @@ function markQuestionUsed(
 }
 
 
+/*
+   Doğru cevap ile açılan iletişim hakkı.
+   Yanlış cevaplayan kişi bugün (ve doğru
+   cevap verene kadar) mesaj / davet / beğeni / ilgi kullanamaz.
+*/
+function hasUnlockedContact(personId){
+    if(!personId) return false;
+    const key = getProgressKey();
+    const progress = getProgress();
+    if(!progress[key] || !progress[key]._unlocked) return false;
+    return progress[key]._unlocked[personId] === true;
+}
+
+function markUnlockedContact(personId){
+    if(!personId) return;
+    const key = getProgressKey();
+    const progress = getProgress();
+    if(!progress[key]) progress[key] = {};
+    if(!progress[key]._unlocked) progress[key]._unlocked = {};
+    progress[key]._unlocked[personId] = true;
+    saveProgress(progress);
+}
+
+function requireUnlockedContact(personId, actionLabel){
+    if(hasUnlockedContact(personId)) return true;
+    alert(
+        "Bu kişiye " + (actionLabel || "bu işlemi") + " yapabilmek için önce sorusunu doğru cevaplamanız gerekir.\n\n" +
+        "Yanlış cevap verdiyseniz yarın tekrar deneyebilirsiniz."
+    );
+    return false;
+}
+
+function lockAnswerOptions(selectedIndex, isCorrect){
+    const options = document.querySelectorAll(".answer-option");
+    options.forEach(function(btn, i){
+        btn.onclick = null;
+        btn.disabled = true;
+        btn.style.pointerEvents = "none";
+        btn.style.cursor = "not-allowed";
+        if(typeof selectedIndex === "number" && i === selectedIndex){
+            btn.style.borderColor = isCorrect ? "#3c7050" : "#713c3c";
+            btn.style.background = isCorrect ? "#11251a" : "#281516";
+        } else {
+            btn.style.opacity = "0.45";
+        }
+    });
+}
+
+
 /* ==================================================
    PROFİLLERİ RENDER ET
 ================================================== */
@@ -4514,6 +4563,12 @@ function answerQuestion(
 
     }
 
+    // Çift tıklama / diğer şıkları deneme engeli — hemen kilit
+    const alreadyLocked = document.querySelector(".answer-option[disabled]");
+    if(alreadyLocked){
+        return;
+    }
+
     const currentUserCheck = getCurrentUser();
     if(isUserBlocked(currentUserCheck)){
         alert(getBlockMessage(currentUserCheck));
@@ -4582,6 +4637,9 @@ function answerQuestion(
 
     }
 
+    // Şıkları anında kilitle — yanlışta diğer seçeneklere tıklanamaz
+    lockAnswerOptions(Number(selectedAnswer), correct);
+
 
     const users =
         getUsers();
@@ -4617,6 +4675,16 @@ function answerQuestion(
 
     if(!correct){
 
+        // Şık listesini kaldır — diğer cevaplar denenemesin
+        const optionsBox = document.querySelector(".answer-options");
+        if(optionsBox){
+            optionsBox.innerHTML = `
+                <div class="notice" style="text-align:center;">
+                    Cevap seçenekleri kapatıldı.
+                </div>
+            `;
+        }
+
         result.className =
             "result-box show error";
 
@@ -4632,8 +4700,11 @@ function answerQuestion(
 
             <div>
 
-                Bu soru bugün tekrar
-                karşınıza çıkmayacaktır.
+                Bu soru bugün tekrar karşınıza çıkmayacaktır.
+                <br>
+                Bu kişiye mesaj, davet, beğeni veya ilgi gönderemezsiniz.
+                <br><br>
+                <strong>Yarın tekrar deneyebilirsiniz.</strong>
 
             </div>
 
@@ -4657,8 +4728,10 @@ function answerQuestion(
 
 
     /*
-       DOĞRU
+       DOĞRU — iletişim hakkı açılır
     */
+
+    markUnlockedContact(selectedPerson.id);
 
     const canMessage =
         selectedPerson.consent === true ||
@@ -4838,6 +4911,12 @@ async function sendMessage(){
     if(!selectedPerson){
         result.className = "result-box show error";
         result.innerHTML = "Mesaj gönderilecek katılımcı seçilmedi.";
+        return;
+    }
+
+    if(!hasUnlockedContact(selectedPerson.id)){
+        result.className = "result-box show error";
+        result.innerHTML = `<div class="result-title">Mesaj gönderemezsiniz.</div><div>Önce bu kişinin sorusunu doğru cevaplamanız gerekir. Yanlış cevap verdiyseniz yarın tekrar deneyin.</div>`;
         return;
     }
 
@@ -5503,6 +5582,9 @@ function openInterestMenu(targetUserId, targetName){
         alert("Gönderen bilgisi bulunamadı.");
         return;
     }
+    if(!requireUnlockedContact(targetUserId, "ilgi göstermek")){
+        return;
+    }
     const labels = INTEREST_EXPRESSIONS.map((e, i) => (i + 1) + ") " + e.text).join("\n");
     const choice = prompt(
         (targetName || "Katılımcı") + " için bir ilgi ifadesi seçin (numara yazın):\n\n" + labels + "\n\nİptal için boş bırakın."
@@ -6161,7 +6243,11 @@ async function toggleLike(targetUserId){
     }
     let likes = Array.isArray(user.likes) ? user.likes.slice() : [];
     const idx = likes.indexOf(targetUserId);
+    // Yeni beğeni için önce soruyu doğru cevaplamış olmak gerekir
     if(idx === -1){
+        if(!requireUnlockedContact(targetUserId, "beğeni göndermek")){
+            return;
+        }
         likes.push(targetUserId);
     } else {
         likes.splice(idx, 1);
@@ -6235,6 +6321,9 @@ function openGiftModal(targetUserId, targetName){
     }
     if(user.id === targetUserId){
         alert("Kendinize hediye gönderemezsiniz.");
+        return;
+    }
+    if(!requireUnlockedContact(targetUserId, "hediye göndermek")){
         return;
     }
     giftTargetUserId = targetUserId;
@@ -6369,6 +6458,9 @@ async function sendCafeInvite(targetUserId, targetName){
     }
     if(isUserBlocked(me)){
         alert(getBlockMessage(me));
+        return;
+    }
+    if(!requireUnlockedContact(targetUserId, "sohbet odasına davet etmek")){
         return;
     }
     if(!confirm((targetName || "Bu kişi") + " kişisini sohbet odasına (kafe) davet etmek istiyor musunuz?")){
