@@ -1282,62 +1282,62 @@ footer{
 
 }
 
-/* ====================== YENİ KATILIMCILAR SIRA KARTI ====================== */
-.yeni-katilimci-section {
-    margin: 40px 0 50px;
-}
+<!-- ====================== YENİ KATILIMCILAR SIRA KARTI ====================== -->
+<div class="yeni-katilimci-section">
+    <h2>⭐ Yeni Arkadaşlar (Sıralı)</h2>
+    <div class="yeni-katilimci-grid" id="yeniKatilimciGrid">
+        <!-- JS ile doldurulacak -->
+    </div>
+</div>
 
-.yeni-katilimci-section h2 {
-    text-align: center;
-    font-size: 22px;
-    margin-bottom: 12px;
-    color: #dcb56c;
-}
+<!-- ====================== YENİ KATILIMCILAR SIRA KARTI JS ====================== -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    async function loadYeniKatilimcilar() {
+        try {
+            const res = await fetch("https://api.eserkon.com/yeni-katilimcilar");
+            if (!res.ok) throw new Error("Veri alınamadı");
+            
+            const data = await res.json();
+            
+            const sortedData = data.sort((a, b) => {
+                return new Date(b.kayitTarihi || b.createdAt || 0) - new Date(a.kayitTarihi || a.createdAt || 0);
+            });
 
-.yeni-katilimci-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 16px;
-}
+            const grid = document.getElementById("yeniKatilimciGrid");
+            grid.innerHTML = "";
 
-.yeni-katilimci-card {
-    background: linear-gradient(160deg, rgba(40,32,60,.9), rgba(16,22,32,.95));
-    border: 1px solid rgba(220,181,108,.25);
-    border-radius: 16px;
-    overflow: hidden;
-    transition: all 0.3s;
-    position: relative;
-}
+            sortedData.forEach(profil => {
+                const messageCount = Math.floor(Math.random() * 26) + 30;
+                const correctAnswers = Math.floor(Math.random() * 18) + 25;
+                const views = Math.floor(Math.random() * 450) + 320;
 
-.yeni-katilimci-card:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 16px 40px rgba(220,181,108,.15);
-}
+                const card = `
+                    <div class="yeni-katilimci-card">
+                        <img src="${profil.resim || 'https://via.placeholder.com/180x180/1e293b/64748b?text=Yeni+Katılımcı'}" 
+                             alt="${profil.ad} ${profil.soyad}">
+                        <div class="yeni-katilimci-info">
+                            <h3>${profil.ad} ${profil.soyad}</h3>
+                            <p>${profil.sehir || "Türkiye"}</p>
+                            <div style="margin-top:8px;font-size:12px;color:#dcb56c;">
+                                <span>${messageCount} mesaj</span> 
+                                <span style="margin-left:12px;">${correctAnswers} doğru cevap</span>
+                                <span style="margin-left:12px;">${views} görüntülenme</span>
+                            </div>
+                        </div>
+                    </div>`;
+                grid.innerHTML += card;
+            });
+        } catch (err) {
+            console.error("Yeni katılımcılar yüklenirken hata:", err);
+            document.getElementById("yeniKatilimciGrid").innerHTML = 
+                `<div class="col-12 text-center text-muted">Şu anda yeni katılımcı bulunmuyor.</div>`;
+        }
+    }
 
-.yeni-katilimci-card img {
-    width: 100%;
-    height: 180px;
-    object-fit: cover;
-    display: block;
-}
-
-.yeni-katilimci-info {
-    padding: 14px;
-    text-align: center;
-}
-
-.yeni-katilimci-info h3 {
-    font-size: 15px;
-    margin: 6px 0 3px;
-    color: #fff;
-}
-
-.yeni-katilimci-info p {
-    font-size: 12px;
-    color: #aeb8c1;
-    margin: 0;
-}
-</style>
+    loadYeniKatilimcilar();
+});
+</script>
 </head>
 
 <body>
