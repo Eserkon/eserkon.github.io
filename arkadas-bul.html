@@ -439,6 +439,12 @@ textarea{
     margin:25px auto;
 }
 
+.question-back-btn{
+    display:block;
+    margin:0 0 14px auto;
+    min-width:105px;
+}
+
 .question-card{
     background:linear-gradient(145deg,#151f28,#0e151c);
     border:1px solid #35424e;
@@ -1655,21 +1661,6 @@ footer{
         <div class="popular-empty">Yükleniyor...</div>
     </div>
 
-    <div class="popular-section" id="newParticipantsSection" style="margin-top:34px;">
-        <h2>👋 Yeni Katılımcılar</h2>
-        <p class="popular-sub">Yeni kayıtlar da burada görünür; etkileşimi henüz olmayan profiller gizlenmez.</p>
-        <div class="popular-grid" id="newParticipantsGrid">
-            <div class="popular-empty">Katılımcılar yükleniyor...</div>
-        </div>
-    </div>
-
-    <div class="popular-section" id="demoParticipantsSection" style="margin-top:34px;">
-        <h2>🌟 Örnek Katılımcı Profilleri</h2>
-        <p class="popular-sub">Bunlar örnek profillerdir; mesaj ve doğru cevap istatistikleri örnek değerlerdir. Yönetici bunları tek tek silebilir.</p>
-        <div class="popular-grid" id="demoParticipantsGrid">
-            <div class="popular-empty">Örnek profiller yükleniyor...</div>
-        </div>
-    </div>
 </div>
 
 </section>
@@ -4368,6 +4359,14 @@ function showNoMoreQuestions(){
 
         <div class="question-wrapper">
 
+            <button
+                type="button"
+                class="secondary-btn question-back-btn"
+                onclick="openDiscover()"
+            >
+                ← GERİ
+            </button>
+
             <div class="question-card">
 
                 <div class="question-person">
@@ -4480,6 +4479,14 @@ function renderQuestion(){
     ).innerHTML = `
 
         <div class="question-wrapper">
+
+            <button
+                type="button"
+                class="secondary-btn question-back-btn"
+                onclick="openDiscover()"
+            >
+                ← GERİ
+            </button>
 
             <div class="question-card">
 
@@ -7487,11 +7494,17 @@ function getDemoParticipantSeed(){
         {id:"demo_q3",question:"Bir bilgiyi paylaşmadan önce ne yapılmalıdır?",answers:["Doğruluğu kontrol edilmeli", "Hemen yayılmalı", "Kaynağı gizlenmeli", "Tahmin gerçek sayılmalı"],correctAnswer:"Doğruluğu kontrol edilmeli",correctIndex:0}
     ];
     const people = [
+        ["demo_participant_01","Ece Yılmaz",22,"Eskişehir","student",46,31,"2025-01-15T10:00:00.000Z"],
         ["demo_participant_02","Mert Kaya",24,"Ankara","student",38,27,"2025-02-12T10:00:00.000Z"],
+        ["demo_participant_03","Zeynep Demir",21,"İzmir","student",53,36,"2025-03-08T10:00:00.000Z"],
         ["demo_participant_04","Emir Şahin",23,"Bursa","student",29,22,"2025-04-19T10:00:00.000Z"],
+        ["demo_participant_05","Elif Arslan",20,"Konya","student",61,42,"2025-05-22T10:00:00.000Z"],
         ["demo_participant_06","Deniz Aydın",31,"İstanbul","nonstudent",44,30,"2025-06-10T10:00:00.000Z"],
         ["demo_participant_07","Can Özdemir",35,"Antalya","nonstudent",35,24,"2025-07-17T10:00:00.000Z"],
-     ];
+        ["demo_participant_08","Selin Çelik",28,"Gaziantep","nonstudent",57,39,"2025-08-21T10:00:00.000Z"],
+        ["demo_participant_09","Kerem Yıldız",33,"Samsun","nonstudent",32,21,"2025-09-13T10:00:00.000Z"],
+        ["demo_participant_10","Duru Koç",26,"Eskişehir","nonstudent",49,34,"2025-10-05T10:00:00.000Z"]
+    ];
     return people.map(function(p, index){
         const group = Number(p[2]) <= 25 ? "student" : "nonstudent";
         return {
@@ -7611,9 +7624,7 @@ async function deleteDemoParticipant(id){
         await waitForFirebaseAuth();
         await window.eserkonFirebaseDB.ref("users/" + id).remove();
         firebaseUsersCache = getUsers().filter(function(u){ return u && u.id !== id; });
-        renderPopular();
-        renderNewParticipants();
-        renderDemoParticipants();
+        await renderPopular();
         alert("Örnek profil silindi.");
     }catch(error){
         console.error("Örnek profil silinemedi:", error);
@@ -7637,51 +7648,6 @@ function makeHomeProfileCard(user, options){
         <div class="popular-stats">${getProfileMessageCount(user)} mesaj · ${getProfileCorrectCount(user)} doğru cevap</div>
         ${adminButton}
     </div>`;
-}
-
-async function renderNewParticipants(){
-    const grid = document.getElementById("newParticipantsGrid");
-    if(!grid) return;
-    try{
-        if(!Array.isArray(firebaseUsersCache)) await loadFirebaseUsers();
-        const seenNames = new Set();
-        const users = getUsers().filter(function(u){
-                if(!u || u.active === false || isUserBlocked(u)) return false;
-                const key = String(u.name || "").trim().toLocaleLowerCase("tr-TR").replace(/\s+/g, " ");
-                if(!key || seenNames.has(key)) return false;
-                seenNames.add(key);
-                return true;
-            })
-            .sort(function(a,b){ return Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0); })
-            .slice(0,10);
-        grid.innerHTML = users.length ? users.map(function(u){ return makeHomeProfileCard(u); }).join("")
-            : `<div class="popular-empty">Henüz katılımcı yok. İlk kayıt burada görünecek.</div>`;
-    }catch(error){
-        console.error("Yeni katılımcılar yüklenemedi:", error);
-        grid.innerHTML = `<div class="popular-empty">Katılımcılar yüklenemedi. Bağlantınızı yenileyin.</div>`;
-    }
-}
-
-async function renderDemoParticipants(){
-    const grid = document.getElementById("demoParticipantsGrid");
-    if(!grid) return;
-    try{
-        if(!Array.isArray(firebaseUsersCache)) await loadFirebaseUsers();
-        const seenNames = new Set();
-        const demos = getUsers().filter(function(u){
-                if(!u || u.isDemo !== true || u.active === false) return false;
-                const key = String(u.name || "").trim().toLocaleLowerCase("tr-TR").replace(/\s+/g, " ");
-                if(!key || seenNames.has(key)) return false;
-                seenNames.add(key);
-                return true;
-            })
-            .sort(function(a,b){ return String(a.id).localeCompare(String(b.id)); });
-        grid.innerHTML = demos.length ? demos.map(function(u){ return makeHomeProfileCard(u); }).join("")
-            : `<div class="popular-empty">Aktif örnek profil bulunmuyor. Silinen profiller otomatik olarak yeniden oluşturulmaz.</div>`;
-    }catch(error){
-        console.error("Örnek profiller yüklenemedi:", error);
-        grid.innerHTML = `<div class="popular-empty">Örnek profiller yüklenemedi.</div>`;
-    }
 }
 
 /* ==================================================
@@ -7708,35 +7674,53 @@ function getEngagementScore(user){
     return msgs * 10 + correct * 3 + views;
 }
 
+function normalizeParticipantName(name){
+    return String(name || "")
+        .trim()
+        .toLocaleLowerCase("tr-TR")
+        .normalize("NFC")
+        .replace(/\s+/g, " ");
+}
+
 async function renderPopular(){
     const grid = document.getElementById("popularGrid");
     if(!grid) return;
 
     try{
         if(!Array.isArray(firebaseUsersCache)) await loadFirebaseUsers().catch(function(){});
-        const seenPopularNames = new Set();
-        const allUsers = getUsers().filter(function(u){
-            if(!u || u.active === false || isUserBlocked(u)) return false;
-            const key = String(u.name || "").trim().toLocaleLowerCase("tr-TR").replace(/\s+/g, " ");
-            if(!key || seenPopularNames.has(key)) return false;
-            seenPopularNames.add(key);
-            return true;
+
+        // Tek bir "İlgi Görenler" listesinde gerçek ve örnek profiller birlikte gösterilir.
+        // Aynı ad-soyad birden fazla kez gösterilmez; gerçek hesap varsa örnek kayıt yerine o tutulur.
+        const uniqueByName = new Map();
+        getUsers().filter(function(u){
+            return u && u.active !== false && !isUserBlocked(u);
+        }).forEach(function(u){
+            const key = normalizeParticipantName(u.name);
+            if(!key) return;
+            const previous = uniqueByName.get(key);
+            if(!previous || (previous.isDemo === true && u.isDemo !== true)){
+                uniqueByName.set(key, u);
+            }
         });
-        const users = allUsers
-            .map(function(u){ return {user:u, score:getEngagementScore(u), msgs:getMessageCount(u)}; })
-            .sort(function(a,b){
-                // Önce etkileşim puanı; puan eşitse yeni kayıt olan öne alınır.
-                return (b.score - a.score) || (Date.parse(b.user.createdAt || 0) - Date.parse(a.user.createdAt || 0));
+
+        const users = Array.from(uniqueByName.values())
+            .map(function(u){
+                return {user:u, score:getEngagementScore(u), msgs:getProfileMessageCount(u)};
             })
-            .slice(0,5);
+            .sort(function(a,b){
+                return (b.score - a.score) ||
+                    (Date.parse(b.user.createdAt || 0) - Date.parse(a.user.createdAt || 0));
+            });
 
         if(!users.length){
             grid.innerHTML = `<div class="popular-empty">Henüz katılımcı yok. İlk kayıt olduğunda burada görünecek.</div>`;
-        }else{
-            grid.innerHTML = users.map(function(item){ return makeHomeProfileCard(item.user); }).join("");
+            return;
         }
-        await renderNewParticipants();
-        await renderDemoParticipants();
+
+        // Limit uygulanmaz: yeni katılımcılar ve örnek profiller de aynı listede yer alır.
+        grid.innerHTML = users.map(function(item){
+            return makeHomeProfileCard(item.user);
+        }).join("");
     }catch(error){
         console.error("Ana sayfa katılımcı listesi yüklenemedi:", error);
         grid.innerHTML = `<div class="popular-empty">Liste yüklenemedi. Sayfayı yenileyin.</div>`;
