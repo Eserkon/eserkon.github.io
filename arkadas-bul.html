@@ -2348,6 +2348,16 @@ async function loadFirebaseUsers(){
     return firebaseUsersCache;
 }
 
+/*
+   ÖNEMLİ: users dinleyicisi SADECE önbelleği günceller.
+   Panel veya sayfa otomatik yeniden çizilmez (tetiklenme engellendi).
+   Yeni bildirimler yeşil toast ile gösterilir.
+*/
+let myNotificationsListener = null;
+let myNotificationsUserId = null;
+let knownMessageIds = new Set();
+let notificationsBootstrapped = false;
+
 async function startFirebaseUserSync(){
 
     if(firebaseSyncStarted){
@@ -2369,27 +2379,209 @@ async function startFirebaseUserSync(){
                 ? Object.values(data)
                 : [];
 
-            const currentId = localStorage.getItem(CURRENT_USER_KEY);
+            // Panel / sayfa burada ASLA yeniden çizilmez.
 
-            if(currentId){
-                const currentUser = firebaseUsersCache.find(user => user && user.id === currentId);
-
-                if(
-                    currentUser &&
-                    typeof renderPanel === "function" &&
-                    document.getElementById("panel")?.classList.contains("active")
-                ){
-                    renderPanel();
-                }
-            }
         }, error => {
             console.error("Firebase kullanıcı senkronizasyon hatası:", error);
         });
+
+        startMyNotificationsListener();
 
     }catch(error){
         firebaseSyncStarted = false;
         console.error("Firebase senkronizasyon başlatılamadı:", error);
     }
+}
+
+function getLastSeenKey(){
+    const id = localStorage.getItem(CURRENT_USER_KEY) || "";
+    return "eserkon_last_seen_" + id;
+}
+
+function getLastSeenAt(){
+    const raw = localStorage.getItem(getLastSeenKey());
+    if(!raw) return 0;
+    const t = Date.parse(raw);
+    return isNaN(t) ? 0 : t;
+}
+
+function setLastSeenAt(dateObj){
+    const d = dateObj || new Date();
+    localStorage.setItem(getLastSeenKey(), d.toISOString());
+}
+
+function getNewMessagesSinceLastSeen(user){
+    if(!user || !Array.isArray(user.messages)) return [];
+    let since = getLastSeenAt();
+    // İlk girişte lastSeen yoksa eski mesajları "yeni" sayma; şu anı lastSeen yap
+    if(!since){
+        setLastSeenAt(new Date());
+        return [];
+    }
+    return user.messages.filter(m => {
+        if(!m || !m.date) return false;
+        const t = Date.parse(m.date);
+        if(isNaN(t)) return false;
+        return t > since;
+    }).sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
+}
+
+function classifyNotification(m){
+    const t = String(m && m.message || "");
+    if(m.inviteId || t.indexOf("[SOHBET DAVETİ]") === 0){
+        return { type: "invite", icon: "☕", label: "sizi sohbet odasına davet etti" };
+    }
+    if(t.indexOf("[BEĞENİ]") === 0 || (m.id && String(m.id).indexOf("like_") === 0)){
+        return { type: "like", icon: "❤️", label: "sizi beğendi" };
+    }
+    if(t.indexOf("[İLGİ]") === 0 || (m.id && String(m.id).indexOf("ilgi_") === 0)){
+        return { type: "interest", icon: "💬", label: "size ilgi gösterdi" };
+    }
+    if(t.indexOf("[HEDİYE]") === 0){
+        return { type: "gift", icon: "🎁", label: "size hediye gönderdi" };
+    }
+    if(m.isSystem){
+        return { type: "system", icon: "🔔", label: "bildirim gönderdi" };
+    }
+    return { type: "message", icon: "📬", label: "size mesaj gönderdi" };
+}
+
+function ensureLiveNotifyHost(){
+    let host = document.getElementById("liveNotifyHost");
+    if(host) return host;
+    host = document.createElement("div");
+    host.id = "liveNotifyHost";
+    host.style.cssText = [
+        "position:fixed",
+        "top:78px",
+        "right:16px",
+        "z-index:2000",
+        "display:flex",
+        "flex-direction:column",
+        "gap:10px",
+        "max-width:min(360px,calc(100vw - 24px))",
+        "pointer-events:none"
+    ].join(";");
+    document.body.appendChild(host);
+    return host;
+}
+
+function pushLiveNotification(message){
+    if(!message) return;
+    const host = ensureLiveNotifyHost();
+    const info = classifyNotification(message);
+    const fromName = message.fromName || "Bir katılımcı";
+    const preview = String(message.message || "").replace(/^\[[^\]]+\]\s*/, "").slice(0, 90);
+
+    const box = document.createElement("div");
+    box.style.cssText = [
+        "pointer-events:auto",
+        "background:#11251a",
+        "border:1px solid #3c7050",
+        "border-radius:12px",
+        "padding:14px 16px",
+        "color:#d9f5e7",
+        "box-shadow:0 12px 32px rgba(0,0,0,.45)",
+        "font-size:13px",
+        "line-height:1.55",
+        "animation:fadeUp .35s ease both",
+        "cursor:pointer"
+    ].join(";");
+    box.innerHTML =
+        '<div style="font-weight:800;margin-bottom:4px;color:#9fecc4;">' +
+        info.icon + " " + escapeHTML(fromName) + "</div>" +
+        '<div style="color:#c9d6cf;">' + escapeHTML(fromName) + " " + escapeHTML(info.label) + "</div>" +
+        (preview ? '<div style="margin-top:6px;color:#aeb8c1;font-size:12px;">' + escapeHTML(preview) + "</div>" : "") +
+        '<div style="margin-top:8px;font-size:11px;color:#8f9ba5;">Panele gitmek için tıklayın</div>';
+
+    box.onclick = function(){
+        if(typeof showPanel === "function") showPanel();
+        if(box.parentNode) box.parentNode.removeChild(box);
+    };
+
+    host.appendChild(box);
+
+    setTimeout(function(){
+        if(box.parentNode){
+            box.style.opacity = "0";
+            box.style.transition = "opacity .4s";
+            setTimeout(function(){
+                if(box.parentNode) box.parentNode.removeChild(box);
+            }, 420);
+        }
+    }, 9000);
+}
+
+function stopMyNotificationsListener(){
+    if(myNotificationsListener && myNotificationsUserId){
+        try{
+            window.eserkonFirebaseDB.ref("users/" + myNotificationsUserId).off("value", myNotificationsListener);
+        }catch(e){}
+    }
+    myNotificationsListener = null;
+    myNotificationsUserId = null;
+    notificationsBootstrapped = false;
+    knownMessageIds = new Set();
+}
+
+async function startMyNotificationsListener(){
+    const me = getCurrentUser();
+    if(!me || !me.id){
+        stopMyNotificationsListener();
+        return;
+    }
+    if(myNotificationsUserId === me.id && myNotificationsListener){
+        return;
+    }
+
+    stopMyNotificationsListener();
+
+    try{
+        await waitForFirebaseAuth();
+    }catch(e){
+        return;
+    }
+
+    myNotificationsUserId = me.id;
+    notificationsBootstrapped = false;
+    knownMessageIds = new Set();
+
+    const ref = window.eserkonFirebaseDB.ref("users/" + me.id);
+
+    myNotificationsListener = function(snapshot){
+        const user = snapshot.val();
+        if(!user) return;
+
+        if(Array.isArray(firebaseUsersCache)){
+            const idx = firebaseUsersCache.findIndex(u => u && u.id === me.id);
+            if(idx === -1) firebaseUsersCache.push(user);
+            else firebaseUsersCache[idx] = user;
+        }
+
+        const messages = Array.isArray(user.messages) ? user.messages : [];
+        const since = getLastSeenAt();
+
+        if(!notificationsBootstrapped){
+            messages.forEach(m => {
+                if(m && m.id) knownMessageIds.add(m.id);
+            });
+            notificationsBootstrapped = true;
+            return;
+        }
+
+        messages.forEach(m => {
+            if(!m || !m.id) return;
+            if(knownMessageIds.has(m.id)) return;
+            knownMessageIds.add(m.id);
+
+            const t = m.date ? Date.parse(m.date) : 0;
+            if(t && t > since){
+                pushLiveNotification(m);
+            }
+        });
+    };
+
+    ref.on("value", myNotificationsListener);
 }
 
 function getLocalUsersOnly(){
@@ -3429,8 +3621,10 @@ async function loginParticipant(){
 
         startPresenceHeartbeat();
         updateNavAuthButtons();
+        startMyNotificationsListener();
         renderPanel();
         showSection("panel");
+        setTimeout(function(){ markPanelSeenNow(); }, 4000);
 
     }catch(error){
         console.error("Katılımcı giriş hatası:", error);
@@ -3442,6 +3636,7 @@ async function loginParticipant(){
 async function logoutParticipant(){
 
     stopPresenceHeartbeat();
+    stopMyNotificationsListener();
     clearParticipantSession();
 
     try{
@@ -5215,6 +5410,132 @@ async function deleteParticipantAccount(){
 }
 
 /* ==================================================
+   MESAJ İLGİ / OKUNDU / BİLDİRİM
+================================================== */
+
+const INTEREST_EXPRESSIONS = [
+    { id: "ilgi", text: "Mesajınız ilgimi çekti 💬" },
+    { id: "tanis", text: "Tanışmak isterim 👋" },
+    { id: "tesekkur", text: "Güzel bir mesaj, teşekkürler ✨" },
+    { id: "yakin", text: "Sizi daha yakından tanımak isterim 🌟" }
+];
+
+function getUnreadMessages(user){
+    // Eski "read" alanı yerine: sadece lastSeen'den sonra gelenler "yeni"
+    return getNewMessagesSinceLastSeen(user);
+}
+
+function countUnreadByType(user){
+    const unread = getUnreadMessages(user);
+    let normal = 0, likes = 0, invites = 0, other = 0;
+    unread.forEach(m => {
+        const info = classifyNotification(m);
+        if(info.type === "invite") invites++;
+        else if(info.type === "like") likes++;
+        else if(info.type === "message") normal++;
+        else other++;
+    });
+    return { total: unread.length, normal, likes, invites, other, items: unread };
+}
+
+function markPanelSeenNow(){
+    // Firebase'e yazmaz — sayfa tetiklenmez. Sadece yerel lastSeen güncellenir.
+    setLastSeenAt(new Date());
+}
+
+async function sendInterestExpression(targetUserId, targetName, expressionText){
+    const me = getCurrentUser();
+    if(!me){
+        openParticipantLogin();
+        return;
+    }
+    if(!targetUserId){
+        alert("Gönderen bilgisi bulunamadı.");
+        return;
+    }
+    if(me.id === targetUserId){
+        alert("Kendinize ilgi ifadesi gönderemezsiniz.");
+        return;
+    }
+    if(isUserBlocked(me)){
+        alert(getBlockMessage(me));
+        return;
+    }
+    try{
+        const users = await loadFirebaseUsers();
+        const target = users.find(u => u && u.id === targetUserId);
+        if(!target){
+            alert("Katılımcı bulunamadı.");
+            return;
+        }
+        const messages = Array.isArray(target.messages) ? target.messages.slice() : [];
+        messages.push({
+            id: "ilgi_" + Date.now(),
+            message: "[İLGİ] " + (me.name || "Bir katılımcı") + ": " + expressionText,
+            date: new Date().toISOString(),
+            read: false,
+            fromUserId: me.id,
+            fromName: me.name || "Katılımcı",
+            fromEmail: "",
+            fromPhone: "",
+            fromAge: me.age || "",
+            fromCity: me.city || "",
+            fromPhoto: me.photo || "",
+            toUserId: target.id,
+            toName: target.name || "",
+            isSystem: true
+        });
+        await saveSingleUser({...target, messages});
+        alert("İlgi ifadeniz gönderildi:\n" + expressionText);
+    }catch(e){
+        console.error(e);
+        alert("İlgi ifadesi gönderilemedi.");
+    }
+}
+
+function openInterestMenu(targetUserId, targetName){
+    const me = getCurrentUser();
+    if(!me){
+        openParticipantLogin();
+        return;
+    }
+    if(!targetUserId){
+        alert("Gönderen bilgisi bulunamadı.");
+        return;
+    }
+    const labels = INTEREST_EXPRESSIONS.map((e, i) => (i + 1) + ") " + e.text).join("\n");
+    const choice = prompt(
+        (targetName || "Katılımcı") + " için bir ilgi ifadesi seçin (numara yazın):\n\n" + labels + "\n\nİptal için boş bırakın."
+    );
+    if(choice === null || String(choice).trim() === "") return;
+    const idx = parseInt(String(choice).trim(), 10) - 1;
+    if(isNaN(idx) || idx < 0 || idx >= INTEREST_EXPRESSIONS.length){
+        alert("Geçersiz seçim.");
+        return;
+    }
+    sendInterestExpression(targetUserId, targetName, INTEREST_EXPRESSIONS[idx].text);
+}
+
+async function likeFromMessage(targetUserId){
+    if(!targetUserId){
+        alert("Gönderen bilgisi bulunamadı.");
+        return;
+    }
+    const me = getCurrentUser();
+    if(!me){
+        openParticipantLogin();
+        return;
+    }
+    const already = (Array.isArray(me.likes) ? me.likes : []).includes(targetUserId);
+    if(already){
+        alert("Bu kişiyi zaten beğenmiştiniz ❤️");
+        return;
+    }
+    await toggleLike(targetUserId);
+    alert("Beğeni gönderildi ❤️");
+}
+
+/* ==================================================
    PANEL
 ================================================== */
 
@@ -5229,8 +5550,11 @@ async function showPanel(){
     const currentUser = getCurrentUser();
 
     if(currentUser){
+        startMyNotificationsListener();
         renderPanel();
         showSection("panel");
+        // Yeni bildirimler bir kez gösterilsin; ardından lastSeen güncellenir (Firebase yazılmaz)
+        setTimeout(function(){ markPanelSeenNow(); }, 4000);
         return;
     }
 
@@ -5295,15 +5619,48 @@ async function renderPanel(){
         cafePanelHtml = "";
     }
 
+    const unreadInfo = countUnreadByType(user);
+    let unreadBannerHtml = "";
+    if(unreadInfo.total > 0){
+        const boxes = (unreadInfo.items || []).slice().reverse().slice(0, 12).map(m => {
+            const info = classifyNotification(m);
+            const fromName = m.fromName || "Bir katılımcı";
+            const preview = String(m.message || "").replace(/^\[[^\]]+\]\s*/, "").slice(0, 100);
+            return `
+                <div class="result-box show success" style="margin-bottom:10px;">
+                    <div class="result-title">${info.icon} ${escapeHTML(fromName)}</div>
+                    <div style="margin-top:4px;">
+                        <strong>${escapeHTML(fromName)}</strong> ${escapeHTML(info.label)}
+                    </div>
+                    ${preview ? `<div style="margin-top:6px;font-size:13px;color:#aeb8c1;">${escapeHTML(preview)}</div>` : ""}
+                </div>
+            `;
+        }).join("");
+        unreadBannerHtml = `
+            <div id="unreadBannerBox" style="margin-bottom:18px;">
+                <div class="result-box show success" style="margin-bottom:12px;">
+                    <div class="result-title">📬 Yeni bildirimleriniz var (${unreadInfo.total})</div>
+                    <div style="font-size:13px;color:#aeb8c1;margin-top:4px;">
+                        Sadece son ziyaretinizden sonra gelenler listelenir. Eski mesajlar yeni sayılmaz.
+                    </div>
+                </div>
+                ${boxes}
+            </div>
+        `;
+    }
+
     container.innerHTML = `
 
         <div class="card">
 
-            <h2>
-                Katılımcı Paneli
-            </h2>
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+                <h2 style="margin:0;">
+                    Katılımcı Paneli
+                </h2>
+                <button class="secondary-btn" style="margin:0;" onclick="showSection('home')">← GERİ</button>
+            </div>
 
-            <p class="muted">
+            <p class="muted" style="margin-top:12px;">
 
                 Hoş geldiniz,
                 <strong>
@@ -5341,6 +5698,8 @@ async function renderPanel(){
             }
 
         </div>
+
+        ${unreadBannerHtml}
 
 
         <div class="stats-grid">
@@ -5563,8 +5922,10 @@ async function renderPanel(){
                                 fromPhoto = createDefaultAvatar(fromName);
                             }
 
+                            const msgTime = message.date ? Date.parse(message.date) : 0;
+                            const isUnread = msgTime > getLastSeenAt();
                             return `
-                            <div class="panel-item">
+                            <div class="panel-item" style="${isUnread ? 'border-color:rgba(220,181,108,.45);background:rgba(220,181,108,.06);' : ''}">
                                 <div style="display:flex;gap:14px;align-items:flex-start;margin-bottom:12px;">
                                     <img
                                         src="${fromPhoto}"
@@ -5582,7 +5943,7 @@ async function renderPanel(){
                                     </div>
                                 </div>
                                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                                    <small style="color:#8996a1;">${escapeHTML(dateText)}</small>
+                                    <small style="color:#8996a1;">${escapeHTML(dateText)}${isUnread ? ' · <span style="color:#dcb56c;">Yeni</span>' : ''}</small>
                                     <div style="display:flex;gap:6px;flex-wrap:wrap;">
                                         ${message.roomId ? `
                                         <button class="primary-btn" style="padding:8px 12px;font-size:12px;margin:0;"
@@ -5596,7 +5957,7 @@ async function renderPanel(){
                                         </button>
                                         ` : message.isSystem ? `
                                         <button class="primary-btn" style="padding:8px 12px;font-size:12px;margin:0;"
-                                            onclick="showPanel()">
+                                            onclick="document.getElementById('cafePanelAnchor') ? document.getElementById('cafePanelAnchor').scrollIntoView({behavior:'smooth'}) : showPanel()">
                                             PANELE GİT
                                         </button>
                                         ` : `
@@ -5604,6 +5965,20 @@ async function renderPanel(){
                                             onclick="openReplyToMessage('${escapeHTML(msgId)}')">
                                             YANITLA
                                         </button>
+                                        ${message.fromUserId ? `
+                                        <button class="secondary-btn" style="padding:8px 12px;font-size:12px;margin:0;"
+                                            onclick="sendCafeInvite('${escapeHTML(message.fromUserId)}', '${escapeHTML(fromName)}')">
+                                            ☕ ODAYA DAVET
+                                        </button>
+                                        <button class="secondary-btn" style="padding:8px 12px;font-size:12px;margin:0;"
+                                            onclick="likeFromMessage('${escapeHTML(message.fromUserId)}')">
+                                            ❤️ BEĞEN
+                                        </button>
+                                        <button class="secondary-btn" style="padding:8px 12px;font-size:12px;margin:0;"
+                                            onclick="openInterestMenu('${escapeHTML(message.fromUserId)}', '${escapeHTML(fromName)}')">
+                                            💬 İLGİ GÖSTER
+                                        </button>
+                                        ` : ""}
                                         <button class="danger-btn" style="padding:8px 12px;font-size:12px;margin:0;"
                                             onclick="reportMessage('${escapeHTML(msgId)}')">
                                             ŞİKAYET ET
