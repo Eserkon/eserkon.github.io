@@ -4240,107 +4240,63 @@
 
   </style>
 
-<!-- CANLI ZİYARETÇİ SAYAÇ KODU (FIREBASE) -->
-
+<!-- CANLI ZİYARETÇİ SAYAÇ KODU (FIREBASE - eserkon-ziyaretci-sayac) -->
 <script type="module">
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
 import { getDatabase, ref, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-
-
-// Veritabanı Yapılandırması
-
 const firebaseConfig = {
-
-  databaseURL: "https://eserkon-d383d-default-rtdb.europe-west1.firebasedatabase.app",
-
-  projectId: "eserkon-d383d"
-
+  apiKey: "AIzaSyD7Vs1-5x3VuaEirVJxQK6JmAmXc9ru_Iw",
+  authDomain: "eserkon-ziyaretci-sayac.firebaseapp.com",
+  databaseURL: "https://eserkon-ziyaretci-sayac-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "eserkon-ziyaretci-sayac",
+  storageBucket: "eserkon-ziyaretci-sayac.firebasestorage.app",
+  messagingSenderId: "416694559245",
+  appId: "1:416694559245:web:bc63f0c3911e2704ea2b44"
 };
 
-
-
 const app = initializeApp(firebaseConfig);
-
 const db = getDatabase(app);
-
 const counterRef = ref(db, "counters/siteTotal");
 
-
-
 const SESSION_KEY = "eserkon_last_visit";
-
-const SESSION_TIMEOUT = 30 * 60 * 1000; // 30 Dakika
-
-
-
-// Sayaç Tasarımı
+const SESSION_TIMEOUT = 30 * 60 * 1000; // 30 dakika
 
 const style = document.createElement("style");
-
 style.textContent = `
-
 #visitor-counter {
-
   position: fixed;
-
   bottom: 20px;
-
   right: 20px;
-
   background: linear-gradient(135deg, #1e3a8a, #172554);
-
   color: #fff;
-
   padding: 10px 16px;
-
   border-radius: 30px;
-
   font-size: 13px;
-
   font-weight: 600;
-
   box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-
   z-index: 99998;
-
   display: flex;
-
   align-items: center;
-
   gap: 8px;
-
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
-
   border: 1px solid rgba(255,255,255,0.15);
-
 }
-
 #visitor-counter .count-num {
-
   font-weight: 700;
-
   color: #ffffff;
-
 }
-
 `;
-
 document.head.appendChild(style);
 
-
-
-// Kutuyu Ekranın Sağ Altına Ekleme
 const box = document.createElement("div");
 box.id = "visitor-counter";
 box.innerHTML = '👤 Ziyaretçi: <strong id="visitor-count" class="count-num">Yükleniyor...</strong>';
 document.body.appendChild(box);
+
 async function countVisit() {
   const last = Number(localStorage.getItem(SESSION_KEY) || 0);
   const now = Date.now();
-  
   if (now - last < SESSION_TIMEOUT) return;
   try {
     await runTransaction(counterRef, (v) => (v === null ? 1896 : v + 1));
@@ -4349,39 +4305,20 @@ async function countVisit() {
     console.error("Sayaç artırma hatası:", err);
   }
 }
-// Canlı Veri Dinleme ve Ekrana Yazma
+
 onValue(counterRef, (s) => {
   const countEl = document.getElementById("visitor-count");
   if (countEl) {
     const val = s.val() || 1896;
     countEl.textContent = new Intl.NumberFormat("tr-TR").format(val);
   }
+}, (err) => {
+  console.error("Sayaç okuma hatası:", err);
+  const countEl = document.getElementById("visitor-count");
+  if (countEl) countEl.textContent = "—";
 });
 
-// Ziyaretçi sayma fonksiyonunu çalıştır
-countVisit();
-
-// Sayacı çalıştır
-countVisit();
-
-
-
-// Başlat
-
-if (document.readyState === "loading") {
-
-  document.addEventListener("DOMContentLoaded", () => {
-
-    countVisit().catch(console.error);
-
-  });
-
-} else {
-
-  countVisit().catch(console.error);
-
-}
-
+countVisit().catch(console.error);
 </script>
 
 <!-- ================================
