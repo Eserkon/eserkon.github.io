@@ -3516,12 +3516,33 @@ function saveProgress(progress){
 }
 
 
+/*
+   İlerleme anahtarı:
+   Giriş yapmış katılımcı varsa onun id'si kullanılır.
+   Böylece her hesap kendi soru ilerlemesine sahip olur.
+   Bir kişinin Fatma'nın sorusunu cevaplaması,
+   diğer kullanıcıların "BUGÜN TAMAMLANDI" görmesine
+   yol açmaz.
+*/
+function getProgressKey(){
+
+    const currentUser = getCurrentUser();
+
+    if(currentUser && currentUser.id){
+        return "user_" + currentUser.id;
+    }
+
+    return getVisitorId();
+
+}
+
+
 function getUsedQuestions(
     personId
 ){
 
-    const visitor =
-        getVisitorId();
+    const key =
+        getProgressKey();
 
 
     const today =
@@ -3533,9 +3554,9 @@ function getUsedQuestions(
 
 
     if(
-        !progress[visitor] ||
-        !progress[visitor][personId] ||
-        !progress[visitor][personId][today]
+        !progress[key] ||
+        !progress[key][personId] ||
+        !progress[key][personId][today]
     ){
 
         return [];
@@ -3545,7 +3566,7 @@ function getUsedQuestions(
 
     return (
         progress
-            [visitor]
+            [key]
             [personId]
             [today]
             .usedQuestions || []
@@ -3559,8 +3580,8 @@ function markQuestionUsed(
     questionId
 ){
 
-    const visitor =
-        getVisitorId();
+    const key =
+        getProgressKey();
 
 
     const today =
@@ -3571,28 +3592,28 @@ function markQuestionUsed(
         getProgress();
 
 
-    if(!progress[visitor]){
+    if(!progress[key]){
 
-        progress[visitor] = {};
+        progress[key] = {};
 
     }
 
 
     if(
-        !progress[visitor][personId]
+        !progress[key][personId]
     ){
 
-        progress[visitor][personId] = {};
+        progress[key][personId] = {};
 
     }
 
 
     if(
-        !progress[visitor][personId][today]
+        !progress[key][personId][today]
     ){
 
         progress
-            [visitor]
+            [key]
             [personId]
             [today] = {
 
@@ -3605,7 +3626,7 @@ function markQuestionUsed(
 
     const used =
         progress
-            [visitor]
+            [key]
             [personId]
             [today]
             .usedQuestions;
