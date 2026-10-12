@@ -663,6 +663,11 @@ textarea{
     transition: transform .25s, box-shadow .25s;
     position: relative;
     overflow: hidden;
+    cursor: pointer;
+}
+.popular-card:focus-visible{
+    outline: 2px solid #dcb56c;
+    outline-offset: 3px;
 }
 
 .popular-card::before{
@@ -691,14 +696,15 @@ textarea{
 }
 
 .popular-photo{
-    width: 72px;
-    height: 72px;
+    width: 92px;
+    height: 92px;
     border-radius: 50%;
     object-fit: cover;
     border: 2px solid #dcb56c;
     margin: 0 auto 12px;
     display: block;
     background: #17212b;
+    box-shadow: 0 0 0 3px rgba(220,181,108,.08), 0 8px 22px rgba(0,0,0,.22);
 }
 
 .popular-card h3{
@@ -716,6 +722,46 @@ textarea{
     color: #dcb56c;
     font-size: 12px;
     font-weight: 600;
+}
+
+.popular-actions{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    margin-top:14px;
+}
+.popular-action-btn{
+    width:100%;
+    border:1px solid #465461;
+    border-radius:9px;
+    padding:10px 9px;
+    background:#131e29;
+    color:#eef3f7;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+    transition:background .2s,border-color .2s,transform .2s;
+}
+.popular-action-btn:hover{
+    border-color:#dcb56c;
+    background:#1c2a36;
+    transform:translateY(-1px);
+}
+.popular-action-btn.primary{
+    background:linear-gradient(135deg,#dcb56c,#b98a3e);
+    border-color:#dcb56c;
+    color:#111720;
+}
+.popular-action-btn.primary:hover{background:#e7c77f;}
+.profile-contact-actions{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    margin-top:12px;
+}
+.profile-contact-actions button{min-width:0;white-space:normal;line-height:1.3;}
+@media(max-width:520px){
+    .profile-contact-actions{grid-template-columns:1fr;}
 }
 
 .popular-empty{
@@ -4088,11 +4134,11 @@ function renderProfiles(){
                                 src="${
                                     user.photo ||
                                     createDefaultAvatar(
-                                        user.name
+                                        getProfileDisplayName(user)
                                     )
                                 }"
                                 alt="${escapeHTML(
-                                    user.name
+                                    getProfileDisplayName(user)
                                 )}"
                             >
 
@@ -4112,7 +4158,7 @@ function renderProfiles(){
 
                                 <h3>
                                     ${escapeHTML(
-                                        user.name
+                                        getProfileDisplayName(user)
                                     )}
                                 </h3>
 
@@ -4131,7 +4177,7 @@ function renderProfiles(){
                                     <br>
 
                                     ${escapeHTML(
-                                        user.gender
+                                        getProfileGender(user)
                                     )}
 
                                 </div>
@@ -4171,7 +4217,11 @@ function renderProfiles(){
 
                                     `
                                 }
-                                ${buildProfileActions(user.id, user.name || "")}
+                                <div class="profile-contact-actions">
+                                    <button class="primary-btn" type="button" onclick="openProfileQuestionFromCard('${escapeHTML(user.id)}')">💬 MESAJ YAZ</button>
+                                    <button class="secondary-btn" type="button" onclick="openProfileQuestionFromCard('${escapeHTML(user.id)}')">☕ SOHBET ODASINA DAVET ET</button>
+                                </div>
+                                ${buildProfileActions(user.id, getProfileDisplayName(user))}
 
                             </div>
 
@@ -4185,6 +4235,20 @@ function renderProfiles(){
 
 }
 
+
+/* ==================================================
+   PROFİL KARTINDAN SORUYA GİT
+   Mesaj ve sohbet daveti seçenekleri önce kişinin
+   soru sayfasını açar. İletişim doğru cevap sonrası açılır.
+================================================== */
+function openProfileQuestionFromCard(personId){
+    const me = getCurrentUser();
+    if(!me){
+        openParticipantLogin();
+        return;
+    }
+    selectPerson(personId);
+}
 
 /* ==================================================
    KİŞİ SEÇ
@@ -4376,7 +4440,7 @@ function showNoMoreQuestions(){
                         src="${
                             selectedPerson.photo ||
                             createDefaultAvatar(
-                                selectedPerson.name
+                                getProfileDisplayName(selectedPerson)
                             )
                         }"
                         alt=""
@@ -4390,7 +4454,7 @@ function showNoMoreQuestions(){
 
                         <strong>
                             ${escapeHTML(
-                                selectedPerson.name
+                                getProfileDisplayName(selectedPerson)
                             )}
                         </strong>
 
@@ -4403,7 +4467,7 @@ function showNoMoreQuestions(){
 
                     <strong>
                         ${escapeHTML(
-                            selectedPerson.name
+                            getProfileDisplayName(selectedPerson)
                         )}
                     </strong>
                     şu an size yeni bir soru sormuyor.
@@ -4497,7 +4561,7 @@ function renderQuestion(){
                         src="${
                             selectedPerson.photo ||
                             createDefaultAvatar(
-                                selectedPerson.name
+                                getProfileDisplayName(selectedPerson)
                             )
                         }"
                         alt=""
@@ -4511,7 +4575,7 @@ function renderQuestion(){
 
                         <strong>
                             ${escapeHTML(
-                                selectedPerson.name
+                                getProfileDisplayName(selectedPerson)
                             )}
                         </strong>
 
@@ -4523,7 +4587,7 @@ function renderQuestion(){
                 <div class="question-label">
 
                     ${escapeHTML(
-                        selectedPerson.name
+                        getProfileDisplayName(selectedPerson)
                     )}'nın sorusu
 
                 </div>
@@ -4777,111 +4841,31 @@ function answerQuestion(
         "result-box show success";
 
 
-    if(canMessage){
+    const inviteButton = `
+        <button class="primary-btn" type="button" onclick="sendCafeInviteForSelectedPerson()">
+            ☕ SOHBET ODASINA DAVET ET
+        </button>`;
 
-        result.innerHTML = `
+    const messageButton = canMessage ? `
+        <button class="secondary-btn" type="button" onclick="openMessageSection()">
+            💬 MESAJ YAZ
+        </button>` : `
+        <div class="notice" style="margin-top:12px;">
+            Bu katılımcı şu anda doğrudan mesaj kabul etmiyor.
+        </div>`;
 
-            <div class="result-title">
-
-                ✓ Doğru cevap.
-
-            </div>
-
-
-            <div>
-
-                <strong>
-                    ${escapeHTML(
-                        selectedPerson.name
-                    )}
-                </strong>
-                'nın sorusunu doğru cevapladınız.
-
-            </div>
-
-
-            <div class="message-choice">
-
-                <strong>
-
-                    ${escapeHTML(
-                        selectedPerson.name
-                    )}
-                    'ya mesaj göndermek ister misiniz?
-
-                </strong>
-
-
-                <br><br>
-
-
-                <button
-                    class="primary-btn"
-                    onclick="openMessageSection()"
-                >
-                    EVET, MESAJ GÖNDER
-                </button>
-
-
-                <button
-                    class="secondary-btn"
-                    onclick="openDiscover()"
-                >
-                    HAYIR, PROFİLLERE DÖN
-                </button>
-
-            </div>
-
-        `;
-
-    }else{
-
-        result.innerHTML = `
-
-            <div class="result-title">
-
-                ✓ Doğru cevap.
-
-            </div>
-
-
-            <div>
-
-                <strong>
-                    ${escapeHTML(
-                        selectedPerson.name
-                    )}
-                </strong>
-                'nın sorusunu doğru cevapladınız.
-
-            </div>
-
-
-            <br>
-
-
-            <div class="notice">
-
-                Bu katılımcı şu anda
-                mesaj kabul etmiyor.
-
-            </div>
-
-
-            <br>
-
-
-            <button
-                class="secondary-btn"
-                onclick="openDiscover()"
-            >
-                PROFİLLERE DÖN
-            </button>
-
-        `;
-
-    }
-
+    result.innerHTML = `
+        <div class="result-title">✓ Doğru cevap.</div>
+        <div>
+            <strong>${escapeHTML(getProfileDisplayName(selectedPerson))}</strong>
+            adlı katılımcının sorusunu doğru cevapladınız. Artık iletişim seçeneklerini kullanabilirsiniz.
+        </div>
+        <div class="message-choice" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;">
+            ${messageButton}
+            ${inviteButton}
+            <button class="secondary-btn" type="button" onclick="openDiscover()">PROFİLLERE DÖN</button>
+        </div>
+    `;
 }
 
 
@@ -4901,7 +4885,7 @@ function openMessageSection(){
     document.getElementById(
         "messageTitle"
     ).textContent =
-        `${selectedPerson.name}'a Mesaj Gönder`;
+        `${getProfileDisplayName(selectedPerson)}'a Mesaj Gönder`;
 
 
     document.getElementById(
@@ -4955,6 +4939,8 @@ async function sendMessage(){
 
     const message = messageInput.value.trim();
     const targetEmail = String(selectedPerson.email || "").trim();
+    const deliveryEl = document.querySelector('input[name="messageDelivery"]:checked');
+    const delivery = deliveryEl ? deliveryEl.value : "site";
 
     // Gönderen bilgileri doğrudan Firebase'deki mevcut katılımcı kaydından alınır.
     const sender = getCurrentUser();
@@ -4968,20 +4954,18 @@ async function sendMessage(){
         return;
     }
 
-    if(!targetEmail){
+    // Yalnızca site içi mesajlaşmada e-posta/telefon zorunlu değildir.
+    if(delivery !== "site" && !targetEmail){
         result.className = "result-box show error";
-        result.innerHTML = `<div class="result-title">Mesaj gönderilemedi.</div><div>Seçtiğiniz katılımcının kayıtlı e-posta adresi bulunamadı.</div>`;
+        result.innerHTML = `<div class="result-title">E-posta gönderilemedi.</div><div>Seçtiğiniz katılımcının kayıtlı e-posta adresi bulunamadı. İsterseniz “Sadece sitede gönder” seçeneğini seçin.</div>`;
         return;
     }
 
-    if(!senderEmail || !senderPhone){
+    if(delivery === "email_full" && (!senderEmail || !senderPhone)){
         result.className = "result-box show error";
-        result.innerHTML = `<div class="result-title">Gönderen iletişim bilgisi bulunamadı.</div><div>Gönderen katılımcının Firebase kaydında e-posta ve telefon bilgileri bulunmalıdır.</div><div style="margin-top:10px;font-size:12px;opacity:.8;">E-posta gönderilmedi; eksik bilgiyle mesaj gönderilmesi engellendi.</div>`;
+        result.innerHTML = `<div class="result-title">Gönderen iletişim bilgisi bulunamadı.</div><div>İletişim bilgilerinin açık olduğu e-posta için hesabınızda e-posta ve telefon bulunmalıdır. İsterseniz “Sadece sitede gönder” seçeneğini kullanın.</div>`;
         return;
     }
-
-    const deliveryEl = document.querySelector('input[name="messageDelivery"]:checked');
-    const delivery = deliveryEl ? deliveryEl.value : "site";
 
     const now = new Date();
     const messageId = "message_" + Date.now() + "_" + Math.random().toString(36).substring(2,9);
@@ -5003,7 +4987,7 @@ async function sendMessage(){
         fromCity: senderCity,
         fromPhoto: (sender && sender.photo) ? sender.photo : "",
         toUserId: selectedPerson.id,
-        toName: selectedPerson.name,
+        toName: getProfileDisplayName(selectedPerson),
         toEmail: targetEmail,
         emailSent: false,
         emailError: "",
@@ -5035,7 +5019,7 @@ async function sendMessage(){
         try{
             const payload = {
                 to_email: targetEmail,
-                to_name: String(selectedPerson.name || "Katılımcı"),
+                to_name: String(getProfileDisplayName(selectedPerson) || "Katılımcı"),
                 name: safeName,
                 from_name: safeName,
                 message: mailBody,
@@ -5080,7 +5064,7 @@ async function sendMessage(){
             newMessage.emailError = errorText;
             console.error("EmailJS gönderim hatası:", error);
             result.className = "result-box show error";
-            result.innerHTML = `<div class="result-title">E-posta gönderilemedi.</div><div>Mesajınız ${escapeHTML(selectedPerson.name)} adlı katılımcının e-posta adresine iletilemedi.</div><div style="margin-top:10px;font-size:12px;word-break:break-word;opacity:.8;">${escapeHTML(errorText)}</div><div style="margin-top:10px;">İsterseniz "Sadece sitede gönder" seçeneğini deneyin.</div>`;
+            result.innerHTML = `<div class="result-title">E-posta gönderilemedi.</div><div>Mesajınız ${escapeHTML(getProfileDisplayName(selectedPerson))} adlı katılımcının e-posta adresine iletilemedi.</div><div style="margin-top:10px;font-size:12px;word-break:break-word;opacity:.8;">${escapeHTML(errorText)}</div><div style="margin-top:10px;">İsterseniz "Sadece sitede gönder" seçeneğini deneyin.</div>`;
             return;
         }
     }
@@ -5090,9 +5074,8 @@ async function sendMessage(){
         const index = users.findIndex(user => user && user.id === selectedPerson.id);
 
         if(index === -1){
-            result.className = "result-box show success";
-            result.innerHTML = `<div class="result-title">E-posta başarıyla gönderildi.</div><div>Mesaj doğrudan <strong>${escapeHTML(selectedPerson.name)}</strong> adlı katılımcının e-posta adresine gönderildi.</div><div style="margin-top:10px;">Katılımcı kaydı sistemde bulunamadığı için mesaj ayrıca kaydedilemedi.</div>`;
-            messageInput.value = "";
+            result.className = "result-box show error";
+            result.innerHTML = `<div class="result-title">Mesaj kaydedilemedi.</div><div>Seçtiğiniz katılımcı kaydı bulunamadı. Sayfayı yenileyip yeniden deneyin.</div>`;
             return;
         }
 
@@ -5103,7 +5086,7 @@ async function sendMessage(){
     }catch(error){
         console.error("Firebase mesaj kayıt hatası:", error);
         result.className = "result-box show success";
-        result.innerHTML = `<div class="result-title">E-posta başarıyla gönderildi.</div><div>Mesaj doğrudan <strong>${escapeHTML(selectedPerson.name)}</strong> adlı katılımcının e-posta adresine gönderildi.</div><div style="margin-top:10px;">E-posta gönderimi başarılı oldu ancak sistem kaydında bir sorun oluştu.</div>`;
+        result.innerHTML = `<div class="result-title">E-posta başarıyla gönderildi.</div><div>Mesaj doğrudan <strong>${escapeHTML(getProfileDisplayName(selectedPerson))}</strong> adlı katılımcının e-posta adresine gönderildi.</div><div style="margin-top:10px;">E-posta gönderimi başarılı oldu ancak sistem kaydında bir sorun oluştu.</div>`;
         messageInput.value = "";
         return;
     }
@@ -5113,7 +5096,7 @@ async function sendMessage(){
 
     let successText = "";
     if(delivery === "site"){
-        successText = `<div class="result-title">Mesajınız sitede gönderildi.</div><div>Mesaj <strong>${escapeHTML(selectedPerson.name)}</strong> adlı katılımcının paneline kaydedildi. E-posta gönderilmedi; iletişim bilgileriniz paylaşılmadı.</div>`;
+        successText = `<div class="result-title">Mesajınız sitede gönderildi.</div><div>Mesaj <strong>${escapeHTML(getProfileDisplayName(selectedPerson))}</strong> adlı katılımcının paneline kaydedildi. E-posta gönderilmedi; iletişim bilgileriniz paylaşılmadı.</div>`;
     } else if(delivery === "email_private"){
         successText = `<div class="result-title">Mesajınız gönderildi.</div><div>Mesaj hem siteye kaydedildi hem de e-posta bildirimi gitti. E-postada yalnızca adınız ve mesaj metni görünür; telefon ve e-posta adresiniz gizli tutuldu.</div>`;
     } else {
@@ -6433,8 +6416,8 @@ function buildProfileActions(targetUserId, targetName){
                 onclick="event.stopPropagation(); toggleFavorite('${escapeHTML(targetUserId)}')">⭐</button>
             <button class="action-btn" title="Hediye gönder"
                 onclick="event.stopPropagation(); openGiftModal('${escapeHTML(targetUserId)}', '${escapeHTML(targetName || "")}')">🎁</button>
-            <button class="action-btn" title="Sohbet odasına davet"
-                onclick="event.stopPropagation(); sendCafeInvite('${escapeHTML(targetUserId)}', '${escapeHTML(targetName || "")}')">☕</button>
+            <button class="action-btn" title="Sohbet odasına davet et (önce soruyu cevapla)"
+                onclick="event.stopPropagation(); openProfileQuestionFromCard('${escapeHTML(targetUserId)}')">☕</button>
         </div>
     `;
 }
@@ -6478,6 +6461,14 @@ function getCafeQuickVoiceButtons(user){
 }
 
 let lastCafeRenderSignature = "";
+
+function sendCafeInviteForSelectedPerson(){
+    if(!selectedPerson){
+        alert("Önce bir katılımcının sorusunu açmalısınız.");
+        return;
+    }
+    return sendCafeInvite(selectedPerson.id, getProfileDisplayName(selectedPerson) || "Katılımcı");
+}
 
 async function sendCafeInvite(targetUserId, targetName){
     const me = getCurrentUser();
@@ -7487,6 +7478,25 @@ function isDemoAdmin(){
         String(authUser.email || "").trim().toLowerCase() === ESERKON_DEMO_ADMIN_EMAIL.toLowerCase());
 }
 
+function getDemoAvatarPath(id){
+    const avatarFiles = {
+        "01":"ece.jpg",
+        "02":"mert.jpg",
+        "03":"zeynep.jpg",
+        "04":"emir.jpg",
+        "05":"elif.jpg",
+        "06":"deniz.jpg",
+        "07":"can.jpg",
+        "08":"selin.jpg",
+        "09":"kerem.jpg",
+        "10":"duru.jpg"
+    };
+    const match = String(id || "").match(/^demo_participant_(\d{2})$/);
+    return match && avatarFiles[match[1]]
+        ? "images/demo-avatars/" + avatarFiles[match[1]]
+        : createDefaultAvatar("Katılımcı");
+}
+
 function getDemoParticipantSeed(){
     const questions = [
         {id:"demo_q1",question:"Bir ekip çalışmasında en önemli yaklaşım hangisidir?",answers:["İş birliği", "Her şeyi tek başına yapmak", "Bilgiyi saklamak", "Kimseyi dinlememek"],correctAnswer:"İş birliği",correctIndex:0},
@@ -7494,23 +7504,24 @@ function getDemoParticipantSeed(){
         {id:"demo_q3",question:"Bir bilgiyi paylaşmadan önce ne yapılmalıdır?",answers:["Doğruluğu kontrol edilmeli", "Hemen yayılmalı", "Kaynağı gizlenmeli", "Tahmin gerçek sayılmalı"],correctAnswer:"Doğruluğu kontrol edilmeli",correctIndex:0}
     ];
     const people = [
-        ["demo_participant_01","Ece",22,"Eskişehir","student",46,31,"2025-01-15T10:00:00.000Z"],
-        ["demo_participant_02","Mert ",24,"Ankara","student",38,27,"2025-02-12T10:00:00.000Z"],
-        ["demo_participant_03","Zeynep ",21,"İzmir","student",53,36,"2025-03-08T10:00:00.000Z"],
-        ["demo_participant_04","Emir",23,"Bursa","student",29,22,"2025-04-19T10:00:00.000Z"],
-        ["demo_participant_05","Elif",20,"Konya","student",61,42,"2025-05-22T10:00:00.000Z"],
-        ["demo_participant_06","Deniz ",31,"İstanbul","nonstudent",44,30,"2025-06-10T10:00:00.000Z"],
-        ["demo_participant_07","Can ",35,"Antalya","nonstudent",35,24,"2025-07-17T10:00:00.000Z"],
-        ["demo_participant_08","Selin ",28,"Gaziantep","nonstudent",57,39,"2025-08-21T10:00:00.000Z"],
-        ["demo_participant_09","Kerem ",33,"Samsun","nonstudent",32,21,"2025-09-13T10:00:00.000Z"],
-        ["demo_participant_10","Duru",26,"Eskişehir","nonstudent",49,34,"2025-10-05T10:00:00.000Z"]
+        ["demo_participant_01","Ece",22,"Eskişehir","student",46,31,"2025-01-15T10:00:00.000Z","Kadın"],
+        ["demo_participant_02","Mert",24,"Ankara","student",38,27,"2025-02-12T10:00:00.000Z","Erkek"],
+        ["demo_participant_03","Zeynep",21,"İzmir","student",53,36,"2025-03-08T10:00:00.000Z","Kadın"],
+        ["demo_participant_04","Emir",23,"Bursa","student",29,22,"2025-04-19T10:00:00.000Z","Erkek"],
+        ["demo_participant_05","Elif",20,"Konya","student",61,42,"2025-05-22T10:00:00.000Z","Kadın"],
+        ["demo_participant_06","Deniz",31,"İstanbul","nonstudent",44,30,"2025-06-10T10:00:00.000Z","Erkek"],
+        ["demo_participant_07","Can",35,"Antalya","nonstudent",35,24,"2025-07-17T10:00:00.000Z","Erkek"],
+        ["demo_participant_08","Selin",28,"Gaziantep","nonstudent",57,39,"2025-08-21T10:00:00.000Z","Kadın"],
+        ["demo_participant_09","Kerem",33,"Samsun","nonstudent",32,21,"2025-09-13T10:00:00.000Z","Erkek"],
+        ["demo_participant_10","Duru",26,"Eskişehir","nonstudent",49,34,"2025-10-05T10:00:00.000Z","Kadın"]
     ];
     return people.map(function(p, index){
         const group = Number(p[2]) <= 25 ? "student" : "nonstudent";
         return {
-            id:p[0], isDemo:true, name:p[1], age:p[2], city:p[3], gender:index % 2 ? "Kadın" : "Erkek",
+            id:p[0], isDemo:true, name:p[1], age:p[2], city:p[3], gender:p[8],
             participantGroup:group, student:group === "student" ? "Evet" : "Hayır",
-            photo:createDefaultAvatar(p[1]), active:true, questions:questions.map(function(q){ return {...q, id:q.id + "_" + (index+1)}; }),
+            consent:true,
+            photo:getDemoAvatarPath(p[0]), active:true, questions:questions.map(function(q){ return {...q, id:q.id + "_" + (index+1)}; }),
             stats:{profileViews:0,questionAnswers:0,correctAnswers:0}, messages:[],
             demoStats:{messageCount:p[5],correctAnswers:p[6]}, createdAt:p[7]
         };
@@ -7532,7 +7543,7 @@ async function ensureDemoParticipants(){
         // Aynı ad-soyadla kayıtlı örnek profillerden yalnızca birini tut; gerçek hesaplara dokunma.
         Object.keys(all).forEach(function(id){
             const u = all[id];
-            if(!u || u.isDemo !== true || !String(id).startsWith("demo_participant_")) return;
+            if(!u || !isDemoParticipantRecord({...u, id:id})) return;
             const normalizedName = String(u.name || "").trim().toLocaleLowerCase("tr-TR").replace(/\s+/g, " ");
             if(!normalizedName) return;
             if(demoByName.has(normalizedName)){
@@ -7549,16 +7560,39 @@ async function ensureDemoParticipants(){
         const refreshed = await db.ref("users").once("value");
         const current = refreshed.val() || {};
         const updates = {};
+        const seedById = new Map(people.map(function(person){ return [person.id, person]; }));
         Object.keys(current).forEach(function(id){
             const u = current[id];
-            if(!u || u.isDemo !== true || !String(id).startsWith("demo_participant_")) return;
+            if(!u || !isDemoParticipantRecord({...u, id:id})) return;
+            const seedPerson = seedById.get(id);
             const age = Number(u.age);
+            const patch = {};
+            if(u.isDemo !== true) patch.isDemo = true;
+            const canonicalGender = seedPerson ? seedPerson.gender : getProfileGender({...u, id:id});
+            if(canonicalGender && u.gender !== canonicalGender) patch.gender = canonicalGender;
+            // Örnek profillerin adını her açılışta kaynak listedeki yalnızca ada eşitle.
+            // Böylece Firebase'de daha önce kayıtlı olan eski ad-soyadlar da düzeltilir.
+            const cleanDemoName = seedPerson
+                ? seedPerson[1]
+                : String(u.name || "").trim().split(/\s+/)[0];
+            if(cleanDemoName && String(u.name || "").trim() !== cleanDemoName){
+                patch.name = cleanDemoName;
+            }
+            // Örnek profillerde standart siluet yerine ayrı temsili portre kullanılır.
+            if(seedPerson){
+                const demoPhoto = getDemoAvatarPath(id);
+                if(u.photo !== demoPhoto) patch.photo = demoPhoto;
+                // Örnek profillerde doğru cevap sonrası hem mesaj hem davet akışı gösterilebilir.
+                if(u.consent !== true) patch.consent = true;
+            }
             if(Number.isFinite(age) && age > 0){
                 const group = age <= 25 ? "student" : "nonstudent";
                 if(u.participantGroup !== group || u.student !== (group === "student" ? "Evet" : "Hayır")){
-                    updates[id] = {...u, participantGroup:group, student:group === "student" ? "Evet" : "Hayır"};
+                    patch.participantGroup = group;
+                    patch.student = group === "student" ? "Evet" : "Hayır";
                 }
             }
+            if(Object.keys(patch).length) updates[id] = {...u, ...patch};
         });
         if(Object.keys(updates).length) await db.ref("users").update(updates);
 
@@ -7566,7 +7600,7 @@ async function ensureDemoParticipants(){
         if(flag.val() !== true){
             const currentNames = new Set(Object.keys(current).map(function(id){
                 const u = current[id];
-                return u && u.isDemo === true ? String(u.name || "").trim().toLocaleLowerCase("tr-TR").replace(/\s+/g, " ") : "";
+                return u && isDemoParticipantRecord({...u, id:id}) ? String(u.name || "").trim().split(/\s+/)[0].toLocaleLowerCase("tr-TR") : "";
             }).filter(Boolean));
             for(const person of people){
                 const normalizedName = String(person.name).trim().toLocaleLowerCase("tr-TR").replace(/\s+/g, " ");
@@ -7632,20 +7666,59 @@ async function deleteDemoParticipant(id){
     }
 }
 
+function isDemoParticipantRecord(user){
+    return !!(user && (user.isDemo === true || String(user.id || "").startsWith("demo_participant_")));
+}
+
+function getProfileDisplayName(user){
+    const rawName = String(user && user.name || "Katılımcı").trim();
+    // Örnek katılımcıların hiçbir ekranda soyadı gösterilmez.
+    if(isDemoParticipantRecord(user)) return rawName.split(/\s+/)[0] || "Katılımcı";
+    return rawName;
+}
+
+function getProfileGender(user){
+    if(isDemoParticipantRecord(user)){
+        const genders = {
+            demo_participant_01:"Kadın", demo_participant_02:"Erkek",
+            demo_participant_03:"Kadın", demo_participant_04:"Erkek",
+            demo_participant_05:"Kadın", demo_participant_06:"Erkek",
+            demo_participant_07:"Erkek", demo_participant_08:"Kadın",
+            demo_participant_09:"Erkek", demo_participant_10:"Kadın"
+        };
+        return genders[String(user.id)] || user.gender || "";
+    }
+    return user && user.gender || "";
+}
+
+function getHomeCardDisplayName(user){
+    return getProfileDisplayName(user);
+}
+
 function makeHomeProfileCard(user, options){
     options = options || {};
+    const displayName = getHomeCardDisplayName(user);
     const adminButton = isDemoAdmin() && user.isDemo
-        ? `<button class="secondary-btn" style="margin-top:10px;padding:7px 10px;font-size:11px;" onclick="deleteDemoParticipant('${escapeHTML(user.id)}')">ÖRNEK PROFİLİ SİL</button>` : "";
+        ? `<button class="secondary-btn" style="margin-top:10px;padding:7px 10px;font-size:11px;" onclick="event.stopPropagation();deleteDemoParticipant('${escapeHTML(user.id)}')">ÖRNEK PROFİLİ SİL</button>` : "";
     // Yaş bilgisine göre grup etiketi: 25 yaş ve altı öğrenci, 26 yaş ve üzeri öğrenci değil.
     const age = Number(user.age);
     const isStudentByAge = Number.isFinite(age) && age > 0 ? age <= 25 : (user.participantGroup === "student" || user.student === "Evet");
     const badge = isStudentByAge ? "ÖĞRENCİ" : "ÖĞRENCİ DEĞİL";
-    return `<div class="popular-card">
+    const me = getCurrentUser();
+    const safeId = escapeHTML(user.id);
+    const contactActions = (!me || me.id !== user.id) ? `
+        <div class="popular-actions">
+            <button class="popular-action-btn primary" type="button" onclick="event.stopPropagation();openProfileQuestionFromCard('${safeId}')">💬 Mesaj Yaz</button>
+            <button class="popular-action-btn" type="button" onclick="event.stopPropagation();openProfileQuestionFromCard('${safeId}')">☕ Sohbet Odasına Davet Et</button>
+        </div>` : "";
+    const safePhoto = escapeHTML(user.photo || createDefaultAvatar(user.name));
+    return `<div class="popular-card" role="button" tabindex="0" aria-label="${escapeHTML(displayName)} profilinin sorusunu aç" title="Soruyu yanıtlamak için karta tıklayın" onclick="openProfileQuestionFromCard('${safeId}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProfileQuestionFromCard('${safeId}')}" >
         <div class="popular-rank">${badge}</div>
-        <img class="popular-photo" src="${user.photo || createDefaultAvatar(user.name)}" alt="">
-        <h3>${escapeHTML(user.name || "Katılımcı")}</h3>
+        <img class="popular-photo" src="${safePhoto}" alt="${escapeHTML(displayName)} profil fotoğrafı" onerror="this.onerror=null;this.src=createDefaultAvatar('${escapeHTML(displayName)}')">
+        <h3>${escapeHTML(displayName)}</h3>
         <div class="popular-meta">${escapeHTML(user.age || "")} yaş • ${escapeHTML(user.city || "")}</div>
         <div class="popular-stats">${getProfileMessageCount(user)} mesaj · ${getProfileCorrectCount(user)} doğru cevap</div>
+        ${contactActions}
         ${adminButton}
     </div>`;
 }
@@ -7695,10 +7768,10 @@ async function renderPopular(){
         getUsers().filter(function(u){
             return u && u.active !== false && !isUserBlocked(u);
         }).forEach(function(u){
-            const key = normalizeParticipantName(u.name);
+            const key = normalizeParticipantName(getProfileDisplayName(u));
             if(!key) return;
             const previous = uniqueByName.get(key);
-            if(!previous || (previous.isDemo === true && u.isDemo !== true)){
+            if(!previous || (isDemoParticipantRecord(previous) && !isDemoParticipantRecord(u))){
                 uniqueByName.set(key, u);
             }
         });
