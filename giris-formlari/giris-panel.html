@@ -112,7 +112,48 @@
       margin: 0 auto 22px auto;
       background: linear-gradient(135deg, #60a5fa, #8b5cf6, #38bdf8);
       box-shadow: 0 0 40px rgba(96,165,250,0.35);
-      overflow: hidden;
+    }
+
+    /* YEŞİL ÇEVRİMİÇİ (ONLINE) İŞARETİ */
+    .online-status {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      background-color: #22c55e;
+      border: 3.5px solid #0f172a;
+      border-radius: 50%;
+      z-index: 5;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.8);
+    }
+
+    .online-status::after {
+      content: "";
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background-color: #22c55e;
+      animation: pulse-green 2s infinite;
+      top: 0;
+      left: 0;
+      z-index: -1;
+    }
+
+    @keyframes pulse-green {
+      0% {
+        transform: scale(1);
+        opacity: 0.8;
+      }
+      70% {
+        transform: scale(1.8);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 0;
+      }
     }
 
     .profile-image {
@@ -432,6 +473,8 @@
         <div class="profile-image">
           <img src="../images/rema5.jpg" alt="Rema Al Zahrani" onerror="this.onerror=null; this.src='images/rema.png';">
         </div>
+        <!-- Yeşil Çevrimiçi İşareti -->
+        <span class="online-status" title="Çevrimiçi"></span>
       </div>
 
       <div class="profile-name">Rema Al Zahrani</div>
@@ -567,9 +610,9 @@
         <div class="success-box" id="successBox">
           <div class="success-inline">
             <i class="fa-solid fa-circle-check"></i>
-            <p>
-              <h2><strong>Erişim talebiniz alınmıştır.</strong></h2>
-             </p>
+            <div>
+              <h2 style="font-size: 15px; margin-bottom: 4px;"><strong>Erişim talebiniz alınmıştır.</strong></h2>
+            </div>
           </div>
         </div>
 
