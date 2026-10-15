@@ -627,7 +627,7 @@
     }
 
     /* =========================================================
-       ERİŞİM TALEBİ FORMU
+       ERİŞİM TALEBİ FORMU (contactRequests Düğümüne Kayıt)
        ========================================================= */
     document.getElementById("requestForm").addEventListener("submit", async function(event) {
       event.preventDefault();
@@ -653,7 +653,7 @@
       submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>İletiliyor...</span>';
       
       try {
-        const requestRef = db.ref("requests").push();
+        const requestRef = db.ref("contactRequests").push();
         const createdAt = new Date().toISOString();
         
         await requestRef.set({
@@ -701,16 +701,15 @@
       if (!db) throw new Error("Veritabanı bağlantısı bulunamadı.");
       if (!/^\d{6}$/.test(code)) return false;
 
-      // Realtime Database 'requests' tablosundaki 'code' veya 'otp' alanını sorgula
-      const snapshot = await db.ref("requests").orderByChild("code").equalTo(code).once("value");
-
+      // 1. participantCodes düğümünü kontrol et
+      const snapshot = await db.ref("participantCodes").child(code).once("value");
       if (snapshot.exists()) {
         return true;
       }
 
-      // Alternatif: Onaylanmış kodlar farklı bir tabloda ('approved_codes') tutuluyorsa
-      const snapshotApproved = await db.ref("approved_codes").child(code).once("value");
-      return snapshotApproved.exists();
+      // 2. contactRequests düğümündeki onaylanmış kodları kontrol et
+      const requestSnap = await db.ref("contactRequests").orderByChild("code").equalTo(code).once("value");
+      return requestSnap.exists();
     }
 
     document.getElementById("userLoginForm").addEventListener("submit", async function(event) {
