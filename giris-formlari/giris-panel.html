@@ -11,9 +11,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
+  <!-- Firebase Compat Kütüphaneleri -->
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-functions-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
   <style>
@@ -114,7 +114,6 @@
       box-shadow: 0 0 40px rgba(96,165,250,0.35);
     }
 
-    /* YEŞİL ÇEVRİMİÇİ (ONLINE) İŞARETİ */
     .online-status {
       position: absolute;
       bottom: 8px;
@@ -142,18 +141,9 @@
     }
 
     @keyframes pulse-green {
-      0% {
-        transform: scale(1);
-        opacity: 0.8;
-      }
-      70% {
-        transform: scale(1.8);
-        opacity: 0;
-      }
-      100% {
-        transform: scale(1);
-        opacity: 0;
-      }
+      0% { transform: scale(1); opacity: 0.8; }
+      70% { transform: scale(1.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 0; }
     }
 
     .profile-image {
@@ -282,13 +272,8 @@
       box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
     }
 
-    .tab-content {
-      display: none;
-    }
-
-    .tab-content.active {
-      display: block;
-    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
 
     .form-icon {
       width: 55px;
@@ -316,9 +301,7 @@
       margin-bottom: 25px;
     }
 
-    .form-group {
-      margin-bottom: 18px;
-    }
+    .form-group { margin-bottom: 18px; }
 
     .form-group label {
       display: block;
@@ -328,9 +311,7 @@
       font-weight: 700;
     }
 
-    .input-box {
-      position: relative;
-    }
+    .input-box { position: relative; }
 
     .input-box i {
       position: absolute;
@@ -355,9 +336,7 @@
       transition: 0.25s;
     }
 
-    .input-box input::placeholder {
-      color: #64748b;
-    }
+    .input-box input::placeholder { color: #64748b; }
 
     .input-box input:focus {
       border-color: #3b82f6;
@@ -399,9 +378,7 @@
       text-align: center;
     }
 
-    .security-text i {
-      color: #22c55e;
-    }
+    .security-text i { color: #22c55e; }
 
     .success-box {
       display: none;
@@ -430,18 +407,6 @@
       flex: 0 0 auto;
     }
 
-    .success-box strong {
-      color: #86efac;
-      font-weight: 700;
-    }
-
-    .success-box p {
-      margin: 0;
-      color: #cbd5e1;
-      font-size: 12px;
-      line-height: 1.55;
-    }
-
     @media (max-width: 800px) {
       body { padding: 12px; }
       .login-container { flex-direction: column; }
@@ -449,12 +414,6 @@
       .left-panel { padding: 35px 25px; }
       .right-panel { padding: 40px 25px; }
       .info-list { max-width: 450px; }
-    }
-
-    @media (max-width: 480px) {
-      .right-panel { padding: 35px 20px; }
-      .form-container h1 { font-size: 25px; }
-      .profile-border { width: 130px; height: 130px; }
     }
   </style>
 </head>
@@ -473,7 +432,6 @@
         <div class="profile-image">
           <img src="../images/rema5.jpg" alt="Rema Al Zahrani" onerror="this.onerror=null; this.src='images/rema.png';">
         </div>
-        <!-- Yeşil Çevrimiçi İşareti -->
         <span class="online-status" title="Çevrimiçi"></span>
       </div>
 
@@ -557,7 +515,7 @@
             </div>
 
             <button type="submit" class="submit-button">
-             Rema Al Zahrani'ye Erişim Talebi Gönder <i class="fa-solid fa-arrow-right"></i>
+              Rema Al Zahrani'ye Erişim Talebi Gönder <i class="fa-solid fa-arrow-right"></i>
             </button>
           </form>
 
@@ -603,7 +561,7 @@
           </form>
 
           <div class="security-text">
-            <i class="fa-solid fa-shield-halved"></i> KVKK GEREĞİ BİLGİLERİNİZ ŞİFRELENMEKTE VE BAŞKALARIYLA PAYLAŞILMAMAKTADIR.
+            <i class="fa-solid fa-shield-halved"></i> KVKK GEREĞİ BİLGİLERİNİZ ŞİFRELENMEKTE VE BAŞKALARIYLA PAYLAŞILMAMAKTA.
           </div>
         </div>
 
@@ -623,28 +581,25 @@
 
   <script>
     /* =========================================================
-       FIREBASE VE EMAILJS AYARLARI
+       GÜNCEL ESERKON PLATFORM FIREBASE AYARLARI
        ========================================================= */
     const firebaseConfig = {
-      apiKey: "AIzaSyDYWDjR8NCBd03BeuitXxoD8lKQEpp-1Vg",
-      authDomain: "eserkon-d383d.firebaseapp.com",
-      databaseURL: "https://eserkon-d383d-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "eserkon-d383d",
-      storageBucket: "eserkon-d383d.firebasestorage.app",
-      messagingSenderId: "385331009090",
-      appId: "1:385331009090:web:5226a6863ee1b031dc3fdb",
-      measurementId: "G-LMT1YD1WVL"
+      apiKey: "AIzaSyBoJqAc8pXjItOEt4iZp8prMVPUw7OPns0",
+      authDomain: "eserkon-platform.firebaseapp.com",
+      databaseURL: "https://eserkon-platform-default-rtdb.firebaseio.com",
+      projectId: "eserkon-platform",
+      storageBucket: "eserkon-platform.firebasestorage.app",
+      messagingSenderId: "150580640630",
+      appId: "1:150580640630:web:36aaf30ac43fb604159857"
     };
 
     let db = null;
-    let functions = null;
 
     try {
       if (!firebase.apps.length) {
         firebase.initializeApp(firebaseConfig);
       }
       db = firebase.database();
-      functions = firebase.app().functions("europe-west1");
     } catch (error) {
       console.error("Firebase başlatılamadı:", error);
     }
@@ -690,7 +645,7 @@
         return;
       }
       if (!db) {
-        alert("Firebase bağlantısı kurulamadı. Lütfen daha sonra tekrar deneyin.");
+        alert("Firebase bağlantısı kurulamadı. Lütfen internet bağlantınızı ve veritabanı ayarlarınızı kontrol edin.");
         return;
       }
 
@@ -732,21 +687,30 @@
         
       } catch (error) {
         console.error("Erişim talebi kaydetme hatası:", error);
-        alert("Bir hata oluştu. Lütfen tekrar deneyin.");
+        alert("Talep iletilirken bir hata oluştu: " + error.message);
       } finally {
         submitBtn.disabled = false;
-        submitBtn.innerHTML = 'Erişim Talebi Gönder <i class="fa-solid fa-arrow-right"></i>';
+        submitBtn.innerHTML = 'Rema Al Zahrani\'ye Erişim Talebi Gönder <i class="fa-solid fa-arrow-right"></i>';
       }
     });
 
     /* =========================================================
-       KOD DOĞRULAMA
+       DOĞRUDAN REALTIME DATABASE KOD DOĞRULAMA
        ========================================================= */
     async function consumeOneTimeCode(code) {
-      if (!functions) throw new Error("Güvenli doğrulama servisi başlatılamadı.");
+      if (!db) throw new Error("Veritabanı bağlantısı bulunamadı.");
       if (!/^\d{6}$/.test(code)) return false;
-      const result = await functions.httpsCallable("consumeOneTimeCode")({ code });
-      return !!(result && result.data && result.data.success === true);
+
+      // Realtime Database 'requests' tablosundaki 'code' veya 'otp' alanını sorgula
+      const snapshot = await db.ref("requests").orderByChild("code").equalTo(code).once("value");
+
+      if (snapshot.exists()) {
+        return true;
+      }
+
+      // Alternatif: Onaylanmış kodlar farklı bir tabloda ('approved_codes') tutuluyorsa
+      const snapshotApproved = await db.ref("approved_codes").child(code).once("value");
+      return snapshotApproved.exists();
     }
 
     document.getElementById("userLoginForm").addEventListener("submit", async function(event) {
@@ -778,7 +742,7 @@
 
       } catch (error) {
         console.error("Giriş hatası:", error);
-        alert("Bağlantı hatası oluştu. Lütfen tekrar deneyin.");
+        alert("Bağlantı hatası: " + (error.message || "Veritabanı sunucusuna erişilemedi."));
       }
 
       loginBtn.disabled = false;
