@@ -1,819 +1,580 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex, nofollow, noimageindex">
-  <title>Özel Erişim Paneli</title>
+function renderAll(){
+  renderStats();renderRequests();renderContacts();renderInbox();renderHistory();renderBlocked();renderDashboard();
+  if(currentSection==="messages")populateIndividualRecipients();
+  if(currentSection==="bulk")renderRecipients();
+}
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+function renderStats(){
+  const pending=getPendingRequests().filter(x=>x.status==="pending"&&!isBlocked(x.email)).length;
+  const active=Object.values(contacts).filter(x=>x&&!x.deleted&&!isBlocked(x.email)).length;
+  const sent=Object.values(messages).filter(x=>x&&x.direction!=="inbound").length+
+    Object.values(announcements).reduce((n,x)=>n+(Number(x.successCount)||0),0);
+  const inbox=Object.values(messages).filter(x=>x&&x.direction==="inbound"&&!x.deleted).length;
+  document.getElementById("statRequests").textContent=pending;
+  document.getElementById("statContacts").textContent=active;
+  document.getElementById("statMessages").textContent=sent;
+  document.getElementById("statInbox").textContent=inbox;
+}
 
-  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-functions-compat.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+function renderDashboard(){
+  const rq=getPendingRequests().filter(x=>x.status==="pending").slice(0,5);
+  document.getElementById("dashboardRequests").innerHTML=rq.length?rq.map(r=>`
+    <div style="padding:10px 0;border-bottom:1px solid var(--line)">
+      <b style="font-size:12px">${esc(r.fullName||r.name||"-")}</b>
+      <div class="muted" style="font-size:10px;margin-top:4px">${esc(r.email||"")} • ${fmt(r.timestamp||r.createdAt)}</div>
+    </div>`).join(""):`<div class="empty">Bekleyen erişim talebi bulunmuyor.</div>`;
 
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: "Inter", sans-serif;
+  const inbox=Object.entries(messages).filter(([,m])=>m&&m.direction==="inbound"&&!m.deleted)
+    .sort((a,b)=>new Date(b[1].createdAt||0)-new Date(a[1].createdAt||0)).slice(0,5);
+  document.getElementById("dashboardInbox").innerHTML=inbox.length?inbox.map(([id,m])=>`
+    <div style="padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer" onclick="viewMessage('${id}')">
+      <b style="font-size:12px">${esc(m.name||m.fromName||"Gönderici")}</b>
+      <div class="muted" style="font-size:10px;margin-top:4px">${esc(m.subject||"Konu yok")} • ${fmt(m.createdAt)}</div>
+    </div>`).join(""):`<div class="empty">Gelen mesaj bulunmuyor.</div>`;
+}
+
+/* =========================================================
+   ERİŞİM TALEPLERİ RENDER (KOD GÖNDER, OLUMSUZ, ENGELLE, SİL)
+   ========================================================= */
+function renderRequests(){
+  const q=(document.getElementById("requestSearch")?.value||"").toLowerCase().trim();
+  const f=document.getElementById("requestFilter")?.value||"all";
+  let arr=getPendingRequests();
+  arr=arr.filter(r=>{
+    const hay=[r.fullName,r.name,r.email,r.phone].join(" ").toLowerCase();
+    return (!q||hay.includes(q))&&(f==="all"||r.status===f);
+  });
+  const tb=document.getElementById("requestsTable");
+  if(!arr.length){tb.innerHTML='<tr><td colspan="6"><div class="empty">Kayıt bulunamadı.</div></td></tr>';return}
+  tb.innerHTML=arr.map(r=>{
+    const approved=r.status==="approved";
+    return `<tr>
+      <td><input type="checkbox" class="reqCheck" value="${esc(r.id)}"></td>
+      <td><b>${esc(r.fullName||r.name||"-")}</b></td>
+      <td>${esc(r.email||"-")}<br><span class="muted">${esc(r.phone||"-")}</span></td>
+      <td>${fmt(r.timestamp||r.createdAt)}</td>
+      <td>${approved?'<span class="badge green">ONAYLANDI</span>':'<span class="badge gold">BEKLİYOR</span>'}</td>
+      <td><div class="actions">
+        <button class="btn" onclick='viewRequest(${JSON.stringify(r.id)})'>Detay</button>
+        ${approved?`<button class="btn primary" onclick='resendCode(${JSON.stringify(r.id)})'>Kodu Gönder</button>`:`<button class="btn green" onclick='approveRequest(${JSON.stringify(r.id)})'>Kodu Gönder</button>`}
+        <button class="btn red" onclick='rejectRequest(${JSON.stringify(r.id)})'>Olumsuz</button>
+        <button class="btn orange" onclick='blockRequest(${JSON.stringify(r.id)})'>Engelle</button>
+        <button class="btn red" onclick='deleteRequestSingle(${JSON.stringify(r.id)})'>Sil</button>
+      </div></td>
+    </tr>`;
+  }).join("");
+}
+
+function toggleSelectAllRequests(checked) {
+  const chks = document.querySelectorAll(".reqCheck");
+  chks.forEach(c => c.checked = typeof checked === "boolean" ? checked : !c.checked);
+}
+
+async function deleteRequestSingle(id) {
+  if(!confirm("Bu erişim talebini silmek istediğinize emin misiniz?")) return;
+  try {
+    if(id.startsWith("token:")) {
+      await db.ref("one_time_tokens/" + id.replace("token:", "")).remove();
+    } else {
+      await db.ref("requests/" + id).remove();
     }
+    toast("Erişim talebi silindi.");
+  } catch(e) {
+    toast("Silme işlemi başarısız: " + e.message, "err");
+  }
+}
 
-    body {
-      min-height: 100vh;
-      background:
-        radial-gradient(circle at 10% 10%, rgba(37, 99, 235, 0.25), transparent 30%),
-        radial-gradient(circle at 90% 90%, rgba(124, 58, 237, 0.22), transparent 35%),
-        #07111f;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      color: white;
-    }
+async function deleteSelectedRequests() {
+  const selected = [...document.querySelectorAll(".reqCheck:checked")].map(c => c.value);
+  if(!selected.length) { toast("Lütfen silinecek talepleri seçiniz.", "err"); return; }
+  if(!confirm(`${selected.length} adet talebi silmek istediğinize emin misiniz?`)) return;
 
-    /* ANA PANEL */
-    .login-container {
-      width: 100%;
-      max-width: 1100px;
-      min-height: 620px;
-      display: flex;
-      border-radius: 28px;
-      overflow: hidden;
-      background: rgba(10, 18, 33, 0.95);
-      border: 1px solid rgba(255,255,255,0.08);
-      box-shadow: 0 30px 80px rgba(0,0,0,0.55);
-    }
-
-    /* SOL TARAF */
-    .left-panel {
-      width: 42%;
-      padding: 45px 35px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      background: linear-gradient(145deg, #172554, #1e1b4b, #0f172a);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .left-panel::before {
-      content: "";
-      position: absolute;
-      width: 300px;
-      height: 300px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(59,130,246,0.28), transparent 70%);
-      top: -100px;
-      right: -100px;
-    }
-
-    .left-panel::after {
-      content: "";
-      position: absolute;
-      width: 250px;
-      height: 250px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(139,92,246,0.25), transparent 70%);
-      bottom: -100px;
-      left: -100px;
-    }
-
-    .secure-badge {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 16px;
-      border-radius: 30px;
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.12);
-      color: #93c5fd;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      margin-bottom: 28px;
-    }
-
-    .profile-border {
-      position: relative;
-      z-index: 2;
-      width: 155px;
-      height: 155px;
-      border-radius: 50%;
-      padding: 5px;
-      margin: 0 auto 22px auto;
-      background: linear-gradient(135deg, #60a5fa, #8b5cf6, #38bdf8);
-      box-shadow: 0 0 40px rgba(96,165,250,0.35);
-    }
-
-    /* YEŞİL ÇEVRİMİÇİ (ONLINE) İŞARETİ */
-    .online-status {
-      position: absolute;
-      bottom: 8px;
-      right: 8px;
-      width: 24px;
-      height: 24px;
-      background-color: #22c55e;
-      border: 3.5px solid #0f172a;
-      border-radius: 50%;
-      z-index: 5;
-      box-shadow: 0 0 12px rgba(34, 197, 94, 0.8);
-    }
-
-    .online-status::after {
-      content: "";
-      position: absolute;
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      background-color: #22c55e;
-      animation: pulse-green 2s infinite;
-      top: 0;
-      left: 0;
-      z-index: -1;
-    }
-
-    @keyframes pulse-green {
-      0% {
-        transform: scale(1);
-        opacity: 0.8;
-      }
-      70% {
-        transform: scale(1.8);
-        opacity: 0;
-      }
-      100% {
-        transform: scale(1);
-        opacity: 0;
+  try {
+    for(const id of selected) {
+      if(id.startsWith("token:")) {
+        await db.ref("one_time_tokens/" + id.replace("token:", "")).remove();
+      } else {
+        await db.ref("requests/" + id).remove();
       }
     }
+    toast(`${selected.length} adet talep başarıyla silindi.`);
+  } catch(e) {
+    toast("Toplu silme başarısız: " + e.message, "err");
+  }
+}
 
-    .profile-image {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      overflow: hidden;
-      border: 4px solid #111827;
-      background: #111827;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+function findRequest(id){
+  if(id.startsWith("token:")){const code=id.slice(6);return tokens[code]?{...tokens[code],id,source:"token",code,status:tokens[code].approved===true?"approved":"pending"}:null}
+  return requests[id]?{...requests[id],id,source:"request",code:requests[id].code||"",status:requests[id].status||"pending"}:null;
+}
 
-    .profile-image img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 50%;
-    }
+function viewRequest(id){
+  const r=findRequest(id);if(!r)return;
+  modal("Erişim Talebi",`
+    <div class="detail"><b>Ad Soyad</b><span>${esc(r.fullName||r.name)}</span></div>
+    <div class="detail"><b>E-posta</b><span>${esc(r.email)}</span></div>
+    <div class="detail"><b>Telefon</b><span>${esc(r.phone)}</span></div>
+    <div class="detail"><b>Talep Tarihi</b><span>${fmt(r.createdAt||r.timestamp)}</span></div>
+    <div class="detail"><b>Kod</b><span>${esc(r.code||"-")}</span></div>
+    <div class="detail"><b>Durum</b><span>${r.status==="approved"?"Onaylandı":"Bekliyor"}</span></div>
+  `);
+}
 
-    .profile-name {
-      position: relative;
-      z-index: 2;
-      font-size: 24px;
-      font-weight: 800;
-      margin-bottom: 8px;
-    }
+function signatureHtml(){
+  return `
+<div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #c5d4e8;overflow:hidden">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:#0a2d5c">
+    <tr>
+      <td style="padding:22px 18px;text-align:center">
+        <div style="font-size:28px;letter-spacing:4px;font-weight:bold;color:#f3cf78;line-height:1.15">ESERKON</div>
+        <div style="font-size:14px;letter-spacing:3px;color:#ffffff;margin-top:5px;font-weight:600">YAŞAM MERKEZİ</div>
+        <div style="font-size:12px;font-style:italic;color:#f3cf78;margin-top:7px">Dostluğa Köprü Kuruyor</div>
+      </td>
+    </tr>
+    <tr><td style="height:4px;background:#d7b46a;font-size:0;line-height:0">&nbsp;</td></tr>
+  </table>
 
-    .profile-role {
-      position: relative;
-      z-index: 2;
-      font-size: 13px;
-      color: #7dd3fc;
-      line-height: 1.6;
-      font-weight: 600;
-      max-width: 280px;
-    }
+  <div style="padding:26px 26px 10px;font-size:15px;line-height:1.7;color:#1a3558">
+    <p style="margin:0 0 16px">Sayın Ziyaretçimiz,</p>
 
-    .info-list {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      margin-top: 35px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 16px">
+      <tr>
+        <td style="width:18%;vertical-align:middle"><div style="height:1px;background:#d7b46a">&nbsp;</div></td>
+        <td style="text-align:center;padding:0 8px;white-space:nowrap">
+          <span style="display:inline-block;width:24px;height:24px;background:#22c55e;border-radius:50%;color:#fff;font-size:13px;font-weight:bold;line-height:24px;text-align:center">&#10003;</span>
+          <span style="font-size:17px;font-weight:bold;color:#0b3268;padding-left:6px">Erişim Talebiniz Onaylandı</span>
+        </td>
+        <td style="width:18%;vertical-align:middle"><div style="height:1px;background:#d7b46a">&nbsp;</div></td>
+      </tr>
+    </table>
 
-    .info-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.07);
-      font-size: 12px;
-      color: #dbeafe;
-      text-align: left;
-      transition: 0.25s;
-    }
+    <p style="margin:0 0 10px">Yapmış olduğunuz erişim talebi değerlendirilmiş ve kabul edilmiştir.</p>
+    <p style="margin:0 0 20px">Sisteme giriş yapmak için giriş panelindeki <b style="color:#0b3268">KULLANICI GİRİŞ</b> bölümüne aşağıdaki erişim kodunu yazınız.</p>
 
-    .info-item:hover {
-      transform: translateX(5px);
-      background: rgba(255,255,255,0.09);
-    }
-
-    .info-icon {
-      width: 32px;
-      height: 32px;
-      min-width: 32px;
-      border-radius: 9px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(59,130,246,0.18);
-      color: #60a5fa;
-    }
-
-    /* SAĞ TARAF */
-    .right-panel {
-      width: 58%;
-      padding: 45px 55px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(180deg, #111a2b, #08111f);
-    }
-
-    .form-container {
-      width: 100%;
-      max-width: 450px;
-    }
-
-    .tab-switch {
-      display: flex;
-      background: rgba(15, 23, 42, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
-      padding: 4px;
-      margin-bottom: 30px;
-      gap: 4px;
-    }
-
-    .tab-btn {
-      flex: 1;
-      padding: 12px;
-      border: none;
-      border-radius: 12px;
-      background: transparent;
-      color: #94a3b8;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: all 0.3s ease;
-    }
-
-    .tab-btn.active {
-      background: linear-gradient(135deg, #3b82f6, #4f46e5);
-      color: white;
-      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
-    }
-
-    .tab-content {
-      display: none;
-    }
-
-    .tab-content.active {
-      display: block;
-    }
-
-    .form-icon {
-      width: 55px;
-      height: 55px;
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 20px;
-      font-size: 22px;
-      background: linear-gradient(135deg, #2563eb, #7c3aed);
-      box-shadow: 0 10px 25px rgba(37,99,235,0.30);
-    }
-
-    .form-container h1 {
-      font-size: 28px;
-      font-weight: 800;
-      margin-bottom: 10px;
-    }
-
-    .form-description {
-      color: #94a3b8;
-      font-size: 14px;
-      line-height: 1.7;
-      margin-bottom: 25px;
-    }
-
-    .form-group {
-      margin-bottom: 18px;
-    }
-
-    .form-group label {
-      display: block;
-      margin-bottom: 8px;
-      color: #cbd5e1;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .input-box {
-      position: relative;
-    }
-
-    .input-box i {
-      position: absolute;
-      left: 17px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: #64748b;
-      font-size: 15px;
-    }
-
-    .input-box input {
-      width: 100%;
-      height: 52px;
-      border-radius: 13px;
-      border: 1px solid #263247;
-      background: #111a2b;
-      color: white;
-      padding-left: 50px;
-      padding-right: 15px;
-      font-size: 14px;
-      outline: none;
-      transition: 0.25s;
-    }
-
-    .input-box input::placeholder {
-      color: #64748b;
-    }
-
-    .input-box input:focus {
-      border-color: #3b82f6;
-      box-shadow: 0 0 0 4px rgba(59,130,246,0.10);
-    }
-
-    .submit-button {
-      width: 100%;
-      height: 52px;
-      border: none;
-      border-radius: 14px;
-      cursor: pointer;
-      color: white;
-      font-size: 14px;
-      font-weight: 800;
-      margin-top: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      background: linear-gradient(135deg, #2563eb, #4f46e5);
-      box-shadow: 0 15px 30px rgba(37,99,235,0.25);
-      transition: 0.25s;
-    }
-
-    .submit-button:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 20px 40px rgba(37,99,235,0.35);
-    }
-
-    .security-text {
-      margin-top: 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      color: #64748b;
-      font-size: 11px;
-      text-align: center;
-    }
-
-    .security-text i {
-      color: #22c55e;
-    }
-
-    .success-box {
-      display: none;
-      width: 100%;
-      margin: 0 0 22px 0;
-      padding: 13px 16px;
-      border-radius: 12px;
-      background: rgba(34,197,94,0.06);
-      border: 1px solid rgba(34,197,94,0.22);
-      color: #d1fae5;
-      text-align: left;
-      font-size: 12px;
-      line-height: 1.55;
-    }
-
-    .success-box .success-inline {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .success-box .success-inline i {
-      color: #22c55e;
-      font-size: 15px;
-      margin-top: 2px;
-      flex: 0 0 auto;
-    }
-
-    .success-box strong {
-      color: #86efac;
-      font-weight: 700;
-    }
-
-    .success-box p {
-      margin: 0;
-      color: #cbd5e1;
-      font-size: 12px;
-      line-height: 1.55;
-    }
-
-    @media (max-width: 800px) {
-      body { padding: 12px; }
-      .login-container { flex-direction: column; }
-      .left-panel, .right-panel { width: 100%; }
-      .left-panel { padding: 35px 25px; }
-      .right-panel { padding: 40px 25px; }
-      .info-list { max-width: 450px; }
-    }
-
-    @media (max-width: 480px) {
-      .right-panel { padding: 35px 20px; }
-      .form-container h1 { font-size: 25px; }
-      .profile-border { width: 130px; height: 130px; }
-    }
-  </style>
-</head>
-
-<body>
-
-  <div class="login-container">
-
-    <!-- SOL PANEL -->
-    <div class="left-panel">
-      <div class="secure-badge">
-        <i class="fa-solid fa-shield-halved"></i> GÜVENLİ ÖZEL ERİŞİM
-      </div>
-
-      <div class="profile-border">
-        <div class="profile-image">
-          <img src="../images/rema5.jpg" alt="Rema Al Zahrani" onerror="this.onerror=null; this.src='images/rema.png';">
-        </div>
-        <!-- Yeşil Çevrimiçi İşareti -->
-        <span class="online-status" title="Çevrimiçi"></span>
-      </div>
-
-      <div class="profile-name">Rema Al Zahrani</div>
-      <div class="profile-role">Sekreter ve Dış İlişkiler Koordinatörü</div>
-
-      <div class="info-list">
-        <div class="info-item">
-          <div class="info-icon"><i class="fa-solid fa-user-tie"></i></div>
-          Eserkon Başkanı Hakkında Bilgiler
-        </div>
-        <div class="info-item">
-          <div class="info-icon"><i class="fa-solid fa-user-tie"></i></div>
-          Eserkon Başkanı Kimdir?
-        </div>
-        <div class="info-item">
-          <div class="info-icon"><i class="fa-solid fa-book-open"></i></div>
-          Başkanın Özgeçmişi
-        </div>
-        <div class="info-item">
-          <div class="info-icon"><i class="fa-solid fa-lock"></i></div>
-          Başkanın Görevleri ve Çalışma Hayatı
-        </div>
-      </div>
-    </div>
-
-    <!-- SAĞ PANEL -->
-    <div class="right-panel">
-      <div class="form-container" id="formContainer">
-
-        <!-- TAB BUTONLARI -->
-        <div class="tab-switch">
-          <button class="tab-btn active" id="btnRequest" onclick="switchTab('request')">
-            <i class="fa-solid fa-paper-plane"></i> Erişim Talebi
-          </button>
-          <button class="tab-btn" id="btnLogin" onclick="switchTab('login')">
-            <i class="fa-solid fa-key"></i> Kullanıcı Girişi
-          </button>
-        </div>
-
-        <!-- 1. SEKME: ERİŞİM TALEBİ -->
-        <div class="tab-content active" id="tabRequest">
-          <div class="form-icon">
-            <i class="fa-solid fa-paper-plane"></i>
-          </div>
-
-          <h1>Erişim Talebi</h1>
-
-          <div class="form-description">
-            <p style="color: #ffffff; margin-bottom: 12px;">
-              Bu alan, Eserkon Yönetim Kurulu Başkanı’nın kariyer geçmişi ve kurumsal çalışmalarını içeren özel erişim bölgesidir.
-            </p>
-            <p style="color: #ffffff;">
-              Form üzerinden erişim talebi oluşturabilirsiniz. Başvurunuz onaylandıktan sonra 6 haneli kod gönderilecek böylece erişim sağlayabilirsiniz.
-            </p>
-          </div>
-
-          <form id="requestForm">
-            <div class="form-group">
-              <label for="fullName">Adınız Soyadınız</label>
-              <div class="input-box">
-                <i class="fa-solid fa-user"></i>
-                <input type="text" id="fullName" name="ad_soyad" placeholder="Adınızı ve soyadınızı giriniz" required>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="email">E-posta Adresiniz</label>
-              <div class="input-box">
-                <i class="fa-solid fa-envelope"></i>
-                <input type="email" id="email" name="email" placeholder="ornek@email.com" required>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="phone">Telefon Numaranız</label>
-              <div class="input-box">
-                <i class="fa-solid fa-phone"></i>
-                <input type="tel" id="phone" name="telefon" placeholder="05XX XXX XX XX" required>
-              </div>
-            </div>
-
-            <button type="submit" class="submit-button">
-             Rema Al Zahrani'ye Erişim Talebi Gönder <i class="fa-solid fa-arrow-right"></i>
-            </button>
-          </form>
-
-          <div class="security-text">
-            <i class="fa-solid fa-circle-check"></i> Bilgileriniz Şifrelenir Başkalarıyla Paylaşılmaz.
-          </div>
-        </div>
-
-        <!-- 2. SEKME: KULLANICI GİRİŞİ -->
-        <div class="tab-content" id="tabLogin">
-          <div class="form-icon">
-            <i class="fa-solid fa-key"></i>
-          </div>
-
-          <h1>Kullanıcı Girişi</h1>
-
-          <div class="form-description">
-            <p style="color: #ffffff;">
-              Tarafınıza gönderilecek 6 haneli kodu yukarıda bulunan KULLANICI GİRİŞİ'ne ekleyerek sisteme doğrudan erişebilirsiniz.
-            </p>
-          </div>
-
-          <form id="userLoginForm">
-            <div class="form-group">
-              <label for="accessCode">6 Haneli Erişim Kodu</label>
-              <div class="input-box">
-                <i class="fa-solid fa-lock"></i>
-                <input 
-                  type="text" 
-                  id="accessCode" 
-                  placeholder="6 haneli kodunuzu giriniz" 
-                  maxlength="6" 
-                  pattern="[0-9]{6}"
-                  inputmode="numeric"
-                  required
-                >
-              </div>
-            </div>
-
-            <button type="submit" class="submit-button">
-              Giriş Yap <i class="fa-solid fa-right-to-bracket"></i>
-            </button>
-          </form>
-
-          <div class="security-text">
-            <i class="fa-solid fa-shield-halved"></i> KVKK GEREĞİ BİLGİLERİNİZ ŞİFRELENMEKTE VE BAŞKALARIYLA PAYLAŞILMAMAKTADIR.
-          </div>
-        </div>
-
-        <div class="success-box" id="successBox">
-          <div class="success-inline">
-            <i class="fa-solid fa-circle-check"></i>
-            <div>
-              <h2 style="font-size: 15px; margin-bottom: 4px;"><strong>Erişim talebiniz alınmıştır.</strong></h2>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-
+    <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 auto 22px">
+      <tr>
+        <td style="background:#0a2d5c;border:3px solid #d7b46a;border-radius:14px;padding:14px 28px;text-align:center">
+          <div style="font-size:13px;color:#ffffff;margin-bottom:6px">Erişim Kodunuz:</div>
+          <div style="font-size:30px;font-weight:bold;letter-spacing:6px;background:#ffffff;color:#0a2d5c;border-radius:8px;padding:10px 18px;min-width:160px">{{access_code}}</div>
+        </td>
+      </tr>
+    </table>
   </div>
 
-  <script>
-    /* =========================================================
-       FIREBASE VE EMAILJS AYARLARI
-       ========================================================= */
-    const firebaseConfig = {
-      apiKey: "AIzaSyDYWDjR8NCBd03BeuitXxoD8lKQEpp-1Vg",
-      authDomain: "eserkon-d383d.firebaseapp.com",
-      databaseURL: "https://eserkon-d383d-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "eserkon-d383d",
-      storageBucket: "eserkon-d383d.firebasestorage.app",
-      messagingSenderId: "385331009090",
-      appId: "1:385331009090:web:5226a6863ee1b031dc3fdb",
-      measurementId: "G-LMT1YD1WVL"
-    };
+  <div style="padding:14px 26px 18px;border-top:1px solid #e2ebf5;background:#f7fafd">
+    <div style="font-size:11px;color:#7a93ad;margin-bottom:4px">Gönderen birim</div>
+    <div style="font-size:16px;font-weight:bold;color:#0a2d5c;margin-bottom:8px">ESERKON</div>
+    <div style="font-size:12px;color:#27476d;line-height:1.75">
+      🌐 https://www.eserkon.com.tr<br>
+      ✉️ eserkon.yasam.merkezi@protonmail.com<br>
+      👤 Rema Al Zahrani (Sekreter ve Dış İlişkiler Koordinatörü)<br>
+      💬 Zangi No: 84-7190-7407<br>
+      📍 Eskişehir / Türkiye
+    </div>
+  </div>
+</div>`;
+}
 
-    let db = null;
-    let functions = null;
+function previewSignature(){
+  const el=document.getElementById("signaturePreview");
+  if(!el)return;
+  el.innerHTML=signatureHtml().replace("{{access_code}}","247351");
+}
+function approvalEmailHtml(code){return signatureHtml().replace("{{access_code}}",String(code||""));}
+function loadSignatureSettings(){previewSignature();}
+function copySignatureHtml(){
+  const html=signatureHtml();
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(html).then(()=>toast("İmza HTML'si kopyalandı.")).catch(()=>toast("Kopyalama başarısız.","err"));
+  }else{
+    const t=document.createElement("textarea");t.value=html;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();
+    toast("İmza HTML'si kopyalandı.");
+  }
+}
 
-    try {
-      if (!firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
-      }
-      db = firebase.database();
-      functions = firebase.app().functions("europe-west1");
-    } catch (error) {
-      console.error("Firebase başlatılamadı:", error);
+loadSignatureSettings();
+
+async function approveRequest(id){
+  const r=findRequest(id); if(!r)return;
+  if(isBlocked(r.email)){toast("Bu kişi engellenmiş durumda.","err");return}
+  if(r.status==="rejected"||r.status==="blocked"){toast("Reddedilmiş veya engellenmiş talep onaylanamaz.","err");return}
+  if(!confirm(`${r.fullName||r.name} için erişim kodu oluşturulup gönderilsin mi?`))return;
+  try{
+    let code="";
+    for(let i=0;i<12;i++){
+      const candidate=String(crypto.getRandomValues(new Uint32Array(1))[0]%900000+100000);
+      const snap=await db.ref("one_time_tokens/"+candidate).once("value");
+      if(!snap.exists()){code=candidate;break}
     }
-
-    /* =========================================================
-       SEKME DEĞİŞTİRME
-       ========================================================= */
-    function switchTab(type) {
-      const requestTab = document.getElementById("tabRequest");
-      const loginTab = document.getElementById("tabLogin");
-      const btnRequest = document.getElementById("btnRequest");
-      const btnLogin = document.getElementById("btnLogin");
-
-      if (type === "request") {
-        requestTab.classList.add("active");
-        loginTab.classList.remove("active");
-        btnRequest.classList.add("active");
-        btnLogin.classList.remove("active");
-      } else {
-        requestTab.classList.remove("active");
-        loginTab.classList.add("active");
-        btnLogin.classList.add("active");
-        btnRequest.classList.remove("active");
-      }
-    }
-
-    /* =========================================================
-       ERİŞİM TALEBİ FORMU
-       ========================================================= */
-    document.getElementById("requestForm").addEventListener("submit", async function(event) {
-      event.preventDefault();
-      const submitBtn = document.querySelector("#requestForm .submit-button");
-      const fullname = document.getElementById("fullName").value.trim();
-      const email = document.getElementById("email").value.trim();
-      const phone = document.getElementById("phone").value.trim();
-
-      if (!fullname || !email || !phone) {
-        alert("Lütfen tüm alanları eksiksiz doldurunuz.");
-        return;
-      }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        alert("Lütfen geçerli bir e-posta adresi giriniz.");
-        return;
-      }
-      if (!db) {
-        alert("Firebase bağlantısı kurulamadı. Lütfen daha sonra tekrar deneyin.");
-        return;
-      }
-
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>İletiliyor...</span>';
-      
-      try {
-        const requestRef = db.ref("requests").push();
-        const createdAt = new Date().toISOString();
-        
-        await requestRef.set({
-          fullName: fullname,
-          email,
-          phone,
-          createdAt,
-          timestamp: createdAt,
-          status: "pending",
-          approved: false,
-          sent: false,
-          source: "ozgecmis-access-request"
-        });
-
-        try {
-          emailjs.init({ publicKey: "iD25PRIO9JPLrKxnp" });
-          await emailjs.send("service_cqriom", "template_b8ezwkh", {
-            to_email: "eserkon.yasam.merkezi@protonmail.com",
-            name: "ESERKON erişim talebi",
-            subject: "ESERKON - Yeni Özel Erişim Talebi",
-            message: `Yeni özel erişim talebi kaydedildi.\n\nAd Soyad: ${fullname}\nE-posta: ${email}\nTelefon: ${phone}\nTalep No: ${requestRef.key}\nTarih: ${createdAt}`,
-            time: createdAt
-          });
-        } catch (mailError) {
-          console.error("Sekreter e-posta bildirimi gönderilemedi:", mailError);
-        }
-
-        document.getElementById("successBox").style.display = "block";
-        switchTab("login");
-        alert("Erişim talebiniz başarıyla kaydedilmiştir. İncelemenin ardından tarafınıza kod iletilecektir.");
-        
-      } catch (error) {
-        console.error("Erişim talebi kaydetme hatası:", error);
-        alert("Bir hata oluştu. Lütfen tekrar deneyin.");
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = 'Erişim Talebi Gönder <i class="fa-solid fa-arrow-right"></i>';
-      }
+    if(!code)throw new Error("Benzersiz erişim kodu üretilemedi; yeniden deneyin.");
+    const now=new Date().toISOString();
+    await db.ref("one_time_tokens/"+code).set({
+      createdAt:now,expiresAt:Date.now()+7*24*60*60*1000,approved:true,status:"approved",isUsed:false,
+      email:r.email,fullName:r.fullName||r.name||"",phone:r.phone||"",
+      requestId:r.source==="request"?r.id:null,approvedAt:now
     });
+    if(r.source==="request") await db.ref("requests/"+r.id).update({code,approved:true,status:"approved",sent:false,approvedAt:now});
+    
+    window.__lastAccessCode = code;
+    
+    const body=approvalEmailHtml(code);
+    await sendEmail(r.email,r.fullName||r.name,"Erişim Talebiniz Hakkında",body);
+    if(r.source==="request")await db.ref("requests/"+r.id).update({sent:true,sentAt:new Date().toISOString()});
+    await saveContact(r);
+    await logHistory("Erişim Kodu Gönderildi",r.email,"Erişim Talebi",true);
+    toast("Erişim kodu e-posta gönderim servisine iletildi.");
+  }catch(e){
+    console.error(e);
+    await logHistory("Erişim Kodu Gönderilemedi",r.email,"Erişim Talebi",false,e.message).catch(()=>{});
+    toast("İşlem başarısız: "+e.message,"err");
+  }
+}
 
-    /* =========================================================
-       KOD DOĞRULAMA
-       ========================================================= */
-    async function consumeOneTimeCode(code) {
-      if (!functions) throw new Error("Güvenli doğrulama servisi başlatılamadı.");
-      if (!/^\d{6}$/.test(code)) return false;
-      const result = await functions.httpsCallable("consumeOneTimeCode")({ code });
-      return !!(result && result.data && result.data.success === true);
+async function resendCode(id){
+  const r=findRequest(id); if(!r)return;
+  if(isBlocked(r.email)){toast("Bu kişi engellenmiş durumda.","err");return}
+  if(!r.code){toast("Bu talep için kullanılabilir bir kod yok.","err");return}
+  try{
+    const snap=await db.ref("one_time_tokens/"+r.code).once("value");
+    const token=snap.val();
+    if(!token||token.approved!==true||token.isUsed===true){
+      toast("Bu kod geçersiz veya kullanılmış.","err");return;
     }
+    if(!confirm("Mevcut erişim kodu yeniden gönderilsin mi?"))return;
+    
+    window.__lastAccessCode = r.code;
+    
+    const body=approvalEmailHtml(r.code);
+    await sendEmail(r.email,r.fullName||r.name,"Erişim Kodunuz Yeniden Gönderildi",body);
+    await db.ref("one_time_tokens/"+r.code).update({resentAt:new Date().toISOString()});
+    await logHistory("Erişim Kodu Yeniden Gönderildi",r.email,"Erişim Kodu",true);
+    toast("E-posta yeniden gönderildi.");
+  }catch(e){
+    console.error(e);
+    await logHistory("Erişim Kodu Yeniden Gönderilemedi",r.email,"Erişim Kodu",false,e.message).catch(()=>{});
+    toast("Gönderim başarısız: "+e.message,"err");
+  }
+}
 
-    document.getElementById("userLoginForm").addEventListener("submit", async function(event) {
-      event.preventDefault();
+async function rejectRequest(id){
+  const r=findRequest(id);if(!r)return;
+  if(!confirm(`${r.fullName||r.name} için erişim talebi olumsuz sonuçlandırılsın mı?`))return;
+  const body=`Yapmış olduğunuz erişim talebi değerlendirilmiş ve olumsuz sonuçlanmıştır.\n\nİlginiz için teşekkür ederiz.\n\nSaygılarımızla,\n\nESERKON\nRema Al Zahrani\nSekreter ve Dış İlişkiler Koordinatörü`;
+  try{
+    window.__lastAccessCode = "";
+    await sendEmail(r.email,r.fullName||r.name,"Erişim Talebiniz Hakkında",body);
+    if(r.code)await db.ref("one_time_tokens/"+r.code).update({approved:false,status:"rejected",revokedAt:new Date().toISOString()});
+    if(r.source==="request")await db.ref("requests/"+r.id).update({status:"rejected",rejected:true,rejectedAt:new Date().toISOString()});
+    await saveContact(r,{status:"rejected"});
+    await logHistory("Erişim Talebi Olumsuz Sonuçlandı",r.email,"Erişim Talebi",true);
+    toast("Olumsuz sonuç bildirimi gönderildi.");
+  }catch(e){toast("İşlem başarısız: "+e.message,"err")}
+}
 
-      const codeInput = document.getElementById("accessCode");
-      const loginBtn = document.querySelector("#userLoginForm .submit-button");
-      const enteredCode = codeInput.value.trim();
-
-      if (!/^\d{6}$/.test(enteredCode)) {
-        alert("Lütfen 6 haneli erişim kodunu tam giriniz.");
-        return;
-      }
-
-      loginBtn.disabled = true;
-      loginBtn.innerHTML = 'Kontrol Ediliyor... <i class="fa-solid fa-spinner fa-spin"></i>';
-
-      try {
-        const success = await consumeOneTimeCode(enteredCode);
-
-        if (success) {
-          sessionStorage.setItem("eserkon_ozgecmis_access", "true");
-          sessionStorage.setItem("eserkon_ozgecmis_token", enteredCode);
-          window.location.href = "../ozgecmis.html";
-          return;
-        }
-
-        alert("Bu kod geçersiz, onaylanmamış veya daha önce kullanılmış.");
-
-      } catch (error) {
-        console.error("Giriş hatası:", error);
-        alert("Bağlantı hatası oluştu. Lütfen tekrar deneyin.");
-      }
-
-      loginBtn.disabled = false;
-      loginBtn.innerHTML = 'Giriş Yap <i class="fa-solid fa-right-to-bracket"></i>';
+async function blockRequest(id){
+  const r=findRequest(id);if(!r)return;
+  if(!confirm(`${r.fullName||r.name} engellensin mi?`))return;
+  try{
+    await db.ref("blocked_people/"+keyForEmail(r.email)).set({
+      name:r.fullName||r.name,email:r.email,phone:r.phone||"",blockedAt:new Date().toISOString()
     });
+    if(r.code)await db.ref("one_time_tokens/"+r.code).update({approved:false,status:"blocked",revokedAt:new Date().toISOString()});
+    if(r.source==="request")await db.ref("requests/"+r.id).update({status:"blocked",blocked:true,blockedAt:new Date().toISOString()});
+    toast("Kişi engellendi.");
+  }catch(e){toast("Engelleme başarısız: "+e.message,"err")}
+}
 
-    /* =========================================================
-       TEK TIKLA GİRİŞ KONTROLÜ (?code=XXXXXX)
-       ========================================================= */
-    async function checkOneClickAccess() {
-      const urlParams = new URLSearchParams(window.location.search);
-      const code = urlParams.get("code");
+async function saveContact(r,extra={}){
+  if(!r.email)return;
+  const k=keyForEmail(r.email);
+  const old=contacts[k]||{};
+  await db.ref("secretary_archive/"+k).update({
+    name:r.fullName||r.name||old.name||"",
+    email:r.email,
+    phone:r.phone||old.phone||"",
+    category:r.category||old.category||"diger",
+    createdAt:old.createdAt||r.createdAt||r.timestamp||new Date().toISOString(),
+    updatedAt:new Date().toISOString(),
+    ...extra
+  });
+}
 
-      if (!code || !/^\d{6}$/.test(code)) return;
+function activeContacts(){
+  return Object.entries(contacts).filter(([,c])=>c&&!c.deleted&&!isBlocked(c.email));
+}
 
-      try {
-        const success = await consumeOneTimeCode(code);
-        if (success) {
-          sessionStorage.setItem("eserkon_ozgecmis_access", "true");
-          sessionStorage.setItem("eserkon_ozgecmis_token", code);
-          window.location.href = "../ozgecmis.html";
-        } else {
-          alert("Bu erişim bağlantısı daha önce kullanılmış veya geçerli değildir.");
-          window.history.replaceState({}, document.title, window.location.pathname);
-        }
-      } catch (error) {
-        console.error("Tek tık giriş hatası:", error);
-      }
+function renderContacts(){
+  const q=(document.getElementById("contactSearch")?.value||"").toLowerCase().trim();
+  const f=document.getElementById("contactFilter")?.value||"all";
+  const arr=activeContacts().filter(([,c])=>{
+    const hay=[c.name,c.email,c.phone,c.category].join(" ").toLowerCase();
+    return (!q||hay.includes(q))&&(f==="all"||c.category===f);
+  });
+  const tb=document.getElementById("contactsTable");
+  if(!arr.length){tb.innerHTML='<tr><td colspan="6"><div class="empty">Kayıt bulunamadı.</div></td></tr>';return}
+  tb.innerHTML=arr.map(([id,c])=>`<tr>
+    <td><b>${esc(c.name||"-")}</b></td><td>${esc(c.email||"-")}</td><td>${esc(c.phone||"-")}</td>
+    <td><span class="badge blue">${esc(c.category||"diger")}</span></td><td><span class="badge green">AKTİF</span></td>
+    <td><div class="actions">
+      <button class="btn" onclick='viewContact(${JSON.stringify(id)})'>Detay</button>
+      <button class="btn primary" onclick='messageContact(${JSON.stringify(id)})'>Mesaj</button>
+      <button class="btn orange" onclick='blockContact(${JSON.stringify(id)})'>Engelle</button>
+      <button class="btn red" onclick='deleteContact(${JSON.stringify(id)})'>Sil</button>
+    </div></td>
+  </tr>`).join("");
+}
+
+function viewContact(id){
+  const c=contacts[id];if(!c)return;
+  modal("Kişi Detayları",`
+    <div class="detail"><b>Ad Soyad</b><span>${esc(c.name)}</span></div>
+    <div class="detail"><b>E-posta</b><span>${esc(c.email)}</span></div>
+    <div class="detail"><b>Telefon</b><span>${esc(c.phone||"-")}</span></div>
+    <div class="detail"><b>Kategori</b><span>${esc(c.category||"diger")}</span></div>
+    <div class="detail"><b>Kayıt Tarihi</b><span>${fmt(c.createdAt)}</span></div>
+    <div class="detail"><b>Son Güncelleme</b><span>${fmt(c.updatedAt)}</span></div>
+  `);
+}
+
+function messageContact(id){
+  showSection("messages");
+  setTimeout(()=>{document.getElementById("individualRecipient").value=id},50);
+}
+async function blockContact(id){
+  const c=contacts[id];if(!c)return;
+  if(!confirm(`${c.name} engellensin mi?`))return;
+  await db.ref("blocked_people/"+keyForEmail(c.email)).set({...c,blockedAt:new Date().toISOString()});
+  toast("Kişi engellendi.");
+}
+async function deleteContact(id){
+  const c=contacts[id];if(!c)return;
+  if(!confirm(`${c.name} silinsin mi?`))return;
+  await db.ref("secretary_archive/"+id).update({deleted:true,deletedAt:new Date().toISOString()});
+  toast("Kişi silindi.");
+}
+
+function populateIndividualRecipients(){
+  const s=document.getElementById("individualRecipient");
+  const arr=activeContacts();
+  s.innerHTML=arr.length?'<option value="">Kişi seçiniz...</option>'+arr.map(([id,c])=>`<option value="${esc(id)}">${esc(c.name)} — ${esc(c.email)}</option>`).join(""):'<option value="">Kayıtlı kişi yok</option>';
+}
+
+function renderRecipients(){
+  const box=document.getElementById("recipientList");
+  const arr=activeContacts();
+  if(!arr.length){box.innerHTML='<div class="empty">Gönderim için aktif kişi bulunmuyor.</div>';return}
+  box.innerHTML=arr.map(([id,c])=>`<label class="check-item"><input type="checkbox" class="recipientCheck" value="${esc(id)}"><span><b>${esc(c.name||"-")}</b><br><span class="muted">${esc(c.email)}</span></span></label>`).join("");
+}
+function toggleAllRecipients(){document.querySelectorAll(".recipientCheck").forEach(x=>x.checked=!x.checked)}
+
+function showFileInfo(inputId,infoId){
+  const f=document.getElementById(inputId).files[0], el=document.getElementById(infoId);
+  if(!f){el.textContent="Dosya seçilmezse yalnızca mesaj gönderilir.";return}
+  el.textContent=`${f.name} • ${(f.size/1024/1024).toFixed(2)} MB`;
+}
+
+async function uploadFile(file,progressId){
+  if(!file)return null;
+  if(file.size>250*1024*1024)throw new Error("Dosya boyutu 250 MB sınırını aşamaz.");
+  const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const path=`eserkon_files/${Date.now()}_${Math.random().toString(36).slice(2)}_${safe}`;
+  const ref=storage.ref(path);
+  const task=ref.put(file,{contentType:file.type||"application/octet-stream"});
+  task.on("state_changed",s=>{
+    const p=s.totalBytes?Math.round(s.bytesTransferred/s.totalBytes*100):0;
+    const el=document.getElementById(progressId);if(el)el.style.width=p+"%";
+  });
+  await task;
+  return await ref.getDownloadURL();
+}
+
+function plainTextFromHtml(value){
+  const box=document.createElement("div");box.innerHTML=String(value||"");
+  return (box.innerText||box.textContent||"").replace(/\n{3,}/g,"\n\n").trim();
+}
+
+async function sendEmail(to,name,subject,message){
+  if(!to)throw new Error("Alıcı e-posta adresi bulunamadı.");
+  const raw=String(message||"");
+  const looksHtml=/<[a-z][\s\S]*>/i.test(raw);
+  const htmlMessage=looksHtml?raw:`<div style="font-family:Arial,sans-serif;white-space:pre-line;line-height:1.6;color:#18345b">${raw.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>")}</div>`;
+  
+  return emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID,{
+    to_email:to,
+    name:name||"ESERKON",
+    subject:subject||"",
+    message:"",
+    message_html:htmlMessage,
+    access_code:window.__lastAccessCode||"",
+    time:new Date().toLocaleString("tr-TR")
+  });
+}
+
+async function logHistory(type,to,subject,success,errorText=""){
+  const ref=db.ref("announcement_logs").push();
+  await ref.set({type,to,subject,success,successCount:success?1:0,error:errorText,createdAt:new Date().toISOString(),sender:"Rema Al Zahrani"});
+}
+
+async function sendIndividual(){
+  const id=document.getElementById("individualRecipient").value;
+  const c=contacts[id];
+  const subject=document.getElementById("individualSubject").value.trim();
+  const body=document.getElementById("individualBody").value.trim();
+  const file=document.getElementById("individualFile").files[0];
+  if(!c){toast("Lütfen bir alıcı seçiniz.","err");return}
+  if(!subject||!body){toast("Konu ve mesaj alanları doldurulmalıdır.","err");return}
+  if(isBlocked(c.email)){toast("Bu kişi engellenmiş durumda.","err");return}
+  try{
+    let finalBody=body;
+    if(file){
+      const url=await uploadFile(file,"individualProgress");
+      finalBody+=`\n\nEklenen dosya: ${file.name}\nİndirme bağlantısı: ${url}`;
     }
+    window.__lastAccessCode="";
+    await sendEmail(c.email,c.name,subject,finalBody);
+    const ref=db.ref("messages").push();
+    await ref.set({direction:"outbound",type:"individual",to:c.email,toName:c.name,subject,body:finalBody,fileName:file?.name||"",createdAt:new Date().toISOString(),sender:"Rema Al Zahrani",status:"sent"});
+    await logHistory("Bireysel Mesaj",c.email,subject,true);
+    document.getElementById("individualBody").value="";
+    document.getElementById("individualSubject").value="";
+    document.getElementById("individualFile").value="";
+    document.getElementById("individualFileInfo").textContent="Dosya seçilmezse yalnızca mesaj gönderilir.";
+    toast("Mesaj gönderildi.");
+  }catch(e){await logHistory("Bireysel Mesaj",c.email,subject,false,e.message);toast("Mesaj gönderilemedi: "+e.message,"err")}
+}
 
-    document.addEventListener("DOMContentLoaded", function() {
-      sessionStorage.removeItem("eserkon_ozgecmis_access");
-      sessionStorage.removeItem("eserkon_ozgecmis_token");
-      checkOneClickAccess();
-    });
-  </script>
+async function sendBulk(){
+  const checks=[...document.querySelectorAll(".recipientCheck:checked")];
+  const subject=document.getElementById("bulkSubject").value.trim();
+  const body=document.getElementById("bulkBody").value.trim();
+  const file=document.getElementById("bulkFile").files[0];
+  if(!checks.length){toast("En az bir alıcı seçiniz.","err");return}
+  if(!subject||!body){toast("Konu ve mesaj alanları doldurulmalıdır.","err");return}
+  if(!confirm(`${checks.length} kişiye toplu bilgilendirme gönderilecek. Devam edilsin mi?`))return;
+
+  try{
+    let attachmentText="";
+    if(file){
+      const url=await uploadFile(file,"bulkProgress");
+      attachmentText=`\n\nEklenen dosya: ${file.name}\nİndirme bağlantısı: ${url}`;
+    }
+    const finalBody=`Bu bir toplu bilgilendirme mesajıdır.\n\n${body}${attachmentText}`;
+    let ok=0,fail=0;
+    for(const chk of checks){
+      const c=contacts[chk.value];
+      if(!c||isBlocked(c.email))continue;
+      try{
+        window.__lastAccessCode="";
+        await sendEmail(c.email,c.name,subject,finalBody);
+        ok++;
+        await db.ref("messages").push().set({direction:"outbound",type:"bulk",to:c.email,toName:c.name,subject,body:finalBody,fileName:file?.name||"",createdAt:new Date().toISOString(),sender:"Rema Al Zahrani",status:"sent"});
+      }catch(e){fail++}
+      await delay(1100);
+    }
+    await db.ref("announcement_logs").push().set({type:"Toplu Bilgilendirme",subject,success:true,successCount:ok,failCount:fail,total:checks.length,createdAt:new Date().toISOString(),sender:"Rema Al Zahrani",fileName:file?.name||""});
+    toast(`Toplu gönderim tamamlandı. Başarılı: ${ok} • Başarısız: ${fail}`,fail?"err":"ok");
+  }catch(e){toast("Toplu gönderim başarısız: "+e.message,"err")}
+}
+
+/* =========================================================
+   GELEN MESAJLAR RENDER & SİLME İŞLEMLERİ
+   ========================================================= */
+function renderInbox(){
+  const q=(document.getElementById("inboxSearch")?.value||"").toLowerCase().trim();
+  const arr=Object.entries(messages).filter(([,m])=>m&&m.direction==="inbound"&&!m.deleted).filter(([,m])=>{
+    return !q||[m.name,m.email,m.subject,m.body,m.message].join(" ").toLowerCase().includes(q);
+  }).sort((a,b)=>new Date(b[1].createdAt||0)-new Date(a[1].createdAt||0));
+  const tb=document.getElementById("inboxTable");
+  if(!arr.length){tb.innerHTML='<tr><td colspan="8"><div class="empty">Gelen mesaj bulunmuyor.</div></td></tr>';return}
+  tb.innerHTML=arr.map(([id,m])=>`<tr>
+    <td><input type="checkbox" class="inboxCheck" value="${esc(id)}"></td>
+    <td><b>${esc(m.name||m.fromName||"-")}</b><br><span class="muted">${esc(m.email||"")}</span></td>
+    <td>${esc(m.subject||"-")}</td>
+    <td style="max-width:250px">${esc((m.body||m.message||"").slice(0,130))}${(m.body||m.message||"").length>130?"…":""}</td>
+    <td>${m.fileUrl?`<a href="${esc(m.fileUrl)}" target="_blank" class="btn">Dosya</a>`:"-"}</td>
+    <td>${fmt(m.createdAt)}</td>
+    <td>${m.read?'<span class="badge green">OKUNDU</span>':'<span class="badge blue">YENİ</span>'}</td>
+    <td><div class="actions">
+      <button class="btn" onclick='viewMessage(${JSON.stringify(id)})'>Görüntüle</button>
+      <button class="btn red" onclick='deleteInboxSingle(${JSON.stringify(id)})'>Sil</button>
+    </div></td>
+  </tr>`).join("");
+}
+
+function toggleSelectAllInbox(checked) {
+  const chks = document.querySelectorAll(".inboxCheck");
+  chks.forEach(c => c.checked = typeof checked === "boolean" ? checked : !c.checked);
+}
+
+async function deleteInboxSingle(id) {
+  if(!confirm("Bu mesajı silmek istediğinize emin misiniz?")) return;
+  try {
+    await db.ref("messages/" + id).update({ deleted: true, deletedAt: new Date().toISOString() });
+    toast("Mesaj silindi.");
+  } catch(e) {
+    toast("Silme başarısız: " + e.message, "err");
+  }
+}
+
+async function deleteSelectedInbox() {
+  const selected = [...document.querySelectorAll(".inboxCheck:checked")].map(c => c.value);
+  if(!selected.length) { toast("Lütfen silinecek mesajları seçiniz.", "err"); return; }
+  if(!confirm(`${selected.length} adet mesajı silmek istediğinize emin misiniz?`)) return;
+
+  try {
+    for(const id of selected) {
+      await db.ref("messages/" + id).update({ deleted: true, deletedAt: new Date().toISOString() });
+    }
+    toast(`${selected.length} adet mesaj silindi.`);
+  } catch(e) {
+    toast("Toplu silme başarısız: " + e.message, "err");
+  }
+}
+
+function viewMessage(id){
+  const m=messages[id];if(!m)return;
+  modal("Gelen Mesaj",`
+    <div class="detail"><b>Gönderen</b><span>${esc(m.name||m.fromName||"-")}</span></div>
+    <div class="detail"><b>E-posta</b><span>${esc(m.email||"-")}</span></div>
+    <div class="detail"><b>Telefon</b><span>${esc(m.phone||"-")}</span></div>
+    <div class="detail"><b>Kategori</b><span>${esc(m.category||"-")}</span></div>
+    <div class="detail"><b>Konu</b><span>${esc(m.subject||"-")}</span></div>
+    <div class="detail"><b>Tarih</b><span>${fmt(m.createdAt)}</span></div>
+    <div class="detail"><b>Mesaj</b><span style="white-space:pre-wrap">${esc(m.body||m.message||"")}</span></div>
+    ${m.fileUrl?`<div class="detail"><b>Dosya</b><span><a href="${esc(m.fileUrl)}" target="_blank" class="btn primary">Dosyayı Aç</a></span></div>`:""}
+  `);
+  if(!m.read)db.ref("messages/"+id+"/read").set(true);
+}
+
+function renderHistory(){
+  const q=(document.getElementById("historySearch")?.value||"").toLowerCase().trim();
+  const arr=Object.values(announcements).filter(x=>x).sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0)).filter(x=>!q||[x.type,x.to,x.subject,x.sender].join(" ").toLowerCase().includes(q));
+  const tb=document.getElementById("historyTable");
+  if(!arr.length){tb.innerHTML='<tr><td colspan="5"><div class="empty">Gönderim geçmişi bulunmuyor.</div></td></tr>';return}
+  tb.innerHTML=arr.slice(0,200).map(x=>`<tr>
+    <td>${fmt(x.createdAt)}</td><td>${esc(x.type||"-")}</td><td>${esc(x.to||(`${x.successCount||0} kişi`))}</td>
+    <td>${esc(x.subject||"-")}</td><td>${x.success!==false?'<span class="badge green">BAŞARILI</span>':'<span class="badge red">BAŞARISIZ</span>'}</td>
+  </tr>`).join("");
+}
+
+function renderBlocked(){
+  const arr=Object.entries(blocked).filter(([,x])=>x);
+  const tb=document.getElementById("blockedTable");
+  if(!arr.length){tb.innerHTML='<tr><td colspan="5"><div class="empty">Engellenen kişi bulunmuyor.</div></td></tr>';return}
+  tb.innerHTML=arr.map(([id,c])=>`<tr>
+    <td><b>${esc(c.name||"-")}</b></td><td>${esc(c.email||"-")}</td><td>${esc(c.phone||"-")}</td><td>${fmt(c.blockedAt)}</td>
+    <td><button class="btn green" onclick='unblock(${JSON.stringify(id)})'>Engeli Kaldır</button></td>
+  </tr>`).join("");
+}
+
+async function unblock(id){
+  if(!confirm("Bu kişinin engeli kaldırılsın mı?"))return;
+  await db.ref("blocked_people/"+id).remove();toast("Engel kaldırıldı.");
+}
+
+function refreshData(){renderAll();toast("Veriler yenilendi.")}
+
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+</script>
 </body>
 </html>
