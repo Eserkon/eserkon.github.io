@@ -168,11 +168,27 @@
       justify-content: center;
     }
 
-    .profile-image img {
-      width: 100%;
+    .profile-image {
+      position: relative;
+    }
+
+    .profile-slides {
+      display: flex;
+      width: 500%;
+      height: 100%;
+      transform: translateX(0);
+      transition: transform 650ms cubic-bezier(.22,.7,.2,1);
+      will-change: transform;
+    }
+
+    .profile-image .profile-slides img {
+      display: block;
+      flex: 0 0 20%;
+      width: 20%;
+      min-width: 0;
       height: 100%;
       object-fit: cover;
-      border-radius: 50%;
+      border-radius: 0;
     }
 
     .profile-name {
@@ -470,8 +486,14 @@
       </div>
 
       <div class="profile-border">
-        <div class="profile-image">
-          <img src="../images/rema5.jpg" alt="Rema Al Zahrani" onerror="this.onerror=null; this.src='images/rema.png';">
+        <div class="profile-image" aria-label="Sekreter fotoğrafları">
+          <div class="profile-slides" id="secretaryPhotoSlides">
+            <img src="images/rema1.jpg" alt="Sekreter fotoğrafı 1">
+            <img src="images/rema2.jpg" alt="Sekreter fotoğrafı 2">
+            <img src="images/rema3.jpg" alt="Sekreter fotoğrafı 3">
+            <img src="images/rema4.jpg" alt="Sekreter fotoğrafı 4">
+            <img src="images/rema5.jpg" alt="Sekreter fotoğrafı 5">
+          </div>
         </div>
         <!-- Yeşil Çevrimiçi İşareti -->
         <span class="online-status" title="Çevrimiçi"></span>
@@ -622,6 +644,27 @@
   </div>
 
   <script>
+    /* SEKRETER FOTOĞRAFLARI: 4 saniyede bir yatay geçiş */
+    (function rotateSecretaryPhotos() {
+      const strip = document.getElementById("secretaryPhotoSlides");
+      if (!strip) return;
+      const photos = Array.from(strip.querySelectorAll("img"));
+      let current = 0;
+      photos.forEach((img, index) => {
+        img.addEventListener("error", function () {
+          // Eksik bir fotoğraf varsa mevcut varsayılan görsel kullanılır.
+          if (!this.dataset.fallbackUsed) {
+            this.dataset.fallbackUsed = "1";
+            this.src = "images/rema.png";
+          }
+        });
+      });
+      window.setInterval(() => {
+        current = (current + 1) % photos.length;
+        strip.style.transform = `translateX(-${current * 20}%)`;
+      }, 4000);
+    })();
+
     /* =========================================================
        FIREBASE VE EMAILJS AYARLARI
        ========================================================= */
