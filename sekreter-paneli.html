@@ -92,16 +92,15 @@ td{color:#d8e3ec}tr:last-child td{border-bottom:0}
 .check-item input{accent-color:#38bdf8}
 .empty{padding:35px;text-align:center;color:#667b90;font-size:12px}
 .progress{height:5px;background:#15283b;border-radius:9px;overflow:hidden;margin-top:10px}.progress i{display:block;height:100%;width:0;background:#38bdf8;transition:.2s}
-.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:30;align-items:center;justify-content:center;padding:18px}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,000,.72);z-index:30;align-items:center;justify-content:center;padding:18px}
 .modal-bg.show{display:flex}.modal{width:min(650px,100%);max-height:90vh;overflow:auto;background:#0a1b2d;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
 .modal h3{margin:0 0 15px;font-size:17px}.detail{display:grid;grid-template-columns:145px 1fr;gap:8px;border-bottom:1px solid var(--line);padding:9px 0;font-size:12px}.detail b{color:#7890a6;font-weight:500}.modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 .toast{position:fixed;right:20px;bottom:20px;background:#10263b;border:1px solid #284660;color:#eaf4fb;padding:12px 15px;border-radius:10px;font-size:12px;opacity:0;transform:translateY(10px);pointer-events:none;transition:.25s;z-index:50;max-width:380px}
 .toast.show{opacity:1;transform:none}.toast.ok{border-color:#246f43}.toast.err{border-color:#7d3038}
-@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr 1fr}}
 @media(max-width:780px){.sidebar{position:relative;width:100%;height:auto;border-right:0;border-bottom:1px solid var(--line)}.app{display:block}.main{margin-left:0;width:100%;padding:18px}.nav{display:grid;grid-template-columns:1fr 1fr}.topbar{align-items:flex-start;gap:12px}.form-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}}
 </style>
 </head>
-
 <body>
 <div id="secretaryLogin">
   <form class="login-card" id="secretaryLoginForm">
@@ -110,14 +109,18 @@ td{color:#d8e3ec}tr:last-child td{border-bottom:0}
     <label for="secretaryEmail">E-posta adresi</label>
     <input id="secretaryEmail" type="email" autocomplete="username" required placeholder="Yetkili e-posta">
     <label for="secretaryPassword">Şifre</label>
-    <input id="secretaryPassword" type="password" autocomplete="current-password" required placeholder="Firebase Auth şifresi">
+    <input id="secretaryPassword" type="password" autocomplete="current-password" required placeholder="Şifreniz">
     <button id="secretaryLoginButton" type="submit">Güvenli Giriş</button>
+    <div style="margin-top:12px">
+      <button type="button" onclick="resetPassword()" class="btn" style="background:transparent;color:#38bdf8;border:1px solid rgba(56,189,248,.3);padding:8px 14px;font-size:13px;width:100%;border-radius:9px;">
+        <i class="fa-solid fa-key"></i> Şifremi Unuttum
+      </button>
+    </div>
     <div id="secretaryLoginError" class="login-error" role="alert"></div>
   </form>
 </div>
 
 <div class="app">
-
 <aside class="sidebar">
   <div class="brand">
     <div class="logo">ESERKON</div>
@@ -192,8 +195,7 @@ td{color:#d8e3ec}tr:last-child td{border-bottom:0}
       <div class="card-head">
         <div>
           <h2>Erişim Talepleri</h2>
-          <small>Yeni başvurular burada görüntülenir.</small>
-        </div>
+          <small>Yeni başvurular burada görüntülenir.</small></div>
         <div class="toolbar">
           <button class="btn" onclick="toggleSelectAllRequests()">Tümünü Seç / Kaldır</button>
           <button class="btn red" onclick="deleteSelectedRequests()"><i class="fa-solid fa-trash"></i> Seçilenleri Sil</button>
@@ -325,7 +327,7 @@ td{color:#d8e3ec}tr:last-child td{border-bottom:0}
   <section id="signature" class="section">
     <div class="card">
       <div class="card-head"><div><h2>Kurumsal E-posta İmzası ve Onay Şablonu</h2><small>Erişim onay e-postalarında kullanılacak sabit ESERKON tasarımı.</small></div></div>
-      <p class="muted" style="font-size:12px;line-height:1.6"><b>Bilgi:</b> Onay şablonu ve kurumsal imza panele sabit olarak tanımlıdır; dışarıdan dosya yüklemeniz gerekmez.</p>
+      <p class="muted" style="font-size:12px;line-height:1.6"><b>Bilgi:</b> Onay şablonu ve kurumsal imza panele sabit olarak tanımlıdır; dışarıdan dosya yüklemeniz gerekmez.</div>
       <div class="toolbar" style="margin-top:14px"><button class="btn" onclick="previewSignature()">Önizlemeyi Yenile</button><button class="btn gold" onclick="copySignatureHtml()">İmza HTML'sini Kopyala</button></div>
     </div>
     <div class="card"><div class="card-head"><h2>E-posta Tasarım Önizlemesi</h2></div><div id="signaturePreview" style="background:#fff;color:#10264b;border-radius:10px;padding:18px;overflow:auto"></div></div>
@@ -494,9 +496,9 @@ function isBlocked(email){return !!blocked[keyForEmail(email)]}
 function toast(msg,type="ok"){const t=document.getElementById("toast");t.textContent=msg;t.className="toast show "+(type==="err"?"err":"ok");clearTimeout(window.__toast);window.__toast=setTimeout(()=>t.className="toast",4000)}
 function showSection(id,btn){
   currentSection=id;
-  document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+  document.queryAll(".section").forEach(x=>x.classList.remove("active"));
   document.getElementById(id).classList.add("active");
-  document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
+  document.queryAll(".nav button").forEach(x=>x.classList.remove("active"));
   if(btn)btn.classList.add("active");
   document.getElementById("pageTitle").textContent=titles[id]||id;
   if(id==="messages")populateIndividualRecipients();
@@ -1171,6 +1173,44 @@ async function unblock(id){
 function refreshData(){renderAll();toast("Veriler yenilendi.")}
 
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+
+/* =========================================================
+   ŞİFRE SIFIRLAMA
+   ========================================================= */
+async function resetPassword() {
+  const emailInput = document.getElementById("secretaryEmail");
+  const errorBox = document.getElementById("secretaryLoginError");
+  
+  const email = emailInput.value.trim().toLowerCase();
+  
+  if (!email) {
+    errorBox.textContent = "Lütfen e-posta adresinizi girin.";
+    return;
+  }
+  
+  if (email !== "eserkon.yasam.merkezi@protonmail.com") {
+    errorBox.textContent = "Bu panel için sadece yetkili e-posta adresi kabul edilir.";
+    return;
+  }
+
+  if (!confirm("Şifrenizi sıfırlamak için e-posta göndermek istediğinize emin misiniz?")) return;
+
+  try {
+    errorBox.textContent = "Şifre sıfırlama e-postası gönderiliyor...";
+    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+      to_email: email,
+      name: "ESERKON Sekreter Paneli",
+      subject: "ESERKON Sekreter Paneli Şifreniz Sıfırlandı",
+      message: "Merhaba,\n\nESERKON Sekreter Paneli şifrenizi sıfırlamak için bu e-postayı aldınız.\n\nLütfen kendi panelinize girerek şifrenizi sıfırlayın.\n\nGüvenli günler dileriz,\n\nESERKON Takımı"
+    });
+    
+    errorBox.textContent = "✅ Şifre sıfırlama e-postası gönderildi!";
+    toast("Şifre sıfırlama e-postası gönderildi. Lütfen kendi sekreter panelinize girin.");
+  } catch (err) {
+    console.error(err);
+    errorBox.textContent = "Şifre sıfırlama gönderilemedi: " + (err.message || "Hata oluştu");
+  }
+}
 </script>
 </body>
 </html>
