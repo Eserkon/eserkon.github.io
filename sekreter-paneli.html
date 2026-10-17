@@ -1,658 +1,141 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>S-UYMAZ | Özel Erişim Portalı</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-        }
-
-        body {
-            background-color: #060a12;
-            color: #ffffff;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            display: flex;
-            flex-direction: row;
-            background: #0b1324;
-            border-radius: 16px;
-            border: 1px solid #1a2642;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-            width: 100%;
-            max-width: 960px;
-            overflow: hidden;
-        }
-
-        /* Sol Panel */
-        .left-panel {
-            width: 42%;
-            background: #090f1e;
-            padding: 35px 25px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            border-right: 1px solid #16223d;
-        }
-
-        .profile-img-container {
-            position: relative;
-            width: 110px;
-            height: 110px;
-            margin-bottom: 15px;
-        }
-
-        .profile-img {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 3px solid #2563eb;
-            box-shadow: 0 0 15px rgba(37, 99, 235, 0.4);
-        }
-
-        .status-dot {
-            position: absolute;
-            bottom: 5px;
-            right: 5px;
-            width: 14px;
-            height: 14px;
-            background-color: #10b981;
-            border-radius: 50%;
-            border: 2px solid #090f1e;
-        }
-
-        .profile-name {
-            font-size: 20px;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-            margin-bottom: 4px;
-        }
-
-        .profile-title {
-            font-size: 12px;
-            color: #3b82f6;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            margin-bottom: 12px;
-            text-transform: uppercase;
-        }
-
-        .badge-authority {
-            background: rgba(180, 130, 20, 0.15);
-            border: 1px solid #855b14;
-            color: #fbbf24;
-            font-size: 11px;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-weight: 600;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .protocol-box {
-            background: #0d172e;
-            border: 1px solid #1e2d4a;
-            border-radius: 10px;
-            padding: 16px;
-            margin-bottom: 20px;
-            width: 100%;
-        }
-
-        .protocol-title {
-            color: #f59e0b;
-            font-size: 12px;
-            font-weight: 700;
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .protocol-text {
-            font-size: 11px;
-            color: #94a3b8;
-            line-height: 1.5;
-        }
-
-        .protocol-text strong {
-            color: #e2e8f0;
-        }
-
-        .nav-list {
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .nav-item {
-            background: #111c36;
-            border: 1px solid #1e2c4f;
-            border-radius: 8px;
-            padding: 12px 16px;
-            font-size: 12px;
-            font-weight: 600;
-            color: #cbd5e1;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: not-allowed;
-        }
-
-        .nav-item i.fa-lock {
-            color: #64748b;
-            font-size: 11px;
-        }
-
-        .footer-rights {
-            margin-top: 25px;
-            font-size: 11px;
-            color: #475569;
-        }
-
-        /* Sağ Panel */
-        .right-panel {
-            width: 58%;
-            padding: 35px;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .tab-menu {
-            background: #0f192e;
-            border-radius: 30px;
-            padding: 4px;
-            display: flex;
-            margin-bottom: 30px;
-            border: 1px solid #1a2744;
-        }
-
-        .tab-btn {
-            flex: 1;
-            padding: 10px 15px;
-            border: none;
-            border-radius: 25px;
-            background: transparent;
-            color: #64748b;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: all 0.3s ease;
-        }
-
-        .tab-btn.active {
-            background: linear-gradient(135deg, #3b82f6, #4f46e5);
-            color: #ffffff;
-            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
-        }
-
-        .section-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 6px;
-        }
-
-        .icon-badge {
-            background: #1e2d4a;
-            color: #3b82f6;
-            width: 36px;
-            height: 36px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-        }
-
-        .section-title {
-            font-size: 20px;
-            font-weight: 700;
-        }
-
-        .section-subtitle {
-            font-size: 10px;
-            color: #3b82f6;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            margin-bottom: 12px;
-        }
-
-        .section-desc {
-            font-size: 12px;
-            color: #94a3b8;
-            margin-bottom: 25px;
-            line-height: 1.4;
-        }
-
-        .form-group {
-            margin-bottom: 18px;
-        }
-
-        .form-label {
-            display: block;
-            font-size: 11px;
-            font-weight: 700;
-            color: #cbd5e1;
-            margin-bottom: 8px;
-            letter-spacing: 0.5px;
-        }
-
-        .input-wrapper {
-            position: relative;
-        }
-
-        .input-wrapper i {
-            position: absolute;
-            left: 14px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #64748b;
-            font-size: 14px;
-        }
-
-        .form-input {
-            width: 100%;
-            background: #0f192e;
-            border: 1px solid #1e2c4f;
-            border-radius: 8px;
-            padding: 12px 14px 12px 40px;
-            color: #ffffff;
-            font-size: 13px;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-
-        .form-input:focus {
-            border-color: #3b82f6;
-        }
-
-        /* Yeni Sevimli OTP / Kod Giriş Kutuları */
-        .otp-container {
-            display: flex;
-            justify-content: space-between;
-            gap: 8px;
-            margin-top: 15px;
-            margin-bottom: 10px;
-        }
-
-        .otp-box {
-            width: 48px;
-            height: 58px;
-            background: #0f192e;
-            border: 2px solid #1e2c4f;
-            border-radius: 12px;
-            text-align: center;
-            font-size: 22px;
-            font-weight: 700;
-            color: #60a5fa;
-            outline: none;
-            transition: all 0.2s ease-in-out;
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
-        }
-
-        .otp-box:focus {
-            border-color: #3b82f6;
-            background: #14223d;
-            box-shadow: 0 0 12px rgba(59, 130, 246, 0.5);
-            transform: translateY(-2px);
-        }
-
-        .btn-submit {
-            width: 100%;
-            background: linear-gradient(135deg, #3b82f6, #4f46e5);
-            color: #ffffff;
-            border: none;
-            border-radius: 8px;
-            padding: 14px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
-            margin-top: 10px;
-            transition: opacity 0.2s;
-        }
-
-        .btn-submit:hover {
-            opacity: 0.95;
-        }
-
-        #status-msg {
-            margin-top: 15px;
-            font-size: 12px;
-            font-weight: 600;
-            text-align: center;
-            min-height: 18px;
-        }
-
-        .tab-content {
-            display: none;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
-        @media (max-width: 768px) {
-            .container {
-                flex-direction: column;
-            }
-            .left-panel, .right-panel {
-                width: 100%;
-            }
-            .otp-box {
-                width: 40px;
-                height: 50px;
-                font-size: 18px;
-            }
-        }
-    </style>
-
-    <!-- Firebase SDK v8 -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<title>ESERKON | Erişim Talepleri Yönetimi</title>
+<style>
+:root{--navy:#092b50;--gold:#c9a65b;--ink:#203247;--muted:#64748b;--line:#dbe4ee}
+*{box-sizing:border-box}body{margin:0;background:#f0f4f8;color:var(--ink);font-family:Arial,sans-serif}.top{background:var(--navy);color:white;padding:23px max(20px,calc((100% - 1100px)/2));border-bottom:4px solid var(--gold)}.top small{color:#e7d6ac;letter-spacing:2px}.top h1{margin:8px 0 0;font-size:24px}.wrap{max-width:1100px;margin:26px auto;padding:0 18px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 8px 28px #102a4408;margin-bottom:18px}.hidden{display:none!important}label{display:block;font-weight:bold;font-size:13px;margin:12px 0 6px}input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}button{border:0;border-radius:8px;padding:10px 14px;background:var(--navy);color:white;font-weight:bold;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.secondary{background:#e8eef5;color:var(--navy)}.danger{background:#a52a2a}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.status{padding:12px;border-radius:8px;background:#eef4fa;margin:12px 0;line-height:1.5}.error{background:#fff1f1;color:#9b1c1c}.ok{background:#eefbf3;color:#17633a}.item{border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}.item h3{margin:0 0 7px;font-size:17px}.meta{font-size:13px;line-height:1.7;color:var(--muted);overflow-wrap:anywhere}.code{font-size:22px;font-weight:bold;letter-spacing:4px;color:var(--navy)}.empty{padding:22px;text-align:center;color:var(--muted)}@media(max-width:640px){.item{grid-template-columns:1fr}.item .row{align-items:stretch}.item button{flex:1}}
+</style>
 </head>
 <body>
-
-<div class="container">
-    <!-- SOL PANEL -->
-    <div class="left-panel">
-        <div class="profile-img-container">
-            <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=300&auto=format&fit=crop" alt="Selin YILMAZER" class="profile-img">
-            <div class="status-dot"></div>
-        </div>
-        
-        <div class="profile-name">Selin YILMAZER</div>
-        <div class="profile-title">ASİSTAN VE MEDYA KOORDİNATÖRÜ</div>
-        
-        <div class="badge-authority">
-            <i class="fa-solid fa-user-check"></i> Tek Yetkili Onay Makamı
-        </div>
-
-        <div class="protocol-box">
-            <div class="protocol-title">
-                <i class="fa-solid fa-lock"></i> Özel Erişim Protokolü:
-            </div>
-            <div class="protocol-text">
-                BU SİTE; Şahin UYMAZ'ın görevi ve görev alanlarını, kurum ve kuruluşlarla olan özel temaslarını, basına kapalı arşiv görsellerini ve kurumsal faaliyet belgelerini barındırmaktadır.<br><br>
-                GİZLİLİK İLKESİ UYARINCA: siteye ulaşabilmek için <strong>Asistan ve Medya Koordinatörü Selin YILMAZER</strong> onayladıktan sonra size giriş kodu gönderilecek.
-            </div>
-        </div>
-
-        <div class="nav-list">
-            <div class="nav-item">
-                <span><i class="fa-solid fa-user-tie" style="margin-right: 8px;"></i> Şahin UYMAZ Kimdir?</span>
-                <i class="fa-solid fa-lock"></i>
-            </div>
-            <div class="nav-item">
-                <span><i class="fa-solid fa-file-invoice" style="margin-right: 8px;"></i> Resmi Özgeçmiş & Arşiv</span>
-                <i class="fa-solid fa-lock"></i>
-            </div>
-            <div class="nav-item">
-                <span><i class="fa-solid fa-briefcase" style="margin-right: 8px;"></i> Şahin UYMAZ'ın Görevleri</span>
-                <i class="fa-solid fa-lock"></i>
-            </div>
-            <div class="nav-item">
-                <span><i class="fa-solid fa-building" style="margin-right: 8px;"></i> Kurum & Kuruluş Temasları</span>
-                <i class="fa-solid fa-lock"></i>
-            </div>
-        </div>
-
-        <div class="footer-rights">© 2003 | Tüm Hakları Saklıdır.</div>
+<header class="top"><small>ESERKON YAŞAM MERKEZİ</small><h1>Özgeçmiş Erişim Talepleri</h1></header>
+<div class="wrap">
+  <section id="loginPanel" class="panel">
+    <h2>Sekreter Girişi</h2>
+    <p>Bu panel yalnızca yetkili sekreter hesabıyla açılır.</p>
+    <label for="loginEmail">E-posta</label><input id="loginEmail" type="email" autocomplete="username" value="eserkon.yasam.merkezi@protonmail.com">
+    <label for="loginPassword">Firebase Auth Şifresi</label><input id="loginPassword" type="password" autocomplete="current-password">
+    <div class="row" style="margin-top:16px"><button id="loginBtn">Giriş Yap</button><button id="forgotPasswordBtn" class="secondary" type="button">Şifremi Unuttum</button></div>
+    <div id="loginMessage" class="status hidden"></div>
+  </section>
+  <section id="appPanel" class="hidden">
+    <div class="panel">
+      <div class="row" style="justify-content:space-between"><div><h2 style="margin:0">Erişim Talepleri</h2><p style="margin:7px 0 0;color:#64748b">Talebi onayladığınızda kod oluşturulur ve başvuru sahibine e-posta gönderilir.</p></div><div class="row"><button id="refreshBtn" class="secondary">Yenile</button><button id="logoutBtn" class="secondary">Çıkış</button></div></div>
+      <div id="appMessage" class="status hidden"></div>
     </div>
-
-    <!-- SAĞ PANEL -->
-    <div class="right-panel">
-        <div class="tab-menu">
-            <button class="tab-btn active" onclick="switchTab('request')">
-                <i class="fa-solid fa-paper-plane"></i> ERİŞİM TALEBİ
-            </button>
-            <button class="tab-btn" onclick="switchTab('login')">
-                <i class="fa-solid fa-right-to-bracket"></i> KULLANICI GİRİŞİ
-            </button>
-        </div>
-
-        <!-- SEKME 1: ERİŞİM TALEBİ -->
-        <div id="tab-request" class="tab-content active">
-            <div class="section-header">
-                <div class="icon-badge"><i class="fa-solid fa-paper-plane"></i></div>
-                <div>
-                    <div class="section-title">Erişim Talebi</div>
-                    <div class="section-subtitle">ONAY SELİN YILMAZER TARAFINDAN VERİLİR</div>
-                </div>
-            </div>
-            
-            <div class="section-desc">Bilgilerinizi eksiksiz doldurun. Onay sonrası size tek kullanımlık 6 haneli kod gönderilecektir.</div>
-
-            <div class="form-group">
-                <label class="form-label">ADINIZ SOYADINIZ</label>
-                <div class="input-wrapper">
-                    <i class="fa-regular fa-user"></i>
-                    <input type="text" id="reqName" class="form-input" placeholder="Adınızı ve soyadınızı giriniz">
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">E-POSTA ADRESİNİZ</label>
-                <div class="input-wrapper">
-                    <i class="fa-regular fa-envelope"></i>
-                    <input type="email" id="reqEmail" class="form-input" placeholder="ornek@email.com">
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">TELEFON NUMARANIZ</label>
-                <div class="input-wrapper">
-                    <i class="fa-solid fa-phone"></i>
-                    <input type="tel" id="reqPhone" class="form-input" placeholder="05XX XXX XX XX">
-                </div>
-            </div>
-
-            <button class="btn-submit" onclick="handleSendRequest()">
-                ERİŞİM TALEBİNİ GÖNDER <i class="fa-solid fa-arrow-right"></i>
-            </button>
-        </div>
-
-        <!-- SEKME 2: KULLANICI GİRİŞİ (YENİ SEVİMLİ KOD GİRİŞ ALANI) -->
-        <div id="tab-login" class="tab-content">
-            <div class="section-header">
-                <div class="icon-badge"><i class="fa-solid fa-key"></i></div>
-                <div>
-                    <div class="section-title">Kullanıcı Girişi</div>
-                    <div class="section-subtitle">GİRİŞ KODUNUZU GİRİNİZ</div>
-                </div>
-            </div>
-
-            <div class="section-desc">Selin YILMAZER tarafından tarafınıza iletilen 6 haneli doğrulama kodunu giriniz.</div>
-
-            <div class="form-group" style="margin-top: 25px;">
-                <label class="form-label">6 HANELİ ERİŞİM KODU</label>
-                
-                <!-- 6 Ayrı Kutu Halinde OTP Giriş Alanı -->
-                <div class="otp-container">
-                    <input type="text" class="otp-box" maxlength="1" onkeyup="moveOtpFocus(this, 0, event)">
-                    <input type="text" class="otp-box" maxlength="1" onkeyup="moveOtpFocus(this, 1, event)">
-                    <input type="text" class="otp-box" maxlength="1" onkeyup="moveOtpFocus(this, 2, event)">
-                    <input type="text" class="otp-box" maxlength="1" onkeyup="moveOtpFocus(this, 3, event)">
-                    <input type="text" class="otp-box" maxlength="1" onkeyup="moveOtpFocus(this, 4, event)">
-                    <input type="text" class="otp-box" maxlength="1" onkeyup="moveOtpFocus(this, 5, event)">
-                </div>
-            </div>
-
-            <button class="btn-submit" onclick="handleLogin()" style="margin-top: 25px;">
-                GİRİŞ YAP <i class="fa-solid fa-arrow-right"></i>
-            </button>
-        </div>
-
-        <div id="status-msg"></div>
-    </div>
+    <div class="panel"><div id="requestList"><div class="empty">Talepler yükleniyor…</div></div></div>
+  </section>
 </div>
-
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>
-    // Firebase Yapılandırması (s-uymaz)
-    const firebaseConfig = {
-        apiKey: "AIzaSyATTP-ewEX8OispYVHZwIkUeBixchBDDgg",
-        authDomain: "fir-uymaz.firebaseapp.com",
-        databaseURL: "https://fir-uymaz-default-rtdb.europe-west1.firebasedatabase.app",
-        projectId: "fir-uymaz",
-        storageBucket: "fir-uymaz.firebasestorage.app",
-        messagingSenderId: "774388353864",
-        appId: "1:774388353864:web:adef25d741f0758a3a017d"
-    };
-
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
-
-    // Sekme Geçiş Mantığı
-    function switchTab(tab) {
-        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-        document.getElementById('status-msg').innerText = '';
-
-        if (tab === 'request') {
-            document.querySelectorAll('.tab-btn')[0].classList.add('active');
-            document.getElementById('tab-request').classList.add('active');
-        } else {
-            document.querySelectorAll('.tab-btn')[1].classList.add('active');
-            document.getElementById('tab-login').classList.add('active');
-            // Giriş sekmesine geçildiğinde ilk kutuya otomatik odaklan
-            setTimeout(() => {
-                const boxes = document.querySelectorAll('.otp-box');
-                if(boxes.length > 0) boxes[0].focus();
-            }, 100);
-        }
-    }
-
-    // 6 Haneli Kutularda Otomatik İlerleme Ve Silme Fonksiyonu
-    function moveOtpFocus(element, index, event) {
-        const boxes = document.querySelectorAll('.otp-box');
-        
-        // Rakam yazıldığında sonraki kutuya geç
-        if (element.value.length === 1 && index < 5) {
-            boxes[index + 1].focus();
-        }
-        
-        // Backspace (Silme) tuşuna basıldığında önceki kutuya dön
-        if (event.key === "Backspace" && index > 0 && element.value.length === 0) {
-            boxes[index - 1].focus();
-        }
-    }
-
-    // 1. TALEP GÖNDERME (Firebase Kod Üretimi + FormSubmit E-posta)
-    function handleSendRequest() {
-        const name = document.getElementById('reqName').value.trim();
-        const email = document.getElementById('reqEmail').value.trim();
-        const phone = document.getElementById('reqPhone').value.trim();
-        const msg = document.getElementById('status-msg');
-
-        if (!name || !email || !phone) {
-            msg.style.color = '#f87171';
-            msg.innerText = 'Lütfen tüm bilgilerinizi eksiksiz doldurun.';
-            return;
-        }
-
-        msg.style.color = '#38bdf8';
-        msg.innerText = 'Talebiniz iletiliyor ve kod üretiliyor...';
-
-        // 6 haneli rastgele kod oluştur
-        const code = Math.floor(100000 + Math.random() * 900000).toString();
-
-        // Firebase Realtime DB'ye Kaydet (one_time_tokens/KOD)
-        db.ref('one_time_tokens/' + code).set(true).then(() => {
-            
-            // FormSubmit ile ProtonMail adresine ilet
-            fetch("https://formsubmit.co/ajax/eserkon.yasam.merkezi@protonmail.com", {
-                method: "POST",
-                headers: { 
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify({
-                    Ad_Soyad: name,
-                    E_posta: email,
-                    Telefon: phone,
-                    Otomatik_Oluşturulan_6_Haneli_Kod: code,
-                    _subject: "Yeni Erişim Talebi - S-UYMAZ"
-                })
-            })
-            .then(res => res.json())
-            .then(data => {
-                msg.style.color = '#4ade80';
-                msg.innerText = 'Talebiniz Selin YILMAZER\'e iletildi! Onaylandığında kodunuz tarafınıza ulaşacaktır.';
-            })
-            .catch(err => {
-                msg.style.color = '#f87171';
-                msg.innerText = 'Mail iletiminde hata oluştu!';
-            });
-
-        }).catch(err => {
-            msg.style.color = '#f87171';
-            msg.innerText = 'Veritabanı hatası: ' + err.message;
-        });
-    }
-
-    // 2. KOD İLE GİRİŞ YAPMA
-    function handleLogin() {
-        const msg = document.getElementById('status-msg');
-        const boxes = document.querySelectorAll('.otp-box');
-        
-        // 6 kutudaki rakamları birleştir
-        let code = '';
-        boxes.forEach(box => code += box.value.trim());
-
-        if (code.length < 6) {
-            msg.style.color = '#f87171';
-            msg.innerText = 'Lütfen 6 haneli erişim kodunu eksiksiz giriniz.';
-            return;
-        }
-
-        msg.style.color = '#38bdf8';
-        msg.innerText = 'Kod doğrulanıyor...';
-
-        db.ref('one_time_tokens/' + code).once('value').then(snapshot => {
-            if (snapshot.exists()) {
-                // Kod kullanıldığı an veritabanından sil
-                db.ref('one_time_tokens/' + code).remove();
-                
-                msg.style.color = '#4ade80';
-                msg.innerText = 'Giriş Başarılı! Yönlendiriliyorsunuz...';
-
-                setTimeout(() => {
-                    window.location.href = 'ozgecmis.html'; // Başarılı girişte yönlendirilecek sayfa
-                }, 1200);
-            } else {
-                msg.style.color = '#f87171';
-                msg.innerText = 'Bu kod geçersiz, onaylanmamış veya daha önce kullanılmış.';
-            }
-        }).catch(err => {
-            msg.style.color = '#f87171';
-            msg.innerText = 'Hata: ' + err.message;
-        });
-    }
+/* Aynı Firebase Web App yapılandırmasını kullanın; üç placeholder alanını değiştirin. */
+const firebaseConfig={
+ apiKey:"AIzaSyDYWDjR8NCBd03BeuitXxoD8lKQEpp-1Vg",
+ authDomain:"eserkon-d383d.firebaseapp.com",
+ databaseURL:"https://eserkon-d383d-default-rtdb.europe-west1.firebasedatabase.app",
+ projectId:"eserkon-d383d",
+ storageBucket:"eserkon-d383d.firebasestorage.app",
+ messagingSenderId:"385331009090",
+ appId:"1:385331009090:web:5226a6863ee1b031dc3fdb",
+ measurementId:"G-LMT1YD1WVL"
+};
+const SECRETARY_EMAIL="eserkon.yasam.merkezi@protonmail.com";
+const EMAILJS_PUBLIC_KEY="iD25PRIO9JPLrKxnp";
+const EMAILJS_SERVICE_ID="service_cqriom";
+const EMAILJS_TEMPLATE_ID="template_b8ezwkh";
+const $=id=>document.getElementById(id);
+let auth=null,db=null,requestListener=null;
+function message(id,text,ok=false){const el=$(id);el.textContent=text;el.className="status "+(ok?"ok":"error");el.classList.remove("hidden");}
+function configReady(){return firebaseConfig.apiKey!=="FIREBASE_API_KEY_BURAYA"&&firebaseConfig.messagingSenderId!=="FIREBASE_MESSAGING_SENDER_ID_BURAYA"&&firebaseConfig.appId!=="FIREBASE_APP_ID_BURAYA";}
+try{if(configReady()){firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.database();emailjs.init({publicKey:EMAILJS_PUBLIC_KEY});}}catch(e){console.error(e);}
+$("forgotPasswordBtn").onclick=async()=>{
+ if(!auth){message("loginMessage","Firebase bağlantısı başlatılamadı; yapılandırmayı kontrol edin.");return;}
+ const email=$("loginEmail").value.trim();
+ if(email.toLowerCase()!==SECRETARY_EMAIL){message("loginMessage","Sekreter hesabına kayıtlı e-posta adresini girin.");return;}
+ const btn=$("forgotPasswordBtn");btn.disabled=true;
+ try{await auth.sendPasswordResetEmail(email);message("loginMessage","Şifre sıfırlama bağlantısı sekreter e-posta adresine gönderildi. Gelen kutusu ve Spam klasörünü kontrol edin.",true);}
+ catch(e){console.error(e);let t="Şifre sıfırlama e-postası gönderilemedi. Firebase Authentication ayarlarını kontrol edin.";if(e.code==="auth/user-not-found")t="Bu e-posta için Firebase Authentication hesabı bulunamadı.";else if(e.code==="auth/too-many-requests")t="Çok fazla deneme yapıldı. Daha sonra tekrar deneyin.";message("loginMessage",t);}
+ finally{btn.disabled=false;}
+};
+$("loginBtn").onclick=async()=>{
+ if(!auth){message("loginMessage","Firebase yapılandırmasındaki apiKey, messagingSenderId ve appId alanlarını mevcut projenizden doldurun.");return;}
+ const email=$("loginEmail").value.trim(),password=$("loginPassword").value;
+ if(email.toLowerCase()!==SECRETARY_EMAIL){message("loginMessage","Bu e-posta adresi sekreter hesabı olarak yetkili değil.");return;}
+ $("loginBtn").disabled=true;
+ try{await auth.signInWithEmailAndPassword(email,password);}
+ catch(e){console.error(e);message("loginMessage","Giriş başarısız. E-posta/şifreyi ve Firebase Authentication > Email/Password ayarını kontrol edin.");}
+ finally{$("loginBtn").disabled=false;}
+};
+auth?.onAuthStateChanged(user=>{
+ if(user&&user.email?.toLowerCase()===SECRETARY_EMAIL){$("loginPanel").classList.add("hidden");$("appPanel").classList.remove("hidden");listenRequests();}
+ else{$("appPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden");if(user)auth.signOut();}
+});
+function listenRequests(){
+ if(requestListener)db.ref("requests").off("value",requestListener);
+ requestListener=snap=>renderRequests(snap.val()||{});
+ db.ref("requests").orderByChild("createdAt").on("value",requestListener,err=>{console.error(err);message("appMessage","Talepler okunamadı. Firebase Realtime Database kurallarını kontrol edin.");});
+}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderRequests(data){
+ const list=$("requestList"),entries=Object.entries(data).map(([id,v])=>({id,...v})).sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
+ if(!entries.length){list.innerHTML='<div class="empty">Henüz erişim talebi yok.</div>';return;}
+ list.innerHTML=entries.map(r=>{
+  const pending=!r.approved;
+  const status=r.isUsed?"Kod kullanılmış":r.approved?"Onaylandı":"Onay bekliyor";
+  const date=r.createdAt?new Date(Number(r.createdAt)).toLocaleString("tr-TR"):"Tarih belirtilmemiş";
+  return `<article class="item"><div><h3>${escapeHtml(r.fullName||"İsimsiz başvuru")}</h3><div class="meta">E-posta: ${escapeHtml(r.email)}<br>Telefon: ${escapeHtml(r.phone)}<br>Tarih: ${escapeHtml(date)}<br>Durum: ${escapeHtml(status)}</div>${r.code?`<p class="code">Kod: ${escapeHtml(r.code)}</p>`:""}</div><div class="row">${pending?`<button data-action="approve" data-id="${escapeHtml(r.id)}">Onayla ve Kodu Gönder</button>`:r.isUsed?'<span class="meta">Tamamlandı</span>':`<button class="secondary" data-action="resend" data-id="${escapeHtml(r.id)}">Kodu Yeniden Gönder</button>`}<button class="danger" data-action="delete" data-id="${escapeHtml(r.id)}">Sil</button></div></article>`;
+ }).join("");
+ list.querySelectorAll("button[data-action]").forEach(b=>b.onclick=()=>handleAction(b.dataset.action,b.dataset.id));
+}
+function generateCode(){return String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,"0");}
+async function uniqueCode(){
+ for(let i=0;i<15;i++){const code=generateCode(),s=await db.ref("one_time_tokens/"+code).once("value");if(!s.exists())return code;}
+ throw new Error("Benzersiz kod üretilemedi. Yeniden deneyin.");
+}
+async function sendCodeEmail(person,code){
+ return emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID,{
+  to_email:person.email,regEmail:person.email,email:person.email,
+  fullName:person.fullName||"ESERKON ziyaretçisi",
+  subject:"ESERKON Özgeçmişim - Erişim Kodunuz",
+  accessCode:code,code:code,
+  message:`Merhaba ${person.fullName||""}, ESERKON Özgeçmişim sayfasına giriş kodunuz: ${code}. Kod tek kullanımlıdır ve 7 gün içinde kullanılmalıdır.`
+ });
+}
+async function handleAction(action,id){
+ const btn=[...document.querySelectorAll(`button[data-id="${CSS.escape(id)}"]`)].find(b=>b.dataset.action===action);
+ if(btn)btn.disabled=true;
+ try{
+  const ref=db.ref("requests/"+id),snap=await ref.once("value");
+  if(!snap.exists())throw new Error("Talep bulunamadı.");
+  const person=snap.val();
+  if(action==="delete"){if(confirm("Bu erişim talebi silinsin mi?"))await ref.remove();return;}
+  if(!person.email)throw new Error("Başvuru sahibinin e-posta adresi kayıtlı değil.");
+  if(action==="approve"){
+   const code=await uniqueCode(),now=Date.now();
+   const token={createdAt:now,expiresAt:now+7*24*60*60*1000,approved:true,status:"approved",isUsed:false,email:person.email,fullName:person.fullName||"",phone:person.phone||"",requestId:id,approvedAt:now};
+   await db.ref("one_time_tokens/"+code).set(token);
+   try{await sendCodeEmail(person,code);}
+   catch(mailErr){await db.ref("one_time_tokens/"+code).remove();throw mailErr;}
+   await ref.update({approved:true,status:"approved",code,approvedAt:now,sent:true,sentAt:now});
+   message("appMessage",`Kod ${person.email} adresine gönderildi. Kod: ${code}`,true);
+  }else if(action==="resend"){
+   if(!person.code)throw new Error("Bu talepte kayıtlı erişim kodu bulunamadı.");
+   const ts=await db.ref("one_time_tokens/"+person.code).once("value"),token=ts.val();
+   if(!token||token.isUsed||Number(token.expiresAt||0)<Date.now())throw new Error("Kod kullanılmış veya süresi dolmuş. Talebi yeniden onaylayarak yeni kod oluşturun.");
+   await sendCodeEmail(person,person.code);
+   await ref.update({sent:true,sentAt:Date.now()});
+   message("appMessage","Kod başvuru sahibine yeniden gönderildi.",true);
+  }
+ }catch(e){console.error(e);message("appMessage",e.message||"İşlem başarısız oldu. E-posta şablon alanlarını ve Firebase kurallarını kontrol edin.");}
+ finally{if(btn)btn.disabled=false;}
+}
+$("refreshBtn").onclick=()=>listenRequests();
+$("logoutBtn").onclick=()=>auth?.signOut();
 </script>
-
 </body>
 </html>
