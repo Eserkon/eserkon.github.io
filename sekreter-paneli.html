@@ -1,152 +1,1176 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
-<title>ESERKON | Erişim Talepleri Yönetimi</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<title>ESERKON | Sekreter Yönetim Paneli</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-storage-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
 <style>
-:root{--navy:#071321;--card:#0d2034;--gold:#d9b45f;--ink:#e8eef6;--muted:#9aadc1;--line:#34485c;--cyan:#29c5f6}
-*{box-sizing:border-box}html,body{min-height:100%}body{margin:0;background:radial-gradient(ellipse at 50% 35%,#10283d 0,#071321 65%);color:var(--ink);font-family:Inter,Arial,sans-serif}
-.top{display:none}.profile-head{display:flex;align-items:center;gap:14px;margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--line)}.profile-photo{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);background:#132c42}.profile-wrap{position:relative;flex:0 0 auto}.online-dot{position:absolute;width:17px;height:17px;right:1px;bottom:2px;border-radius:50%;background:#22c55e;border:3px solid var(--card);box-shadow:0 0 0 2px #22c55e33}.profile-title{font-weight:800;color:var(--ink);font-size:16px}.profile-subtitle{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.4}.wrap{max-width:940px;margin:0 auto;padding:82px 20px 40px}.panel{background:var(--card);border:1px solid #554c37;border-radius:19px;padding:30px;box-shadow:0 20px 60px #0003;margin-bottom:18px}.hidden{display:none!important}#loginPanel{max-width:420px;margin:0 auto;padding:30px}#loginPanel h2{margin:0 0 12px;color:var(--gold);font-size:22px}#loginPanel p{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 16px}label{display:block;font-weight:600;font-size:16px;margin:12px 0 7px}input{width:100%;padding:14px;border:1px solid #30475f;border-radius:10px;background:#071626;color:#f5f7fa;font-size:16px;outline:none}input:focus{border-color:#f2f4f6;box-shadow:0 0 0 1px #f2f4f6}button{border:0;border-radius:10px;padding:13px 16px;background:var(--gold);color:#071321;font-weight:800;cursor:pointer;font-size:15px}button:disabled{opacity:.5;cursor:wait}.secondary{background:transparent;color:var(--cyan);border:1px solid #1d506d}.danger{background:#7f252b;color:#fff}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.status{padding:12px;border-radius:8px;background:#132c42;margin:12px 0;line-height:1.5;color:var(--ink)}.error{background:#431e28;color:#ffd6d6}.ok{background:#153c31;color:#c8ffe0}.item{border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;background:#0a1a2a}.item h3{margin:0 0 7px;font-size:17px}.meta{font-size:13px;line-height:1.7;color:var(--muted);overflow-wrap:anywhere}.code{font-size:22px;font-weight:bold;letter-spacing:4px;color:var(--gold)}.empty{padding:22px;text-align:center;color:var(--muted)}#loginBtn{width:100%;margin-top:4px}#forgotPasswordBtn{width:100%;margin-top:12px}@media(max-width:640px){.wrap{padding:35px 14px}.panel{padding:20px}#loginPanel{padding:24px}.item{grid-template-columns:1fr}.item .row{align-items:stretch}.item button{flex:1}}
+*{box-sizing:border-box}
+:root{
+  --navy:#071525;--navy2:#0c1d31;--navy3:#10263e;
+  --line:rgba(255,255,255,.09);--text:#edf4fb;--muted:#91a5ba;
+  --gold:#d7b46a;--blue:#38bdf8;--green:#4ade80;--red:#f87171;--orange:#fbbf24;
+}
+body{margin:0;background:#06111e;color:var(--text);font-family:Inter,Arial,sans-serif}
+body:not(.secretary-authenticated) .app{display:none!important}
+#secretaryLogin{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at top,#15304b,#06111e 65%)}
+#secretaryLogin .login-card{width:min(100%,420px);padding:30px;border:1px solid rgba(215,180,106,.35);border-radius:18px;background:#0c1d31;box-shadow:0 20px 60px #0008}
+#secretaryLogin h1{font-size:21px;margin:0 0 8px;color:#d7b46a}
+#secretaryLogin p{color:#91a5ba;line-height:1.5;font-size:13px}
+#secretaryLogin input{width:100%;margin:8px 0;padding:13px;border-radius:9px;border:1px solid #31465d;background:#071525;color:#edf4fb}
+#secretaryLogin button{width:100%;margin-top:10px;padding:13px;border:0;border-radius:9px;background:#d7b46a;color:#071525;font-weight:800}
+#secretaryLogin .login-error{color:#f87171;min-height:18px;font-size:13px}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:270px;background:linear-gradient(180deg,#091a2c,#06111e);border-right:1px solid var(--line);padding:24px 16px;position:fixed;left:0;top:0;bottom:0;overflow:auto}
+.brand{padding:8px 10px 24px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.brand .logo{font-size:22px;font-weight:800;letter-spacing:2px}
+.brand .sub{color:var(--gold);font-size:11px;letter-spacing:1.5px;margin-top:7px}
+.role{display:flex;gap:12px;align-items:center;padding:14px 10px;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:14px;margin-bottom:18px}
+.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid rgba(215,180,106,.55)}
+.role b{display:block;font-size:13px}.role span{display:block;color:var(--muted);font-size:10px;margin-top:4px;line-height:1.4}
+.nav-title{font-size:10px;color:#62778d;letter-spacing:1.5px;padding:12px 10px 8px}
+.nav button{width:100%;border:0;background:transparent;color:#aebfd0;text-align:left;padding:12px 11px;border-radius:10px;margin:2px 0;display:flex;align-items:center;gap:11px;font-size:13px}
+.nav button i{width:18px;text-align:center}
+.nav button:hover,.nav button.active{background:rgba(56,189,248,.10);color:#fff}
+.nav button.btn-logout{color:#f87171;margin-top:10px;border:1px solid rgba(248,113,113,.2)}
+.nav button.btn-logout:hover{background:rgba(248,113,113,.25);color:#fff}
+.main{margin-left:270px;width:calc(100% - 270px);padding:28px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.topbar h1{font-size:23px;margin:0}.topbar p{color:var(--muted);font-size:12px;margin:7px 0 0}
+.topbar-right{display:flex;gap:12px;align-items:center}
+.clock{border:1px solid var(--line);padding:10px 13px;border-radius:10px;color:#b8c9d9;font-size:12px;background:rgba(255,255,255,.025)}
+.section{display:none}.section.active{display:block}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat{background:linear-gradient(145deg,#0c2034,#091827);border:1px solid var(--line);border-radius:14px;padding:18px}
+.stat .ico{width:38px;height:38px;border-radius:10px;background:rgba(56,189,248,.1);display:grid;place-items:center;color:var(--blue);margin-bottom:12px}
+.stat b{font-size:25px}.stat span{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.card{background:linear-gradient(145deg,#0b1d30,#091725);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px;flex-wrap:wrap}
+.card-head h2{font-size:15px;margin:0}.card-head small{color:var(--muted)}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.input,.select,.textarea{width:100%;background:#071421;border:1px solid rgba(255,255,255,.11);color:#eaf2f8;border-radius:9px;padding:11px 12px;outline:none}
+.input:focus,.select:focus,.textarea:focus{border-color:rgba(56,189,248,.55)}
+.textarea{min-height:130px;resize:vertical}
+.search{max-width:320px}
+.btn{border:1px solid var(--line);background:#10263d;color:#dce8f2;padding:9px 12px;border-radius:9px;font-size:12px}
+.btn:hover{filter:brightness(1.15)}
+.btn.primary{background:#0c5576;border-color:#16779f;color:white}.btn.gold{background:#6e572a;border-color:#a4823d;color:#fff}.btn.green{background:#14562f;border-color:#247a46}.btn.red{background:#5a2026;border-color:#86343c}.btn.orange{background:#624b12;border-color:#8c6d18}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:11px}
+table{width:100%;border-collapse:collapse;min-width:980px}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line);font-size:11px;text-align:left;vertical-align:middle}
+th{color:#71879c;font-weight:600;background:rgba(255,255,255,.025)}
+td{color:#d8e3ec}tr:last-child td{border-bottom:0}
+.badge{display:inline-flex;padding:5px 8px;border-radius:20px;font-size:10px;border:1px solid var(--line)}
+.badge.green{color:#86efac;background:rgba(74,222,128,.08)}.badge.red{color:#fca5a5;background:rgba(248,113,113,.08)}
+.badge.gold{color:#fcd34d;background:rgba(251,191,36,.08)}.badge.blue{color:#7dd3fc;background:rgba(56,189,248,.08)}
+.actions{display:flex;gap:4px;flex-wrap:nowrap}
+.actions .btn{padding:7px 8px;font-size:10px;white-space:nowrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form-group label{display:block;color:#8398ac;font-size:10px;margin-bottom:6px;letter-spacing:.5px}
+.form-group.full{grid-column:1/-1}
+.filebox{border:1px dashed #31506b;padding:13px;border-radius:10px;background:#071421}
+.filebox input{width:100%;color:#aebfd0;font-size:11px}
+.fileinfo{color:#71879c;font-size:10px;margin-top:7px}
+.check-list{max-height:350px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.check-item{display:flex;gap:9px;align-items:center;padding:10px;border-bottom:1px solid var(--line);font-size:11px}
+.check-item:last-child{border-bottom:0}
+.check-item input{accent-color:#38bdf8}
+.empty{padding:35px;text-align:center;color:#667b90;font-size:12px}
+.progress{height:5px;background:#15283b;border-radius:9px;overflow:hidden;margin-top:10px}.progress i{display:block;height:100%;width:0;background:#38bdf8;transition:.2s}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:30;align-items:center;justify-content:center;padding:18px}
+.modal-bg.show{display:flex}.modal{width:min(650px,100%);max-height:90vh;overflow:auto;background:#0a1b2d;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.modal h3{margin:0 0 15px;font-size:17px}.detail{display:grid;grid-template-columns:145px 1fr;gap:8px;border-bottom:1px solid var(--line);padding:9px 0;font-size:12px}.detail b{color:#7890a6;font-weight:500}.modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.toast{position:fixed;right:20px;bottom:20px;background:#10263b;border:1px solid #284660;color:#eaf4fb;padding:12px 15px;border-radius:10px;font-size:12px;opacity:0;transform:translateY(10px);pointer-events:none;transition:.25s;z-index:50;max-width:380px}
+.toast.show{opacity:1;transform:none}.toast.ok{border-color:#246f43}.toast.err{border-color:#7d3038}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+@media(max-width:780px){.sidebar{position:relative;width:100%;height:auto;border-right:0;border-bottom:1px solid var(--line)}.app{display:block}.main{margin-left:0;width:100%;padding:18px}.nav{display:grid;grid-template-columns:1fr 1fr}.topbar{align-items:flex-start;gap:12px}.form-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}}
 </style>
 </head>
-<body>
 
-<div class="wrap">
-  <section id="loginPanel" class="panel">
-    <div class="profile-head"><div class="profile-wrap"><img class="profile-photo" src="images/rema5.jpg" alt="Sekreter profili" onerror="this.onerror=null;this.src='images/rema.png';"><span class="online-dot" title="Çevrimiçi"></span></div><div><div class="profile-title">ESERKON YAŞAM MERKEZİ</div><div class="profile-subtitle">Sekreter Yönetim Paneli<br>Güvenli yönetici girişi</div></div></div>
-    <h2>Sekreter Girişi</h2>
-    <p>Bu panel yalnızca yetkili sekreter hesabıyla açılır.</p>
-    <label for="loginEmail">E-posta</label><input id="loginEmail" type="email" autocomplete="username" value="eserkon.yasam.merkezi@protonmail.com">
-    <label for="loginPassword">Firebase Auth Şifresi</label><input id="loginPassword" type="password" autocomplete="current-password">
-    <div class="row" style="margin-top:16px"><button id="loginBtn">Giriş Yap</button><button id="forgotPasswordBtn" class="secondary" type="button">Şifremi Unuttum</button></div>
-    <div id="loginMessage" class="status hidden"></div>
-  </section>
-  <section id="appPanel" class="hidden">
-    <div class="panel">
-      <div class="profile-head"><div class="profile-wrap"><img class="profile-photo" src="images/rema5.jpg" alt="Sekreter profili" onerror="this.onerror=null;this.src='images/rema.png';"><span class="online-dot" title="Çevrimiçi"></span></div><div><div class="profile-title">ESERKON YAŞAM MERKEZİ</div><div class="profile-subtitle">Sekreter Yönetim Paneli</div></div></div>
-      <div class="row" style="justify-content:space-between"><div><h2 style="margin:0">Erişim Talepleri</h2><p style="margin:7px 0 0;color:#64748b">Talebi onayladığınızda kod oluşturulur ve başvuru sahibine e-posta gönderilir.</p></div><div class="row"><button id="refreshBtn" class="secondary">Yenile</button><button id="logoutBtn" class="secondary">Çıkış</button></div></div>
-      <div id="appMessage" class="status hidden"></div>
-    </div>
-    <div class="panel"><div id="requestList"><div class="empty">Talepler yükleniyor…</div></div></div>
-  </section>
+<body>
+<div id="secretaryLogin">
+  <form class="login-card" id="secretaryLoginForm">
+    <h1>ESERKON Sekreter Paneli</h1>
+    <p>Yalnızca yetkili sekreter hesabıyla giriş yapılabilir.</p>
+    <label for="secretaryEmail">E-posta adresi</label>
+    <input id="secretaryEmail" type="email" autocomplete="username" required placeholder="Yetkili e-posta">
+    <label for="secretaryPassword">Şifre</label>
+    <input id="secretaryPassword" type="password" autocomplete="current-password" required placeholder="Firebase Auth şifresi">
+    <button id="secretaryLoginButton" type="submit">Güvenli Giriş</button>
+    <div id="secretaryLoginError" class="login-error" role="alert"></div>
+  </form>
 </div>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<div class="app">
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="logo">ESERKON</div>
+    <div class="sub">YAŞAM MERKEZİ • YÖNETİM</div>
+  </div>
+
+  <div class="role">
+    <img class="avatar" src="../images/rema.png" onerror="this.style.display='none'">
+    <div>
+      <b>Rema Al Zahrani</b>
+      <span>Sekreter ve Dış İlişkiler Koordinatörü</span>
+    </div>
+  </div>
+
+  <div class="nav-title">YÖNETİM</div>
+  <nav class="nav">
+    <button class="active" onclick="showSection('dashboard',this)"><i class="fa-solid fa-chart-line"></i> Ana Panel</button>
+    <button onclick="showSection('requests',this)"><i class="fa-solid fa-inbox"></i> Erişim Talepleri</button>
+    <button onclick="showSection('contacts',this)"><i class="fa-solid fa-users"></i> Kayıtlı Kişiler</button>
+    <button onclick="showSection('messages',this)"><i class="fa-solid fa-envelope"></i> Bireysel Mesaj</button>
+    <button onclick="showSection('inbox',this)"><i class="fa-solid fa-comment-dots"></i> Gelen Mesajlar</button>
+    <button onclick="showSection('bulk',this)"><i class="fa-solid fa-bullhorn"></i> Toplu Duyuru</button>
+    <button onclick="showSection('history',this)"><i class="fa-solid fa-clock-rotate-left"></i> Gönderim Geçmişi</button>
+    <button onclick="showSection('blocked',this)"><i class="fa-solid fa-user-slash"></i> Engellenenler</button>
+    <button onclick="showSection('signature',this)"><i class="fa-solid fa-signature"></i> Kurumsal E-posta İmzası</button>
+    <button onclick="showSection('settings',this)"><i class="fa-solid fa-sliders"></i> Panel & Ses Ayarları</button>
+  </nav>
+
+  <div class="nav-title">SİSTEM</div>
+  <nav class="nav">
+    <button onclick="refreshData()"><i class="fa-solid fa-arrows-rotate"></i> Verileri Yenile</button>
+    <button onclick="logoutSecretary()" class="btn-logout"><i class="fa-solid fa-right-from-bracket"></i> Güvenli Çıkış</button>
+  </nav>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div>
+      <h1 id="pageTitle">Ana Panel</h1>
+      <p>ESERKON kurumsal iletişim ve erişim yönetimi</p>
+    </div>
+    <div class="topbar-right">
+      <div class="clock" id="clock">--</div>
+      <button class="btn red" onclick="logoutSecretary()"><i class="fa-solid fa-right-from-bracket"></i> Çıkış Yap</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <section id="dashboard" class="section active">
+    <div class="stats">
+      <div class="stat"><div class="ico"><i class="fa-solid fa-user-clock"></i></div><b id="statRequests">0</b><span>Bekleyen erişim talebi</span></div>
+      <div class="stat"><div class="ico"><i class="fa-solid fa-users"></i></div><b id="statContacts">0</b><span>Kayıtlı kişi</span></div>
+      <div class="stat"><div class="ico"><i class="fa-solid fa-envelope"></i></div><b id="statMessages">0</b><span>Gönderilen mesaj</span></div>
+      <div class="stat"><div class="ico"><i class="fa-solid fa-comment-dots"></i></div><b id="statInbox">0</b><span>Gelen mesaj</span></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-head"><h2>Son Erişim Talepleri</h2><button class="btn" onclick="showSection('requests')">Tümünü Gör</button></div>
+        <div id="dashboardRequests"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Son Gelen Mesajlar</h2><button class="btn" onclick="showSection('inbox')">Gelen Kutusu</button></div>
+        <div id="dashboardInbox"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REQUESTS -->
+  <section id="requests" class="section">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>Erişim Talepleri</h2>
+          <small>Yeni başvurular burada görüntülenir.</small>
+        </div>
+        <div class="toolbar">
+          <button class="btn" onclick="toggleSelectAllRequests()">Tümünü Seç / Kaldır</button>
+          <button class="btn red" onclick="deleteSelectedRequests()"><i class="fa-solid fa-trash"></i> Seçilenleri Sil</button>
+          <input id="requestSearch" class="input search" placeholder="Ad, e-posta veya telefon..." oninput="renderRequests()">
+          <select id="requestFilter" class="select" style="width:140px" onchange="renderRequests()">
+            <option value="all">Tümü</option>
+            <option value="pending">Bekleyen</option>
+            <option value="approved">Onaylanan</option>
+            <option value="rejected">Olumsuz</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:30px"><input type="checkbox" id="selectAllReq" onchange="toggleSelectAllRequests(this.checked)"></th>
+              <th>Kişi</th>
+              <th>İletişim</th>
+              <th>Tarih</th>
+              <th>Durum</th>
+              <th>İşlemler (Kod Gönder, Olumsuz, Engelle, Sil)</th>
+            </tr>
+          </thead>
+          <tbody id="requestsTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACTS -->
+  <section id="contacts" class="section">
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Kayıtlı Kişiler</h2><small>Mesaj ve duyuru gönderiminde kullanılacak aktif kayıtlar.</small></div>
+        <div class="toolbar"><input id="contactSearch" class="input search" placeholder="Kişi ara..." oninput="renderContacts()"><select id="contactFilter" class="select" style="width:150px" onchange="renderContacts()"><option value="all">Tüm Kişiler</option><option value="ogrenci">Öğrenci</option><option value="ogretmen">Öğretmen</option><option value="veli">Veli</option><option value="vatandas">Vatandaş</option><option value="gonullu">Gönüllü</option><option value="kurum">Kurum</option><option value="diger">Diğer</option></select></div>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Kişi</th><th>E-posta</th><th>Telefon</th><th>Kategori</th><th>Durum</th><th>İşlemler</th></tr></thead><tbody id="contactsTable"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- INDIVIDUAL MESSAGE -->
+  <section id="messages" class="section">
+    <div class="card">
+      <div class="card-head"><div><h2>Bireysel Mesaj</h2><small>Seçilen kişiye doğrudan e-posta gönderilir.</small></div></div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>ALICI</label>
+          <select id="individualRecipient" class="select"></select>
+        </div>
+        <div class="form-group">
+          <label>KONU</label>
+          <input id="individualSubject" class="input" placeholder="Mesaj konusu">
+        </div>
+        <div class="form-group full">
+          <label>MESAJ</label>
+          <textarea id="individualBody" class="textarea" placeholder="Mesajınızı yazınız..."></textarea>
+        </div>
+        <div class="form-group full">
+          <label>DOSYA / BELGE</label>
+          <div class="filebox">
+            <input id="individualFile" type="file" onchange="showFileInfo('individualFile','individualFileInfo')">
+            <div id="individualFileInfo" class="fileinfo">Dosya seçilmezse yalnızca mesaj gönderilir.</div>
+            <div class="progress"><i id="individualProgress"></i></div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:14px"><button class="btn primary" onclick="sendIndividual()"><i class="fa-solid fa-paper-plane"></i> GÖNDER</button></div>
+    </div>
+  </section>
+
+  <!-- INBOX -->
+  <section id="inbox" class="section">
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Gelen Mesajlar</h2><small>Öğrenci, öğretmen, veli ve diğer göndericilerden gelen mesajlar.</small></div>
+        <div class="toolbar">
+          <button class="btn" onclick="toggleSelectAllInbox()">Tümünü Seç / Kaldır</button>
+          <button class="btn red" onclick="deleteSelectedInbox()"><i class="fa-solid fa-trash"></i> Seçilenleri Sil</button>
+          <input id="inboxSearch" class="input search" placeholder="Mesaj ara..." oninput="renderInbox()">
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:30px"><input type="checkbox" id="selectAllInbox" onchange="toggleSelectAllInbox(this.checked)"></th>
+              <th>Gönderen</th>
+              <th>Konu</th>
+              <th>Mesaj</th>
+              <th>Ek</th>
+              <th>Tarih</th>
+              <th>Durum</th>
+              <th>İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="inboxTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- BULK -->
+  <section id="bulk" class="section">
+    <div class="grid2">
+      <div class="card">
+        <div class="card-head"><div><h2>Alıcılar</h2><small>Engellenen ve silinen kişiler gönderim dışında tutulur.</small></div><button class="btn" onclick="toggleAllRecipients()">Tümünü Seç / Kaldır</button></div>
+        <div id="recipientList" class="check-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h2>Toplu Bilgilendirme</h2><small>Her alıcıya ayrı e-posta gönderilir.</small></div></div>
+        <div class="form-group" style="margin-bottom:12px"><label>KONU</label><input id="bulkSubject" class="input" placeholder="Duyuru konusu"></div>
+        <div class="form-group" style="margin-bottom:12px"><label>MESAJ</label><textarea id="bulkBody" class="textarea" placeholder="Toplu bilgilendirme mesajınızı yazınız..."></textarea></div>
+        <div class="form-group"><label>DOSYA / BELGE</label><div class="filebox"><input id="bulkFile" type="file" onchange="showFileInfo('bulkFile','bulkFileInfo')"><div id="bulkFileInfo" class="fileinfo">Tek dosya yüklenir ve tüm alıcılara aynı indirme bağlantısı gönderilir.</div><div class="progress"><i id="bulkProgress"></i></div></div></div>
+        <div style="margin-top:14px"><button class="btn gold" onclick="sendBulk()"><i class="fa-solid fa-bullhorn"></i> TOPLU DUYURUYU GÖNDER</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="history" class="section">
+    <div class="card">
+      <div class="card-head"><div><h2>Gönderim Geçmişi</h2><small>Bireysel, toplu, erişim kodu ve olumsuz sonuç bildirimleri.</small></div><input id="historySearch" class="input search" placeholder="Geçmişte ara..." oninput="renderHistory()"></div>
+      <div class="table-wrap"><table><thead><tr><th>Tarih</th><th>İşlem</th><th>Alıcı</th><th>Konu</th><th>Durum</th></tr></thead><tbody id="historyTable"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- SIGNATURE -->
+  <section id="signature" class="section">
+    <div class="card">
+      <div class="card-head"><div><h2>Kurumsal E-posta İmzası ve Onay Şablonu</h2><small>Erişim onay e-postalarında kullanılacak sabit ESERKON tasarımı.</small></div></div>
+      <p class="muted" style="font-size:12px;line-height:1.6"><b>Bilgi:</b> Onay şablonu ve kurumsal imza panele sabit olarak tanımlıdır; dışarıdan dosya yüklemeniz gerekmez.</p>
+      <div class="toolbar" style="margin-top:14px"><button class="btn" onclick="previewSignature()">Önizlemeyi Yenile</button><button class="btn gold" onclick="copySignatureHtml()">İmza HTML'sini Kopyala</button></div>
+    </div>
+    <div class="card"><div class="card-head"><h2>E-posta Tasarım Önizlemesi</h2></div><div id="signaturePreview" style="background:#fff;color:#10264b;border-radius:10px;padding:18px;overflow:auto"></div></div>
+  </section>
+
+  <!-- SETTINGS / SOUND -->
+  <section id="settings" class="section">
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Sesli Bildirim Ayarları</h2><small>Yeni talep veya gelen mesajlarda çalacak bildirim sesini seçin.</small></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>BİLDİRİM SESİ</label>
+          <select id="soundSelect" class="select" onchange="updateSoundChoice()">
+            <option value="bell">1. Klasik Zil Ses Tonu (Default)</option>
+            <option value="soft">2. Zarif Soft Bildirim</option>
+            <option value="digital">3. Dijital Bip Bildirimi</option>
+            <option value="chime">4. Kurumsal Melodi</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>DURUM</label>
+          <select id="soundEnabled" class="select" onchange="updateSoundChoice()">
+            <option value="true">Sesli Bildirimler AÇIK</option>
+            <option value="false">Sesli Bildirimler KAPALI</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:14px">
+        <button class="btn primary" onclick="testNotificationSound()"><i class="fa-solid fa-volume-high"></i> Seçili Sesi Test Et</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="blocked" class="section">
+    <div class="card">
+      <div class="card-head"><div><h2>Engellenen Kişiler</h2><small>Engellenen kişiler mesaj ve toplu duyuru alıcılarından çıkarılır.</small></div></div>
+      <div class="table-wrap"><table><thead><tr><th>Kişi</th><th>E-posta</th><th>Telefon</th><th>Tarih</th><th>İşlem</th></tr></thead><tbody id="blockedTable"></tbody></table></div>
+    </div>
+  </section>
+</main>
+</div>
+
+<div id="modalBg" class="modal-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <h3 id="modalTitle">Detay</h3>
+    <div id="modalBody"></div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">Kapat</button></div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+
 <script>
-/* Aynı Firebase Web App yapılandırmasını kullanın; üç placeholder alanını değiştirin. */
-const firebaseConfig={
- apiKey:"AIzaSyDYWDjR8NCBd03BeuitXxoD8lKQEpp-1Vg",
- authDomain:"eserkon-d383d.firebaseapp.com",
- databaseURL:"https://eserkon-d383d-default-rtdb.europe-west1.firebasedatabase.app",
- projectId:"eserkon-d383d",
- storageBucket:"eserkon-d383d.firebasestorage.app",
- messagingSenderId:"385331009090",
- appId:"1:385331009090:web:5226a6863ee1b031dc3fdb"
+const firebaseConfig = {
+  apiKey: "AIzaSyDYWDjR8NCBd03BeuitXxoD8lKQEpp-1Vg",
+  authDomain: "eserkon-d383d.firebaseapp.com",
+  databaseURL: "https://eserkon-d383d-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "eserkon-d383d",
+  storageBucket: "eserkon-d383d.firebasestorage.app",
+  messagingSenderId: "385331009090",
+  appId: "1:385331009090:web:5226a6863ee1b031dc3fdb",
+  measurementId: "G-LMT1YD1WVL"
 };
-const SECRETARY_EMAIL="eserkon.yasam.merkezi@protonmail.com";
+
+if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.database();
+const storage=firebase.storage();
+
 const EMAILJS_PUBLIC_KEY="iD25PRIO9JPLrKxnp";
 const EMAILJS_SERVICE_ID="service_cqriom";
-const EMAILJS_TEMPLATE_ID="template_b8ezwkh";
-const $=id=>document.getElementById(id);
-let auth=null,db=null,requestListener=null;
-function message(id,text,ok=false){const el=$(id);el.textContent=text;el.className="status "+(ok?"ok":"error");el.classList.remove("hidden");}
-function configReady(){return firebaseConfig.apiKey!=="FIREBASE_API_KEY_BURAYA"&&firebaseConfig.messagingSenderId!=="FIREBASE_MESSAGING_SENDER_ID_BURAYA"&&firebaseConfig.appId!=="FIREBASE_APP_ID_BURAYA";}
-try{if(configReady()){firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.database();emailjs.init({publicKey:EMAILJS_PUBLIC_KEY});}}catch(e){console.error(e);}
-$("loginBtn").onclick=async()=>{
- if(!auth){message("loginMessage","Firebase bağlantısı başlatılamadı. İnternet bağlantısını ve Firebase yapılandırmasını kontrol edin.");return;}
- const email=$("loginEmail").value.trim(),password=$("loginPassword").value;
- if(email.toLowerCase()!==SECRETARY_EMAIL){message("loginMessage","Bu e-posta adresi sekreter hesabı olarak yetkili değil.");return;}
- $("loginBtn").disabled=true;
- try{await auth.signInWithEmailAndPassword(email,password);}
- catch(e){console.error(e);message("loginMessage","Giriş başarısız. E-posta/şifreyi ve Firebase Authentication > Email/Password ayarını kontrol edin.");}
- finally{$("loginBtn").disabled=false;}
+const EMAILJS_TEMPLATE_ID="template_h3kkjdf";
+emailjs.init({publicKey:EMAILJS_PUBLIC_KEY});
+
+let requests={},tokens={},contacts={},blocked={},messages={},announcements={};
+let currentSection="dashboard";
+let initialLoadComplete = false;
+
+const titles={
+  dashboard:"Ana Panel",requests:"Erişim Talepleri",contacts:"Kayıtlı Kişiler",messages:"Bireysel Mesaj",
+  inbox:"Gelen Mesajlar",bulk:"Toplu Duyuru",history:"Gönderim Geçmişi",blocked:"Engellenenler",
+  signature:"Kurumsal E-posta İmzası",settings:"Panel & Ses Ayarları"
 };
-$("forgotPasswordBtn").onclick=async()=>{
- if(!auth){message("loginMessage","Firebase yapılandırması tamamlanmadığı için şifre sıfırlama başlatılamadı.");return;}
- const email=$("loginEmail").value.trim();
- if(email.toLowerCase()!==SECRETARY_EMAIL){message("loginMessage","Sekreter hesabına kayıtlı e-posta adresini girin.");return;}
- const btn=$("forgotPasswordBtn");
- btn.disabled=true;
- try{
-  await auth.sendPasswordResetEmail(SECRETARY_EMAIL);
-  message("loginMessage","Şifre sıfırlama bağlantısı sekreter e-posta adresine gönderildi. Gelen kutusunu ve gereksiz posta klasörünü kontrol edin.",true);
- }catch(e){
-  console.error(e);
-  let text="Şifre sıfırlama e-postası gönderilemedi. Firebase Authentication ayarlarını kontrol edin.";
-  if(e.code==="auth/user-not-found")text="Bu e-posta için Firebase Authentication hesabı bulunamadı. Önce Firebase Console > Authentication bölümünde sekreter hesabı oluşturulmalıdır.";
-  else if(e.code==="auth/invalid-email")text="E-posta adresi geçersiz.";
-  else if(e.code==="auth/too-many-requests")text="Çok fazla deneme yapıldı. Bir süre sonra tekrar deneyin.";
-  message("loginMessage",text);
- }finally{btn.disabled=false;}
-};
-auth?.onAuthStateChanged(user=>{
- if(user&&user.email?.toLowerCase()===SECRETARY_EMAIL){$("loginPanel").classList.add("hidden");$("appPanel").classList.remove("hidden");listenRequests();}
- else{$("appPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden");if(user)auth.signOut();}
-});
-function listenRequests(){
- if(requestListener)db.ref("requests").off("value",requestListener);
- requestListener=snap=>renderRequests(snap.val()||{});
- db.ref("requests").orderByChild("createdAt").on("value",requestListener,err=>{console.error(err);message("appMessage","Talepler okunamadı. Firebase Realtime Database kurallarını kontrol edin.");});
-}
-function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function renderRequests(data){
- const list=$("requestList"),entries=Object.entries(data).map(([id,v])=>({id,...v})).sort((a,b)=>(Date.parse(b.createdAt)||Number(b.createdAt)||0)-(Date.parse(a.createdAt)||Number(a.createdAt)||0));
- if(!entries.length){list.innerHTML='<div class="empty">Henüz erişim talebi yok.</div>';return;}
- list.innerHTML=entries.map(r=>{
-  const pending=!r.approved;
-  const status=r.isUsed?"Kod kullanılmış":r.approved?"Onaylandı":"Onay bekliyor";
-  const date=r.createdAt?new Date(Number(r.createdAt)).toLocaleString("tr-TR"):"Tarih belirtilmemiş";
-  return `<article class="item"><div><h3>${escapeHtml(r.fullName||"İsimsiz başvuru")}</h3><div class="meta">E-posta: ${escapeHtml(r.email)}<br>Telefon: ${escapeHtml(r.phone)}<br>Tarih: ${escapeHtml(date)}<br>Durum: ${escapeHtml(status)}</div>${r.code?`<p class="code">Kod: ${escapeHtml(r.code)}</p>`:""}</div><div class="row">${pending?`<button data-action="approve" data-id="${escapeHtml(r.id)}">Onayla ve Kodu Gönder</button>`:r.isUsed?'<span class="meta">Tamamlandı</span>':`<button class="secondary" data-action="resend" data-id="${escapeHtml(r.id)}">Kodu Yeniden Gönder</button>`}<button class="danger" data-action="delete" data-id="${escapeHtml(r.id)}">Sil</button></div></article>`;
- }).join("");
- list.querySelectorAll("button[data-action]").forEach(b=>b.onclick=()=>handleAction(b.dataset.action,b.dataset.id));
-}
-function generateCode(){return String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,"0");}
-async function uniqueCode(){
- for(let i=0;i<15;i++){const code=generateCode(),s=await db.ref("one_time_tokens/"+code).once("value");if(!s.exists())return code;}
- throw new Error("Benzersiz kod üretilemedi. Yeniden deneyin.");
-}
-async function sendCodeEmail(person,code){
- return emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID,{
-  to_email:person.email,regEmail:person.email,email:person.email,
-  fullName:person.fullName||"ESERKON ziyaretçisi",
-  subject:"ESERKON Özgeçmişim - Erişim Kodunuz",
-  accessCode:code,code:code,
-  message:`Merhaba ${person.fullName||""}, ESERKON Özgeçmişim sayfasına giriş kodunuz: ${code}. Kod tek kullanımlıdır ve 7 gün içinde kullanılmalıdır.`
- });
-}
-async function handleAction(action,id){
- const btn=[...document.querySelectorAll(`button[data-id="${CSS.escape(id)}"]`)].find(b=>b.dataset.action===action);
- if(btn)btn.disabled=true;
- try{
-  const ref=db.ref("requests/"+id),snap=await ref.once("value");
-  if(!snap.exists())throw new Error("Talep bulunamadı.");
-  const person=snap.val();
-  if(action==="delete"){if(confirm("Bu erişim talebi silinsin mi?"))await ref.remove();return;}
-  if(!person.email)throw new Error("Başvuru sahibinin e-posta adresi kayıtlı değil.");
-  if(action==="approve"){
-   const code=await uniqueCode(),now=Date.now();
-   const token={createdAt:now,expiresAt:now+7*24*60*60*1000,approved:true,status:"approved",isUsed:false,email:person.email,fullName:person.fullName||"",phone:person.phone||"",requestId:id,approvedAt:now};
-   await db.ref("one_time_tokens/"+code).set(token);
-   try{await sendCodeEmail(person,code);}
-   catch(mailErr){await db.ref("one_time_tokens/"+code).remove();throw mailErr;}
-   await ref.update({approved:true,status:"approved",code,approvedAt:now,sent:true,sentAt:now});
-   message("appMessage",`Kod ${person.email} adresine gönderildi. Kod: ${code}`,true);
-  }else if(action==="resend"){
-   if(!person.code)throw new Error("Bu talepte kayıtlı erişim kodu bulunamadı.");
-   const ts=await db.ref("one_time_tokens/"+person.code).once("value"),token=ts.val();
-   if(!token||token.isUsed||Number(token.expiresAt||0)<Date.now())throw new Error("Kod kullanılmış veya süresi dolmuş. Talebi yeniden onaylayarak yeni kod oluşturun.");
-   await sendCodeEmail(person,person.code);
-   await ref.update({sent:true,sentAt:Date.now()});
-   message("appMessage","Kod başvuru sahibine yeniden gönderildi.",true);
+
+/* =========================================================
+   GÜVENLİ ÇIKIŞ İŞLEMİ
+   ========================================================= */
+async function logoutSecretary() {
+  if (!confirm("Sekreter panelinden çıkış yapmak istediğinize emin misiniz?")) return;
+  try {
+    await auth.signOut();
+    toast("Başarıyla çıkış yapıldı.");
+    document.body.classList.remove("secretary-authenticated");
+    document.getElementById("secretaryLogin").style.display = "flex";
+    document.getElementById("secretaryPassword").value = "";
+  } catch (err) {
+    toast("Çıkış yapılırken hata oluştu: " + err.message, "err");
   }
- }catch(e){console.error(e);message("appMessage",e.message||"İşlem başarısız oldu. E-posta şablon alanlarını ve Firebase kurallarını kontrol edin.");}
- finally{if(btn)btn.disabled=false;}
 }
-$("refreshBtn").onclick=()=>listenRequests();
-$("logoutBtn").onclick=()=>auth?.signOut();
+
+/* =========================================================
+   SES BİLDİRİM SİSTEMİ
+   ========================================================= */
+function playSound(type) {
+  const isEnabled = localStorage.getItem("eserkon_sound_enabled") !== "false";
+  if (!isEnabled && type !== "test") return;
+
+  const choice = localStorage.getItem("eserkon_sound_choice") || "bell";
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  
+  if (choice === "bell") {
+    const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.setValueAtTime(880, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.4);
+    gain.gain.setValueAtTime(0.3, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+    osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.4);
+  } else if (choice === "soft") {
+    const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.type = 'triangle'; osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+    osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.15);
+    gain.gain.setValueAtTime(0.2, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+    osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.35);
+  } else if (choice === "digital") {
+    const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.type = 'square'; osc.frequency.setValueAtTime(1046.50, ctx.currentTime);
+    gain.gain.setValueAtTime(0.1, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.15);
+    osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.15);
+  } else if (choice === "chime") {
+    [523.25, 659.25, 783.99].forEach((freq, idx) => {
+      const osc = ctx.createOscillator(); const gain = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.1);
+      gain.gain.setValueAtTime(0.2, ctx.currentTime + idx * 0.1); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + idx * 0.1 + 0.3);
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(ctx.currentTime + idx * 0.1); osc.stop(ctx.currentTime + idx * 0.1 + 0.3);
+    });
+  }
+}
+
+function updateSoundChoice() {
+  const sel = document.getElementById("soundSelect").value;
+  const en = document.getElementById("soundEnabled").value;
+  localStorage.setItem("eserkon_sound_choice", sel);
+  localStorage.setItem("eserkon_sound_enabled", en);
+  toast("Ses ayarları kaydedildi.");
+}
+
+function testNotificationSound() {
+  playSound("test");
+}
+
+function loadSoundSettings() {
+  const choice = localStorage.getItem("eserkon_sound_choice") || "bell";
+  const en = localStorage.getItem("eserkon_sound_enabled") || "true";
+  if (document.getElementById("soundSelect")) document.getElementById("soundSelect").value = choice;
+  if (document.getElementById("soundEnabled")) document.getElementById("soundEnabled").value = en;
+}
+
+function esc(v){return String(v ?? "").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function fmt(v){if(!v)return "-";const d=new Date(v);return isNaN(d)?String(v):d.toLocaleString("tr-TR")}
+function delay(ms){return new Promise(r=>setTimeout(r,ms))}
+function keyForEmail(email){
+  return btoa(unescape(encodeURIComponent(String(email||"").toLowerCase().trim())))
+    .replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function isBlocked(email){return !!blocked[keyForEmail(email)]}
+function toast(msg,type="ok"){const t=document.getElementById("toast");t.textContent=msg;t.className="toast show "+(type==="err"?"err":"ok");clearTimeout(window.__toast);window.__toast=setTimeout(()=>t.className="toast",4000)}
+function showSection(id,btn){
+  currentSection=id;
+  document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
+  if(btn)btn.classList.add("active");
+  document.getElementById("pageTitle").textContent=titles[id]||id;
+  if(id==="messages")populateIndividualRecipients();
+  if(id==="bulk")renderRecipients();
+  if(id==="signature")previewSignature();
+  if(id==="settings")loadSoundSettings();
+}
+function closeModal(){document.getElementById("modalBg").classList.remove("show")}
+function modal(title,body){document.getElementById("modalTitle").textContent=title;document.getElementById("modalBody").innerHTML=body;document.getElementById("modalBg").classList.add("show")}
+
+function setClock(){document.getElementById("clock").textContent=new Date().toLocaleString("tr-TR")}
+setClock();setInterval(setClock,1000);
+
+function bindData(){
+  let reqCountPrev = 0, msgCountPrev = 0;
+  
+  const watch=(path,assign,label,onNewData)=>{
+    db.ref(path).on("value",s=>{
+      const val = s.val() || {};
+      assign(val);
+      if(initialLoadComplete && onNewData) onNewData(val);
+      renderAll();
+    },err=>{
+      console.error("Firebase okuma hatası ["+path+"]:",err);
+      toast(label+" okunamadı: "+(err.message||err.code||"Firebase bağlantı hatası"),"err");
+    });
+  };
+
+  watch("requests",v=>requests=v,"Erişim talepleri",(v)=>{
+    const cnt = Object.keys(v).length;
+    if(cnt > reqCountPrev) { playSound(); toast("Yeni erişim talebi düştü!"); }
+    reqCountPrev = cnt;
+  });
+  
+  watch("one_time_tokens",v=>tokens=v,"Erişim kodları");
+  watch("secretary_archive",v=>contacts=v,"Kişi kayıtları");
+  watch("blocked_people",v=>blocked=v,"Engellenen kişiler");
+  
+  watch("messages",v=>messages=v,"Mesajlar",(v)=>{
+    const cnt = Object.keys(v).length;
+    if(cnt > msgCountPrev) { playSound(); toast("Yeni mesaj geldi!"); }
+    msgCountPrev = cnt;
+  });
+  
+  watch("announcement_logs",v=>announcements=v,"Gönderim geçmişi");
+  
+  setTimeout(() => { initialLoadComplete = true; }, 3000);
+}
+
+let listenersStarted=false;
+auth.onAuthStateChanged(user=>{
+  if(user && String(user.email||"").toLowerCase()==="eserkon.yasam.merkezi@protonmail.com"){
+    document.body.classList.add("secretary-authenticated");
+    document.getElementById("secretaryLogin").style.display="none";
+    if(!listenersStarted){listenersStarted=true;bindData();}
+  }else{
+    document.body.classList.remove("secretary-authenticated");
+    document.getElementById("secretaryLogin").style.display="flex";
+    if(user)auth.signOut().catch(()=>{});
+  }
+});
+
+document.getElementById("secretaryLoginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const btn=document.getElementById("secretaryLoginButton");
+  const errorBox=document.getElementById("secretaryLoginError");
+  errorBox.textContent="";btn.disabled=true;btn.textContent="Kontrol ediliyor...";
+  try{
+    const email=document.getElementById("secretaryEmail").value.trim().toLowerCase();
+    if(email!=="eserkon.yasam.merkezi@protonmail.com")throw new Error("Bu panel için yetkili sekreter e-posta adresi kullanılmalıdır.");
+    await auth.signInWithEmailAndPassword(email,document.getElementById("secretaryPassword").value);
+  }catch(err){errorBox.textContent=err.code==="auth/invalid-credential"||err.code==="auth/wrong-password"?"E-posta veya şifre hatalı.":(err.message||"Giriş yapılamadı.");}
+  finally{btn.disabled=false;btn.textContent="Güvenli Giriş";}
+});
+
+function getPendingRequests(){
+  const arr=[];
+  const seen=new Set();
+
+  Object.entries(requests).forEach(([id,r])=>{
+    if(!r) return;
+    const status=r.status||((r.approved===true||r.sent===true)?"approved":"pending");
+    if(status==="rejected")return;
+    const obj={...r,id,source:"request",status,code:r.code||""};
+    arr.push(obj); if(r.code)seen.add(String(r.code));
+  });
+
+  Object.entries(tokens).forEach(([code,t])=>{
+    if(!t || typeof t!=="object")return;
+    if(seen.has(String(code)))return;
+    if(t.status==="rejected")return;
+    const status=t.approved===true?"approved":"pending";
+    arr.push({...t,id:"token:"+code,source:"token",status,code:String(code),timestamp:t.createdAt||t.timestamp||null});
+  });
+  return arr.sort((a,b)=>new Date(b.timestamp||b.createdAt||0)-new Date(a.timestamp||a.createdAt||0));
+}
+
+function renderAll(){
+  renderStats();renderRequests();renderContacts();renderInbox();renderHistory();renderBlocked();renderDashboard();
+  if(currentSection==="messages")populateIndividualRecipients();
+  if(currentSection==="bulk")renderRecipients();
+}
+
+function renderStats(){
+  const pending=getPendingRequests().filter(x=>x.status==="pending"&&!isBlocked(x.email)).length;
+  const active=Object.values(contacts).filter(x=>x&&!x.deleted&&!isBlocked(x.email)).length;
+  const sent=Object.values(messages).filter(x=>x&&x.direction!=="inbound").length+
+    Object.values(announcements).reduce((n,x)=>n+(Number(x.successCount)||0),0);
+  const inbox=Object.values(messages).filter(x=>x&&x.direction==="inbound"&&!x.deleted).length;
+  document.getElementById("statRequests").textContent=pending;
+  document.getElementById("statContacts").textContent=active;
+  document.getElementById("statMessages").textContent=sent;
+  document.getElementById("statInbox").textContent=inbox;
+}
+
+function renderDashboard(){
+  const rq=getPendingRequests().filter(x=>x.status==="pending").slice(0,5);
+  document.getElementById("dashboardRequests").innerHTML=rq.length?rq.map(r=>`
+    <div style="padding:10px 0;border-bottom:1px solid var(--line)">
+      <b style="font-size:12px">${esc(r.fullName||r.name||"-")}</b>
+      <div class="muted" style="font-size:10px;margin-top:4px">${esc(r.email||"")} • ${fmt(r.timestamp||r.createdAt)}</div>
+    </div>`).join(""):`<div class="empty">Bekleyen erişim talebi bulunmuyor.</div>`;
+
+  const inbox=Object.entries(messages).filter(([,m])=>m&&m.direction==="inbound"&&!m.deleted)
+    .sort((a,b)=>new Date(b[1].createdAt||0)-new Date(a[1].createdAt||0)).slice(0,5);
+  document.getElementById("dashboardInbox").innerHTML=inbox.length?inbox.map(([id,m])=>`
+    <div style="padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer" onclick="viewMessage('${id}')">
+      <b style="font-size:12px">${esc(m.name||m.fromName||"Gönderici")}</b>
+      <div class="muted" style="font-size:10px;margin-top:4px">${esc(m.subject||"Konu yok")} • ${fmt(m.createdAt)}</div>
+    </div>`).join(""):`<div class="empty">Gelen mesaj bulunmuyor.</div>`;
+}
+
+/* =========================================================
+   ERİŞİM TALEPLERİ RENDER (KOD GÖNDER, OLUMSUZ, ENGELLE, SİL)
+   ========================================================= */
+function renderRequests(){
+  const q=(document.getElementById("requestSearch")?.value||"").toLowerCase().trim();
+  const f=document.getElementById("requestFilter")?.value||"all";
+  let arr=getPendingRequests();
+  arr=arr.filter(r=>{
+    const hay=[r.fullName,r.name,r.email,r.phone].join(" ").toLowerCase();
+    return (!q||hay.includes(q))&&(f==="all"||r.status===f);
+  });
+  const tb=document.getElementById("requestsTable");
+  if(!arr.length){tb.innerHTML='<tr><td colspan="6"><div class="empty">Kayıt bulunamadı.</div></td></tr>';return}
+  tb.innerHTML=arr.map(r=>{
+    const approved=r.status==="approved";
+    return `<tr>
+      <td><input type="checkbox" class="reqCheck" value="${esc(r.id)}"></td>
+      <td><b>${esc(r.fullName||r.name||"-")}</b></td>
+      <td>${esc(r.email||"-")}<br><span class="muted">${esc(r.phone||"-")}</span></td>
+      <td>${fmt(r.timestamp||r.createdAt)}</td>
+      <td>${approved?'<span class="badge green">ONAYLANDI</span>':'<span class="badge gold">BEKLİYOR</span>'}</td>
+      <td><div class="actions">
+        <button class="btn" onclick='viewRequest(${JSON.stringify(r.id)})'>Detay</button>
+        ${approved?`<button class="btn primary" onclick='resendCode(${JSON.stringify(r.id)})'>Kodu Gönder</button>`:`<button class="btn green" onclick='approveRequest(${JSON.stringify(r.id)})'>Kodu Gönder</button>`}
+        <button class="btn red" onclick='rejectRequest(${JSON.stringify(r.id)})'>Olumsuz</button>
+        <button class="btn orange" onclick='blockRequest(${JSON.stringify(r.id)})'>Engelle</button>
+        <button class="btn red" onclick='deleteRequestSingle(${JSON.stringify(r.id)})'>Sil</button>
+      </div></td>
+    </tr>`;
+  }).join("");
+}
+
+function toggleSelectAllRequests(checked) {
+  const chks = document.querySelectorAll(".reqCheck");
+  chks.forEach(c => c.checked = typeof checked === "boolean" ? checked : !c.checked);
+}
+
+async function deleteRequestSingle(id) {
+  if(!confirm("Bu erişim talebini silmek istediğinize emin misiniz?")) return;
+  try {
+    if(id.startsWith("token:")) {
+      await db.ref("one_time_tokens/" + id.replace("token:", "")).remove();
+    } else {
+      await db.ref("requests/" + id).remove();
+    }
+    toast("Erişim talebi silindi.");
+  } catch(e) {
+    toast("Silme işlemi başarısız: " + e.message, "err");
+  }
+}
+
+async function deleteSelectedRequests() {
+  const selected = [...document.querySelectorAll(".reqCheck:checked")].map(c => c.value);
+  if(!selected.length) { toast("Lütfen silinecek talepleri seçiniz.", "err"); return; }
+  if(!confirm(`${selected.length} adet talebi silmek istediğinize emin misiniz?`)) return;
+
+  try {
+    for(const id of selected) {
+      if(id.startsWith("token:")) {
+        await db.ref("one_time_tokens/" + id.replace("token:", "")).remove();
+      } else {
+        await db.ref("requests/" + id).remove();
+      }
+    }
+    toast(`${selected.length} adet talep başarıyla silindi.`);
+  } catch(e) {
+    toast("Toplu silme başarısız: " + e.message, "err");
+  }
+}
+
+function findRequest(id){
+  if(id.startsWith("token:")){const code=id.slice(6);return tokens[code]?{...tokens[code],id,source:"token",code,status:tokens[code].approved===true?"approved":"pending"}:null}
+  return requests[id]?{...requests[id],id,source:"request",code:requests[id].code||"",status:requests[id].status||"pending"}:null;
+}
+
+function viewRequest(id){
+  const r=findRequest(id);if(!r)return;
+  modal("Erişim Talebi",`
+    <div class="detail"><b>Ad Soyad</b><span>${esc(r.fullName||r.name)}</span></div>
+    <div class="detail"><b>E-posta</b><span>${esc(r.email)}</span></div>
+    <div class="detail"><b>Telefon</b><span>${esc(r.phone)}</span></div>
+    <div class="detail"><b>Talep Tarihi</b><span>${fmt(r.createdAt||r.timestamp)}</span></div>
+    <div class="detail"><b>Kod</b><span>${esc(r.code||"-")}</span></div>
+    <div class="detail"><b>Durum</b><span>${r.status==="approved"?"Onaylandı":"Bekliyor"}</span></div>
+  `);
+}
+
+function signatureHtml(){
+  return `
+<div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #c5d4e8;overflow:hidden">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:#0a2d5c">
+    <tr>
+      <td style="padding:22px 18px;text-align:center">
+        <div style="font-size:28px;letter-spacing:4px;font-weight:bold;color:#f3cf78;line-height:1.15">ESERKON</div>
+        <div style="font-size:14px;letter-spacing:3px;color:#ffffff;margin-top:5px;font-weight:600">YAŞAM MERKEZİ</div>
+        <div style="font-size:12px;font-style:italic;color:#f3cf78;margin-top:7px">Dostluğa Köprü Kuruyor</div>
+      </td>
+    </tr>
+    <tr><td style="height:4px;background:#d7b46a;font-size:0;line-height:0">&nbsp;</td></tr>
+  </table>
+
+  <div style="padding:26px 26px 10px;font-size:15px;line-height:1.7;color:#1a3558">
+    <p style="margin:0 0 16px">Sayın Ziyaretçimiz,</p>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 16px">
+      <tr>
+        <td style="width:18%;vertical-align:middle"><div style="height:1px;background:#d7b46a">&nbsp;</div></td>
+        <td style="text-align:center;padding:0 8px;white-space:nowrap">
+          <span style="display:inline-block;width:24px;height:24px;background:#22c55e;border-radius:50%;color:#fff;font-size:13px;font-weight:bold;line-height:24px;text-align:center">&#10003;</span>
+          <span style="font-size:17px;font-weight:bold;color:#0b3268;padding-left:6px">Erişim Talebiniz Onaylandı</span>
+        </td>
+        <td style="width:18%;vertical-align:middle"><div style="height:1px;background:#d7b46a">&nbsp;</div></td>
+      </tr>
+    </table>
+
+    <p style="margin:0 0 10px">Yapmış olduğunuz erişim talebi değerlendirilmiş ve kabul edilmiştir.</p>
+    <p style="margin:0 0 20px">Sisteme giriş yapmak için giriş panelindeki <b style="color:#0b3268">KULLANICI GİRİŞ</b> bölümüne aşağıdaki erişim kodunu yazınız.</p>
+
+    <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 auto 22px">
+      <tr>
+        <td style="background:#0a2d5c;border:3px solid #d7b46a;border-radius:14px;padding:14px 28px;text-align:center">
+          <div style="font-size:13px;color:#ffffff;margin-bottom:6px">Erişim Kodunuz:</div>
+          <div style="font-size:30px;font-weight:bold;letter-spacing:6px;background:#ffffff;color:#0a2d5c;border-radius:8px;padding:10px 18px;min-width:160px">{{access_code}}</div>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <div style="padding:14px 26px 18px;border-top:1px solid #e2ebf5;background:#f7fafd">
+    <div style="font-size:11px;color:#7a93ad;margin-bottom:4px">Gönderen birim</div>
+    <div style="font-size:16px;font-weight:bold;color:#0a2d5c;margin-bottom:8px">ESERKON</div>
+    <div style="font-size:12px;color:#27476d;line-height:1.75">
+      🌐 https://www.eserkon.com.tr<br>
+      ✉️ eserkon.yasam.merkezi@protonmail.com<br>
+      👤 Rema Al Zahrani (Sekreter ve Dış İlişkiler Koordinatörü)<br>
+      💬 Zangi No: 84-7190-7407<br>
+      📍 Eskişehir / Türkiye
+    </div>
+  </div>
+</div>`;
+}
+
+function previewSignature(){
+  const el=document.getElementById("signaturePreview");
+  if(!el)return;
+  el.innerHTML=signatureHtml().replace("{{access_code}}","247351");
+}
+function approvalEmailHtml(code){return signatureHtml().replace("{{access_code}}",String(code||""));}
+function loadSignatureSettings(){previewSignature();}
+function copySignatureHtml(){
+  const html=signatureHtml();
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(html).then(()=>toast("İmza HTML'si kopyalandı.")).catch(()=>toast("Kopyalama başarısız.","err"));
+  }else{
+    const t=document.createElement("textarea");t.value=html;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();
+    toast("İmza HTML'si kopyalandı.");
+  }
+}
+
+loadSignatureSettings();
+
+async function approveRequest(id){
+  const r=findRequest(id); if(!r)return;
+  if(isBlocked(r.email)){toast("Bu kişi engellenmiş durumda.","err");return}
+  if(r.status==="rejected"||r.status==="blocked"){toast("Reddedilmiş veya engellenmiş talep onaylanamaz.","err");return}
+  if(!confirm(`${r.fullName||r.name} için erişim kodu oluşturulup gönderilsin mi?`))return;
+  try{
+    let code="";
+    for(let i=0;i<12;i++){
+      const candidate=String(crypto.getRandomValues(new Uint32Array(1))[0]%900000+100000);
+      const snap=await db.ref("one_time_tokens/"+candidate).once("value");
+      if(!snap.exists()){code=candidate;break}
+    }
+    if(!code)throw new Error("Benzersiz erişim kodu üretilemedi; yeniden deneyin.");
+    const now=new Date().toISOString();
+    await db.ref("one_time_tokens/"+code).set({
+      createdAt:now,expiresAt:Date.now()+7*24*60*60*1000,approved:true,status:"approved",isUsed:false,
+      email:r.email,fullName:r.fullName||r.name||"",phone:r.phone||"",
+      requestId:r.source==="request"?r.id:null,approvedAt:now
+    });
+    if(r.source==="request") await db.ref("requests/"+r.id).update({code,approved:true,status:"approved",sent:false,approvedAt:now});
+    
+    window.__lastAccessCode = code;
+    
+    const body=approvalEmailHtml(code);
+    await sendEmail(r.email,r.fullName||r.name,"Erişim Talebiniz Hakkında",body);
+    if(r.source==="request")await db.ref("requests/"+r.id).update({sent:true,sentAt:new Date().toISOString()});
+    await saveContact(r);
+    await logHistory("Erişim Kodu Gönderildi",r.email,"Erişim Talebi",true);
+    toast("Erişim kodu e-posta gönderim servisine iletildi.");
+  }catch(e){
+    console.error(e);
+    await logHistory("Erişim Kodu Gönderilemedi",r.email,"Erişim Talebi",false,e.message).catch(()=>{});
+    toast("İşlem başarısız: "+e.message,"err");
+  }
+}
+
+async function resendCode(id){
+  const r=findRequest(id); if(!r)return;
+  if(isBlocked(r.email)){toast("Bu kişi engellenmiş durumda.","err");return}
+  if(!r.code){toast("Bu talep için kullanılabilir bir kod yok.","err");return}
+  try{
+    const snap=await db.ref("one_time_tokens/"+r.code).once("value");
+    const token=snap.val();
+    if(!token||token.approved!==true||token.isUsed===true){
+      toast("Bu kod geçersiz veya kullanılmış.","err");return;
+    }
+    if(!confirm("Mevcut erişim kodu yeniden gönderilsin mi?"))return;
+    
+    window.__lastAccessCode = r.code;
+    
+    const body=approvalEmailHtml(r.code);
+    await sendEmail(r.email,r.fullName||r.name,"Erişim Kodunuz Yeniden Gönderildi",body);
+    await db.ref("one_time_tokens/"+r.code).update({resentAt:new Date().toISOString()});
+    await logHistory("Erişim Kodu Yeniden Gönderildi",r.email,"Erişim Kodu",true);
+    toast("E-posta yeniden gönderildi.");
+  }catch(e){
+    console.error(e);
+    await logHistory("Erişim Kodu Yeniden Gönderilemedi",r.email,"Erişim Kodu",false,e.message).catch(()=>{});
+    toast("Gönderim başarısız: "+e.message,"err");
+  }
+}
+
+async function rejectRequest(id){
+  const r=findRequest(id);if(!r)return;
+  if(!confirm(`${r.fullName||r.name} için erişim talebi olumsuz sonuçlandırılsın mı?`))return;
+  const body=`Yapmış olduğunuz erişim talebi değerlendirilmiş ve olumsuz sonuçlanmıştır.\n\nİlginiz için teşekkür ederiz.\n\nSaygılarımızla,\n\nESERKON\nRema Al Zahrani\nSekreter ve Dış İlişkiler Koordinatörü`;
+  try{
+    window.__lastAccessCode = "";
+    await sendEmail(r.email,r.fullName||r.name,"Erişim Talebiniz Hakkında",body);
+    if(r.code)await db.ref("one_time_tokens/"+r.code).update({approved:false,status:"rejected",revokedAt:new Date().toISOString()});
+    if(r.source==="request")await db.ref("requests/"+r.id).update({status:"rejected",rejected:true,rejectedAt:new Date().toISOString()});
+    await saveContact(r,{status:"rejected"});
+    await logHistory("Erişim Talebi Olumsuz Sonuçlandı",r.email,"Erişim Talebi",true);
+    toast("Olumsuz sonuç bildirimi gönderildi.");
+  }catch(e){toast("İşlem başarısız: "+e.message,"err")}
+}
+
+async function blockRequest(id){
+  const r=findRequest(id);if(!r)return;
+  if(!confirm(`${r.fullName||r.name} engellensin mi?`))return;
+  try{
+    await db.ref("blocked_people/"+keyForEmail(r.email)).set({
+      name:r.fullName||r.name,email:r.email,phone:r.phone||"",blockedAt:new Date().toISOString()
+    });
+    if(r.code)await db.ref("one_time_tokens/"+r.code).update({approved:false,status:"blocked",revokedAt:new Date().toISOString()});
+    if(r.source==="request")await db.ref("requests/"+r.id).update({status:"blocked",blocked:true,blockedAt:new Date().toISOString()});
+    toast("Kişi engellendi.");
+  }catch(e){toast("Engelleme başarısız: "+e.message,"err")}
+}
+
+async function saveContact(r,extra={}){
+  if(!r.email)return;
+  const k=keyForEmail(r.email);
+  const old=contacts[k]||{};
+  await db.ref("secretary_archive/"+k).update({
+    name:r.fullName||r.name||old.name||"",
+    email:r.email,
+    phone:r.phone||old.phone||"",
+    category:r.category||old.category||"diger",
+    createdAt:old.createdAt||r.createdAt||r.timestamp||new Date().toISOString(),
+    updatedAt:new Date().toISOString(),
+    ...extra
+  });
+}
+
+function activeContacts(){
+  return Object.entries(contacts).filter(([,c])=>c&&!c.deleted&&!isBlocked(c.email));
+}
+
+function renderContacts(){
+  const q=(document.getElementById("contactSearch")?.value||"").toLowerCase().trim();
+  const f=document.getElementById("contactFilter")?.value||"all";
+  const arr=activeContacts().filter(([,c])=>{
+    const hay=[c.name,c.email,c.phone,c.category].join(" ").toLowerCase();
+    return (!q||hay.includes(q))&&(f==="all"||c.category===f);
+  });
+  const tb=document.getElementById("contactsTable");
+  if(!arr.length){tb.innerHTML='<tr><td colspan="6"><div class="empty">Kayıt bulunamadı.</div></td></tr>';return}
+  tb.innerHTML=arr.map(([id,c])=>`<tr>
+    <td><b>${esc(c.name||"-")}</b></td><td>${esc(c.email||"-")}</td><td>${esc(c.phone||"-")}</td>
+    <td><span class="badge blue">${esc(c.category||"diger")}</span></td><td><span class="badge green">AKTİF</span></td>
+    <td><div class="actions">
+      <button class="btn" onclick='viewContact(${JSON.stringify(id)})'>Detay</button>
+      <button class="btn primary" onclick='messageContact(${JSON.stringify(id)})'>Mesaj</button>
+      <button class="btn orange" onclick='blockContact(${JSON.stringify(id)})'>Engelle</button>
+      <button class="btn red" onclick='deleteContact(${JSON.stringify(id)})'>Sil</button>
+    </div></td>
+  </tr>`).join("");
+}
+
+function viewContact(id){
+  const c=contacts[id];if(!c)return;
+  modal("Kişi Detayları",`
+    <div class="detail"><b>Ad Soyad</b><span>${esc(c.name)}</span></div>
+    <div class="detail"><b>E-posta</b><span>${esc(c.email)}</span></div>
+    <div class="detail"><b>Telefon</b><span>${esc(c.phone||"-")}</span></div>
+    <div class="detail"><b>Kategori</b><span>${esc(c.category||"diger")}</span></div>
+    <div class="detail"><b>Kayıt Tarihi</b><span>${fmt(c.createdAt)}</span></div>
+    <div class="detail"><b>Son Güncelleme</b><span>${fmt(c.updatedAt)}</span></div>
+  `);
+}
+
+function messageContact(id){
+  showSection("messages");
+  setTimeout(()=>{document.getElementById("individualRecipient").value=id},50);
+}
+async function blockContact(id){
+  const c=contacts[id];if(!c)return;
+  if(!confirm(`${c.name} engellensin mi?`))return;
+  await db.ref("blocked_people/"+keyForEmail(c.email)).set({...c,blockedAt:new Date().toISOString()});
+  toast("Kişi engellendi.");
+}
+async function deleteContact(id){
+  const c=contacts[id];if(!c)return;
+  if(!confirm(`${c.name} silinsin mi?`))return;
+  await db.ref("secretary_archive/"+id).update({deleted:true,deletedAt:new Date().toISOString()});
+  toast("Kişi silindi.");
+}
+
+function populateIndividualRecipients(){
+  const s=document.getElementById("individualRecipient");
+  const arr=activeContacts();
+  s.innerHTML=arr.length?'<option value="">Kişi seçiniz...</option>'+arr.map(([id,c])=>`<option value="${esc(id)}">${esc(c.name)} — ${esc(c.email)}</option>`).join(""):'<option value="">Kayıtlı kişi yok</option>';
+}
+
+function renderRecipients(){
+  const box=document.getElementById("recipientList");
+  const arr=activeContacts();
+  if(!arr.length){box.innerHTML='<div class="empty">Gönderim için aktif kişi bulunmuyor.</div>';return}
+  box.innerHTML=arr.map(([id,c])=>`<label class="check-item"><input type="checkbox" class="recipientCheck" value="${esc(id)}"><span><b>${esc(c.name||"-")}</b><br><span class="muted">${esc(c.email)}</span></span></label>`).join("");
+}
+function toggleAllRecipients(){document.querySelectorAll(".recipientCheck").forEach(x=>x.checked=!x.checked)}
+
+function showFileInfo(inputId,infoId){
+  const f=document.getElementById(inputId).files[0], el=document.getElementById(infoId);
+  if(!f){el.textContent="Dosya seçilmezse yalnızca mesaj gönderilir.";return}
+  el.textContent=`${f.name} • ${(f.size/1024/1024).toFixed(2)} MB`;
+}
+
+async function uploadFile(file,progressId){
+  if(!file)return null;
+  if(file.size>250*1024*1024)throw new Error("Dosya boyutu 250 MB sınırını aşamaz.");
+  const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const path=`eserkon_files/${Date.now()}_${Math.random().toString(36).slice(2)}_${safe}`;
+  const ref=storage.ref(path);
+  const task=ref.put(file,{contentType:file.type||"application/octet-stream"});
+  task.on("state_changed",s=>{
+    const p=s.totalBytes?Math.round(s.bytesTransferred/s.totalBytes*100):0;
+    const el=document.getElementById(progressId);if(el)el.style.width=p+"%";
+  });
+  await task;
+  return await ref.getDownloadURL();
+}
+
+function plainTextFromHtml(value){
+  const box=document.createElement("div");box.innerHTML=String(value||"");
+  return (box.innerText||box.textContent||"").replace(/\n{3,}/g,"\n\n").trim();
+}
+
+async function sendEmail(to,name,subject,message){
+  if(!to)throw new Error("Alıcı e-posta adresi bulunamadı.");
+  const raw=String(message||"");
+  const looksHtml=/<[a-z][\s\S]*>/i.test(raw);
+  const htmlMessage=looksHtml?raw:`<div style="font-family:Arial,sans-serif;white-space:pre-line;line-height:1.6;color:#18345b">${raw.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>")}</div>`;
+  
+  return emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID,{
+    to_email:to,
+    name:name||"ESERKON",
+    subject:subject||"",
+    message:"",
+    message_html:htmlMessage,
+    access_code:window.__lastAccessCode||"",
+    time:new Date().toLocaleString("tr-TR")
+  });
+}
+
+async function logHistory(type,to,subject,success,errorText=""){
+  const ref=db.ref("announcement_logs").push();
+  await ref.set({type,to,subject,success,successCount:success?1:0,error:errorText,createdAt:new Date().toISOString(),sender:"Rema Al Zahrani"});
+}
+
+async function sendIndividual(){
+  const id=document.getElementById("individualRecipient").value;
+  const c=contacts[id];
+  const subject=document.getElementById("individualSubject").value.trim();
+  const body=document.getElementById("individualBody").value.trim();
+  const file=document.getElementById("individualFile").files[0];
+  if(!c){toast("Lütfen bir alıcı seçiniz.","err");return}
+  if(!subject||!body){toast("Konu ve mesaj alanları doldurulmalıdır.","err");return}
+  if(isBlocked(c.email)){toast("Bu kişi engellenmiş durumda.","err");return}
+  try{
+    let finalBody=body;
+    if(file){
+      const url=await uploadFile(file,"individualProgress");
+      finalBody+=`\n\nEklenen dosya: ${file.name}\nİndirme bağlantısı: ${url}`;
+    }
+    window.__lastAccessCode="";
+    await sendEmail(c.email,c.name,subject,finalBody);
+    const ref=db.ref("messages").push();
+    await ref.set({direction:"outbound",type:"individual",to:c.email,toName:c.name,subject,body:finalBody,fileName:file?.name||"",createdAt:new Date().toISOString(),sender:"Rema Al Zahrani",status:"sent"});
+    await logHistory("Bireysel Mesaj",c.email,subject,true);
+    document.getElementById("individualBody").value="";
+    document.getElementById("individualSubject").value="";
+    document.getElementById("individualFile").value="";
+    document.getElementById("individualFileInfo").textContent="Dosya seçilmezse yalnızca mesaj gönderilir.";
+    toast("Mesaj gönderildi.");
+  }catch(e){await logHistory("Bireysel Mesaj",c.email,subject,false,e.message);toast("Mesaj gönderilemedi: "+e.message,"err")}
+}
+
+async function sendBulk(){
+  const checks=[...document.querySelectorAll(".recipientCheck:checked")];
+  const subject=document.getElementById("bulkSubject").value.trim();
+  const body=document.getElementById("bulkBody").value.trim();
+  const file=document.getElementById("bulkFile").files[0];
+  if(!checks.length){toast("En az bir alıcı seçiniz.","err");return}
+  if(!subject||!body){toast("Konu ve mesaj alanları doldurulmalıdır.","err");return}
+  if(!confirm(`${checks.length} kişiye toplu bilgilendirme gönderilecek. Devam edilsin mi?`))return;
+
+  try{
+    let attachmentText="";
+    if(file){
+      const url=await uploadFile(file,"bulkProgress");
+      attachmentText=`\n\nEklenen dosya: ${file.name}\nİndirme bağlantısı: ${url}`;
+    }
+    const finalBody=`Bu bir toplu bilgilendirme mesajıdır.\n\n${body}${attachmentText}`;
+    let ok=0,fail=0;
+    for(const chk of checks){
+      const c=contacts[chk.value];
+      if(!c||isBlocked(c.email))continue;
+      try{
+        window.__lastAccessCode="";
+        await sendEmail(c.email,c.name,subject,finalBody);
+        ok++;
+        await db.ref("messages").push().set({direction:"outbound",type:"bulk",to:c.email,toName:c.name,subject,body:finalBody,fileName:file?.name||"",createdAt:new Date().toISOString(),sender:"Rema Al Zahrani",status:"sent"});
+      }catch(e){fail++}
+      await delay(1100);
+    }
+    await db.ref("announcement_logs").push().set({type:"Toplu Bilgilendirme",subject,success:true,successCount:ok,failCount:fail,total:checks.length,createdAt:new Date().toISOString(),sender:"Rema Al Zahrani",fileName:file?.name||""});
+    toast(`Toplu gönderim tamamlandı. Başarılı: ${ok} • Başarısız: ${fail}`,fail?"err":"ok");
+  }catch(e){toast("Toplu gönderim başarısız: "+e.message,"err")}
+}
+
+/* =========================================================
+   GELEN MESAJLAR RENDER & SİLME İŞLEMLERİ
+   ========================================================= */
+function renderInbox(){
+  const q=(document.getElementById("inboxSearch")?.value||"").toLowerCase().trim();
+  const arr=Object.entries(messages).filter(([,m])=>m&&m.direction==="inbound"&&!m.deleted).filter(([,m])=>{
+    return !q||[m.name,m.email,m.subject,m.body,m.message].join(" ").toLowerCase().includes(q);
+  }).sort((a,b)=>new Date(b[1].createdAt||0)-new Date(a[1].createdAt||0));
+  const tb=document.getElementById("inboxTable");
+  if(!arr.length){tb.innerHTML='<tr><td colspan="8"><div class="empty">Gelen mesaj bulunmuyor.</div></td></tr>';return}
+  tb.innerHTML=arr.map(([id,m])=>`<tr>
+    <td><input type="checkbox" class="inboxCheck" value="${esc(id)}"></td>
+    <td><b>${esc(m.name||m.fromName||"-")}</b><br><span class="muted">${esc(m.email||"")}</span></td>
+    <td>${esc(m.subject||"-")}</td>
+    <td style="max-width:250px">${esc((m.body||m.message||"").slice(0,130))}${(m.body||m.message||"").length>130?"…":""}</td>
+    <td>${m.fileUrl?`<a href="${esc(m.fileUrl)}" target="_blank" class="btn">Dosya</a>`:"-"}</td>
+    <td>${fmt(m.createdAt)}</td>
+    <td>${m.read?'<span class="badge green">OKUNDU</span>':'<span class="badge blue">YENİ</span>'}</td>
+    <td><div class="actions">
+      <button class="btn" onclick='viewMessage(${JSON.stringify(id)})'>Görüntüle</button>
+      <button class="btn red" onclick='deleteInboxSingle(${JSON.stringify(id)})'>Sil</button>
+    </div></td>
+  </tr>`).join("");
+}
+
+function toggleSelectAllInbox(checked) {
+  const chks = document.querySelectorAll(".inboxCheck");
+  chks.forEach(c => c.checked = typeof checked === "boolean" ? checked : !c.checked);
+}
+
+async function deleteInboxSingle(id) {
+  if(!confirm("Bu mesajı silmek istediğinize emin misiniz?")) return;
+  try {
+    await db.ref("messages/" + id).update({ deleted: true, deletedAt: new Date().toISOString() });
+    toast("Mesaj silindi.");
+  } catch(e) {
+    toast("Silme başarısız: " + e.message, "err");
+  }
+}
+
+async function deleteSelectedInbox() {
+  const selected = [...document.querySelectorAll(".inboxCheck:checked")].map(c => c.value);
+  if(!selected.length) { toast("Lütfen silinecek mesajları seçiniz.", "err"); return; }
+  if(!confirm(`${selected.length} adet mesajı silmek istediğinize emin misiniz?`)) return;
+
+  try {
+    for(const id of selected) {
+      await db.ref("messages/" + id).update({ deleted: true, deletedAt: new Date().toISOString() });
+    }
+    toast(`${selected.length} adet mesaj silindi.`);
+  } catch(e) {
+    toast("Toplu silme başarısız: " + e.message, "err");
+  }
+}
+
+function viewMessage(id){
+  const m=messages[id];if(!m)return;
+  modal("Gelen Mesaj",`
+    <div class="detail"><b>Gönderen</b><span>${esc(m.name||m.fromName||"-")}</span></div>
+    <div class="detail"><b>E-posta</b><span>${esc(m.email||"-")}</span></div>
+    <div class="detail"><b>Telefon</b><span>${esc(m.phone||"-")}</span></div>
+    <div class="detail"><b>Kategori</b><span>${esc(m.category||"-")}</span></div>
+    <div class="detail"><b>Konu</b><span>${esc(m.subject||"-")}</span></div>
+    <div class="detail"><b>Tarih</b><span>${fmt(m.createdAt)}</span></div>
+    <div class="detail"><b>Mesaj</b><span style="white-space:pre-wrap">${esc(m.body||m.message||"")}</span></div>
+    ${m.fileUrl?`<div class="detail"><b>Dosya</b><span><a href="${esc(m.fileUrl)}" target="_blank" class="btn primary">Dosyayı Aç</a></span></div>`:""}
+  `);
+  if(!m.read)db.ref("messages/"+id+"/read").set(true);
+}
+
+function renderHistory(){
+  const q=(document.getElementById("historySearch")?.value||"").toLowerCase().trim();
+  const arr=Object.values(announcements).filter(x=>x).sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0)).filter(x=>!q||[x.type,x.to,x.subject,x.sender].join(" ").toLowerCase().includes(q));
+  const tb=document.getElementById("historyTable");
+  if(!arr.length){tb.innerHTML='<tr><td colspan="5"><div class="empty">Gönderim geçmişi bulunmuyor.</div></td></tr>';return}
+  tb.innerHTML=arr.slice(0,200).map(x=>`<tr>
+    <td>${fmt(x.createdAt)}</td><td>${esc(x.type||"-")}</td><td>${esc(x.to||(`${x.successCount||0} kişi`))}</td>
+    <td>${esc(x.subject||"-")}</td><td>${x.success!==false?'<span class="badge green">BAŞARILI</span>':'<span class="badge red">BAŞARISIZ</span>'}</td>
+  </tr>`).join("");
+}
+
+function renderBlocked(){
+  const arr=Object.entries(blocked).filter(([,x])=>x);
+  const tb=document.getElementById("blockedTable");
+  if(!arr.length){tb.innerHTML='<tr><td colspan="5"><div class="empty">Engellenen kişi bulunmuyor.</div></td></tr>';return}
+  tb.innerHTML=arr.map(([id,c])=>`<tr>
+    <td><b>${esc(c.name||"-")}</b></td><td>${esc(c.email||"-")}</td><td>${esc(c.phone||"-")}</td><td>${fmt(c.blockedAt)}</td>
+    <td><button class="btn green" onclick='unblock(${JSON.stringify(id)})'>Engeli Kaldır</button></td>
+  </tr>`).join("");
+}
+
+async function unblock(id){
+  if(!confirm("Bu kişinin engeli kaldırılsın mı?"))return;
+  await db.ref("blocked_people/"+id).remove();toast("Engel kaldırıldı.");
+}
+
+function refreshData(){renderAll();toast("Veriler yenilendi.")}
+
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
 </script>
 </body>
 </html>
