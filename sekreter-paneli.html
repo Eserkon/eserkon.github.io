@@ -296,7 +296,7 @@ function generate6DigitOTP() {
     return Math.floor(100000 + Math.random() * 900000).toString();
 }
 
-// ONAYLAMA VE EMAILJS ŞABLONUNA DOLDURULACAK KART HTML'İ
+// ONAYLAMA VE KODUN GÖRSEL ÜZERİNE YERLEŞTİRİLEREK GÖNDERİLMESİ
 function approveAndSendCode(id, targetEmail, name) {
     const code = generate6DigitOTP();
 
@@ -305,41 +305,13 @@ function approveAndSendCode(id, targetEmail, name) {
         status: "ONAYLANDI",
         code: code
     }).then(() => {
-        // EmailJS'deki {{{message_html}}} değişkenine gönderilecek Görsel HTML Kartı
-        const emailCardHTML = `
-            <div style="font-family: 'Segoe UI', Arial, sans-serif; background-color: #f4f6fa; padding: 20px;">
-                <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 1px solid #e0e0e0;">
-                    <div style="background-color: #071d38; padding: 25px; text-align: center; color: #ffffff; border-bottom: 3px solid #d8b15a;">
-                        <h1 style="margin: 0; font-size: 26px; letter-spacing: 2px; color: #ffffff; font-weight: 800;">ESERKON</h1>
-                        <h2 style="margin: 5px 0 0; font-size: 14px; letter-spacing: 1px; color: #ffffff; font-weight: 600;">YAŞAM MERKEZİ</h2>
-                        <p style="margin: 8px 0 0; font-size: 12px; font-style: italic; color: #d8b15a;">Dostluğa Köprü Kuruyor</p>
-                    </div>
-                    <div style="padding: 30px; color: #333333; line-height: 1.6;">
-                        <div style="font-size: 15px; font-weight: 600; margin-bottom: 20px; color: #071d38;">Sayın ${name},</div>
-                        <div style="text-align: center; margin: 25px 0; font-size: 18px; font-weight: bold; color: #071d38;">
-                            <span style="color: #22c55e;">✔</span> Erişim Talebiniz Onaylandı
-                        </div>
-                        <p>Yapmış olduğunuz erişim talebi değerlendirilmiş ve kabul edilmiştir.</p>
-                        <p>Sisteme giriş yapmak için giriş panelindeki <strong>KULLANICI GİRİŞİ</strong> bölümüne aşağıdaki erişim kodunu yazınız.</p>
-                        <div style="background-color: #071d38; border: 2px solid #d8b15a; border-radius: 12px; padding: 20px; text-align: center; width: 280px; margin: 30px auto;">
-                            <div style="color: #ffffff; font-size: 13px; font-weight: 600; margin-bottom: 8px;">Erişim Kodunuz:</div>
-                            <div style="background-color: #ffffff; border-radius: 8px; padding: 10px 20px; font-size: 32px; font-weight: 800; color: #071d38; letter-spacing: 8px; display: inline-block;">${code}</div>
-                        </div>
-                    </div>
-                    <div style="background-color: #f8fafc; padding: 15px; text-align: center; font-size: 12px; color: #777777; border-top: 1px solid #eeeeee;">
-                        © ESERKON Yaşam Merkezi • Kurumsal İletişim ve Erişim Yönetimi
-                    </div>
-                </div>
-            </div>
-        `;
-
-        // 2. EmailJS Şablonuna Uygun Parametrelerle Gönder
+        // 2. EmailJS Üzerinden Görsel ve Kod Parametresi İletimi
         emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
             to_email: targetEmail,
-            title: "Erişim Talebi Onayı",
-            message_html: emailCardHTML
+            to_name: name,
+            otp_code: code
         }).then(() => {
-            alert(`Talep onaylandı. Tasarımlı e-posta ve 6 haneli kod (${code}) ${targetEmail} adresine iletildi.`);
+            alert(`Talep onaylandı. Kurumsal görsel onay kartı ve 6 haneli kod (${code}) ${targetEmail} adresine iletildi.`);
         }).catch(err => {
             alert("Firebase güncellendi ancak E-posta gönderilemedi: " + JSON.stringify(err));
         });
