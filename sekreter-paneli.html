@@ -199,7 +199,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
 <script>
-// SEKME DEĞİŞTİRME FONKSİYONU
 function openTab(tabKey) {
     document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
@@ -223,19 +222,16 @@ function openTab(tabKey) {
     document.getElementById('pageTitle').innerText = titles[tabKey] || 'Yönetim Paneli';
 }
 
-// CANLI SAAT
 setInterval(() => {
     const now = new Date();
     document.getElementById('liveClock').innerText = now.toLocaleString('tr-TR');
 }, 1000);
 
-// EMAILJS AYARLARI (YENİ PUBLIC KEY)
-const EMAILJS_PUBLIC_KEY = "nONaGwlf_eZq5LftF";
-const EMAILJS_SERVICE_ID = "service_6vwco7c";
-const EMAILJS_TEMPLATE_ID = "template_qmqpdjq";
+const EMAILJS_PUBLIC_KEY = "iD25PRIO9JPLrKxnp";
+const EMAILJS_SERVICE_ID = "service_cqriom";
+const EMAILJS_TEMPLATE_ID = "template_h3kkjdf"; 
 emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
 
-// FIREBASE AYARLARI
 const firebaseConfig = {
     apiKey: "AIzaSyBulqksGKcpWIOPa3nfv6Cw8F72K8Dmdjg",
     authDomain: "eserkon-karakter-merkezi.firebaseapp.com",
@@ -251,7 +247,6 @@ if (!firebase.apps.length) {
 }
 const db = firebase.database();
 
-// CANLI VERİ DİNLEME (TABLO)
 db.ref("access_requests").on("value", snapshot => {
     const data = snapshot.val();
     const tbody = document.getElementById("requestsTableBody");
@@ -293,25 +288,22 @@ function generate6DigitOTP() {
     return Math.floor(100000 + Math.random() * 900000).toString();
 }
 
-// ONAYLAMA VE GÜVENLİ HATA YÖNETİMİ
 function approveAndSendCode(id, targetEmail, name) {
     const code = generate6DigitOTP();
 
-    // 1. Önce Firebase Veritabanını Güncelle
     db.ref("access_requests/" + id).update({
         status: "ONAYLANDI",
         code: code
     }).then(() => {
-        // 2. EmailJS Gönderimi (Kotasız/Hatasız Çalışma Garantisi)
         emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-            email: targetEmail,
+            to_email: targetEmail,
             to_name: name,
-            otp_code: code
+            otp_code: code,
+            title: "Erişim Talebi Onayı"
         }).then(() => {
-            alert(`Başarılı! Talep onaylandı ve 6 haneli kod (${code}) ${targetEmail} adresine e-posta olarak gönderildi.`);
+            alert(`Talep onaylandı. Kod (${code}) ${targetEmail} adresine görselli kart olarak başarıyla iletildi.`);
         }).catch(err => {
-            // E-posta kotası dolsa bile kod ekranda belirir ve sistem kilitlenmez
-            alert(`Talep onaylandı ve kod oluşturuldu (${code}), ancak e-posta gönderimi başarısız oldu (Kota/Ağ hatası). Kodu kullanıcıya manuel verebilirsiniz.`);
+            alert("Firebase güncellendi ancak E-posta gönderilemedi: " + JSON.stringify(err));
         });
     });
 }
