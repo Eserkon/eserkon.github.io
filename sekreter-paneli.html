@@ -3,324 +3,147 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ESERKON | Yönetim Paneli</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>ESERKON - Sekreter & Yönetim Paneli</title>
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function() {
+            // Public Key Entegrasyonu
+            emailjs.init("nONaGwlf_eZq5LftF");
+        })();
+    </script>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background: #070c12; color: #f1f5f9; min-height: 100vh; display: flex; }
-        
-        /* SOL YÖNETİM MENÜSÜ */
-        .sidebar { width: 260px; background: #0f172a; border-right: 1px solid rgba(255,255,255,0.05); padding: 25px 15px; display: flex; flex-direction: column; flex-shrink: 0; }
-        .brand { font-size: 20px; font-weight: 800; color: #fff; letter-spacing: 1px; margin-bottom: 4px; }
-        .sub-brand { font-size: 10px; color: #dcb56c; font-weight: 700; letter-spacing: 2px; margin-bottom: 30px; }
-        
-        .profile-card { background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(255,255,255,0.05); padding: 12px 15px; border-radius: 12px; margin-bottom: 25px; }
-        .profile-card .name { font-size: 13px; font-weight: 700; color: #fff; }
-        .profile-card .role { font-size: 10px; color: #94a3b8; margin-top: 2px; }
-        
-        .menu-title { font-size: 10px; font-weight: 700; color: #475569; letter-spacing: 1px; margin-bottom: 12px; padding-left: 10px; }
-        .nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
-        
-        .nav-item { width: 100%; }
-        .nav-btn { width: 100%; border: none; background: transparent; display: flex; align-items: center; gap: 12px; padding: 12px 14px; color: #94a3b8; font-size: 13px; font-weight: 600; border-radius: 10px; cursor: pointer; transition: 0.2s; text-align: left; }
-        .nav-btn:hover { background: rgba(30, 41, 59, 0.8); color: #fff; }
-        .nav-item.active .nav-btn { background: #1e293b; color: #38bdf8; font-weight: 700; }
-        
-        /* SAĞ İÇERİK ALANI */
-        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
-        .page-title { font-size: 24px; font-weight: 700; }
-        .page-subtitle { font-size: 12px; color: #64748b; margin-top: 4px; }
-        
-        .top-actions { display: flex; align-items: center; gap: 15px; }
-        .clock-box { background: #0f172a; border: 1px solid rgba(255,255,255,0.08); padding: 8px 16px; border-radius: 8px; font-size: 13px; color: #94a3b8; font-family: monospace; }
-        .logout-btn { background: #991b1b; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
-        
-        .tab-view { display: none; }
-        .tab-view.active { display: block; }
-        
-        .content-card { background: #0f172a; border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 25px; }
-        .table-header-tools { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .search-input { background: #1e293b; border: 1px solid rgba(255,255,255,0.08); padding: 10px 16px; border-radius: 8px; color: #fff; font-size: 13px; width: 280px; outline: none; }
-        
-        .custom-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        .custom-table th { text-align: left; padding: 12px 16px; font-size: 11px; color: #64748b; font-weight: 700; border-bottom: 1px solid rgba(255,255,255,0.05); }
-        .custom-table td { padding: 16px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.03); color: #cbd5e1; vertical-align: middle; }
-        
-        .badge-status { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; }
-        .status-bekleyen { background: rgba(234, 179, 8, 0.15); color: #facc15; border: 1px solid rgba(234, 179, 8, 0.3); }
-        .status-onaylandi { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }
-        .status-olumsuz { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
-        
-        .action-btns { display: flex; gap: 6px; }
-        .btn-act { padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: 600; border: none; cursor: pointer; transition: 0.2s; }
-        .btn-code { background: #0284c7; color: #fff; }
-        .btn-code:hover { background: #0369a1; }
-        .btn-reject { background: #be123c; color: #fff; }
-        .btn-block { background: #854d0e; color: #fff; }
-        .btn-del { background: #475569; color: #fff; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            padding: 30px 15px;
+        }
+        .panel-container {
+            max-width: 850px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            border: 1px solid #e2e8f0;
+        }
+        .header {
+            border-bottom: 2px solid #071d38;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        .header h1 {
+            color: #071d38;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .action-card {
+            background: #f1f5f9;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            margin-top: 20px;
+        }
+        .action-card h3 {
+            margin-bottom: 15px;
+            color: #0f172a;
+            font-size: 18px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #475569;
+        }
+        input[type="email"] {
+            width: 100%;
+            max-width: 400px;
+            padding: 11px 14px;
+            border-radius: 6px;
+            border: 1px solid #94a3b8;
+            font-size: 15px;
+            margin-bottom: 15px;
+            outline: none;
+        }
+        input[type="email"]:focus {
+            border-color: #0284c7;
+        }
+        .btn-send {
+            background-color: #071d38;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn-send:hover {
+            background-color: #0f3563;
+        }
     </style>
 </head>
 <body>
 
-<!-- SOL YÖNETİM MENÜSÜ -->
-<div class="sidebar">
-    <div class="brand">ESERKON</div>
-    <div class="sub-brand">YAŞAM MERKEZİ • YÖNETİM</div>
-
-    <div class="profile-card">
-        <div class="name">Rema Al Zahrani</div>
-        <div class="role">Sekreter ve Dış İlişkiler Koordinatörü</div>
+<div class="panel-container">
+    <div class="header">
+        <h1>ESERKON Yaşam Merkezi — Sekreter & Yönetim Paneli</h1>
     </div>
 
-    <div class="menu-title">YÖNETİM</div>
-    <ul class="nav-list">
-        <li class="nav-item" id="item-ana-panel">
-            <button class="nav-btn" onclick="openTab('ana-panel')"><i class="fa-solid fa-chart-line"></i> Ana Panel</button>
-        </li>
-        <li class="nav-item active" id="item-erisim-talepleri">
-            <button class="nav-btn" onclick="openTab('erisim-talepleri')"><i class="fa-solid fa-folder-open"></i> Erişim Talepleri</button>
-        </li>
-        <li class="nav-item" id="item-kayitli-kisiler">
-            <button class="nav-btn" onclick="openTab('kayitli-kisiler')"><i class="fa-solid fa-users"></i> Kayıtlı Kişiler</button>
-        </li>
-        <li class="nav-item" id="item-bireysel-mesaj">
-            <button class="nav-btn" onclick="openTab('bireysel-mesaj')"><i class="fa-solid fa-envelope"></i> Bireysel Mesaj</button>
-        </li>
-        <li class="nav-item" id="item-gelen-mesajlar">
-            <button class="nav-btn" onclick="openTab('gelen-mesajlar')"><i class="fa-solid fa-comments"></i> Gelen Mesajlar</button>
-        </li>
-        <li class="nav-item" id="item-toplu-duyuru">
-            <button class="nav-btn" onclick="openTab('toplu-duyuru')"><i class="fa-solid fa-bullhorn"></i> Toplu Duyuru</button>
-        </li>
-        <li class="nav-item" id="item-gonderim-gecmisi">
-            <button class="nav-btn" onclick="openTab('gonderim-gecmisi')"><i class="fa-solid fa-clock-rotate-left"></i> Gönderim Geçmişi</button>
-        </li>
-        <li class="nav-item" id="item-engellenenler">
-            <button class="nav-btn" onclick="openTab('engellenenler')"><i class="fa-solid fa-user-slash"></i> Engellenenler</button>
-        </li>
-    </ul>
-</div>
+    <p>Sisteme hoş geldiniz. Bu bölüm üzerinden üyeler veya yetkili personeller için tek kullanımlık onay doğrulama kodlarını (OTP) e-posta olarak gönderebilirsiniz.</p>
 
-<!-- SAĞ İÇERİK ALANI -->
-<div class="main-content">
-    <div class="top-bar">
-        <div>
-            <div class="page-title" id="pageTitle">Erişim Talepleri</div>
-            <div class="page-subtitle">ESERKON kurumsal iletişim ve erişim yönetimi</div>
-        </div>
-        <div class="top-actions">
-            <div class="clock-box" id="liveClock">--.--.---- --:--:--</div>
-            <button class="logout-btn" onclick="alert('Çıkış yapıldı.')"><i class="fa-solid fa-right-from-bracket"></i> Çıkış Yap</button>
-        </div>
-    </div>
-
-    <!-- SEKMELER -->
-    <div id="view-erisim-talepleri" class="tab-view active">
-        <div class="content-card">
-            <div class="table-header-tools">
-                <div>
-                    <strong style="font-size: 16px;">Erişim Talepleri</strong>
-                    <p style="font-size: 12px; color: #64748b; margin-top: 2px;">Yeni başvurular burada görüntülenir.</p>
-                </div>
-                <input type="text" class="search-input" placeholder="Ad, e-posta veya telefon...">
-            </div>
-
-            <table class="custom-table">
-                <thead>
-                    <tr>
-                        <th>KİŞİ</th>
-                        <th>İLETİŞİM</th>
-                        <th>TARİH</th>
-                        <th>DURUM</th>
-                        <th>İŞLEMLER (Kod Gönder, Olumsuz, Engelle, Sil)</th>
-                    </tr>
-                </thead>
-                <tbody id="requestsTableBody">
-                    <tr><td colspan="5" style="text-align:center; color:#64748b;">Talepler yükleniyor...</td></tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <div id="view-ana-panel" class="tab-view">
-        <div class="content-card">
-            <h3>Ana Panel</h3>
-            <p style="color: #94a3b8; font-size: 13px; margin-top: 10px;">Sistem genel özetleri ve erişim istatistikleri.</p>
-        </div>
-    </div>
-
-    <div id="view-kayitli-kisiler" class="tab-view">
-        <div class="content-card">
-            <h3>Kayıtlı Kişiler</h3>
-            <p style="color: #94a3b8; font-size: 13px; margin-top: 10px;">Giriş izni verilmiş tüm onaylı kullanıcılar.</p>
-        </div>
-    </div>
-
-    <div id="view-bireysel-mesaj" class="tab-view">
-        <div class="content-card">
-            <h3>Bireysel Mesaj</h3>
-            <p style="color: #94a3b8; font-size: 13px; margin-top: 10px;">Kullanıcıya doğrudan özel mesaj iletme modülü.</p>
-        </div>
-    </div>
-
-    <div id="view-gelen-mesajlar" class="tab-view">
-        <div class="content-card">
-            <h3>Gelen Mesajlar</h3>
-            <p style="color: #94a3b8; font-size: 13px; margin-top: 10px;">Ziyaretçilerden gelen mesaj ve sorular.</p>
-        </div>
-    </div>
-
-    <div id="view-toplu-duyuru" class="tab-view">
-        <div class="content-card">
-            <h3>Toplu Duyuru</h3>
-            <p style="color: #94a3b8; font-size: 13px; margin-top: 10px;">Onaylı listenin tamamına toplu bildirim e-postası gönderme.</p>
-        </div>
-    </div>
-
-    <div id="view-gonderim-gecmisi" class="tab-view">
-        <div class="content-card">
-            <h3>Gönderim Geçmişi</h3>
-            <p style="color: #94a3b8; font-size: 13px; margin-top: 10px;">E-posta ile gönderilen tüm 6 haneli kodların log geçmişi.</p>
-        </div>
-    </div>
-
-    <div id="view-engellenenler" class="tab-view">
-        <div class="content-card">
-            <h3>Engellenenler</h3>
-            <p style="color: #94a3b8; font-size: 13px; margin-top: 10px;">Erişimi yasaklanan kişiler.</p>
-        </div>
+    <div class="action-card">
+        <h3>Hızlı Onay Kodu (OTP) Gönderimi</h3>
+        <label for="target-email">Alıcı E-Posta Adresi:</label>
+        <input type="email" id="target-email" placeholder="ornek@eserkon.com.tr" required>
+        <br>
+        <button class="btn-send" id="btn-panel-send" onclick="panelSendOTP()">OTP Onay Kodu Gönder</button>
     </div>
 </div>
-
-<!-- Firebase & EmailJS SDK -->
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
 <script>
-function openTab(tabKey) {
-    document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    function panelSendOTP() {
+        const emailInput = document.getElementById("target-email").value.trim();
+        const sendBtn = document.getElementById("btn-panel-send");
 
-    const activeView = document.getElementById('view-' + tabKey);
-    const activeItem = document.getElementById('item-' + tabKey);
+        if (!emailInput || !emailInput.includes("@")) {
+            alert("Lütfen geçerli bir alıcı e-posta adresi giriniz.");
+            return;
+        }
 
-    if (activeView) activeView.classList.add('active');
-    if (activeItem) activeItem.classList.add('active');
+        sendBtn.disabled = true;
+        sendBtn.innerText = "Gönderiliyor...";
 
-    const titles = {
-        'ana-panel': 'Ana Panel',
-        'erisim-talepleri': 'Erişim Talepleri',
-        'kayitli-kisiler': 'Kayıtlı Kişiler',
-        'bireysel-mesaj': 'Bireysel Mesaj',
-        'gelen-mesajlar': 'Gelen Mesajlar',
-        'toplu-duyuru': 'Toplu Duyuru',
-        'gonderim-gecmisi': 'Gönderim Geçmişi',
-        'engellenenler': 'Engellenenler'
-    };
-    document.getElementById('pageTitle').innerText = titles[tabKey] || 'Yönetim Paneli';
-}
+        // 6 Haneli Kodu Üret
+        const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
 
-setInterval(() => {
-    const now = new Date();
-    document.getElementById('liveClock').innerText = now.toLocaleString('tr-TR');
-}, 1000);
+        const templateParams = {
+            email: emailInput,
+            otp_code: otpCode
+        };
 
-const EMAILJS_PUBLIC_KEY = "iD25PRIO9JPLrKxnp";
-const EMAILJS_SERVICE_ID = "service_cqriom";
-const EMAILJS_TEMPLATE_ID = "template_h3kkjdf"; 
-emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
-
-const firebaseConfig = {
-    apiKey: "AIzaSyBulqksGKcpWIOPa3nfv6Cw8F72K8Dmdjg",
-    authDomain: "eserkon-karakter-merkezi.firebaseapp.com",
-    databaseURL: "https://eserkon-karakter-merkezi-default-rtdb.firebaseio.com",
-    projectId: "eserkon-karakter-merkezi",
-    storageBucket: "eserkon-karakter-merkezi.firebasestorage.app",
-    messagingSenderId: "416718756965",
-    appId: "1:416718756965:web:a9ac357f4db06a950aba8c"
-};
-
-if (!firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
-}
-const db = firebase.database();
-
-db.ref("access_requests").on("value", snapshot => {
-    const data = snapshot.val();
-    const tbody = document.getElementById("requestsTableBody");
-
-    if(!data) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748b;">Henüz başvuru bulunmuyor.</td></tr>';
-        return;
+        // EmailJS Gönderim Entegrasyonu
+        emailjs.send("service_6vwco7c", "template_qmqpdjq", templateParams)
+            .then(function(response) {
+                alert("Başarılı! Doğrulama Kodu (" + otpCode + "), " + emailInput + " adresine başarıyla iletildi.");
+                sendBtn.disabled = false;
+                sendBtn.innerText = "OTP Onay Kodu Gönder";
+            }, function(error) {
+                console.error("Panel Gönderim Hatası:", error);
+                alert("Gönderim sırasında hata oluştu. Lütfen konsol kayıtlarını kontrol ediniz.");
+                sendBtn.disabled = false;
+                sendBtn.innerText = "OTP Onay Kodu Gönder";
+            });
     }
-
-    const items = Object.values(data).reverse();
-    tbody.innerHTML = items.map(req => {
-        let statusBadge = `<span class="badge-status status-bekleyen">BEKLEYEN</span>`;
-        if(req.status === "ONAYLANDI") statusBadge = `<span class="badge-status status-onaylandi">ONAYLANDI</span>`;
-        if(req.status === "OLUMSUZ") statusBadge = `<span class="badge-status status-olumsuz">OLUMSUZ</span>`;
-
-        return `
-            <tr>
-                <td><strong>${escapeHTML(req.name)}</strong></td>
-                <td>
-                    <div>${escapeHTML(req.email)}</div>
-                    <div style="font-size:11px; color:#64748b;">${escapeHTML(req.phone)}</div>
-                </td>
-                <td style="font-size:12px; color:#64748b;">${req.date || '-'}</td>
-                <td>${statusBadge}</td>
-                <td>
-                    <div class="action-btns">
-                        <button class="btn-act btn-code" onclick="approveAndSendCode('${req.id}', '${req.email}', '${escapeHTML(req.name)}')">Kodu Gönder</button>
-                        <button class="btn-act btn-reject" onclick="updateStatus('${req.id}', 'OLUMSUZ')">Olumsuz</button>
-                        <button class="btn-act btn-block">Engelle</button>
-                        <button class="btn-act btn-del" onclick="deleteReq('${req.id}')">Sil</button>
-                    </div>
-                </td>
-            </tr>
-        `;
-    }).join("");
-});
-
-function generate6DigitOTP() {
-    return Math.floor(100000 + Math.random() * 900000).toString();
-}
-
-function approveAndSendCode(id, targetEmail, name) {
-    const code = generate6DigitOTP();
-
-    db.ref("access_requests/" + id).update({
-        status: "ONAYLANDI",
-        code: code
-    }).then(() => {
-        emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-            to_email: targetEmail,
-            to_name: name,
-            otp_code: code,
-            title: "Erişim Talebi Onayı"
-        }).then(() => {
-            alert(`Talep onaylandı. Kod (${code}) ${targetEmail} adresine görselli kart olarak başarıyla iletildi.`);
-        }).catch(err => {
-            alert("Firebase güncellendi ancak E-posta gönderilemedi: " + JSON.stringify(err));
-        });
-    });
-}
-
-function updateStatus(id, status) {
-    db.ref("access_requests/" + id).update({ status: status });
-}
-
-function deleteReq(id) {
-    if(confirm("Bu talebi silmek istediğinize emin misiniz?")) {
-        db.ref("access_requests/" + id).remove();
-    }
-}
-
-function escapeHTML(str) {
-    return String(str || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
-}
 </script>
+
 </body>
 </html>
