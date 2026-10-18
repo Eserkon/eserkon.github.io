@@ -242,9 +242,6 @@ const firebaseConfig = {
     appId: "1:416718756965:web:a9ac357f4db06a950aba8c"
 };
 
-if (!firebase.apps.label) {
-    // Firebase initialize safety check
-}
 if (!firebase.apps.length) {
     firebase.initializeApp(firebaseConfig);
 }
@@ -298,43 +295,13 @@ function approveAndSendCode(id, targetEmail, name) {
         status: "ONAYLANDI",
         code: code
     }).then(() => {
-        // Doğrudan kodun yerleştirildiği HTML kart tasarımı (Resim yüklenmeme riskini sıfırlar)
-        const htmlCard = `
-            <div style="background-color: #071d38; padding: 30px 20px; font-family: 'Segoe UI', Arial, sans-serif; text-align: center;">
-                <div style="max-width: 550px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.3); border: 2px solid #d8b15a;">
-                    <div style="background-color: #071d38; padding: 25px; color: #ffffff; border-bottom: 3px solid #d8b15a;">
-                        <h1 style="margin: 0; font-size: 24px; letter-spacing: 2px; color: #ffffff;">ESERKON</h1>
-                        <h2 style="margin: 5px 0 0; font-size: 13px; letter-spacing: 1px; color: #d8b15a;">YAŞAM MERKEZİ</h2>
-                        <p style="margin: 5px 0 0; font-size: 11px; font-style: italic; color: #cbd5e1;">Dostluğa Köprü Kuruyor</p>
-                    </div>
-                    <div style="padding: 30px; color: #222222; text-align: left;">
-                        <div style="font-size: 15px; font-weight: 600; margin-bottom: 15px; color: #071d38;">Sayın ${name},</div>
-                        <div style="text-align: center; margin: 20px 0; font-size: 17px; font-weight: bold; color: #16a34a;">
-                            ✔ Erişim Talebiniz Onaylandı
-                        </div>
-                        <p style="font-size: 14px; line-height: 1.6; color: #444;">Yapmış olduğunuz erişim talebi değerlendirilmiş ve kabul edilmiştir.</p>
-                        <p style="font-size: 14px; line-height: 1.6; color: #444; margin-bottom: 25px;">Sisteme giriş yapmak için giriş panelindeki <strong>KULLANICI GİRİŞİ</strong> bölümüne aşağıdaki erişim kodunu yazınız:</p>
-                        
-                        <div style="background-color: #071d38; border: 2px solid #d8b15a; border-radius: 10px; padding: 18px; text-align: center; width: 260px; margin: 0 auto;">
-                            <div style="color: #ffffff; font-size: 12px; font-weight: 600; margin-bottom: 6px; letter-spacing: 1px;">ERİŞİM KODUNUZ:</div>
-                            <div style="background-color: #ffffff; border-radius: 6px; padding: 8px 15px; font-size: 30px; font-weight: 900; color: #071d38; letter-spacing: 6px;">${code}</div>
-                        </div>
-                    </div>
-                    <div style="background-color: #f8fafc; padding: 15px; text-align: center; font-size: 11px; color: #777777; border-top: 1px solid #eeeeee;">
-                        © ESERKON Yaşam Merkezi • Kurumsal İletişim ve Erişim Yönetimi
-                    </div>
-                </div>
-            </div>
-        `;
-
         emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
             to_email: targetEmail,
             to_name: name,
-            message_html: htmlCard,
             otp_code: code,
             title: "Erişim Talebi Onayı"
         }).then(() => {
-            alert(`Talep onaylandı. Şık kurumsal onay kartı ve kod (${code}) ${targetEmail} adresine başarıyla iletildi.`);
+            alert(`Talep onaylandı. Kod (${code}) ${targetEmail} adresine görselli kart olarak başarıyla iletildi.`);
         }).catch(err => {
             alert("Firebase güncellendi ancak E-posta gönderilemedi: " + JSON.stringify(err));
         });
