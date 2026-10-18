@@ -21,7 +21,6 @@
         .menu-title { font-size: 10px; font-weight: 700; color: #475569; letter-spacing: 1px; margin-bottom: 12px; padding-left: 10px; }
         .nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
         
-        /* TIKLANABİLİR MENÜ BUTONLARI */
         .nav-item { width: 100%; }
         .nav-btn { width: 100%; border: none; background: transparent; display: flex; align-items: center; gap: 12px; padding: 12px 14px; color: #94a3b8; font-size: 13px; font-weight: 600; border-radius: 10px; cursor: pointer; transition: 0.2s; text-align: left; }
         .nav-btn:hover { background: rgba(30, 41, 59, 0.8); color: #fff; }
@@ -37,11 +36,9 @@
         .clock-box { background: #0f172a; border: 1px solid rgba(255,255,255,0.08); padding: 8px 16px; border-radius: 8px; font-size: 13px; color: #94a3b8; font-family: monospace; }
         .logout-btn { background: #991b1b; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
         
-        /* SEKMELİ EKRAN YAPISI */
         .tab-view { display: none; }
         .tab-view.active { display: block; }
         
-        /* TABLO VE KART YAPISI */
         .content-card { background: #0f172a; border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 25px; }
         .table-header-tools { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
         .search-input { background: #1e293b; border: 1px solid rgba(255,255,255,0.08); padding: 10px 16px; border-radius: 8px; color: #fff; font-size: 13px; width: 280px; outline: none; }
@@ -202,7 +199,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
 <script>
-// SEKME DEĞİŞTİRME FONKSİYONU
 function openTab(tabKey) {
     document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
@@ -226,19 +222,16 @@ function openTab(tabKey) {
     document.getElementById('pageTitle').innerText = titles[tabKey] || 'Yönetim Paneli';
 }
 
-// CANLI SAAT
 setInterval(() => {
     const now = new Date();
     document.getElementById('liveClock').innerText = now.toLocaleString('tr-TR');
 }, 1000);
 
-// EMAILJS AYARLARI
 const EMAILJS_PUBLIC_KEY = "iD25PRIO9JPLrKxnp";
 const EMAILJS_SERVICE_ID = "service_cqriom";
 const EMAILJS_TEMPLATE_ID = "template_h3kkjdf"; 
 emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
 
-// FIREBASE AYARLARI
 const firebaseConfig = {
     apiKey: "AIzaSyBulqksGKcpWIOPa3nfv6Cw8F72K8Dmdjg",
     authDomain: "eserkon-karakter-merkezi.firebaseapp.com",
@@ -249,12 +242,14 @@ const firebaseConfig = {
     appId: "1:416718756965:web:a9ac357f4db06a950aba8c"
 };
 
+if (!firebase.apps.label) {
+    // Firebase initialize safety check
+}
 if (!firebase.apps.length) {
     firebase.initializeApp(firebaseConfig);
 }
 const db = firebase.database();
 
-// CANLI VERİ DİNLEME (TABLO)
 db.ref("access_requests").on("value", snapshot => {
     const data = snapshot.val();
     const tbody = document.getElementById("requestsTableBody");
@@ -296,22 +291,50 @@ function generate6DigitOTP() {
     return Math.floor(100000 + Math.random() * 900000).toString();
 }
 
-// ONAYLAMA VE KODUN GÖRSEL ÜZERİNE YERLEŞTİRİLEREK GÖNDERİLMESİ
 function approveAndSendCode(id, targetEmail, name) {
     const code = generate6DigitOTP();
 
-    // 1. Firebase Güncelle
     db.ref("access_requests/" + id).update({
         status: "ONAYLANDI",
         code: code
     }).then(() => {
-        // 2. EmailJS Üzerinden Görsel ve Kod Parametresi İletimi
+        // Doğrudan kodun yerleştirildiği HTML kart tasarımı (Resim yüklenmeme riskini sıfırlar)
+        const htmlCard = `
+            <div style="background-color: #071d38; padding: 30px 20px; font-family: 'Segoe UI', Arial, sans-serif; text-align: center;">
+                <div style="max-width: 550px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.3); border: 2px solid #d8b15a;">
+                    <div style="background-color: #071d38; padding: 25px; color: #ffffff; border-bottom: 3px solid #d8b15a;">
+                        <h1 style="margin: 0; font-size: 24px; letter-spacing: 2px; color: #ffffff;">ESERKON</h1>
+                        <h2 style="margin: 5px 0 0; font-size: 13px; letter-spacing: 1px; color: #d8b15a;">YAŞAM MERKEZİ</h2>
+                        <p style="margin: 5px 0 0; font-size: 11px; font-style: italic; color: #cbd5e1;">Dostluğa Köprü Kuruyor</p>
+                    </div>
+                    <div style="padding: 30px; color: #222222; text-align: left;">
+                        <div style="font-size: 15px; font-weight: 600; margin-bottom: 15px; color: #071d38;">Sayın ${name},</div>
+                        <div style="text-align: center; margin: 20px 0; font-size: 17px; font-weight: bold; color: #16a34a;">
+                            ✔ Erişim Talebiniz Onaylandı
+                        </div>
+                        <p style="font-size: 14px; line-height: 1.6; color: #444;">Yapmış olduğunuz erişim talebi değerlendirilmiş ve kabul edilmiştir.</p>
+                        <p style="font-size: 14px; line-height: 1.6; color: #444; margin-bottom: 25px;">Sisteme giriş yapmak için giriş panelindeki <strong>KULLANICI GİRİŞİ</strong> bölümüne aşağıdaki erişim kodunu yazınız:</p>
+                        
+                        <div style="background-color: #071d38; border: 2px solid #d8b15a; border-radius: 10px; padding: 18px; text-align: center; width: 260px; margin: 0 auto;">
+                            <div style="color: #ffffff; font-size: 12px; font-weight: 600; margin-bottom: 6px; letter-spacing: 1px;">ERİŞİM KODUNUZ:</div>
+                            <div style="background-color: #ffffff; border-radius: 6px; padding: 8px 15px; font-size: 30px; font-weight: 900; color: #071d38; letter-spacing: 6px;">${code}</div>
+                        </div>
+                    </div>
+                    <div style="background-color: #f8fafc; padding: 15px; text-align: center; font-size: 11px; color: #777777; border-top: 1px solid #eeeeee;">
+                        © ESERKON Yaşam Merkezi • Kurumsal İletişim ve Erişim Yönetimi
+                    </div>
+                </div>
+            </div>
+        `;
+
         emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
             to_email: targetEmail,
             to_name: name,
-            otp_code: code
+            message_html: htmlCard,
+            otp_code: code,
+            title: "Erişim Talebi Onayı"
         }).then(() => {
-            alert(`Talep onaylandı. Kurumsal görsel onay kartı ve 6 haneli kod (${code}) ${targetEmail} adresine iletildi.`);
+            alert(`Talep onaylandı. Şık kurumsal onay kartı ve kod (${code}) ${targetEmail} adresine başarıyla iletildi.`);
         }).catch(err => {
             alert("Firebase güncellendi ancak E-posta gönderilemedi: " + JSON.stringify(err));
         });
