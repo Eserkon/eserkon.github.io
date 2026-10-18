@@ -8,47 +8,42 @@
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
     <script type="text/javascript">
         (function() {
-            // Public Key Entegrasyonu
+            // Yeni Public Key
             emailjs.init("nONaGwlf_eZq5LftF");
         })();
     </script>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #0f172a;
+            background-color: #0d1527;
             color: #ffffff;
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 100vh;
-            padding: 20px;
+            height: 100vh;
+            margin: 0;
         }
         .login-card {
-            background-color: #1e293b;
-            padding: 35px;
+            background-color: #1a233a;
+            padding: 30px;
             border-radius: 12px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
             width: 100%;
-            max-width: 420px;
+            max-width: 400px;
             text-align: center;
-            border: 1px solid #334155;
+            border: 1px solid #2a3655;
         }
-        .logo-title {
-            font-size: 22px;
-            font-weight: 700;
+        .login-card h2 {
+            margin-bottom: 6px;
             color: #38bdf8;
-            margin-bottom: 8px;
-            letter-spacing: 1px;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
         }
-        .sub-title {
+        .login-card .subtitle {
             font-size: 13px;
             color: #94a3b8;
-            margin-bottom: 25px;
+            margin-bottom: 24px;
         }
         .form-group {
             margin-bottom: 20px;
@@ -57,80 +52,67 @@
         label {
             display: block;
             margin-bottom: 8px;
-            font-size: 14px;
+            font-size: 13px;
             color: #cbd5e1;
         }
         input[type="email"], input[type="text"] {
             width: 100%;
-            padding: 12px 15px;
+            padding: 12px;
             border-radius: 8px;
-            border: 1px solid #475569;
+            border: 1px solid #0284c7;
             background-color: #0f172a;
             color: #ffffff;
-            font-size: 16px;
+            box-sizing: border-box;
+            font-size: 15px;
             outline: none;
-            transition: border-color 0.3s;
         }
-        input[type="email"]:focus, input[type="text"]:focus {
-            border-color: #38bdf8;
-        }
-        .otp-input {
-            letter-spacing: 8px;
-            font-size: 22px !important;
+        input[type="text"] {
             text-align: center;
+            letter-spacing: 6px;
+            font-size: 20px;
             font-weight: bold;
         }
         button {
             width: 100%;
-            padding: 13px;
+            padding: 12px;
             border-radius: 8px;
             border: none;
-            background-color: #0284c7;
-            color: #ffffff;
-            font-weight: 700;
+            background-color: #0088cc;
+            color: white;
+            font-weight: bold;
             font-size: 15px;
             cursor: pointer;
-            transition: background 0.3s, transform 0.1s;
+            transition: background 0.2s;
         }
         button:hover {
-            background-color: #0369a1;
-        }
-        button:active {
-            transform: scale(0.98);
+            background-color: #0077b5;
         }
         .step { display: none; }
         .step.active { display: block; }
-        .status-msg {
-            margin-top: 15px;
-            font-size: 13px;
-            color: #38bdf8;
-        }
     </style>
 </head>
 <body>
 
 <div class="login-card">
-    <div class="logo-title">ESERKON YAŞAM MERKEZİ</div>
-    <div class="sub-title">Yönetim & Güvenli Giriş Paneli</div>
+    <h2>ESERKON YAŞAM MERKEZİ</h2>
+    <div class="subtitle">Yönetim & Güvenli Giriş Paneli</div>
     
-    <!-- ADIM 1: E-POSTA ADRESİ GİRİŞİ -->
+    <!-- Adım 1: E-posta -->
     <div id="step-email" class="step active">
         <div class="form-group">
             <label for="user-email">E-posta Adresiniz</label>
             <input type="email" id="user-email" placeholder="ornek@eserkon.com.tr" required>
         </div>
-        <button id="btn-send-code" onclick="sendOTPCode()">Giriş Kodu Gönder</button>
-        <div id="status-email" class="status-msg"></div>
+        <button id="btn-send" onclick="sendOTPCode()">Giriş Kodu Gönder</button>
     </div>
 
-    <!-- ADIM 2: OTP DOĞRULAMA KODU GİRİŞİ -->
+    <!-- Adım 2: OTP Onayı -->
     <div id="step-otp" class="step">
         <div class="form-group">
-            <label for="otp-input">E-postanıza Gelen 6 Haneli Kod</label>
-            <input type="text" id="otp-input" class="otp-input" maxlength="6" placeholder="000000" required>
+            <label for="otp-input">Doğrulama Kodu</label>
+            <input type="text" id="otp-input" maxlength="6" placeholder="000000" required>
         </div>
-        <button onclick="verifyOTPCode()">Doğrula ve Giriş Yap</button>
-        <div id="status-otp" class="status-msg"></div>
+        <button onclick="verifyOTPCode()">Giriş Yap</button>
     </div>
 </div>
 
@@ -140,19 +122,16 @@
 
     function sendOTPCode() {
         const emailInput = document.getElementById("user-email").value.trim();
-        const statusDiv = document.getElementById("status-email");
-        const sendBtn = document.getElementById("btn-send-code");
+        const btnSend = document.getElementById("btn-send");
 
-        if (!emailInput || !emailInput.includes("@")) {
+        if (!emailInput) {
             alert("Lütfen geçerli bir e-posta adresi giriniz.");
             return;
         }
 
-        sendBtn.disabled = true;
-        sendBtn.innerText = "Kod Gönderiliyor...";
-        statusDiv.innerText = "E-posta gönderimi sağlanıyor, lütfen bekleyiniz...";
+        btnSend.disabled = true;
+        btnSend.innerText = "Gönderiliyor...";
 
-        // 6 Haneli Rastgele OTP Oluşturma
         generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
         targetEmail = emailInput;
 
@@ -161,31 +140,28 @@
             otp_code: generatedOTP
         };
 
-        // EmailJS Gönderim Entegrasyonu
+        // Yeni Service ID ve Template ID
         emailjs.send("service_6vwco7c", "template_qmqpdjq", templateParams)
             .then(function(response) {
-                statusDiv.innerText = "";
-                sendBtn.disabled = false;
-                sendBtn.innerText = "Giriş Kodu Gönder";
-                
+                btnSend.disabled = false;
+                btnSend.innerText = "Giriş Kodu Gönder";
                 document.getElementById("step-email").classList.remove("active");
                 document.getElementById("step-otp").classList.add("active");
             }, function(error) {
-                console.error("EmailJS Gönderim Hatası:", error);
-                alert("Kod gönderilirken bir hata oluştu. Lütfen bağlantınızı kontrol edip tekrar deneyin.");
-                sendBtn.disabled = false;
-                sendBtn.innerText = "Giriş Kodu Gönder";
-                statusDiv.innerText = "";
+                console.error("EmailJS Hatası:", error);
+                alert("Kod gönderilemedi. Lütfen bilgileri kontrol edip tekrar deneyin.");
+                btnSend.disabled = false;
+                btnSend.innerText = "Giriş Kodu Gönder";
             });
     }
 
     function verifyOTPCode() {
         const userOTP = document.getElementById("otp-input").value.trim();
         if (userOTP === generatedOTP && generatedOTP !== "") {
-            alert("Giriş Başarılı! Sekreter / Yönetim Paneline yönlendiriliyorsunuz.");
+            alert("Giriş Başarılı!");
             window.location.href = "sekreter-paneli.html";
         } else {
-            alert("Hatalı doğrulama kodu! Lütfen e-postanıza gelen 6 haneli kodu kontrol ediniz.");
+            alert("Hatalı doğrulama kodu. Lütfen tekrar deneyiniz.");
         }
     }
 </script>
