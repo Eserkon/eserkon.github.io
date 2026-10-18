@@ -3,261 +3,192 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ESERKON | Güvenli Özel Erişim</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>ESERKON - Yönetim Giriş Paneli</title>
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function() {
+            // Public Key Entegrasyonu
+            emailjs.init("nONaGwlf_eZq5LftF");
+        })();
+    </script>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background: radial-gradient(circle at 50% -20%, #1a233d 0%, #0a0e17 80%); color: #fff; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-        
-        .main-card { display: flex; width: 1000px; background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 24px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); }
-        
-        /* SOL PROFİL ALANI */
-        .left-sidebar { width: 380px; background: rgba(30, 41, 59, 0.4); border-right: 1px solid rgba(255, 255, 255, 0.05); padding: 40px 30px; display: flex; flex-direction: column; align-items: center; }
-        .top-badge { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); padding: 6px 16px; border-radius: 20px; font-size: 11px; letter-spacing: 1px; color: #94a3b8; margin-bottom: 35px; }
-        
-        /* 5 RESİMLİ 4 SANİYEDE BİR DÖNEN SLIDER VE ÇEVRİMİÇİ SİMGESİ */
-        .avatar-wrapper { position: relative; width: 140px; height: 140px; margin-bottom: 20px; }
-        .avatar-img { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; border: 3px solid #6366f1; box-shadow: 0 0 25px rgba(99, 102, 241, 0.3); transition: opacity 0.8s ease-in-out; position: absolute; top: 0; left: 0; opacity: 0; }
-        .avatar-img.active { opacity: 1; }
-        .online-status { position: absolute; bottom: 8px; right: 8px; width: 22px; height: 22px; background: #22c55e; border: 3px solid #0f172a; border-radius: 50%; z-index: 10; box-shadow: 0 0 10px rgba(34, 197, 94, 0.6); }
-        
-        .profile-name { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 6px; }
-        .profile-title { font-size: 12px; color: #6366f1; font-weight: 600; margin-bottom: 35px; text-align: center; }
-        
-        .info-list { width: 100%; display: flex; flex-direction: column; gap: 12px; }
-        .info-box { background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(255, 255, 255, 0.05); padding: 14px 18px; border-radius: 12px; font-size: 13px; color: #cbd5e1; display: flex; align-items: center; gap: 12px; }
-        .info-box i { color: #6366f1; width: 16px; }
-        
-        /* SAĞ FORM ALANI */
-        .right-content { flex: 1; padding: 40px; }
-        .tab-buttons { display: flex; background: rgba(30, 41, 59, 0.6); border-radius: 12px; padding: 4px; margin-bottom: 30px; border: 1px solid rgba(255, 255, 255, 0.05); }
-        .tab-btn { flex: 1; padding: 12px; border: none; background: transparent; color: #94a3b8; font-weight: 600; font-size: 13px; border-radius: 8px; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 8px; }
-        .tab-btn.active { background: #4f46e5; color: #fff; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3); }
-        
-        .icon-header { width: 48px; height: 48px; background: #4f46e5; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; margin-bottom: 20px; box-shadow: 0 8px 16px rgba(79, 70, 229, 0.3); }
-        .form-title { font-size: 24px; font-weight: 700; margin-bottom: 10px; }
-        .form-desc { font-size: 13px; color: #94a3b8; line-height: 1.6; margin-bottom: 25px; }
-        
-        .form-group { margin-bottom: 18px; }
-        .form-group label { display: block; font-size: 12px; font-weight: 600; color: #cbd5e1; margin-bottom: 8px; }
-        .input-wrapper { position: relative; }
-        .input-wrapper i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 14px; }
-        .input-wrapper input { width: 100%; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); padding: 14px 16px 14px 44px; border-radius: 10px; color: #fff; font-size: 14px; outline: none; transition: 0.3s; }
-        .input-wrapper input:focus { border-color: #6366f1; box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2); }
-        
-        .submit-btn { width: 100%; background: #4f46e5; color: #fff; border: none; padding: 15px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; }
-        .submit-btn:hover { background: #4338ca; box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4); }
-        
-        .footer-note { text-align: center; font-size: 11px; color: #64748b; margin-top: 20px; display: flex; align-items: center; justify-content: center; gap: 6px; }
-        .footer-note i { color: #22c55e; }
-        
-        .alert-box { padding: 14px; border-radius: 10px; font-size: 13px; margin-top: 15px; display: none; text-align: center; }
-        .alert-success { background: rgba(34, 197, 94, 0.15); border: 1px solid #22c55e; color: #4ade80; }
-        .alert-error { background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #f87171; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0f172a;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .login-card {
+            background-color: #1e293b;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+        .logo-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #38bdf8;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+        .sub-title {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 25px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+        input[type="email"], input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background-color: #0f172a;
+            color: #ffffff;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        input[type="email"]:focus, input[type="text"]:focus {
+            border-color: #38bdf8;
+        }
+        .otp-input {
+            letter-spacing: 8px;
+            font-size: 22px !important;
+            text-align: center;
+            font-weight: bold;
+        }
+        button {
+            width: 100%;
+            padding: 13px;
+            border-radius: 8px;
+            border: none;
+            background-color: #0284c7;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+        }
+        button:hover {
+            background-color: #0369a1;
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        .step { display: none; }
+        .step.active { display: block; }
+        .status-msg {
+            margin-top: 15px;
+            font-size: 13px;
+            color: #38bdf8;
+        }
     </style>
 </head>
 <body>
 
-<div class="main-card">
-    <!-- SOL PANEL: REMA AL ZAHRANİ PROFiLİ -->
-    <div class="left-sidebar">
-        <div class="top-badge"><i class="fa-solid fa-shield-halved"></i> GÜVENLİ ÖZEL ERİŞİM</div>
-        
-        <!-- SLIDER ALANI (5 RESİM - 4 SANİYEDE BİR TİTRENİP DEĞİŞİR) -->
-        <div class="avatar-wrapper">
-            <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=300" class="avatar-img active" id="img1">
-            <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=300" class="avatar-img" id="img2">
-            <img src="https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?auto=format&fit=crop&q=80&w=300" class="avatar-img" id="img3">
-            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=300" class="avatar-img" id="img4">
-            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=300" class="avatar-img" id="img5">
-            <div class="online-status" title="Çevrim İçi"></div>
+<div class="login-card">
+    <div class="logo-title">ESERKON YAŞAM MERKEZİ</div>
+    <div class="sub-title">Yönetim & Güvenli Giriş Paneli</div>
+    
+    <!-- ADIM 1: E-POSTA ADRESİ GİRİŞİ -->
+    <div id="step-email" class="step active">
+        <div class="form-group">
+            <label for="user-email">E-posta Adresiniz</label>
+            <input type="email" id="user-email" placeholder="ornek@eserkon.com.tr" required>
         </div>
-
-        <div class="profile-name">Rema Al Zahrani</div>
-        <div class="profile-title">Sekreter ve Dış İlişkiler Koordinatörü</div>
-
-        <div class="info-list">
-            <div class="info-box"><i class="fa-solid fa-user-tie"></i> Eserkon Başkanı Hakkında Bilgiler</div>
-            <div class="info-box"><i class="fa-solid fa-circle-question"></i> Eserkon Başkanı Kimdir?</div>
-            <div class="info-box"><i class="fa-solid fa-book-open"></i> Başkanın Özgeçmişi</div>
-            <div class="info-box"><i class="fa-solid fa-briefcase"></i> Başkanın Görevleri ve Çalışma Hayatı</div>
-        </div>
+        <button id="btn-send-code" onclick="sendOTPCode()">Giriş Kodu Gönder</button>
+        <div id="status-email" class="status-msg"></div>
     </div>
 
-    <!-- SAĞ PANEL: TALEP FORMU & GİRİŞ -->
-    <div class="right-content">
-        <div class="tab-buttons">
-            <button class="tab-btn active" id="btnRequestTab" onclick="switchTab('request')"><i class="fa-solid fa-paper-plane"></i> Erişim Talebi</button>
-            <button class="tab-btn" id="btnLoginTab" onclick="switchTab('login')"><i class="fa-solid fa-key"></i> Kullanıcı Girişi</button>
+    <!-- ADIM 2: OTP DOĞRULAMA KODU GİRİŞİ -->
+    <div id="step-otp" class="step">
+        <div class="form-group">
+            <label for="otp-input">E-postanıza Gelen 6 Haneli Kod</label>
+            <input type="text" id="otp-input" class="otp-input" maxlength="6" placeholder="000000" required>
         </div>
-
-        <!-- SEKMELİ FORM 1: ERİŞİM TALEBİ -->
-        <div id="requestSection">
-            <div class="icon-header"><i class="fa-solid fa-paper-plane"></i></div>
-            <div class="form-title">Erişim Talebi</div>
-            <div class="form-desc">Bu alan, Eserkon Yönetim Kurulu Başkanı'nın kariyer geçmişi ve kurumsal çalışmalarını içeren özel erişim bölgesidir. Form üzerinden erişim talebi oluşturabilirsiniz.</div>
-
-            <div class="form-group">
-                <label>Adınız Soyadınız</label>
-                <div class="input-wrapper">
-                    <i class="fa-regular fa-user"></i>
-                    <input type="text" id="reqName" placeholder="Adınızı ve soyadınızı giriniz">
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label>E-posta Adresiniz</label>
-                <div class="input-wrapper">
-                    <i class="fa-regular fa-envelope"></i>
-                    <input type="email" id="reqEmail" placeholder="ornek@email.com">
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label>Telefon Numaranız</label>
-                <div class="input-wrapper">
-                    <i class="fa-solid fa-phone"></i>
-                    <input type="tel" id="reqPhone" placeholder="05XX XXX XX XX">
-                </div>
-            </div>
-
-            <button class="submit-btn" onclick="sendAccessRequest()">Erişim Talebi Gönder <i class="fa-solid fa-arrow-right"></i></button>
-            <div class="footer-note"><i class="fa-solid fa-circle-check"></i> Bilgileriniz asla kayıt edilmemektedir.</div>
-        </div>
-
-        <!-- SEKMELİ FORM 2: KODLA KULLANICI GİRİŞİ -->
-        <div id="loginSection" style="display: none;">
-            <div class="icon-header"><i class="fa-solid fa-key"></i></div>
-            <div class="form-title">Kullanıcı Girişi</div>
-            <div class="form-desc">Sekreterlik tarafından e-posta adresinize gönderilen 6 haneli onay kodunu girerek özgeçmişe erişebilirsiniz.</div>
-
-            <div class="form-group">
-                <label>6 Haneli Onay Kodunuz</label>
-                <div class="input-wrapper">
-                    <i class="fa-solid fa-lock"></i>
-                    <input type="text" id="otpCodeInput" maxlength="6" placeholder="123456" style="letter-spacing: 6px; font-size: 18px; font-weight: bold;">
-                </div>
-            </div>
-
-            <button class="submit-btn" onclick="verifyCodeAndLogin()">Giriş Yap ve Özgeçmişi Gör <i class="fa-solid fa-unlock"></i></button>
-        </div>
-
-        <div id="alertBox" class="alert-box"></div>
+        <button onclick="verifyOTPCode()">Doğrula ve Giriş Yap</button>
+        <div id="status-otp" class="status-msg"></div>
     </div>
 </div>
 
-<!-- Firebase SDK -->
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-
 <script>
-// SLIDER: 5 RESİM 4 SANİYEDE BİR DÖNER
-let currentImgIndex = 0;
-const images = document.querySelectorAll('.avatar-img');
-setInterval(() => {
-    images[currentImgIndex].classList.remove('active');
-    currentImgIndex = (currentImgIndex + 1) % images.length;
-    images[currentImgIndex].classList.add('active');
-}, 4000);
+    let generatedOTP = "";
+    let targetEmail = "";
 
-// FIREBASE YAPILANDIRMASI
-const firebaseConfig = {
-    apiKey: "AIzaSyBulqksGKcpWIOPa3nfv6Cw8F72K8Dmdjg",
-    authDomain: "eserkon-karakter-merkezi.firebaseapp.com",
-    databaseURL: "https://eserkon-karakter-merkezi-default-rtdb.firebaseio.com",
-    projectId: "eserkon-karakter-merkezi",
-    storageBucket: "eserkon-karakter-merkezi.firebasestorage.app",
-    messagingSenderId: "416718756965",
-    appId: "1:416718756965:web:a9ac357f4db06a950aba8c"
-};
+    function sendOTPCode() {
+        const emailInput = document.getElementById("user-email").value.trim();
+        const statusDiv = document.getElementById("status-email");
+        const sendBtn = document.getElementById("btn-send-code");
 
-if (!firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
-}
-const db = firebase.database();
+        if (!emailInput || !emailInput.includes("@")) {
+            alert("Lütfen geçerli bir e-posta adresi giriniz.");
+            return;
+        }
 
-function switchTab(tab) {
-    if(tab === 'request') {
-        document.getElementById('requestSection').style.display = 'block';
-        document.getElementById('loginSection').style.display = 'none';
-        document.getElementById('btnRequestTab').classList.add('active');
-        document.getElementById('btnLoginTab').classList.remove('active');
-    } else {
-        document.getElementById('requestSection').style.display = 'none';
-        document.getElementById('loginSection').style.display = 'block';
-        document.getElementById('btnRequestTab').classList.remove('active');
-        document.getElementById('btnLoginTab').classList.add('active');
-    }
-}
+        sendBtn.disabled = true;
+        sendBtn.innerText = "Kod Gönderiliyor...";
+        statusDiv.innerText = "E-posta gönderimi sağlanıyor, lütfen bekleyiniz...";
 
-function showAlert(msg, isSuccess) {
-    const box = document.getElementById('alertBox');
-    box.style.display = 'block';
-    box.className = 'alert-box ' + (isSuccess ? 'alert-success' : 'alert-error');
-    box.innerText = msg;
-}
+        // 6 Haneli Rastgele OTP Oluşturma
+        generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+        targetEmail = emailInput;
 
-// TALEP GÖNDERME (FIREBASE'E YAZAR)
-function sendAccessRequest() {
-    const name = document.getElementById('reqName').value.trim();
-    const email = document.getElementById('reqEmail').value.trim();
-    const phone = document.getElementById('reqPhone').value.trim();
+        const templateParams = {
+            email: targetEmail,
+            otp_code: generatedOTP
+        };
 
-    if(!name || !email || !phone) {
-        showAlert("Lütfen tüm alanları doldurunuz.", false);
-        return;
-    }
-
-    const reqId = "req_" + Date.now();
-    const nowStr = new Date().toLocaleString("tr-TR");
-
-    db.ref("access_requests/" + reqId).set({
-        id: reqId,
-        name: name,
-        email: email,
-        phone: phone,
-        date: nowStr,
-        status: "BEKLEYEN",
-        code: ""
-    }).then(() => {
-        localStorage.setItem("last_req_id", reqId);
-        showAlert("Erişim talebiniz Sekreterlik (Rema Al Zahrani) paneline iletildi. Onay kodu e-posta adresinize gönderilecektir.", true);
-        setTimeout(() => switchTab('login'), 2500);
-    }).catch(err => {
-        showAlert("Talep gönderilemedi: " + err.message, false);
-    });
-}
-
-// KOD DOĞRULAMA
-function verifyCodeAndLogin() {
-    const code = document.getElementById('otpCodeInput').value.trim();
-    if(!code || code.length !== 6) {
-        showAlert("Lütfen 6 haneli kodu eksiksiz giriniz.", false);
-        return;
-    }
-
-    db.ref("access_requests").once("value").then(snapshot => {
-        const data = snapshot.val();
-        let found = false;
-        if(data) {
-            Object.values(data).forEach(item => {
-                if(item.code === code && item.status === "ONAYLANDI") {
-                    found = true;
-                }
+        // EmailJS Gönderim Entegrasyonu
+        emailjs.send("service_6vwco7c", "template_qmqpdjq", templateParams)
+            .then(function(response) {
+                statusDiv.innerText = "";
+                sendBtn.disabled = false;
+                sendBtn.innerText = "Giriş Kodu Gönder";
+                
+                document.getElementById("step-email").classList.remove("active");
+                document.getElementById("step-otp").classList.add("active");
+            }, function(error) {
+                console.error("EmailJS Gönderim Hatası:", error);
+                alert("Kod gönderilirken bir hata oluştu. Lütfen bağlantınızı kontrol edip tekrar deneyin.");
+                sendBtn.disabled = false;
+                sendBtn.innerText = "Giriş Kodu Gönder";
+                statusDiv.innerText = "";
             });
-        }
+    }
 
-        if(found) {
-            showAlert("Kod doğrulandı! Özgeçmişe yönlendiriliyorsunuz...", true);
-            localStorage.setItem("eserkon_access_granted", "true");
-            setTimeout(() => {
-                window.location.href = "ozgecmis.html";
-            }, 1500);
+    function verifyOTPCode() {
+        const userOTP = document.getElementById("otp-input").value.trim();
+        if (userOTP === generatedOTP && generatedOTP !== "") {
+            alert("Giriş Başarılı! Sekreter / Yönetim Paneline yönlendiriliyorsunuz.");
+            window.location.href = "sekreter-paneli.html";
         } else {
-            showAlert("Geçersiz veya henüz onaylanmamış kod.", false);
+            alert("Hatalı doğrulama kodu! Lütfen e-postanıza gelen 6 haneli kodu kontrol ediniz.");
         }
-    });
-}
+    }
 </script>
+
 </body>
 </html>
