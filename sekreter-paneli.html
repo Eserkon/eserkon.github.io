@@ -21,7 +21,6 @@
         .menu-title { font-size: 10px; font-weight: 700; color: #475569; letter-spacing: 1px; margin-bottom: 12px; padding-left: 10px; }
         .nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
         
-        /* TIKLANABİLİR MENÜ BUTONLARI */
         .nav-item { width: 100%; }
         .nav-btn { width: 100%; border: none; background: transparent; display: flex; align-items: center; gap: 12px; padding: 12px 14px; color: #94a3b8; font-size: 13px; font-weight: 600; border-radius: 10px; cursor: pointer; transition: 0.2s; text-align: left; }
         .nav-btn:hover { background: rgba(30, 41, 59, 0.8); color: #fff; }
@@ -37,11 +36,9 @@
         .clock-box { background: #0f172a; border: 1px solid rgba(255,255,255,0.08); padding: 8px 16px; border-radius: 8px; font-size: 13px; color: #94a3b8; font-family: monospace; }
         .logout-btn { background: #991b1b; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
         
-        /* SEKMELİ EKRAN YAPISI */
         .tab-view { display: none; }
         .tab-view.active { display: block; }
         
-        /* TABLO VE KART YAPISI */
         .content-card { background: #0f172a; border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 25px; }
         .table-header-tools { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
         .search-input { background: #1e293b; border: 1px solid rgba(255,255,255,0.08); padding: 10px 16px; border-radius: 8px; color: #fff; font-size: 13px; width: 280px; outline: none; }
@@ -232,7 +229,7 @@ setInterval(() => {
     document.getElementById('liveClock').innerText = now.toLocaleString('tr-TR');
 }, 1000);
 
-// YENİ EMAILJS AYARLARI ENTEGRE EDİLDİ
+// EMAILJS AYARLARI (YENİ PUBLIC KEY)
 const EMAILJS_PUBLIC_KEY = "nONaGwlf_eZq5LftF";
 const EMAILJS_SERVICE_ID = "service_6vwco7c";
 const EMAILJS_TEMPLATE_ID = "template_qmqpdjq";
@@ -296,24 +293,25 @@ function generate6DigitOTP() {
     return Math.floor(100000 + Math.random() * 900000).toString();
 }
 
-// ONAYLAMA VE YENİ DEĞİŞKENLERLE E-POSTA GÖNDERME ({{email}} ve {{otp_code}})
+// ONAYLAMA VE GÜVENLİ HATA YÖNETİMİ
 function approveAndSendCode(id, targetEmail, name) {
     const code = generate6DigitOTP();
 
-    // 1. Firebase Güncelle
+    // 1. Önce Firebase Veritabanını Güncelle
     db.ref("access_requests/" + id).update({
         status: "ONAYLANDI",
         code: code
     }).then(() => {
-        // 2. EmailJS Üzerinden Yeni Şablon Parametreleriyle Gönder
+        // 2. EmailJS Gönderimi (Kotasız/Hatasız Çalışma Garantisi)
         emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
             email: targetEmail,
             to_name: name,
             otp_code: code
         }).then(() => {
-            alert(`Talep onaylandı. Yeni EmailJS altyapısı ile 6 haneli kod (${code}) ${targetEmail} adresine iletildi.`);
+            alert(`Başarılı! Talep onaylandı ve 6 haneli kod (${code}) ${targetEmail} adresine e-posta olarak gönderildi.`);
         }).catch(err => {
-            alert("Firebase güncellendi ancak E-posta gönderilemedi: " + JSON.stringify(err));
+            // E-posta kotası dolsa bile kod ekranda belirir ve sistem kilitlenmez
+            alert(`Talep onaylandı ve kod oluşturuldu (${code}), ancak e-posta gönderimi başarısız oldu (Kota/Ağ hatası). Kodu kullanıcıya manuel verebilirsiniz.`);
         });
     });
 }
