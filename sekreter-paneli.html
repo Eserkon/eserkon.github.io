@@ -10,7 +10,6 @@
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
     <script type="text/javascript">
         (function() {
-            // EmailJS Public Key
             emailjs.init("nONaGwlf_eZq5LftF");
         })();
     </script>
@@ -40,7 +39,6 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 25px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
         }
         .user-info {
             display: flex;
@@ -60,36 +58,20 @@
         .user-details p {
             font-size: 12px;
             color: #10b981;
-            display: flex;
-            align-items: center;
-            gap: 5px;
         }
-        .btn-logout {
-            background-color: #ef4444;
-            color: white;
-            border: none;
-            padding: 10px 18px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        .btn-logout:hover {
-            background-color: #dc2626;
-        }
-
         .grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 25px;
+        }
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: 1fr; }
         }
         .card {
             background-color: #121826;
             border: 1px solid #1e293b;
             border-radius: 16px;
             padding: 25px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
         }
         .card-title {
             font-size: 18px;
@@ -100,10 +82,6 @@
             align-items: center;
             gap: 10px;
         }
-        .card-title i {
-            color: #6366f1;
-        }
-
         .form-group {
             margin-bottom: 15px;
         }
@@ -123,9 +101,6 @@
             font-size: 14px;
             outline: none;
         }
-        input:focus {
-            border-color: #6366f1;
-        }
         .btn-action {
             width: 100%;
             background-color: #6366f1;
@@ -135,27 +110,41 @@
             border-radius: 8px;
             font-weight: 700;
             cursor: pointer;
-            transition: background 0.2s;
             margin-top: 10px;
+            transition: background 0.2s;
         }
         .btn-action:hover {
             background-color: #4f46e5;
         }
-
-        .data-list {
-            font-size: 13px;
-            color: #94a3b8;
-            line-height: 1.8;
+        .message-list {
+            max-height: 350px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
         }
-        .data-item {
+        .message-item {
             background-color: #141b2d;
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 10px;
             border: 1px solid #1e293d;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 13px;
+            color: #cbd5e1;
         }
-        .data-item strong {
+        .message-item strong {
             color: #ffffff;
+        }
+        .message-date {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 6px;
+            display: block;
+        }
+        .no-message {
+            color: #64748b;
+            text-align: center;
+            padding: 20px;
+            font-size: 13px;
         }
     </style>
 </head>
@@ -163,47 +152,40 @@
 
 <div class="container">
 
-    <!-- ÜST BAŞLIK VE OTURUM BİLGİSİ -->
+    <!-- ÜST BİLGİ -->
     <div class="header">
         <div class="user-info">
-            <img src="https://i.postimg.cc/44M6v9Yw/rema.jpg" alt="Sekreter" class="user-avatar" onerror="this.src='https://ui-avatars.com/api/?name=Rema+Al+Zahrani&background=4f46e5&color=fff'">
+            <img src="https://i.postimg.cc/44M6v9Yw/rema.jpg" alt="Rema" class="user-avatar" onerror="this.src='https://ui-avatars.com/api/?name=Rema+Al+Zahrani&background=4f46e5&color=fff'">
             <div class="user-details">
-                <h2 id="active-user-email">Giriş Yapılan E-Posta: Yükleniyor...</h2>
-                <p><i class="fa-solid fa-circle"></i> Oturum Aktif — Rema Al Zahrani Sekreter Paneli</p>
+                <h2>Rema Al Zahrani — Sekreter Paneli</h2>
+                <p><i class="fa-solid fa-circle"></i> Canlı Bildirim Sistemi Aktif</p>
             </div>
         </div>
-        <button class="btn-logout" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Çıkış Yap</button>
     </div>
 
-    <!-- İÇERİK PANELERİ -->
     <div class="grid">
 
-        <!-- KART 1: PANELDEN HIZLI OTP GÖNDERİMİ -->
+        <!-- KART 1: HIZLI OTP GÖNDERME -->
         <div class="card">
             <div class="card-title">
                 <i class="fa-solid fa-paper-plane"></i> Hızlı OTP Onay Kodu Gönder
             </div>
-            <p style="font-size: 12px; color: #8295b5; margin-bottom: 15px;">
-                Eserkon Onay Kartı şablonunu kullanarak alıcı e-posta adresine tek kullanımlık doğrulama kodu gönderir.
-            </p>
-
             <div class="form-group">
                 <label>Alıcı E-Posta Adresi</label>
                 <input type="email" id="target-email" placeholder="ornek@domain.com" required>
             </div>
-
             <button class="btn-action" id="btn-send-panel-otp" onclick="sendPanelOTP()">
                 Onay Kodu Gönder <i class="fa-solid fa-paper-plane"></i>
             </button>
         </div>
 
-        <!-- KART 2: GİRİŞ PANELİNDEN GELEN SON TALEP -->
+        <!-- KART 2: GELEN ERİŞİM TALEPLERİ VE MESAJLAR -->
         <div class="card">
             <div class="card-title">
-                <i class="fa-solid fa-clock-history"></i> Giriş Panelinden Gelen Son Talep
+                <i class="fa-solid fa-bell"></i> Gelen Erişim Talepleri ve Mesajlar
             </div>
-            <div id="request-data-box" class="data-list">
-                <div class="data-item">Henüz yeni bir erişim talebi iletilmedi.</div>
+            <div id="incoming-messages" class="message-list">
+                <div class="no-message">Henüz gelen bir mesaj bulunmuyor.</div>
             </div>
         </div>
 
@@ -212,41 +194,70 @@
 </div>
 
 <script>
-    // OTURUM VE VERİ KONTROLÜ
-    window.onload = function() {
-        const sessionData = localStorage.getItem("user_session");
-        
-        if (!sessionData) {
-            alert("Lütfen önce giriş panelinden doğrulama yaparak giriş yapınız!");
-            window.location.href = "giris-paneli.html";
+    // ZİL SESİ ÇALMA FONKSİYONU (Web Audio API - Harici dosya gerektirmez)
+    function playNotificationSound() {
+        try {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(800, audioCtx.currentTime); // Zil frekansı
+            osc.frequency.exponentialRampToValueAtTime(400, audioCtx.currentTime + 0.4);
+
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.4);
+        } catch (e) {
+            console.log("Ses çalma desteklenmiyor:", e);
+        }
+    }
+
+    // MESAJLARI KONTROL ETME VE LİSTELEME
+    let lastMessageCount = 0;
+
+    function checkMessages() {
+        const requests = JSON.parse(localStorage.getItem("eserkon_requests") || "[]");
+        const container = document.getElementById("incoming-messages");
+
+        if (requests.length === 0) {
+            container.innerHTML = '<div class="no-message">Henüz gelen bir mesaj bulunmuyor.</div>';
+            lastMessageCount = 0;
             return;
         }
 
-        const session = JSON.parse(sessionData);
-        document.getElementById("active-user-email").innerText = "Giriş Yapılan E-Posta: " + session.email;
+        // Eğer yeni bir mesaj geldiyse zil sesi çal
+        if (requests.length > lastMessageCount && lastMessageCount !== 0) {
+            playNotificationSound();
+        }
+        lastMessageCount = requests.length;
 
-        // Son Talebi Kontrol Et
-        const lastRequest = localStorage.getItem("last_access_request");
-        if (lastRequest) {
-            const req = JSON.parse(lastRequest);
-            document.getElementById("request-data-box").innerHTML = `
-                <div class="data-item">
+        let html = "";
+        requests.forEach(req => {
+            html += `
+                <div class="message-item">
                     <strong>Ad Soyad:</strong> ${req.name}<br>
                     <strong>E-Posta:</strong> ${req.email}<br>
-                    <strong>Telefon:</strong> ${req.phone}<br>
-                    <strong>Tarih:</strong> ${req.date}
+                    <strong>Telefon:</strong> ${req.phone}
+                    <span class="message-date"><i class="fa-regular fa-clock"></i> ${req.date}</span>
                 </div>
             `;
-        }
-    };
-
-    function logout() {
-        localStorage.removeItem("user_session");
-        alert("Oturum kapatıldı.");
-        window.location.href = "giris-paneli.html";
+        });
+        container.innerHTML = html;
     }
 
-    // PANELDEN OTP GÖNDERME (EMAILJS)
+    // Sayfa açıldığında ve her 2 saniyede bir yeni mesajları kontrol et
+    window.onload = function() {
+        checkMessages();
+        setInterval(checkMessages, 2000);
+    };
+
+    // EmailJS ile Panelden OTP Gönderimi
     function sendPanelOTP() {
         const email = document.getElementById("target-email").value.trim();
         const btn = document.getElementById("btn-send-panel-otp");
@@ -257,7 +268,7 @@
         }
 
         btn.disabled = true;
-        btn.innerHTML = 'Gönderiliyor... <i class="fa-solid fa-spinner fa-spin"></i>';
+        btn.innerHTML = 'Gönderiliyor...';
 
         const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
 
@@ -266,16 +277,15 @@
             otp_code: otpCode
         };
 
-        // EmailJS Gönderimi
         emailjs.send("service_6vwco7c", "template_qmqpdjq", templateParams)
             .then(function(response) {
-                alert("Doğrulama Kodu (" + otpCode + ") başarıyla " + email + " adresine gönderilmiştir.");
+                alert("Doğrulama Kodu (" + otpCode + ") başarıyla gönderilmiştir.");
                 btn.disabled = false;
                 btn.innerHTML = 'Onay Kodu Gönder <i class="fa-solid fa-paper-plane"></i>';
                 document.getElementById("target-email").value = "";
             }, function(error) {
-                console.error("Panel EmailJS Hatası:", error);
-                alert("Gönderim sırasında hata oluştu. Lütfen konsolu kontrol ediniz.");
+                console.error("EmailJS Hatası:", error);
+                alert("Gönderim yapılırken hata oluştu.");
                 btn.disabled = false;
                 btn.innerHTML = 'Onay Kodu Gönder <i class="fa-solid fa-paper-plane"></i>';
             });
