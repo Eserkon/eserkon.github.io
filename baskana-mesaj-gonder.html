@@ -499,11 +499,7 @@
                 <p>ESERKON'un çalışmaları, öğrencilerimiz, projelerimiz veya derneğimizle ilgili iletmek istediğiniz mesajınızı aşağıdaki forma yazabilirsiniz.</p>
             </div>
 
-            <form id="presidentMessageForm" action="https://formsubmit.co/S.uymaz@protonmail.com" method="POST" enctype="multipart/form-data">
-                <input type="hidden" name="_subject" value="ESERKON Başkanına Yeni Mesaj">
-                <input type="hidden" name="_template" value="table">
-                <input type="hidden" name="_captcha" value="false">
-
+            <form id="presidentMessageForm">
                 <div class="form-grid">
                     <div class="field">
                         <label for="name">Ad Soyad</label>
@@ -579,7 +575,29 @@
     </div>
 </div>
 
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
 <script>
+// BREVO & FIREBASE YAPILANDIRMASI
+const BREVO_API_KEY = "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";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyBulqksGKcpWIOPa3nfv6Cw8F72K8Dmdjg",
+    authDomain: "eserkon-karakter-merkezi.firebaseapp.com",
+    databaseURL: "https://eserkon-karakter-merkezi-default-rtdb.firebaseio.com",
+    projectId: "eserkon-karakter-merkezi",
+    storageBucket: "eserkon-karakter-merkezi.firebasestorage.app",
+    messagingSenderId: "416718756965",
+    appId: "1:416718756965:web:a9ac357f4db06a950aba8c"
+};
+
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+const db = firebase.database();
+
 const presidentForm = document.getElementById("presidentMessageForm");
 const formHeader = document.getElementById("formHeader");
 const successScreen = document.getElementById("successScreen");
@@ -605,8 +623,8 @@ attachment.addEventListener("change", function () {
     }
 });
 
-/* FORM GÖNDERİMİ (AJAX/FETCH ILE DİNAMİK YÖNETİM) */
-presidentForm.addEventListener("submit", function (event) {
+/* FORM GÖNDERİMİ (FIREBASE + BREVO REST API) */
+presidentForm.addEventListener("submit", async function (event) {
     event.preventDefault();
     errorMessage.style.display = "none";
 
@@ -625,29 +643,62 @@ presidentForm.addEventListener("submit", function (event) {
     button.innerHTML = "⏳ Gönderiliyor...";
     button.disabled = true;
 
-    const formData = new FormData(presidentForm);
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const subject = document.getElementById("subject").value;
+    const message = document.getElementById("message").value.trim();
+    const returnPref = document.querySelector('input[name="returnPreference"]:checked')?.value || "Belirtilmedi";
 
-    fetch(presidentForm.action, {
-        method: "POST",
-        body: formData,
-        headers: {
-            'Accept': 'application/json'
-        }
-    })
-    .then(response => {
-        if (response.ok) {
-            formHeader.style.display = "none";
-            presidentForm.style.display = "none";
-            successScreen.style.display = "block";
-        } else {
-            throw new Error('Form yanıtı başarısız.');
-        }
-    })
-    .catch(error => {
+    const msgId = "msg_" + Date.now();
+    const nowStr = new Date().toLocaleString("tr-TR");
+
+    try {
+        // 1. Veriyi Firebase Veritabanına Kaydet
+        await db.ref("baskana_mesajlar/" + msgId).set({
+            id: msgId,
+            name: name,
+            email: email,
+            phone: phone,
+            subject: subject,
+            message: message,
+            returnPreference: returnPref,
+            date: nowStr,
+            status: "OKUNMADI"
+        });
+
+        // 2. Brevo API ile Bildirim E-postası Gönder (Template ID: 1 - Genel Bildirim)
+        const payload = {
+            templateId: 1,
+            to: [{ email: "S.uymaz@protonmail.com", name: "ESERKON Başkanı" }],
+            params: {
+                subject: "ESERKON Başkanına Yeni Mesaj: " + subject,
+                preview_text: name + " tarafından yeni bir mesaj gönderildi.",
+                message: `<strong>Gönderen:</strong> ${name}<br><strong>E-posta:</strong> ${email}<br><strong>Telefon:</strong> ${phone}<br><strong>Geri Dönüş Tercihi:</strong> ${returnPref}<br><strong>Konu:</strong> ${subject}<br><br><strong>Mesaj:</strong><br>${message}`
+            }
+        };
+
+        await fetch("https://api.brevo.com/v3/smtp/email", {
+            method: "POST",
+            headers: {
+                "accept": "application/json",
+                "api-key": BREVO_API_KEY,
+                "content-type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        });
+
+        // Formu gizle ve başarı ekranını göster
+        formHeader.style.display = "none";
+        presidentForm.style.display = "none";
+        successScreen.style.display = "block";
+
+    } catch (error) {
+        console.error("Mesaj gönderim hatası:", error);
         errorMessage.style.display = "block";
         button.innerHTML = originalBtnText;
         button.disabled = false;
-    });
+    }
 });
 </script>
 
