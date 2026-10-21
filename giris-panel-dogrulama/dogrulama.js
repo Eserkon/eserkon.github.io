@@ -1,176 +1,81 @@
 /* ============================================================
-   ESERKON & S. UYMAZ - MERKEZİ GİRİŞ VE DOĞRULAMA KONTROLÜ
+   ESERKON - MERKEZİ GİRİŞ VE DOĞRULAMA KONTROLÜ
    ============================================================ */
 
-// Brevo API Key Değişkeni
-const BREVO_API_KEY = "xkeysib-BURAYA_API_KEY_GELECEK"; 
-
-// ------------------------------------------------------------
-// BREVO API E-POSTA GÖNDERİM FONKSİYONLARI
-// ------------------------------------------------------------
-
-// 1. Logolu Giriş Paneli OTP Gönderimi (Template ID: 3)
-async function sendOTPEmail(toEmail, otpCode) {
-  const payload = {
-    templateId: 3, // Logolu OTP Şablon ID'si
-    to: [{ email: toEmail }],
-    params: {
-      subject: "ESERKON Giriş Paneli Doğrulama Kodu",
-      preview_text: "Sisteme giriş yapmak için onay kodunuz.",
-      otp_code: otpCode
-    }
-  };
-
-  try {
-    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
-      method: "POST",
-      headers: {
-        "accept": "application/json",
-        "api-key": BREVO_API_KEY,
-        "content-type": "application/json"
-      },
-      body: JSON.stringify(payload)
-    });
-    return await response.json();
-  } catch (error) {
-    console.error("OTP E-posta gönderim hatası:", error);
-  }
-}
-
-// 2. Genel Sistem Bildirim Gönderimi (Template ID: 1)
-async function sendGeneralEmail(toEmail, subjectText, previewText, messageBody) {
-  const payload = {
-    templateId: 1, // Genel Şablon ID'si
-    to: [{ email: toEmail }],
-    params: {
-      subject: subjectText,
-      preview_text: previewText,
-      message: messageBody
-    }
-  };
-
-  try {
-    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
-      method: "POST",
-      headers: {
-        "accept": "application/json",
-        "api-key": BREVO_API_KEY,
-        "content-type": "application/json"
-      },
-      body: JSON.stringify(payload)
-    });
-    return await response.json();
-  } catch (error) {
-    console.error("Genel Bildirim E-posta hatası:", error);
-  }
-}
-
-// ------------------------------------------------------------
-// SAYFA YÜKLENDİĞİNDE ÇALIŞACAK KONTROLLER
-// ------------------------------------------------------------
 document.addEventListener("DOMContentLoaded", function() {
-  // 1. URL Üzerindeki Onay Parametresini Yakala (?access=approved)
+  // URL Üzerinden gelen onay parametresini kontrol et
   const urlParams = new URLSearchParams(window.location.search);
   const accessStatus = urlParams.get('access');
-  const currentPath = window.location.pathname;
-  const currentHost = window.location.hostname;
 
-  // ------------------------------------------------------------
-  // A. ESERKON ÖZGEÇMİŞ SİSTEMİ (eserkon.github.io veya ozgecmis.html)
-  // ------------------------------------------------------------
-  if (currentPath.includes('ozgecmis') || currentHost.includes('eserkon')) {
-    const eserkonModal = document.getElementById('loginModal');
-    const eserkonContent = document.getElementById('protectedContent');
-    const eserkonForm = document.getElementById('accessForm');
+  const eserkonModal = document.getElementById('loginModal');
+  const eserkonContent = document.getElementById('protectedContent');
+  const eserkonForm = document.getElementById('accessForm');
 
-    // Onay Linki Kontrolü
+  // 1. Erişim Durumu Kontrolü (Oturum Açık mı?)
+  if (accessStatus === 'approved' || localStorage.getItem('eserkon_access') === 'approved') {
+    if (eserkonModal) eserkonModal.style.display = 'none';
+    if (eserkonContent) eserkonContent.style.display = 'block';
     if (accessStatus === 'approved') {
-      if (eserkonModal) eserkonModal.style.display = 'none';
-      if (eserkonContent) eserkonContent.style.display = 'block';
       localStorage.setItem('eserkon_access', 'approved');
-    } else if (localStorage.getItem('eserkon_access') === 'approved') {
-      if (eserkonModal) eserkonModal.style.display = 'none';
-      if (eserkonContent) eserkonContent.style.display = 'block';
-    } else {
-      if (eserkonModal) eserkonModal.style.display = 'flex';
-      if (eserkonContent) eserkonContent.style.display = 'none';
     }
-
-    // Form Gönderildiğinde Otomatik OTP Maili Gönder
-    if (eserkonForm) {
-      eserkonForm.addEventListener('submit', async function(e) {
-        e.preventDefault();
-        
-        const emailInput = eserkonForm.querySelector('input[type="email"]');
-        const userEmail = emailInput ? emailInput.value : null;
-
-        const generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
-
-        if (userEmail) {
-          await sendOTPEmail(userEmail, generatedOTP);
-          alert("ESERKON Özgeçmiş erişim onay kodunuz e-posta adresinize gönderilmiştir.\n\nLütfen e-posta kutunuzu kontrol ediniz.");
-        } else {
-          alert("ESERKON Özgeçmiş erişim talebiniz alınmıştır.\n\nDeğerlendirme sonucunda onay adresi e-posta adresinize gönderilecektir.");
-        }
-
-        eserkonForm.submit();
-      });
-    }
+  } else {
+    if (eserkonModal) eserkonModal.style.display = 'flex';
+    if (eserkonContent) eserkonContent.style.display = 'none';
   }
 
-  // ------------------------------------------------------------
-  // B. S. UYMAZ PORTAL SİSTEMİ (s-uymaz.org.tr veya index.html)
-  // ------------------------------------------------------------
-  if (currentHost.includes('s-uymaz') || (!currentPath.includes('ozgecmis') && !currentHost.includes('eserkon'))) {
-    const suymazOverlay = document.getElementById('siteAccessOverlay');
-    const suymazMainContent = document.getElementById('mainSiteWrapper');
-    const suymazForm = document.getElementById('suymazAccessForm');
+  // 2. Form Gönderildiğinde Firebase'e Kayıt Mantığı
+  if (eserkonForm) {
+    eserkonForm.addEventListener('submit', function(e) {
+      e.preventDefault(); // Sayfanın yenilenmesini engelle
 
-    // Onay Linki Kontrolü
-    if (accessStatus === 'approved') {
-      if (suymazOverlay) suymazOverlay.style.display = 'none';
-      if (suymazMainContent) suymazMainContent.style.display = 'block';
-      localStorage.setItem('suymaz_access', 'approved');
-    } else if (localStorage.getItem('suymaz_access') === 'approved') {
-      if (suymazOverlay) suymazOverlay.style.display = 'none';
-      if (suymazMainContent) suymazMainContent.style.display = 'block';
-    } else {
-      if (suymazOverlay) suymazOverlay.style.display = 'flex';
-      if (suymazMainContent) suymazMainContent.style.display = 'none';
-    }
+      // Formdaki girdileri yakala
+      const adSoyadInput = eserkonForm.querySelector('input[name="ad_soyad"]') || eserkonForm.querySelector('input[type="text"]');
+      const emailInput = eserkonForm.querySelector('input[name="email"]') || eserkonForm.querySelector('input[type="email"]');
+      const telefonInput = eserkonForm.querySelector('input[name="telefon"]') || eserkonForm.querySelector('input[type="tel"]');
+      const kurumInput = eserkonForm.querySelector('input[name="kurum"]');
 
-    // Form Gönderildiğinde Otomatik OTP Maili Gönder
-    if (suymazForm) {
-      suymazForm.addEventListener('submit', async function(e) {
-        e.preventDefault();
-        
-        const emailInput = suymazForm.querySelector('input[type="email"]');
-        const userEmail = emailInput ? emailInput.value : null;
+      const userEmail = emailInput ? emailInput.value.trim() : "";
+      const userName = adSoyadInput ? adSoyadInput.value.trim() : "Ziyaretçi";
+      const userPhone = telefonInput ? telefonInput.value.trim() : "";
+      const userCompany = kurumInput ? kurumInput.value.trim() : "";
 
-        const generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+      if (!userEmail) {
+        alert("Lütfen geçerli bir e-posta adresi giriniz.");
+        return;
+      }
 
-        if (userEmail) {
-          await sendOTPEmail(userEmail, generatedOTP);
-          alert("S. UYMAZ Web Portalı erişim onay kodunuz e-posta adresinize gönderilmiştir.\n\nLütfen e-posta kutunuzu kontrol ediniz.");
-        } else {
-          alert("S. UYMAZ Web Portalı erişim talebiniz alınmıştır.\n\nDeğerlendirme sonucunda onay adresi e-posta adresinize gönderilecektir.");
-        }
+      // Firebase için benzersiz talep ID'si ve Zaman Damgası
+      const requestId = 'req_' + Date.now();
+      const timeStamp = new Date().toISOString();
 
-        suymazForm.submit();
-      });
-    }
+      // Firebase Realtime Database'e Erişim Talebi Kaydı
+      if (typeof firebase !== 'undefined' && firebase.database) {
+        firebase.database().ref('eserkon_talepler/' + requestId).set({
+          id: requestId,
+          ad_soyad: userName,
+          email: userEmail,
+          telefon: userPhone,
+          kurum: userCompany,
+          durum: 'bekliyor', // Sekreter paneli onay bekliyor
+          tarih: timeStamp
+        }).then(() => {
+          alert("ESERKON erişim talebiniz Sekreterya Paneline iletilmiştir.\n\nSekreterya onayından sonra doğrulama kodunuz Brevo üzerinden e-posta adresinize gönderilecektir.");
+          eserkonForm.reset();
+        }).catch((error) => {
+          console.error("Firebase kayıt hatası:", error);
+          alert("Talebiniz iletilirken bir hata oluştu. Lütfen tekrar deneyiniz.");
+        });
+      } else {
+        // Firebase kütüphanesi hazır değilse alternatif bildirim
+        console.warn("Firebase veritabanı bağlantısı bulunamadı.");
+        alert("ESERKON erişim talebiniz alınmıştır. Sekreterya onayının ardından doğrulama kodunuz e-posta adresinize iletilecektir.");
+      }
+    });
   }
 });
 
-// ------------------------------------------------------------
-// C. GÜVENLİ OTURUM KAPATMA FONKSİYONLARI
-// ------------------------------------------------------------
+// Güvenli Oturum Kapatma
 function eserkonCikisYap() {
   localStorage.removeItem('eserkon_access');
-  window.location.href = window.location.pathname;
-}
-
-function suymazCikisYap() {
-  localStorage.removeItem('suymaz_access');
   window.location.href = window.location.pathname;
 }
