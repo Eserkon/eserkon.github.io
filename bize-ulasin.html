@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bize Ulaşın - ESERKON</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -11,122 +11,96 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: #000000;
-      margin: 0;
-      padding: 0 0 40px 0;
-      color: #334155;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at 50% -20%, #1a233d 0%, #0a0e17 80%);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: 40px;
     }
 
-    /* ---------------------------------------------------------
-       ÜST MENÜ (STANDART AÇIK KAHVERENGİ HEADER & RENKLİ LOGO)
-       --------------------------------------------------------- */
+    /* ÜST HEADER */
     .topbar {
       width: 100%;
-      background: #5a3a22;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       padding: 14px 24px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
       position: sticky;
       top: 0;
       z-index: 50;
-      margin-bottom: 30px;
+      margin-bottom: 25px;
     }
 
     .topbar-inner {
-      max-width: 1076px;
+      max-width: 1000px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-    }
-
-    /* RENKLİ LOGO VE BELİRGİN SİYAH HARF */
     .brand-logo {
       display: flex;
       align-items: center;
-      font-family: Arial, Helvetica, sans-serif;
       font-size: 26px;
       font-weight: 900;
       letter-spacing: 1px;
     }
 
-    .brand-logo .e1 { color: #ef4444; } /* Kırmızı E */
-    .brand-logo .s  { color: #000000; text-shadow: 0 0 2px rgba(255,255,255,0.2); } /* Siyah S */
-    .brand-logo .e2 { color: #3b82f6; } /* Mavi E */
-    .brand-logo .r  { color: #ffffff; } /* Beyaz R */
-    .brand-logo .k  { color: #22c55e; } /* Yeşil K */
-    .brand-logo .o  { color: #22c55e; } /* Yeşil O */
-    .brand-logo .n  { color: #ffffff; } /* Beyaz N */
+    .brand-logo .e1 { color: #ef4444; }
+    .brand-logo .s  { color: #ffffff; text-shadow: 0 0 2px rgba(255,255,255,0.2); }
+    .brand-logo .e2 { color: #3b82f6; }
+    .brand-logo .r  { color: #ffffff; }
+    .brand-logo .k  { color: #22c55e; }
+    .brand-logo .o  { color: #22c55e; }
+    .brand-logo .n  { color: #ffffff; }
 
-    /* MAVİ ANA SAYFA BUTONU */
     .topbar-home-btn {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      background: #2563eb;
+      background: #4f46e5;
       color: #ffffff;
       text-decoration: none;
-      padding: 10px 24px;
-      border-radius: 25px;
-      font-size: 14px;
+      padding: 10px 22px;
+      border-radius: 20px;
+      font-size: 13px;
       font-weight: 700;
       transition: all .2s ease;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
     }
 
     .topbar-home-btn:hover {
-      background: #1d4ed8;
+      background: #4338ca;
       transform: translateY(-1px);
     }
 
-    /* ---------------------------------------------------------
-       ANA İÇERİK KART YAPISI
-       --------------------------------------------------------- */
-    .container {
-      max-width: 1076px;
-      margin: 0 auto;
-      background: #ffffff;
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: 0 15px 40px rgba(0,0,0,0.08);
-      padding: 0;
-    }
-
-    .header {
-      background: #7c5c3e;
-      color: white;
-      text-align: center;
-      padding: 22px;
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-    }
-
+    /* YAVAŞLATILMIŞ MARQUEE DUYURU BANDI (35s) */
     .marquee-container {
-      background: #624830;
-      color: #ffffff;
+      width: 100%;
+      max-width: 1000px;
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      color: #cbd5e1;
       overflow: hidden;
       white-space: nowrap;
-      height: 44px;
-      line-height: 44px;
+      height: 40px;
+      line-height: 40px;
+      font-size: 13px;
       font-weight: 600;
-      font-size: 15px;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 25px;
     }
 
     .marquee {
       display: inline-block;
       padding-left: 100%;
-      animation: kay 22s linear infinite;
+      animation: kay 35s linear infinite; /* Yavaşlatıldı */
     }
 
     @keyframes kay {
@@ -134,114 +108,219 @@
       100% { transform: translateX(-100%); }
     }
 
-    .form-body {
-      padding: 35px;
+    /* ANA KART YAPISI */
+    .main-card {
+      display: flex;
+      width: 1000px;
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
     }
 
-    label {
-      font-weight: 600;
-      margin-top: 18px;
-      display: block;
-      color: #1e293b;
-      font-size: 14px;
+    /* SOL SOL BİLGİ VE SLIDER PANELİ */
+    .left-sidebar {
+      width: 380px;
+      background: rgba(30, 41, 59, 0.4);
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 40px 25px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
 
-    input, select, textarea {
+    .top-badge {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: #94a3b8;
+      margin-bottom: 25px;
+    }
+
+    /* 5 RESİMLİ 4 SANİYEDE BİR DÖNEN SLIDER */
+    .avatar-wrapper {
+      position: relative;
+      width: 130px;
+      height: 130px;
+      margin-bottom: 20px;
+    }
+
+    .avatar-img {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #6366f1;
+      box-shadow: 0 0 25px rgba(99, 102, 241, 0.3);
+      position: absolute;
+      top: 0;
+      left: 0;
+      opacity: 0;
+      transition: opacity 0.8s ease-in-out;
+    }
+
+    .avatar-img.active { opacity: 1; }
+
+    .online-status {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      width: 20px;
+      height: 20px;
+      background: #22c55e;
+      border: 3px solid #0f172a;
+      border-radius: 50%;
+      z-index: 10;
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.6);
+    }
+
+    .profile-name { font-size: 19px; font-weight: 700; color: #fff; margin-bottom: 4px; text-align: center; }
+    .profile-title { font-size: 12px; color: #6366f1; font-weight: 600; margin-bottom: 25px; text-align: center; }
+
+    .info-list { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+    .info-box {
+      background: rgba(30, 41, 59, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .info-box i { color: #6366f1; font-size: 14px; width: 16px; flex-shrink: 0; }
+
+    /* SAĞ FORM PANELİ */
+    .right-content { flex: 1; padding: 40px; }
+
+    .icon-header {
+      width: 48px;
+      height: 48px;
+      background: #4f46e5;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #fff;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 16px rgba(79, 70, 229, 0.3);
+    }
+
+    .form-title { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+    .form-desc { font-size: 13px; color: #94a3b8; line-height: 1.6; margin-bottom: 22px; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+    
+    .input-wrapper { position: relative; }
+    .input-wrapper i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 14px; }
+    
+    .input-wrapper input, .input-wrapper select, .input-wrapper textarea {
       width: 100%;
-      padding: 14px;
-      margin-top: 6px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 12px 16px 12px 44px;
       border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      font-size: 15px;
-      color: #0f172a;
-      transition: border-color 0.2s, background-color 0.2s;
-    }
-
-    input:focus, select:focus, textarea:focus {
+      color: #fff;
+      font-size: 13px;
+      font-family: inherit;
       outline: none;
-      border-color: #7c5c3e;
-      background: #ffffff;
+      transition: 0.3s;
     }
 
-    button {
-      margin-top: 30px;
-      width: 100%;
-      padding: 16px;
-      border: none;
+    .input-wrapper select {
+      appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      background-size: 16px;
+    }
+
+    .input-wrapper select option { background: #0f172a; color: #fff; }
+
+    .input-wrapper textarea {
+      padding-top: 12px;
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .input-wrapper input:focus, .input-wrapper select:focus, .input-wrapper textarea:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+    }
+
+    /* DOSYA YÜKLEME ALANI */
+    .file-box {
+      border: 1px dashed rgba(255, 255, 255, 0.2);
       border-radius: 10px;
-      background: #7c5c3e;
-      color: white;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
+      padding: 10px 14px;
+      background: rgba(15, 23, 42, 0.4);
     }
 
-    button:hover {
-      background: #5d432c;
+    .file-box input[type="file"] {
+      width: 100%;
+      color: #cbd5e1;
+      font-size: 12px;
+      cursor: pointer;
     }
+
+    .file-note { display: block; font-size: 11px; color: #64748b; margin-top: 4px; }
+    .file-warning { display: none; color: #f87171; font-size: 11px; font-weight: bold; margin-top: 4px; }
+
+    .submit-btn {
+      width: 100%;
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .submit-btn:hover { background: #4338ca; box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4); }
 
     #thankyou {
       display: none;
       text-align: center;
-      padding: 40px 20px;
-      background: #f8fafc;
-      border-radius: 12px;
-      margin-top: 10px;
+      padding: 30px;
+      background: rgba(30, 41, 59, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
     }
 
-    #thankyou h2 {
-      color: #1e293b;
-      font-size: 22px;
-      margin-bottom: 20px;
-    }
-
+    #thankyou h2 { color: #4ade80; font-size: 20px; margin-bottom: 12px; }
+    #thankyou p { color: #94a3b8; font-size: 13px; margin-bottom: 20px; }
+    
     #thankyou a {
       display: inline-block;
-      padding: 12px 24px;
-      background: #7c5c3e;
+      padding: 10px 20px;
+      background: #4f46e5;
       color: white;
       border-radius: 8px;
       text-decoration: none;
       font-weight: 700;
-      font-size: 15px;
+      font-size: 13px;
     }
 
-    #thankyou a:hover {
-      background: #5d432c;
-    }
-
-    /* MOBİL UYARLAMALARI */
-    @media (max-width: 768px) {
-      .topbar { padding: 12px 16px; margin-bottom: 15px; }
-      .brand-logo { font-size: 20px; }
-      .topbar-home-btn { padding: 8px 16px; font-size: 13px; }
-      .container { margin: 0 12px; border-radius: 12px; }
-      .form-body { padding: 20px; }
-      .header { font-size: 20px; padding: 16px; }
-      .marquee-container { font-size: 14px; height: 38px; line-height: 38px; }
-    }
-
-    /* YÜZEN MOBİL SAYFA BUTONU */
-    .floating-home-btn {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: linear-gradient(135deg, #00b4d8, #0077b6);
-      color: white;
-      padding: 12px 20px;
-      border-radius: 30px;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 14px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
-      z-index: 999;
-      transition: transform 0.2s;
-    }
-
-    .floating-home-btn:hover {
-      transform: scale(1.05);
+    @media (max-width: 850px) {
+      .main-card { flex-direction: column; width: 95%; }
+      .left-sidebar { width: 100%; border-right: none; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+      .right-content { padding: 25px; }
     }
   </style>
 </head>
@@ -250,71 +329,173 @@
   <!-- STANDART HEADER -->
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-logo">
-          <span class="e1">E</span><span class="s">S</span><span class="e2">E</span><span class="r">R</span><span class="k">K</span><span class="o">O</span><span class="n">N</span>
-        </div>
+      <div class="brand-logo">
+        <span class="e1">E</span><span class="s">S</span><span class="e2">E</span><span class="r">R</span><span class="k">K</span><span class="o">O</span><span class="n">N</span>
       </div>
-      <a href="index.html" class="topbar-home-btn">
-        <i class="fa-solid fa-house" style="margin-right: 6px;"></i> Ana Sayfa
-      </a>
+      <a href="index.html" class="topbar-home-btn"><i class="fa-solid fa-house" style="margin-right: 6px;"></i> Ana Sayfa</a>
     </div>
   </header>
 
-  <!-- SAĞ ALT KÖŞE ANA SAYFA BUTONU -->
-  <a class="floating-home-btn" href="index.html">🏠 Ana Sayfa</a>
-
-  <!-- ANA İÇERİK KARTI -->
-  <div class="container">
-    <div class="header">BİZE ULAŞIN</div>
-    
-    <!-- Marquee Duyuru -->
-    <div class="marquee-container">
-      <div class="marquee">
-        📢 ESERKON YAŞAM MERKEZİ İÇİN TALEPLERİNİZİ, ŞİKAYETLERİNİZİ VE ÖNERİLERİNİZİ BİZE YAZABİLİRSİNİZ ✉️ BİZİM İÇİN GÖRÜŞLERİNİZ ÇOK ÖNEMLİDİR.
-      </div>
-    </div>
-
-    <div class="form-body">
-      <!-- FORMSUBMIT ENTEGRASYONU -->
-      <form id="bizeUlasinForm" action="https://formsubmit.co/eserkon@protonmail.com" method="POST">
-        <!-- FORMSUBMIT AYARLARI -->
-        <input type="hidden" name="_subject" value="ESERKON İletişim Formu Mesajı">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_captcha" value="false">
-
-        <label for="name">Adınız Soyadınız</label>
-        <input type="text" id="name" name="name" placeholder="Ad Soyad" required />
-
-        <label for="phone">Telefon Numaranız</label>
-        <input type="tel" id="phone" name="phone" placeholder="05XXX XXX XX XX" pattern="[0-9\s\+]{10,15}" />
-
-        <label for="email">E-posta Adresiniz</label>
-        <input type="email" id="email" name="email" placeholder="ornek@email.com" required />
-
-        <label for="subject">Konu / Tür</label>
-        <select id="subject" name="subject" required>
-          <option value="">Seçiniz...</option>
-          <option value="Öneri">Öneri</option>
-          <option value="Şikayet">Şikayet</option>
-          <option value="Talep">Talep</option>
-          <option value="Yardım">Yardım</option>
-        </select>
-
-        <label for="message">Mesajınız</label>
-        <textarea id="message" name="message" placeholder="Mesajınızı yazın..." rows="6" required></textarea>
-
-        <button type="submit" id="submitBtn">GÖNDER</button>
-      </form>
-
-      <div id="thankyou">
-        <h2>Teşekkür ederiz, mesajınız tarafımıza iletilmiştir.</h2>
-        <a href="javascript:location.reload()">Yeni Mesaj Gönder</a>
-      </div>
+  <!-- YAVAŞLATILMIŞ MARQUEE DUYURU BANDI -->
+  <div class="marquee-container">
+    <div class="marquee">
+      📢 ESERKON YAŞAM MERKEZİ İÇİN TALEPLERİNİZİ, ŞİKAYETLERİNİZİ VE ÖNERİLERİNİZİ BİZE YAZABİLİRSİNİZ ✉️ BİZİM İÇİN GÖRÜŞLERİNİZ ÇOK ÖNEMLİDİR.
     </div>
   </div>
 
+  <!-- ANA KART -->
+  <div class="main-card">
+    
+    <!-- SOL BİLGİ VE SLIDER PANELİ -->
+    <div class="left-sidebar">
+      <div class="top-badge"><i class="fa-solid fa-envelope"></i> KURUMSAL İLETİŞİM</div>
+
+      <!-- 5 RESİMLİ SLIDER -->
+      <div class="avatar-wrapper">
+        <img src="images/rema1.jpg" class="avatar-img active" id="img1">
+        <img src="images/rema2.jpg" class="avatar-img" id="img2">
+        <img src="images/rema3.jpg" class="avatar-img" id="img3">
+        <img src="images/rema4.jpg" class="avatar-img" id="img4">
+        <img src="images/rema5.jpg" class="avatar-img" id="img5">
+        <div class="online-status" title="Çevrim İçi"></div>
+      </div>
+
+      <div class="profile-name">ESERKON İletişim Merkezi</div>
+      <div class="profile-title">Talepleriniz, Önerileriniz ve Şikayetleriniz İçin</div>
+
+      <div class="info-list">
+        <div class="info-box"><i class="fa-solid fa-clock"></i> Mesai: 10:00 - 22:00</div>
+        <div class="info-box"><i class="fa-solid fa-lock"></i> Bilgileriniz Uçtan Uca Şifrelenmektedir</div>
+        <div class="info-box"><i class="fa-solid fa-circle-info"></i> Geri Dönüş İçin Bilgilerinizi Doğru Giriniz</div>
+      </div>
+    </div>
+
+    <!-- SAĞ FORM PANELİ -->
+    <div class="right-content">
+      
+      <form id="bizeUlasinForm">
+        <div class="icon-header"><i class="fa-solid fa-paper-plane"></i></div>
+        <div class="form-title">Bize Ulaşın</div>
+        <div class="form-desc">ESERKON Yaşam Merkezi ile ilgili her türlü görüş, öneri, talep veya şikayetinizi aşağıdaki form üzerinden iletebilirsiniz.</div>
+
+        <div class="form-group">
+          <label>Adınız Soyadınız</label>
+          <div class="input-wrapper">
+            <i class="fa-regular fa-user"></i>
+            <input type="text" id="name" placeholder="Adınızı ve soyadınızı giriniz" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Telefon Numaranız</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-phone"></i>
+            <input type="tel" id="phone" placeholder="05XX XXX XX XX" pattern="[0-9\s\+]{10,15}" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>E-posta Adresiniz</label>
+          <div class="input-wrapper">
+            <i class="fa-regular fa-envelope"></i>
+            <input type="email" id="email" placeholder="ornek@email.com" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Konu / Tür</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-list-check"></i>
+            <select id="subject" required>
+              <option value="">Konu seçiniz...</option>
+              <option value="Öneri">Öneri</option>
+              <option value="Şikayet">Şikayet</option>
+              <option value="Talep">Talep</option>
+              <option value="Yardım">Yardım</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Mesajınız</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-message" style="top: 20px;"></i>
+            <textarea id="message" placeholder="Mesajınızı detaylı şekilde yazınız..." rows="3" required></textarea>
+          </div>
+        </div>
+
+        <!-- DOSYA / RESİM / BELGE YÜKLEME ALANI -->
+        <div class="form-group">
+          <label>Resim / Belge / Dosya Ekle</label>
+          <div class="file-box">
+            <input id="attachment" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx">
+            <small class="file-note">JPG, PNG, WEBP, PDF, DOC (Maks. 10 MB)</small>
+            <div id="fileWarning" class="file-warning">Dosya boyutu 10 MB sınırını aşıyor!</div>
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn" class="submit-btn">
+          Mesajı Gönder <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </form>
+
+      <div id="thankyou">
+        <i class="fa-solid fa-circle-check" style="font-size: 48px; color: #4ade80; margin-bottom: 15px;"></i>
+        <h2>Mesajınız İletilmiştir</h2>
+        <p>Görüşünüz ESERKON İletişim Merkezine başarıyla ulaştırılmıştır. İlginiz için teşekkür ederiz.</p>
+        <a href="javascript:location.reload()">Yeni Mesaj Gönder</a>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
   <script>
+    // SLIDER: 5 RESİM 4 SANİYEDE BİR DÖNER
+    let currentImgIndex = 0;
+    const images = document.querySelectorAll('.avatar-img');
+    setInterval(() => {
+        images[currentImgIndex].classList.remove('active');
+        currentImgIndex = (currentImgIndex + 1) % images.length;
+        images[currentImgIndex].classList.add('active');
+    }, 4000);
+
+    // BREVO API KEY VE FIREBASE YAPILANDIRMASI
+    const BREVO_API_KEY = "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";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBulqksGKcpWIOPa3nfv6Cw8F72K8Dmdjg",
+        authDomain: "eserkon-karakter-merkezi.firebaseapp.com",
+        databaseURL: "https://eserkon-karakter-merkezi-default-rtdb.firebaseio.com",
+        projectId: "eserkon-karakter-merkezi",
+        storageBucket: "eserkon-karakter-merkezi.firebasestorage.app",
+        messagingSenderId: "416718756965",
+        appId: "1:416718756965:web:a9ac357f4db06a950aba8c"
+    };
+
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.database();
+
+    // DOSYA BOYUT KONTROLÜ (10MB)
+    const attachment = document.getElementById("attachment");
+    const fileWarning = document.getElementById("fileWarning");
+    const MAX_FILE_SIZE = 10 * 1024 * 1024;
+
+    attachment.addEventListener("change", function () {
+        fileWarning.style.display = "none";
+        if (!attachment.files || attachment.files.length === 0) return;
+        if (attachment.files[0].size > MAX_FILE_SIZE) {
+            fileWarning.style.display = "block";
+            attachment.value = "";
+        }
+    });
+
     document.addEventListener('DOMContentLoaded', function() {
       const form = document.getElementById('bizeUlasinForm');
       const thankyou = document.getElementById('thankyou');
@@ -324,28 +505,60 @@
         form.addEventListener('submit', async function(e) {
           e.preventDefault();
 
-          const originalText = submitBtn.textContent;
-          submitBtn.textContent = "Gönderiliyor...";
+          const originalText = submitBtn.innerHTML;
+          submitBtn.innerHTML = "⏳ Gönderiliyor...";
           submitBtn.disabled = true;
 
+          const name = document.getElementById('name').value.trim();
+          const phone = document.getElementById('phone').value.trim();
+          const email = document.getElementById('email').value.trim();
+          const subject = document.getElementById('subject').value;
+          const message = document.getElementById('message').value.trim();
+
+          const msgId = "iletisim_" + Date.now();
+          const nowStr = new Date().toLocaleString("tr-TR");
+
           try {
-            const response = await fetch(form.action, {
-              method: "POST",
-              body: new FormData(form),
-              headers: { 'Accept': 'application/json' }
+            // 1. Firebase Veritabanına Kayıt
+            await db.ref("bize_ulasin_mesajlar/" + msgId).set({
+                id: msgId,
+                name: name,
+                phone: phone,
+                email: email,
+                subject: subject,
+                message: message,
+                date: nowStr,
+                status: "OKUNMADI"
             });
 
-            if (response.ok) {
-              form.style.display = "none";
-              thankyou.style.display = "block";
-            } else {
-              alert("Mesaj gönderilemedi. Lütfen tekrar deneyin.");
-              submitBtn.textContent = originalText;
-              submitBtn.disabled = false;
-            }
+            // 2. Brevo API ile Bildirim (eserkon.yasam.merkezi@protonmail.com)
+            const payload = {
+                templateId: 1,
+                to: [{ email: "eserkon.yasam.merkezi@protonmail.com", name: "ESERKON Sekreteryası" }],
+                params: {
+                    subject: "ESERKON İletişim Formu: " + subject,
+                    preview_text: name + " tarafından yeni bir iletişim mesajı gönderildi.",
+                    message: `<strong>Gönderen:</strong> ${name}<br><strong>E-posta:</strong> ${email}<br><strong>Telefon:</strong> ${phone}<br><strong>Konu/Tür:</strong> ${subject}<br><br><strong>Mesaj:</strong><br>${message}`
+                }
+            };
+
+            await fetch("https://api.brevo.com/v3/smtp/email", {
+                method: "POST",
+                headers: {
+                    "accept": "application/json",
+                    "api-key": BREVO_API_KEY,
+                    "content-type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            });
+
+            form.style.display = "none";
+            thankyou.style.display = "block";
+
           } catch (error) {
-            alert("Bağlantı hatası. Lütfen internet bağlantınızı kontrol edin.");
-            submitBtn.textContent = originalText;
+            console.error("Gönderim hatası:", error);
+            alert("Mesaj gönderilemedi. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.");
+            submitBtn.innerHTML = originalText;
             submitBtn.disabled = false;
           }
         });
