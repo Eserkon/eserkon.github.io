@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESERKON | Yönetici Paneli</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;background:#0b0f1a;color:#e8edf0;min-height:100vh}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:#121824;border:1px solid #2a3544;border-radius:16px;padding:36px;width:100%;max-width:420px}
+.login-card h1{font-size:22px;margin-bottom:8px;color:#dcb56c}
+.login-card p{color:#8b97a3;font-size:13px;margin-bottom:22px;line-height:1.55}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:12px;color:#aeb8c1;margin-bottom:6px}
+.form-group input{width:100%;padding:12px;border-radius:8px;border:1px solid #35434f;background:#0a1016;color:#fff;outline:none}
+.form-group input:focus{border-color:#dcb56c}
+.btn{padding:12px 16px;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer}
+.btn-primary{background:#dcb56c;color:#111;width:100%}
+.btn-primary:hover{background:#ebcb84}
+.btn-danger{background:#5c1f2e;color:#fff;border:1px solid #8b3a4a}
+.btn-secondary{background:#1a2430;color:#e8edf0;border:1px solid #3b4a57}
+.btn-warn{background:#3d3420;color:#f5e6c8;border:1px solid #6b5a30}
+.btn-sm{padding:7px 11px;font-size:12px}
+.error{color:#e07a7a;font-size:13px;margin-top:12px;display:none}
+
+#adminApp{display:none}
+.topbar{background:#121824;border-bottom:1px solid #2a3544;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:40}
+.topbar h1{font-size:17px;color:#dcb56c}
+.topbar .right{display:flex;align-items:center;gap:12px;font-size:13px;color:#8b97a3}
+.layout{display:flex;min-height:calc(100vh - 52px)}
+.sidebar{width:210px;background:#0e141c;border-right:1px solid #2a3544;padding:12px 0;flex-shrink:0}
+.sidebar button{display:block;width:100%;text-align:left;padding:11px 18px;background:none;border:none;color:#aeb8c1;font-size:13px;cursor:pointer}
+.sidebar button:hover,.sidebar button.active{background:#1a2430;color:#dcb56c}
+.main{flex:1;padding:22px;overflow:auto}
+.card{background:#121824;border:1px solid #2a3544;border-radius:12px;padding:18px;margin-bottom:16px}
+.card h2{font-size:15px;color:#dcb56c;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:#0e141c;border:1px solid #2a3544;border-radius:10px;padding:14px;text-align:center}
+.stat .n{font-size:24px;font-weight:800;color:#dcb56c}
+.stat .l{font-size:11px;color:#8b97a3;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 7px;text-align:left;border-bottom:1px solid #1e2834}
+th{color:#8b97a3;font-weight:600;font-size:11px;text-transform:uppercase}
+tr:hover td{background:#0e141c}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px}
+.badge-green{background:rgba(62,207,142,.15);color:#3ecf8e}
+.badge-red{background:rgba(224,122,122,.15);color:#e07a7a}
+.badge-yellow{background:rgba(220,181,108,.15);color:#dcb56c}
+.badge-gray{background:#1e2834;color:#8b97a3}
+.search-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.search-row input{flex:1;min-width:160px;padding:9px 11px;border-radius:8px;border:1px solid #35434f;background:#0a1016;color:#fff}
+.empty{text-align:center;padding:36px;color:#5a6570}
+
+/* Gizli izleme */
+.monitor{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:100;display:none;flex-direction:column}
+.monitor-header{background:#1a1520;padding:11px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #3d2a20}
+.monitor-header strong{color:#e07a7a}
+.monitor-body{flex:1;display:flex;overflow:hidden}
+.monitor-chat{flex:1;overflow-y:auto;padding:14px;background:#0a0c10;display:flex;flex-direction:column;gap:8px}
+.monitor-side{width:300px;background:#121018;border-left:1px solid #2a2030;padding:14px;overflow-y:auto}
+.bubble{max-width:80%;padding:8px 11px;border-radius:10px;font-size:13px;line-height:1.4}
+.bubble.them{background:#1a2430;align-self:flex-start}
+.bubble.me{background:#2a2418;align-self:flex-end;margin-left:auto}
+.bubble time{display:block;font-size:10px;opacity:.5;margin-top:3px}
+.action-box{background:#1a1520;border:1px solid #5c3a20;border-radius:10px;padding:12px;margin-bottom:12px}
+.action-box h3{font-size:13px;color:#dcb56c;margin-bottom:8px}
+.action-box select,.action-box textarea{width:100%;padding:8px;border-radius:6px;border:1px solid #35434f;background:#0a1016;color:#fff;margin-bottom:8px;font-size:12px}
+.action-box textarea{min-height:70px;resize:vertical}
+.participant-chip{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #1e2834}
+.participant-chip img{width:32px;height:32px;border-radius:50%;object-fit:cover;border:1px solid #dcb56c}
+</style>
+</head>
+<body>
+
+<!-- GİRİŞ -->
+<div class="login-wrap" id="loginScreen">
+  <div class="login-card">
+    <h1>Yönetici Girişi</h1>
+    <p>Bu panel yalnızca yetkili yöneticiler içindir. Katılımcılar bu sayfayı göremez ve bilmez.</p>
+    <div class="form-group">
+      <label>E-posta</label>
+      <input type="email" id="adminEmail" placeholder="yonetici@eserkon.com" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label>Şifre</label>
+      <input type="password" id="adminPassword" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn btn-primary" onclick="adminLogin()">Giriş Yap</button>
+    <div class="error" id="loginError"></div>
+  </div>
+</div>
+
+<!-- PANEL -->
+<div id="adminApp">
+  <div class="topbar">
+    <h1>ESERKON Yönetici Paneli</h1>
+    <div class="right">
+      <span id="adminUserLabel"></span>
+      <button class="btn btn-secondary btn-sm" onclick="adminLogout()">Çıkış</button>
+    </div>
+  </div>
+  <div class="layout">
+    <div class="sidebar">
+      <button class="active" data-tab="dashboard" onclick="showTab('dashboard',this)">Dashboard</button>
+      <button data-tab="users" onclick="showTab('users',this)">Kullanıcılar</button>
+      <button data-tab="rooms" onclick="showTab('rooms',this)">Sohbet Odaları</button>
+      <button data-tab="reports" onclick="showTab('reports',this)">Şikayetler</button>
+      <button data-tab="sanctions" onclick="showTab('sanctions',this)">Yaptırımlar</button>
+    </div>
+    <div class="main" id="adminMain"></div>
+  </div>
+</div>
+
+<!-- GİZLİ İZLEME -->
+<div class="monitor" id="monitorOverlay">
+  <div class="monitor-header">
+    <div>
+      <strong>GÖRÜNMEZ İZLEME</strong>
+      <span style="font-size:12px;color:#8b97a3;margin-left:10px" id="monitorRoomInfo"></span>
+    </div>
+    <button class="btn btn-secondary btn-sm" onclick="closeMonitor()">Kapat</button>
+  </div>
+  <div class="monitor-body">
+    <div class="monitor-chat" id="monitorChat"></div>
+    <div class="monitor-side" id="monitorSide"></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+
+<script>
+/* ==================================================
+   AYARLAR – Ana uygulamayla AYNI Firebase
+================================================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyBulqksGKcpWIOPa3nfv6Cw8F72K8Dmdjg",
+  authDomain: "eserkon-karakter-merkezi.firebaseapp.com",
+  databaseURL: "https://eserkon-karakter-merkezi-default-rtdb.firebaseio.com",
+  projectId: "eserkon-karakter-merkezi",
+  storageBucket: "eserkon-karakter-merkezi.firebasestorage.app",
+  messagingSenderId: "416718756965",
+  appId: "1:416718756965:web:a9ac357f4db06a950aba8c"
+};
+
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const db = () => firebase.database();
+const auth = firebase.auth();
+
+/* Yönetici e-postası – sadece bu e-posta girebilir */
+const ADMIN_EMAIL = "s.uymaz@protonmail.com";   // ← istersen değiştir
+
+let currentAdmin = null;
+let monitorRef = null;
+let monitorCb = null;
+let currentMonitorRoomId = null;
+
+function $(id){ return document.getElementById(id); }
+function escapeHTML(v){
+  if(v==null) return "";
+  return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function iso(){ return new Date().toISOString(); }
+function mk(p){ return p + "_" + Date.now() + "_" + Math.random().toString(36).slice(2,7); }
+
+/* ==================================================
+   GİRİŞ
+================================================== */
+async function adminLogin(){
+  const email = $("adminEmail").value.trim().toLowerCase();
+  const pass = $("adminPassword").value;
+  const err = $("loginError");
+  err.style.display = "none";
+
+  if(!email || !pass){
+    err.textContent = "E-posta ve şifre girin.";
+    err.style.display = "block";
+    return;
+  }
+
+  try{
+    const cred = await auth.signInWithEmailAndPassword(email, pass);
+    if(cred.user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()){
+      await auth.signOut();
+      err.textContent = "Bu hesap yönetici yetkisine sahip değil.";
+      err.style.display = "block";
+      return;
+    }
+    currentAdmin = cred.user;
+    $("loginScreen").style.display = "none";
+    $("adminApp").style.display = "block";
+    $("adminUserLabel").textContent = currentAdmin.email;
+    showTab("dashboard");
+  }catch(e){
+    console.error(e);
+    err.textContent = "Giriş başarısız. E-posta veya şifre hatalı.";
+    err.style.display = "block";
+  }
+}
+
+function adminLogout(){
+  auth.signOut();
+  currentAdmin = null;
+  closeMonitor();
+  $("adminApp").style.display = "none";
+  $("loginScreen").style.display = "flex";
+}
+
+auth.onAuthStateChanged(user => {
+  if(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()){
+    currentAdmin = user;
+    $("loginScreen").style.display = "none";
+    $("adminApp").style.display = "block";
+    $("adminUserLabel").textContent = user.email;
+    showTab("dashboard");
+  }
+});
+
+/* ==================================================
+   SEKMELER
+================================================== */
+function showTab(name, btn){
+  document.querySelectorAll(".sidebar button").forEach(b => b.classList.remove("active"));
+  if(btn) btn.classList.add("active");
+  else {
+    const b = document.querySelector(`.sidebar button[data-tab="${name}"]`);
+    if(b) b.classList.add("active");
+  }
+  if(name === "dashboard") renderDashboard();
+  else if(name === "users") renderUsers();
+  else if(name === "rooms") renderRooms();
+  else if(name === "reports") renderReports();
+  else if(name === "sanctions") renderSanctions();
+}
+
+/* ==================================================
+   DASHBOARD
+================================================== */
+async function renderDashboard(){
+  const main = $("adminMain");
+  main.innerHTML = `<div class="card"><p style="color:#8b97a3">Yükleniyor...</p></div>`;
+  try{
+    const [usersSnap, roomsSnap, reportsSnap] = await Promise.all([
+      db().ref("users").once("value"),
+      db().ref("chatRooms").once("value"),
+      db().ref("reports").once("value")
+    ]);
+    const users = Object.values(usersSnap.val() || {});
+    const rooms = Object.values(roomsSnap.val() || {}).filter(r => r && Array.isArray(r.participantIds) && r.participantIds.length);
+    const reports = Object.values(reportsSnap.val() || {}).filter(r => r && r.status !== "closed");
+    const activeUsers = users.filter(u => u && u.active !== false && !u.terminated).length;
+    const banned = users.filter(u => u && u.chatBanUntil && Date.parse(u.chatBanUntil) > Date.now()).length;
+    const terminated = users.filter(u => u && u.terminated).length;
+
+    main.innerHTML = `
+      <div class="stats">
+        <div class="stat"><div class="n">${users.length}</div><div class="l">Toplam Kullanıcı</div></div>
+        <div class="stat"><div class="n">${activeUsers}</div><div class="l">Aktif Üye</div></div>
+        <div class="stat"><div class="n">${rooms.length}</div><div class="l">Aktif Oda</div></div>
+        <div class="stat"><div class="n">${reports.length}</div><div class="l">Açık Şikayet</div></div>
+        <div class="stat"><div class="n">${banned}</div><div class="l">Sohbetten Menli</div></div>
+        <div class="stat"><div class="n">${terminated}</div><div class="l">Sonlandırılan</div></div>
+      </div>
+      <div class="card">
+        <h2>Hızlı İşlemler</h2>
+        <button class="btn btn-secondary btn-sm" onclick="showTab('reports')">Şikayetleri İncele</button>
+        <button class="btn btn-secondary btn-sm" onclick="showTab('rooms')">Odaları Gör</button>
+        <button class="btn btn-secondary btn-sm" onclick="showTab('users')">Kullanıcıları Yönet</button>
+      </div>
+    `;
+  }catch(e){
+    console.error(e);
+    main.innerHTML = `<div class="card"><p style="color:#e07a7a">Veriler okunamadı. Firebase kurallarını kontrol edin.</p></div>`;
+  }
+}
+
+/* ==================================================
+   KULLANICILAR
+================================================== */
+async function renderUsers(filter = ""){
+  const main = $("adminMain");
+  main.innerHTML = `<div class="card"><p style="color:#8b97a3">Yükleniyor...</p></div>`;
+  try{
+    const snap = await db().ref("users").once("value");
+    let users = Object.values(snap.val() || {}).filter(u => u && u.id);
+    if(filter){
+      const q = filter.toLowerCase();
+      users = users.filter(u =>
+        (u.name||"").toLowerCase().includes(q) ||
+        (u.email||"").toLowerCase().includes(q) ||
+        (u.city||"").toLowerCase().includes(q) ||
+        (u.id||"").toLowerCase().includes(q)
+      );
+    }
+    users.sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
+
+    let rows = users.map(u => {
+      const status = u.terminated
+        ? `<span class="badge badge-red">Sonlandırıldı</span>`
+        : (u.chatBanUntil && Date.parse(u.chatBanUntil) > Date.now())
+          ? `<span class="badge badge-yellow">Menli</span>`
+          : (u.blocked ? `<span class="badge badge-red">Engelli</span>` : `<span class="badge badge-green">Aktif</span>`);
+      return `<tr>
+        <td>${escapeHTML(u.name||"—")}</td>
+        <td>${escapeHTML(u.email||"—")}</td>
+        <td>${escapeHTML(u.city||"—")}</td>
+        <td>${status}</td>
+        <td style="white-space:nowrap">
+          <button class="btn btn-warn btn-sm" onclick="openSanction('${escapeHTML(u.id)}')">Yaptırım</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteUser('${escapeHTML(u.id)}')">Sil</button>
+        </td>
+      </tr>`;
+    }).join("");
+
+    main.innerHTML = `
+      <div class="card">
+        <h2>Kullanıcılar (${users.length})</h2>
+        <div class="search-row">
+          <input type="text" id="userSearch" placeholder="Ad, e-posta, şehir ara..." value="${escapeHTML(filter)}"
+            onkeydown="if(event.key==='Enter') renderUsers(this.value)">
+          <button class="btn btn-secondary btn-sm" onclick="renderUsers(document.getElementById('userSearch').value)">Ara</button>
+        </div>
+        <div style="overflow:auto">
+          <table>
+            <thead><tr><th>Ad</th><th>E-posta</th><th>Şehir</th><th>Durum</th><th>İşlem</th></tr></thead>
+            <tbody>${rows || `<tr><td colspan="5" class="empty">Kullanıcı bulunamadı</td></tr>`}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }catch(e){
+    console.error(e);
+    main.innerHTML = `<div class="card"><p style="color:#e07a7a">Kullanıcılar okunamadı.</p></div>`;
+  }
+}
+
+async function deleteUser(uid){
+  if(!confirm("Bu kullanıcının profili kalıcı olarak silinsin mi? Bu işlem geri alınamaz.")) return;
+  try{
+    await db().ref("users/" + uid).remove();
+    alert("Kullanıcı silindi.");
+    renderUsers();
+  }catch(e){
+    console.error(e);
+    alert("Silinemedi.");
+  }
+}
+
+/* ==================================================
+   SOHBET ODALARI
+================================================== */
+async function renderRooms(){
+  const main = $("adminMain");
+  main.innerHTML = `<div class="card"><p style="color:#8b97a3">Yükleniyor...</p></div>`;
+  try{
+    const snap = await db().ref("chatRooms").once("value");
+    const rooms = Object.values(snap.val() || {}).filter(r => r && Array.isArray(r.participantIds) && r.participantIds.length);
+
+    let html = rooms.map(r => {
+      const names = (r.participantIds||[]).map(id => {
+        const p = (r.participants||{})[id] || {};
+        return escapeHTML(p.name || id);
+      }).join(", ");
+      return `<div class="card" style="padding:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <div>
+            <strong>${names || "Oda"}</strong>
+            <div style="font-size:12px;color:#8b97a3;margin-top:3px">${(r.participantIds||[]).length} kişi · ${escapeHTML(r.id)}</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="startMonitor('${escapeHTML(r.id)}')">Gizli İzle</button>
+        </div>
+      </div>`;
+    }).join("");
+
+    main.innerHTML = `
+      <div class="card">
+        <h2>Aktif Sohbet Odaları (${rooms.length})</h2>
+        <p style="color:#8b97a3;font-size:13px;margin-bottom:14px">
+          “Gizli İzle” ile odaya girersiniz. Katılımcılar sizi listede ve odada <strong>göremez</strong>.
+        </p>
+      </div>
+      ${html || `<div class="card"><div class="empty">Şu an aktif oda yok.</div></div>`}
+    `;
+  }catch(e){
+    console.error(e);
+    main.innerHTML = `<div class="card"><p style="color:#e07a7a">Odalar okunamadı.</p></div>`;
+  }
+}
+
+/* ==================================================
+   GİZLİ İZLEME
+================================================== */
+function closeMonitor(){
+  if(monitorRef && monitorCb){
+    try{ monitorRef.off("value", monitorCb); }catch(e){}
+  }
+  monitorRef = null;
+  monitorCb = null;
+  currentMonitorRoomId = null;
+  $("monitorOverlay").style.display = "none";
+}
+
+async function startMonitor(roomId){
+  closeMonitor();
+  currentMonitorRoomId = roomId;
+  $("monitorOverlay").style.display = "flex";
+  $("monitorChat").innerHTML = `<p style="color:#8b97a3;padding:20px">Yükleniyor...</p>`;
+  $("monitorSide").innerHTML = "";
+  $("monitorRoomInfo").textContent = roomId;
+
+  try{
+    monitorRef = db().ref("chatRooms/" + roomId);
+    monitorCb = snap => {
+      const room = snap.val();
+      if(!room){
+        $("monitorChat").innerHTML = `<p style="color:#e07a7a;padding:20px">Oda kapanmış veya silinmiş.</p>`;
+        return;
+      }
+      renderMonitor(room);
+    };
+    monitorRef.on("value", monitorCb);
+  }catch(e){
+    console.error(e);
+    $("monitorChat").innerHTML = `<p style="color:#e07a7a;padding:20px">Oda açılamadı.</p>`;
+  }
+}
+
+function renderMonitor(room){
+  const ids = room.participantIds || [];
+  const parts = room.participants || {};
+  let msgs = [];
+  if(room.messages && typeof room.messages === "object"){
+    msgs = Object.values(room.messages).sort((a,b) => (a.date||"").localeCompare(b.date||""));
+  }
+
+  $("monitorRoomInfo").textContent = `${ids.length} kişi · ${room.id}`;
+
+  // Mesajlar
+  const chatHtml = msgs.length ? msgs.map(m => {
+    if(m.sys) return `<div style="align-self:center;font-size:11px;color:#8b97a3;padding:4px 0">${escapeHTML(m.text||"")}</div>`;
+    const isMe = false; // admin hiç "me" değil
+    const time = m.date ? new Date(m.date).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}) : "";
+    return `<div class="bubble them">
+      <div style="font-size:11px;opacity:.7;margin-bottom:2px">${escapeHTML(m.fromName||"")}</div>
+      ${escapeHTML(m.text||"")}
+      <time>${escapeHTML(time)}</time>
+    </div>`;
+  }).join("") : `<p style="color:#5a6570;text-align:center;padding:30px">Henüz mesaj yok.</p>`;
+
+  $("monitorChat").innerHTML = chatHtml;
+  $("monitorChat").scrollTop = $("monitorChat").scrollHeight;
+
+  // Yan panel – katılımcılar + yaptırım
+  let side = `<h3 style="color:#dcb56c;font-size:13px;margin-bottom:10px">Katılımcılar</h3>`;
+  ids.forEach(id => {
+    const p = parts[id] || {};
+    side += `<div class="participant-chip">
+      <img src="${escapeHTML(p.photo || "")}" onerror="this.style.display='none'">
+      <div style="flex:1">
+        <div style="font-size:13px">${escapeHTML(p.name || id)}</div>
+        <button class="btn btn-warn btn-sm" style="margin-top:4px" onclick="openSanction('${escapeHTML(id)}','${escapeHTML(room.id)}')">Yaptırım</button>
+      </div>
+    </div>`;
+  });
+
+  side += `
+    <div class="action-box" style="margin-top:16px">
+      <h3>Hızlı Not</h3>
+      <p style="font-size:11px;color:#8b97a3;line-height:1.4">
+        Katılımcılar sizi göremez. Yaptırım uyguladığınızda sadece ilgili üye uyarılır / men edilir / üyeliği sonlandırılır.
+        Diğer üyeler sadece “X odadan ayrıldı” sistem mesajını görür.
+      </p>
+    </div>
+  `;
+  $("monitorSide").innerHTML = side;
+}
+
+/* ==================================================
+   YAPTIRIM (Uyarı / 3 gün men / Üyelik sonlandır)
+================================================== */
+async function openSanction(uid, roomId = null, reportId = null){
+  const userSnap = await db().ref("users/" + uid).once("value");
+  const user = userSnap.val();
+  if(!user){ alert("Kullanıcı bulunamadı."); return; }
+
+  const name = user.name || uid;
+  const note = prompt(
+    `Yaptırım – ${name}\n\n` +
+    `1 = Uyarı mesajı (sadece o üyeye görünür)\n` +
+    `2 = 3 gün sohbetten men\n` +
+    `3 = Üyelik sonlandır\n` +
+    `4 = Sadece odadan çıkar\n\n` +
+    `Seçiminizi yazın (1-4):`
+  );
+  if(!note) return;
+
+  let kind = null;
+  if(note === "1") kind = "warn";
+  else if(note === "2") kind = "ban3";
+  else if(note === "3") kind = "end";
+  else if(note === "4") kind = "kick";
+  else { alert("Geçersiz seçim."); return; }
+
+  let reason = "";
+  if(kind === "warn" || kind === "ban3" || kind === "end"){
+    reason = prompt("Gerekçe yazın (üyeye gösterilecek):");
+    if(!reason || !reason.trim()){ alert("Gerekçe zorunlu."); return; }
+  }
+
+  if(kind === "end" && !confirm(`${name} kişisinin üyeliği sonlandırılsın mı? Giriş yapamaz, profili kapanır.`)) return;
+
+  try{
+    await applySanction(kind, uid, roomId, reason.trim(), reportId);
+    alert("İşlem uygulandı.");
+    if(currentMonitorRoomId) startMonitor(currentMonitorRoomId);
+    else showTab("users");
+  }catch(e){
+    console.error(e);
+    alert("İşlem başarısız.");
+  }
+}
+
+async function applySanction(kind, uid, roomId, note, reportId){
+  const userSnap = await db().ref("users/" + uid).once("value");
+  const user = userSnap.val();
+  if(!user) throw new Error("user not found");
+
+  const rec = {
+    id: mk("san"),
+    userId: uid,
+    userName: user.name || "",
+    kind,
+    note: note || "",
+    roomId: roomId || "",
+    reportId: reportId || "",
+    date: iso(),
+    by: currentAdmin ? currentAdmin.email : "admin"
+  };
+
+  // Üyeye özel mesaj (diğerleri görmez)
+  async function sendPrivateMsg(text){
+    const arr = Array.isArray(user.messages) ? user.messages.slice() : Object.values(user.messages || {});
+    arr.push({
+      id: mk("yon"),
+      message: text,
+      date: iso(),
+      read: false,
+      fromName: "ESERKON Yönetimi",
+      toUserId: uid,
+      isSystem: true
+    });
+    await db().ref("users/" + uid + "/messages").set(arr);
+  }
+
+  if(kind === "warn"){
+    await sendPrivateMsg("[UYARI] " + note);
+  }
+  else if(kind === "ban3"){
+    const until = new Date(Date.now() + 3 * 86400000).toISOString();
+    rec.until = until;
+    await db().ref("users/" + uid).update({ chatBanUntil: until });
+    await sendPrivateMsg("[UYARI] Sohbet odası hakkınız 3 gün süreyle kısıtlandı (bitiş: " + new Date(until).toLocaleString("tr-TR") + "). Gerekçe: " + note);
+    if(roomId) await removeFromRoom(roomId, uid, user.name);
+  }
+  else if(kind === "end"){
+    await db().ref("users/" + uid).update({
+      terminated: true,
+      terminatedAt: iso(),
+      active: false,
+      blocked: true,
+      blockMessage: "Üyeliğiniz kurallara aykırı davranışlar nedeniyle sonlandırılmıştır."
+    });
+    if(roomId) await removeFromRoom(roomId, uid, user.name);
+  }
+  else if(kind === "kick"){
+    if(roomId) await removeFromRoom(roomId, uid, user.name);
+  }
+
+  await db().ref("sanctions/" + rec.id).set(rec);
+  if(reportId) await db().ref("reports/" + reportId).update({ status: "closed", resolution: kind, resolvedAt: iso() });
+}
+
+async function removeFromRoom(roomId, uid, name){
+  await db().ref("chatRooms/" + roomId + "/participantIds").transaction(arr => {
+    arr = Array.isArray(arr) ? arr : [];
+    return arr.filter(x => x !== uid);
+  });
+  await db().ref("chatUserRooms/" + uid + "/" + roomId).remove();
+  // Sistem mesajı – diğerleri sadece “ayrıldı” görür
+  const msgId = mk("cm");
+  await db().ref("chatRooms/" + roomId + "/messages/" + msgId).set({
+    id: msgId,
+    sys: true,
+    text: (name || "Bir katılımcı") + " odadan ayrıldı",
+    date: iso()
+  });
+}
+
+/* ==================================================
+   ŞİKAYETLER
+================================================== */
+async function renderReports(){
+  const main = $("adminMain");
+  main.innerHTML = `<div class="card"><p style="color:#8b97a3">Yükleniyor...</p></div>`;
+  try{
+    const snap = await db().ref("reports").once("value");
+    const reports = Object.values(snap.val() || {})
+      .filter(r => r && r.status !== "closed")
+      .sort((a,b) => (b.date||"").localeCompare(a.date||""));
+
+    let html = reports.map(r => `
+      <div class="card" style="padding:14px">
+        <div style="font-size:13px;line-height:1.6">
+          <strong>${escapeHTML(r.reporterName||"?")}</strong> → <strong>${escapeHTML(r.reportedUserName||"?")}</strong>
+          <span style="color:#8b97a3;font-size:12px"> · ${escapeHTML(new Date(r.date||0).toLocaleString("tr-TR"))}</span>
+          <div style="margin-top:6px">Neden: ${escapeHTML(r.reason||"—")}</div>
+          ${r.messageText ? `<div style="color:#aeb8c1;font-size:12px;margin-top:4px">“${escapeHTML(r.messageText)}”</div>` : ""}
+        </div>
+        <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+          ${r.roomId ? `<button class="btn btn-primary btn-sm" onclick="startMonitor('${escapeHTML(r.roomId)}')">Odayı İzle</button>` : ""}
+          <button class="btn btn-warn btn-sm" onclick="openSanction('${escapeHTML(r.reportedUserId)}','${escapeHTML(r.roomId||"")}','${escapeHTML(r.id)}')">Yaptırım Uygula</button>
+          <button class="btn btn-secondary btn-sm" onclick="closeReport('${escapeHTML(r.id)}')">Kapat</button>
+        </div>
+      </div>
+    `).join("");
+
+    main.innerHTML = `
+      <div class="card">
+        <h2>Açık Şikayetler (${reports.length})</h2>
+        <p style="color:#8b97a3;font-size:13px;margin-bottom:10px">Şikayeti değerlendirmek için odayı gizli izleyebilir, ardından yaptırım uygulayabilirsiniz.</p>
+      </div>
+      ${html || `<div class="card"><div class="empty">Bekleyen şikayet yok.</div></div>`}
+    `;
+  }catch(e){
+    console.error(e);
+    main.innerHTML = `<div class="card"><p style="color:#e07a7a">Şikayetler okunamadı.</p></div>`;
+  }
+}
+
+async function closeReport(id){
+  try{
+    await db().ref("reports/" + id).update({ status: "closed", resolvedAt: iso() });
+    renderReports();
+  }catch(e){
+    alert("Kapatılamadı.");
+  }
+}
+
+/* ==================================================
+   YAPTIRIM GEÇMİŞİ
+================================================== */
+async function renderSanctions(){
+  const main = $("adminMain");
+  main.innerHTML = `<div class="card"><p style="color:#8b97a3">Yükleniyor...</p></div>`;
+  try{
+    const snap = await db().ref("sanctions").once("value");
+    const list = Object.values(snap.val() || {}).sort((a,b) => (b.date||"").localeCompare(a.date||"")).slice(0,100);
+
+    const kindLabel = {
+      warn: "Uyarı",
+      ban3: "3 Gün Men",
+      end: "Üyelik Sonlandırma",
+      kick: "Odadan Çıkarma"
+    };
+
+    let rows = list.map(s => `
+      <tr>
+        <td>${escapeHTML(s.userName||s.userId)}</td>
+        <td>${escapeHTML(kindLabel[s.kind] || s.kind)}</td>
+        <td style="max-width:220px">${escapeHTML(s.note||"—")}</td>
+        <td>${escapeHTML(new Date(s.date||0).toLocaleString("tr-TR"))}</td>
+        <td>${escapeHTML(s.by||"—")}</td>
+      </tr>
+    `).join("");
+
+    main.innerHTML = `
+      <div class="card">
+        <h2>Yaptırım Geçmişi (son 100)</h2>
+        <div style="overflow:auto">
+          <table>
+            <thead><tr><th>Kullanıcı</th><th>İşlem</th><th>Gerekçe</th><th>Tarih</th><th>Yönetici</th></tr></thead>
+            <tbody>${rows || `<tr><td colspan="5" class="empty">Kayıt yok</td></tr>`}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }catch(e){
+    console.error(e);
+    main.innerHTML = `<div class="card"><p style="color:#e07a7a">Kayıtlar okunamadı.</p></div>`;
+  }
+}
+</script>
+</body>
+</html>
