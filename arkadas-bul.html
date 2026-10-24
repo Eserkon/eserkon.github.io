@@ -6,17 +6,17 @@
 <title>ESERKON | Yaşam Merkezi & Sohbet Odası</title>
 <meta name="color-scheme" content="dark">
 <style>
-:root{color-scheme:dark;--bg:#020b15;--pn:#06182a;--ln:#1b5a83;--gd:#e9b95f;--tx:#f7e0b2;--mu:#9db3c8;--bb:#0e2a4a;--rd:#e5675f;--gr:#3ecf70;box-sizing:border-box}
+:root{color-scheme:dark;--bg:#020b15;--pn:#06182a;--ln:#1b5a83;--gd:#e9b95f;--tx:#ffffff;--mu:#b0c4de;--bb:#0e2a4a;--rd:#e5675f;--gr:#3ecf70;box-sizing:border-box}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px Arial,Helvetica,sans-serif;display:flex;flex-direction:column;overflow-x:hidden;}
 *,*::before,*::after{box-sizing:border-box}
 
-/* TEK VE ORTAK ÜST MENÜ (HEADER) */
+/* TEK VE ORTAK ÜST MENÜ */
 header.top-nav{display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--ln);background:#031120;position:sticky;top:0;z-index:1000;flex-wrap:wrap;}
 .logo-area{font:700 18px Georgia,serif;color:var(--gd);display:flex;align-items:center;gap:8px;text-decoration:none;white-space:nowrap;}
 .logo-area small{display:block;font:9px Arial;letter-spacing:1px;color:#fff;}
 .custom-logo{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--gd);background:#020b15;}
 
-.tk{flex:1 1 140px;min-width:0;overflow:hidden;white-space:nowrap;align-self:center;height:26px;line-height:26px;font-size:13px;color:var(--tx);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.tk{flex:1 1 140px;min-width:0;overflow:hidden;white-space:nowrap;align-self:center;height:26px;line-height:26px;font-size:13px;color:#fff;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .tk:hover .tkt{animation-play-state:paused}.tkt{display:inline-block;padding-left:100%;animation:tk 50s linear infinite}@keyframes tk{to{transform:translateX(-100%)}}
 
 nav.menu-links{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-left:auto;}
@@ -27,108 +27,126 @@ nav.menu-links button.active-btn{border-color:var(--gd);background:var(--gd);col
 .chat-only-btn{display:none;}
 body.chat-active .chat-only-btn{display:inline-flex;}
 
-/* SİTE GÖRÜNÜM KATMANLARI */
+/* KATMAN SİSTEMİ */
 .app-view{display:none!important;width:100%;}
 .app-view.active-view{display:flex!important;flex-direction:column;flex:1;min-height:0;}
-.container{width:min(1160px,calc(100% - 32px));margin:20px auto;flex:1;}
+.container{width:min(1220px,calc(100% - 32px));margin:20px auto;flex:1;}
 
-/* ANA SAYFA / HERO STİLLERİ */
-.hero{text-align:center;padding:30px 20px 20px;}
-.badge{display:inline-block;border:1px solid #3b4854;background:#111a22;color:var(--gd);padding:6px 14px;border-radius:20px;font-size:11px;letter-spacing:1px;margin-bottom:15px;}
-.hero h1{font-size:36px;color:#fff;margin-bottom:15px;font-family:Georgia,serif;}
+/* HERO VE ANA SAYFA */
+.hero{text-align:center;padding:25px 20px 15px;}
+.badge{display:inline-block;border:1px solid #3b4854;background:#111a22;color:var(--gd);padding:6px 14px;border-radius:20px;font-size:11px;letter-spacing:1px;margin-bottom:12px;}
+.hero h1{font-size:34px;color:#fff;margin-bottom:12px;font-family:Georgia,serif;}
 .hero h1 span{color:var(--gd);}
-.hero p{color:var(--mu);font-size:14px;max-width:720px;margin:0 auto 25px;line-height:1.7;}
+.hero p{color:var(--mu);font-size:14px;max-width:720px;margin:0 auto 20px;line-height:1.6;}
 
-.btn-primary{background:var(--gd);color:#111;border:1px solid var(--gd);padding:10px 20px;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px;}
+.btn-primary{background:var(--gd);color:#111;border:1px solid var(--gd);padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px;transition:.2s;}
 .btn-primary:hover{background:#f3c978;}
-.btn-secondary{background:#151e27;color:#e8edf0;border:1px solid #3b4a57;padding:10px 20px;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px;}
+.btn-secondary{background:#151e27;color:#e8edf0;border:1px solid #3b4a57;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px;transition:.2s;}
 .btn-secondary:hover{border-color:var(--gd);background:#202c37;}
 
-.section-title{text-align:center;color:var(--gd);font-size:15px;margin:25px 0 15px;letter-spacing:1px;font-weight:700;}
-.profiles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:30px;}
-.profile-card{background:rgba(18,24,36,0.85);border:1px solid rgba(220,181,108,0.2);border-radius:14px;padding:16px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.3);}
-.profile-avatar{width:85px;height:85px;border-radius:50%;object-fit:cover;border:2px solid var(--gd);margin:0 auto 10px;background:#17212b;display:grid;place-items:center;font-size:30px;color:var(--gd);font-weight:bold;}
-.profile-card h3{font-size:17px;margin:0 0 4px;color:#fff;}
-.profile-card p{color:var(--mu);font-size:12px;margin:0 0 10px;}
-.profile-stats{font-size:11px;color:#8fa6bb;margin-bottom:12px;}
+.section-title{text-align:center;color:var(--gd);font-size:15px;margin:20px 0 15px;letter-spacing:1px;font-weight:700;}
 
-.card-box{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:24px;max-width:750px;margin:10px auto;}
-.form-group{margin-bottom:15px;}
-.form-group label{display:block;margin-bottom:6px;font-weight:700;font-size:13px;}
-.form-group input, .form-group select, .form-group textarea{width:100%;background:#020b15;border:1px solid var(--ln);color:#fff;padding:10px;border-radius:8px;outline:none;}
-.group-buttons{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:15px;}
-.group-btn{background:linear-gradient(145deg,#141e27,#0e151c);border:1px solid var(--ln);border-radius:12px;padding:20px;color:#fff;cursor:pointer;text-align:center;transition:.2s;}
-.group-btn:hover{border-color:var(--gd);transform:translateY(-3px);}
-.group-btn strong{display:block;font-size:16px;color:var(--gd);margin-bottom:6px;}
+/* PROFİL KARTLARI */
+.profiles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-bottom:40px;}
+.profile-card{background:linear-gradient(180deg,#0a1a2e,#05101d);border:1px solid rgba(220,181,108,0.25);border-radius:14px;padding:18px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,0.4);display:flex;flex-direction:column;justify-space-between;}
+.profile-avatar{width:75px;height:75px;border-radius:50%;object-fit:cover;border:2px solid var(--gd);margin:0 auto 10px;background:#17212b;display:grid;place-items:center;font-size:28px;color:var(--gd);font-weight:bold;}
+.profile-card h3{font-size:16px;margin:0 0 4px;color:#fff;}
+.profile-card p{color:var(--mu);font-size:12px;margin:0 0 8px;}
 
-/* SOHBET ODASI ORİJİNAL STİLLERİ */
-.bn{position:relative;height:110px;flex:none;overflow:hidden;border-bottom:1px solid var(--ln);background:#1a0d06}
-.ly{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.5s}.ly.on{opacity:1}
-.bn canvas{position:absolute;inset:0;width:100%;height:100%;display:none}.bn.def canvas{display:block}
-.glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 130%,#ff8a2a66,transparent 65%);animation:fl 2.2s infinite alternate ease-in-out}
-@keyframes fl{from{opacity:.5}to{opacity:1}}
-.chat-body-grid{flex:1;min-height:0;display:grid;grid-template-columns:240px 1fr 270px;gap:10px;padding:10px;background:#020b15;}
-.pn{background:var(--pn);border:1px solid var(--ln);border-radius:12px;overflow:auto;padding:10px}
-.pn h2{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.cnt{background:#14452c;color:var(--gr);border-radius:10px;padding:1px 9px;font-size:12px}
-.u{display:flex;align-items:center;gap:8px;padding:5px;border-radius:8px}.u:hover{background:#0e2a4a}
-.u span.n{flex:1}.u button{font-size:12px;padding:4px 8px}
+.card-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto;}
+.card-actions button{font-size:11px;padding:6px;width:100%;text-align:center;}
+
+.card-box{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:24px;max-width:900px;margin:10px auto;}
+.form-group{margin-bottom:14px;}
+.form-group label{display:block;margin-bottom:5px;font-weight:700;font-size:12px;color:var(--gd);}
+.form-group input, .form-group select, .form-group textarea{width:100%;background:#020b15;border:1px solid var(--ln);color:#fff;padding:9px;border-radius:8px;outline:none;}
+
+/* PANELİM MESAJ KARTLARI (GÖRSELDEKİ BİREBİR TASARIM) */
+.panel-msg-card{background:#061423;border:1px solid #1a3a5a;border-radius:10px;padding:16px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 12px rgba(0,0,0,0.3);}
+.panel-msg-header{display:flex;align-items:center;gap:12px;}
+.panel-msg-avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--gd);background:#102236;display:grid;place-items:center;font-weight:bold;color:var(--gd);font-size:18px;flex-shrink:0;}
+.panel-msg-user-info b{color:#fff;font-size:15px;}
+.panel-msg-user-info span{color:#8fa6bb;font-size:12px;margin-left:6px;}
+.panel-msg-body{color:#e2eaf1;font-size:14px;line-height:1.5;padding-left:60px;}
+.panel-msg-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-top:8px;border-top:1px solid #0e2842;}
+.panel-msg-date{color:#5d7a96;font-size:11px;}
+.panel-msg-actions{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;}
+.panel-msg-actions button{font-size:11px;padding:6px 12px;border-radius:6px;cursor:pointer;border:1px solid #20486e;background:#0b2138;color:#dce2e7;font-weight:bold;transition:.2s;}
+.panel-msg-actions button:hover{background:#15375a;color:#fff;}
+.panel-msg-actions button.btn-yellow{background:var(--gd);color:#111;border-color:var(--gd);}
+.panel-msg-actions button.btn-yellow:hover{background:#f3c978;}
+.panel-msg-actions button.btn-red{background:#5a1d24;color:#ff8b8b;border-color:#842b35;}
+.panel-msg-actions button.btn-red:hover{background:#7a242f;color:#fff;}
+
+/* SOHBET ODASI VE DEĞİŞEN GÖRSEL KATMANLARI */
+.bn{position:relative;height:120px;flex:none;overflow:hidden;border-bottom:1px solid var(--ln);background:#1a0d06}
+.ly{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.5s ease-in-out}.ly.on{opacity:1}
+
+.chat-body-grid{flex:1;min-height:0;display:grid;grid-template-columns:250px 1fr 280px;gap:10px;padding:10px;background:#020b15;}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:12px;overflow:auto;padding:12px}
+.pn h2{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px;color:#ffffff;}
+.cnt{background:#14452c;color:var(--gr);border-radius:10px;padding:2px 9px;font-size:12px;font-weight:700;}
+.u{display:flex;align-items:center;gap:8px;padding:6px;border-radius:8px;transition:.2s;}.u:hover{background:#0e2a4a}
+.u span.n{flex:1;color:#ffffff;font-weight:600;}
 .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#06182a;flex:none;position:relative;border:2px solid var(--gd)}
-.av.on::after{content:"";position:absolute;right:-3px;bottom:-3px;width:10px;height:10px;border-radius:50%;background:var(--gr);border:2px solid var(--pn)}
+.av.on::after{content:"";position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:var(--gr);border:2px solid var(--pn)}
+.av.off::after{content:"";position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:#777;border:2px solid var(--pn)}
+
 .cw{position:relative;display:flex;flex-direction:column;min-height:0;border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:#0a1f33}
-.cw::before{content:"";position:absolute;inset:0;background:rgba(2,11,21,.4);z-index:1}.cw>*{position:relative;z-index:2}.cw>.ly{position:absolute;inset:0;z-index:0}
+.cw::before{content:"";position:absolute;inset:0;background:rgba(2,11,21,.35);z-index:1}.cw>*{position:relative;z-index:2}.cw>.ly{position:absolute;inset:0;z-index:0}
+
 .room{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 12px;background:#020b15cc;border-bottom:1px solid var(--ln)}
-.chip{display:flex;align-items:center;gap:6px;border:1px solid var(--ln);border-radius:20px;padding:2px 8px 2px 2px;background:var(--pn)}
-.chip .av{width:24px;height:24px;font-size:12px;border-width:1px}.chip button{border:0;padding:0 2px;font-size:13px}
-.msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.chip{display:flex;align-items:center;gap:6px;border:1px solid var(--ln);border-radius:20px;padding:2px 8px 2px 2px;background:var(--pn);color:#ffffff;}
+.chip .av{width:24px;height:24px;font-size:12px;border-width:1px}
+
+.msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
 .r{display:flex;gap:8px;align-items:flex-end;max-width:85%;align-self:flex-start}.r.rr{align-self:flex-end;flex-direction:row-reverse}
-.m{padding:7px 12px;border-radius:12px;background:var(--bb);border:1px solid var(--ln)}
-.rr .m{background:var(--gd);color:#2a1a02;border-color:var(--gd)}
-.m b{font-size:12px;display:flex;gap:10px;justify-content:space-between}.m i{display:block;text-align:right;font-size:11px;opacity:.75;font-style:normal;margin-top:2px}
-.m .fl{border:0;padding:0;font-size:12px;color:var(--rd);opacity:.7}.m .fl:hover{opacity:1;background:none}.pi{max-width:240px;width:100%;border-radius:8px;display:block;margin-top:4px}
-.stk{font-size:44px;display:inline-block;animation:bn 1s infinite alternate}@keyframes bn{to{transform:translateY(-6px) rotate(8deg)}}
-.sys{align-self:center;font-size:12px;color:var(--mu);background:#000a;padding:3px 12px;border-radius:10px}
-.inv{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 10px 0;padding:10px 12px;background:#06182af0;border:1px solid var(--ln);border-radius:12px}
-.cmp{display:flex;gap:8px;padding:10px;background:#020b15dd;border-top:1px solid var(--ln);align-items:center;flex-wrap:wrap}
-.ib{flex:1;min-width:150px;display:flex;align-items:center;background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding-right:6px}
-.ib input{flex:1;min-width:0;border:0;background:none;color:var(--tx);padding:9px 14px;font:inherit;outline:0}.ib input::placeholder{color:#8fa6bb}.ib button{border:0;font-size:18px;padding:2px 6px}
-.rb{border-radius:50%;width:38px;height:38px;padding:0;font-size:18px}
-.tl{display:flex;gap:2px;border:1px solid var(--ln);border-radius:12px;padding:3px;background:var(--pn)}.tl button{border:0;padding:4px 8px}
-.cw>.pop{position:absolute;bottom:62px;left:10px;display:none;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:8px;max-width:calc(100% - 20px);z-index:5}.cw>.pop.s{display:flex;flex-wrap:wrap;gap:4px}.pop button{border:0;font-size:20px}
-.spy{background:#3b1530;border-bottom:1px solid var(--rd);color:#ffd3cf;padding:7px 12px;font-size:13px}
-.ok{list-style:none;padding:0;margin:8px 0}.ok li{padding:5px 0 5px 24px;position:relative;font-size:13px}.ok li::before{content:"✓";position:absolute;left:0;color:var(--gr);font-weight:700}
-.sl{color:var(--gd);font:italic 17px Georgia,serif;text-align:center;margin-top:14px}.sl b{display:block;font-style:normal;margin-top:4px}
+.m{padding:8px 14px;border-radius:14px;background:var(--bb);border:1px solid var(--ln);color:#ffffff;}
+.rr .m{background:var(--gd);color:#2a1a02;border-color:var(--gd);font-weight:500;}
+.m b{font-size:12px;display:flex;gap:10px;justify-content:space-between;margin-bottom:2px}.m i{display:block;text-align:right;font-size:10px;opacity:.8;font-style:normal;margin-top:2px}
+.pi{max-width:220px;border-radius:8px;display:block;margin-top:4px;}
+.stk{font-size:40px;display:inline-block;}
+
+/* DAVET / BİLDİRİM BANTI */
+.inv-banner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 10px 0;padding:10px 12px;background:#06182af0;border:1px solid var(--gd);border-radius:12px;}
+
+.cmp{display:flex;gap:6px;padding:10px;background:#020b15dd;border-top:1px solid var(--ln);align-items:center;flex-wrap:wrap}
+.qr{display:flex;gap:4px;overflow-x:auto;max-width:100%;padding-bottom:2px;}
+.qr button{background:#0e1c2b;border:1px solid var(--ln);color:var(--mu);padding:4px 8px;border-radius:12px;font-size:11px;cursor:pointer;white-space:nowrap;}
+.qr button:hover{background:var(--ln);color:#fff;}
+
+.ib{flex:1;min-width:130px;display:flex;align-items:center;background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding-right:6px}
+.ib input{flex:1;min-width:0;border:0;background:none;color:#ffffff;padding:8px 12px;font:inherit;outline:0}.ib input::placeholder{color:#8fa6bb}
+.rb{border-radius:50%;width:36px;height:36px;padding:0;font-size:16px;cursor:pointer;}
+.tl{display:flex;gap:2px;border:1px solid var(--ln);border-radius:12px;padding:3px;background:var(--pn)}.tl button{border:0;padding:4px 8px;cursor:pointer;font-size:13px;background:none;color:var(--tx);}
+
+.cw>.pop{position:absolute;bottom:62px;left:10px;display:none;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:8px;max-width:calc(100% - 20px);z-index:5}.cw>.pop.s{display:flex;flex-wrap:wrap;gap:4px}.pop button{border:0;font-size:20px;cursor:pointer;background:none;}
+
+/* SAĞ PANEL GÜVENLİK BİLGİSİ BEYAZ YAZILAR */
+.ok{list-style:none;padding:0;margin:8px 0}.ok li{padding:5px 0 5px 24px;position:relative;font-size:13px;color:#ffffff;font-weight:bold;line-height:1.4;}.ok li::before{content:"✓";position:absolute;left:0;color:var(--gr);font-weight:900;font-size:15px;}
+.sl{color:var(--gd);font:italic 16px Georgia,serif;text-align:center;margin-top:16px}.sl b{display:block;font-style:normal;margin-top:4px}
 .shd{width:36px;height:36px;border:2px solid var(--gd);border-radius:10px 10px 18px 18px;display:grid;place-items:center}
-.ml{display:flex;gap:10px;align-items:center;border-top:1px solid var(--ln);padding-top:10px;margin-top:6px;font-size:12px;color:var(--gd)}
-.rep{border:1px solid var(--rd);border-radius:10px;padding:8px;margin-bottom:8px;font-size:13px}.rep q{display:block;color:var(--mu);margin:4px 0}.rep button{font-size:12px;padding:3px 8px;margin-right:4px}
+
 #md{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:9999;padding:12px}#md.s{display:grid}
-#md .bx{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:16px;width:min(460px,100%);max-height:90vh;overflow:auto}
-#md select,#md textarea{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:8px;font:inherit;margin:6px 0}
-.gr6{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.sl6{height:62px;border:1px dashed var(--ln);border-radius:8px;background:#0a1f33 center/cover;display:grid;place-items:center;cursor:pointer;position:relative;font-size:22px;color:var(--mu)}.sl6 button{position:absolute;top:2px;right:2px;padding:0 5px;font-size:11px;background:#000a}
-#ts{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--gd);color:#2a1a02;padding:8px 16px;border-radius:20px;display:none;z-index:10000}
-.dev-tools{display:none!important}body.dv .dev-tools{display:inline-flex!important}
+#md .bx{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:16px;width:min(480px,100%);max-height:90vh;overflow:auto}
+#ts{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--gd);color:#2a1a02;padding:8px 16px;border-radius:20px;display:none;z-index:10000;font-weight:bold;}
 
 @media(max-width:900px){.chat-body-grid{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;overflow:auto}#L,#R{display:none;max-height:40vh}#L.o,#R.o{display:block}}
 </style>
 </head>
 <body>
 
-<!-- TEK ÜST BANT (HEADER) -->
+<!-- ÜST BANT (HEADER) -->
 <header class="top-nav">
     <a class="logo-area" href="#" onclick="showView('vHome')">
-        <img src="sen30.jpg" class="custom-logo" alt="ESERKON Logo">
+        <img src="sen30.jpg" class="custom-logo" alt="ESERKON Logo" onerror="this.style.display='none'">
         <div>ESERKON <small>YAŞAM MERKEZİ</small></div>
     </a>
-    <div class="tk" aria-label="Duyurular"><span class="tkt">☕ ESERKON Yaşam Merkezi’ne hoş geldiniz, nazik ve saygılı sohbetlerin adresi &nbsp;✦&nbsp; 🔒 Telefon, adres, şifre gibi kişisel bilgilerinizi kimseyle paylaşmayın &nbsp;✦&nbsp; ⚑ Rahatsız edici bir durumda mesajdaki “Şikayet” düğmesini kullanabilirsiniz &nbsp;✦&nbsp; 🔥 Keyifli sohbetler dileriz</span></div>
-    
-    <button class="dev-tools chat-only-btn" onclick="sendInv()" title="Önizleme">✉ Önizleme: Naci davet göndersin</button>
-    <label class="tgl dev-tools chat-only-btn"><input type="checkbox" id="ad"> Yönetici olarak önizle</label>
-    <button class="dev-tools chat-only-btn" onclick="mg()">🖼 Görselleri Yönet</button>
+    <div class="tk" aria-label="Duyurular"><span class="tkt">☕ ESERKON Yaşam Merkezi’ne hoş geldiniz &nbsp;✦&nbsp; 🔒 Kişisel bilgilerinizi koruyun &nbsp;✦&nbsp; 🛡️ Güvenli ve saygılı ortamınız için 24/7 Denetim Yapılmaktadır</span></div>
 
     <nav class="menu-links">
         <button id="btnNavHome" class="active-btn" onclick="showView('vHome')">Ana Sayfa</button>
         <button id="btnNavReg" onclick="showView('vRegisterChoice')">Katılımcı Ol</button>
-        <button id="btnNavProf" onclick="showView('vHome')">Profilleri Keşfet</button>
         <button id="btnNavLogin" onclick="showView('vLogin')">Giriş Yap</button>
         <button id="btnNavPanel" onclick="showView('vPanel')">Panelim</button>
         <button id="btnNavChat" onclick="showView('vChat')">☕ Sohbet Odası</button>
@@ -138,74 +156,119 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     <span class="av chat-only-btn" id="mine"></span>
 </header>
 
-<!-- KATMAN 1: ANA SAYFA VEYA PROFİLLER -->
+<!-- GÖRÜNÜM 1: ANA SAYFA -->
 <div id="vHome" class="app-view active-view">
     <div class="container">
         <div class="hero">
             <div class="badge">ESERKON • DOSTLUĞA KÖPRÜ KURUYOR</div>
             <h1>Dostluk, <span>güvenle başlayan</span> güzel bir yolculuktur.</h1>
-            <p>Bir katılımcının sorusuna doğru cevap veremezseniz, katılımcı size küser. Ertesi gün aynı katılımcının sorusunu yeniden cevaplayabilirsiniz. Size küsen bir katılımcı olsa bile diğer katılımcıların sorularını cevaplamaya ve onlarla bağ kurmaya devam edebilirsiniz.</p>
-            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-                <button class="btn-primary" onclick="showView('vRegisterChoice')">KATILIMCI OL</button>
-                <button class="btn-secondary" onclick="showView('vLogin')">KATILIMCI GİRİŞİ</button>
-                <button class="btn-secondary" onclick="showView('vHome')">PROFİLLERE KEŞFET</button>
-            </div>
+            <p>Seviyeli diyaloglar kurun, katılımcıların sorularını doğru cevaplayarak bağlantı kurun ve sohbet odalarında yerinizi alın.</p>
         </div>
 
-        <div class="section-title">★ RESİM EKLEMEK ZORUNLU DEĞİLDİR KİŞİLERİN TERCİHİNE BİRAKILMIŞTIR ★</div>
+        <div class="section-title">★ KATILIMCI PROFİLLERİ (30 ÜYE) ★</div>
         <div id="homeProfilesGrid" class="profiles-grid"></div>
     </div>
 </div>
 
-<!-- KATMAN 2: KATILIMCI OL -->
+<!-- GÖRÜNÜM 2: KATILIMCI OL (KAYIT & 3 SEÇENEKLİ SORU EKLEME) -->
 <div id="vRegisterChoice" class="app-view">
-    <div class="container" style="max-width:700px;">
-        <div class="card-box" style="text-align:center;">
-            <h2 style="margin-top:0;color:#fff;">Önce kendinizi tanımlayın</h2>
-            <p style="color:var(--mu);margin-bottom:20px;">Kayıt olmadan önce hangi gruba dahil olduğunuzu seçin.</p>
-            <div class="group-buttons">
-                <div class="group-btn" onclick="selectGroup('ÖĞRENCİ')">
-                    <strong>ÖĞRENCİYİM</strong>
-                    <span style="font-size:12px;color:var(--mu);">Öğrenci olarak kayıt olmak ve yalnızca diğer öğrencilerin profillerini keşfetmek istiyorum.</span>
+    <div class="container" style="max-width:620px;">
+        <div class="card-box">
+            <h2 style="margin-top:0;color:var(--gd);text-align:center;">Yeni Katılımcı Kaydı</h2>
+            <p style="color:var(--mu);font-size:12px;text-align:center;margin-bottom:15px;">Kişisel bilgilerinizi girin ve profil erişimi için 3 seçenekli bir soru ekleyin.</p>
+            
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="form-group">
+                    <label>Ad</label>
+                    <input type="text" id="regFirstName" placeholder="Adınız">
                 </div>
-                <div class="group-btn" onclick="selectGroup('ÖĞRENCİ DEĞİL')">
-                    <strong>ÖĞRENCİ DEĞİLİM</strong>
-                    <span style="font-size:12px;color:var(--mu);">Öğrenci olmayan katılımcı olarak kayıt olmak ve kendi grubumdaki kişileri keşfetmek istiyorum.</span>
+                <div class="form-group">
+                    <label>Soyad</label>
+                    <input type="text" id="regLastName" placeholder="Soyadınız">
                 </div>
             </div>
-            <br>
-            <button class="btn-secondary" onclick="showView('vHome')">← Ana Sayfaya Dön</button>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="form-group">
+                    <label>E-posta Adresi</label>
+                    <input type="email" id="regEmail" placeholder="ornek@mail.com">
+                </div>
+                <div class="form-group">
+                    <label>Telefon Numarası</label>
+                    <input type="tel" id="regPhone" placeholder="05XX XXX XX XX">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Şehir / Yaş</label>
+                <input type="text" id="regCityAge" placeholder="Örn: Ankara • 25">
+            </div>
+
+            <hr style="border-color:var(--ln);margin:15px 0;">
+
+            <div class="form-group">
+                <label>Profil Sorunuz (Sizinle iletişim kurulmadan önce sorulacak)</label>
+                <input type="text" id="regQuestion" placeholder="Örn: Bir ekip çalışmasında en önemli yaklaşım hangisidir?">
+            </div>
+            <div class="form-group">
+                <label>1. Doğru Seçenek</label>
+                <input type="text" id="regOptCorrect" placeholder="Doğru olan cevap">
+            </div>
+            <div class="form-group">
+                <label>2. Yanlış Seçenek</label>
+                <input type="text" id="regOptWrong1" placeholder="Birinci yanlış cevap">
+            </div>
+            <div class="form-group">
+                <label>3. Yanlış Seçenek</label>
+                <input type="text" id="regOptWrong2" placeholder="İkinci yanlış cevap">
+            </div>
+
+            <button class="btn-primary" style="width:100%;margin-top:10px;padding:12px;" onclick="registerUser()">KAYDET VE ÜYE OL</button>
         </div>
     </div>
 </div>
 
-<!-- KATMAN 3: GİRİŞ EKRANI -->
+<!-- GÖRÜNÜM 3: GİRİŞ EKRANI -->
 <div id="vLogin" class="app-view">
-    <div class="container" style="max-width:480px;">
+    <div class="container" style="max-width:450px;">
         <div class="card-box" style="text-align:center;">
             <h2 style="margin-top:0;color:#fff;">Katılımcı Girişi</h2>
-            <p style="color:var(--mu);font-size:13px;margin-bottom:20px;">Kişisel panelinize ulaşmak için kayıt sırasında belirlediğiniz e-posta adresi ve şifreyi kullanın.</p>
             <div class="form-group" style="text-align:left;">
-                <label>E-posta</label>
-                <input type="email" id="loginEmail" placeholder="ornek@mail.com">
+                <label>E-posta veya Adınız</label>
+                <input type="text" id="loginName" placeholder="E-posta veya Adınız">
             </div>
             <div class="form-group" style="text-align:left;">
                 <label>Şifre</label>
                 <input type="password" id="loginPass" placeholder="******">
             </div>
             <button class="btn-primary" style="width:100%;margin-top:10px;" onclick="handleLogin()">GİRİŞ YAP</button>
-            <button class="btn-secondary" style="width:100%;margin-top:8px;" onclick="showView('vHome')">VAZGEÇ</button>
         </div>
     </div>
 </div>
 
-<!-- KATMAN 4: SORU EKRANI -->
+<!-- GÖRÜNÜM 4: KATILIMCI PANELİ (GÖRSELDEKİ BİREBİR MESAJ VE BİLDİRİM LİSTESİ) -->
+<div id="vPanel" class="app-view">
+    <div class="container" style="max-width:960px;">
+        <div class="card-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;border-bottom:1px solid var(--ln);padding-bottom:15px;">
+                <div>
+                    <h2 id="panelWelcome" style="margin:0;color:var(--gd);"></h2>
+                    <p style="color:var(--mu);margin:4px 0 0;font-size:13px;">Gelen mesajlar, bildirimler ve sohbet davetleriniz aşağıda listelenmiştir.</p>
+                </div>
+                <button class="btn-primary" onclick="showView('vChat')">☕ SOHBET ODASINA GEÇ</button>
+            </div>
+
+            <!-- GELEN MESAJLAR LİSTESİ -->
+            <div id="panelInboxList"></div>
+        </div>
+    </div>
+</div>
+
+<!-- GÖRÜNÜM 5: SORU CEVAPLAMA KATMANI -->
 <div id="vQuestion" class="app-view">
     <div class="container" style="max-width:650px;">
         <div class="card-box">
-            <button class="btn-secondary" style="margin-bottom:20px;padding:6px 12px;font-size:12px;" onclick="showView('vHome')">← GERİ</button>
-            <div style="display:flex;align-items:center;gap:15px;margin-bottom:20px;border-bottom:1px solid var(--ln);padding-bottom:15px;">
-                <img id="qAvatar" style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid var(--gd);" src="" alt="">
+            <button class="btn-secondary" style="margin-bottom:15px;" onclick="showView('vHome')">← GERİ</button>
+            <div style="display:flex;align-items:center;gap:15px;margin-bottom:15px;border-bottom:1px solid var(--ln);padding-bottom:12px;">
+                <div id="qAvatar" class="profile-avatar" style="margin:0;"></div>
                 <div>
                     <span style="font-size:11px;color:var(--mu);">SİZE BİR SORU SORUYOR</span>
                     <h3 id="qNameTitle" style="margin:2px 0 0;color:var(--gd);font-size:20px;"></h3>
@@ -218,99 +281,36 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     </div>
 </div>
 
-<!-- KATMAN 5: İLETİŞİM EKRANI -->
-<div id="vMessage" class="app-view">
-    <div class="container" style="max-width:650px;">
-        <div class="card-box">
-            <h2 id="msgTargetTitle" style="color:var(--gd);margin-top:0;"></h2>
-            <p style="color:var(--gr);font-weight:700;">✓ Soruyu doğru cevapladınız! Artık bu katılımcıya mesaj yazabilir veya Sohbet Odası'na geçebilirsiniz.</p>
-            <div class="form-group" style="margin-top:20px;">
-                <label>Mesajınız</label>
-                <textarea id="directMsgText" rows="4" placeholder="Mesajınızı yazınız..."></textarea>
-            </div>
-            <button class="btn-primary" onclick="sendDirectMessage()">MESAJI GÖNDER</button>
-            <button class="btn-secondary" onclick="showView('vChat')">☕ SOHBET ODASINA GEÇ</button>
-            <button class="btn-secondary" onclick="showView('vHome')">PROFİLLERE DÖN</button>
-        </div>
-    </div>
-</div>
-
-<!-- KATMAN 6: KATILIMCI PANELİ -->
-<div id="vPanel" class="app-view">
-    <div class="container" style="max-width:900px;">
-        <div class="card-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
-                <h2 style="margin:0;color:#fff;">Katılımcı Paneli</h2>
-                <button class="btn-secondary" style="padding:6px 12px;font-size:12px;" onclick="showView('vHome')">← GERİ</button>
-            </div>
-            <p id="panelWelcome" style="color:var(--mu);margin-bottom:15px;"></p>
-            <div style="border:1px solid var(--gd);background:#17140d;padding:12px 18px;border-radius:8px;color:var(--gd);font-weight:700;margin-bottom:20px;" id="panelGroupBadge"></div>
-
-            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:25px;">
-                <div style="background:#0a121d;border:1px solid var(--ln);border-radius:10px;padding:15px;text-align:center;">
-                    <div style="font-size:24px;font-weight:800;color:var(--gd);">3</div>
-                    <div style="font-size:11px;color:var(--mu);">Profil Görüntülenmesi</div>
-                </div>
-                <div style="background:#0a121d;border:1px solid var(--ln);border-radius:10px;padding:15px;text-align:center;">
-                    <div style="font-size:24px;font-weight:800;color:var(--gd);">5</div>
-                    <div style="font-size:11px;color:var(--mu);">Cevaplanan Soru</div>
-                </div>
-                <div style="background:#0a121d;border:1px solid var(--ln);border-radius:10px;padding:15px;text-align:center;">
-                    <div style="font-size:24px;font-weight:800;color:var(--gd);">2</div>
-                    <div style="font-size:11px;color:var(--mu);">Doğru Cevap</div>
-                </div>
-                <div style="background:#0a121d;border:1px solid var(--ln);border-radius:10px;padding:15px;text-align:center;">
-                    <div style="font-size:24px;font-weight:800;color:var(--gd);">6</div>
-                    <div style="font-size:11px;color:var(--mu);">Gelen Mesaj</div>
-                </div>
-            </div>
-
-            <h3 style="color:#fff;font-size:16px;margin-bottom:10px;">☕ Sohbet Odaları</h3>
-            <p style="color:var(--mu);font-size:12px;margin-bottom:15px;">Özel kafe sohbetleri yalnızca davet edilen iki kişi arasındadır.</p>
-            <div style="background:#0a121d;border:1px solid var(--ln);border-radius:10px;padding:15px;display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;">
-                <div style="display:flex;align-items:center;gap:12px;">
-                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200" style="width:45px;height:45px;border-radius:50%;object-fit:cover;border:1px solid var(--gd);">
-                    <div>
-                        <strong style="color:#fff;display:block;">Alya</strong>
-                        <span style="font-size:11px;color:var(--mu);">Kafe sohbet odası</span>
-                    </div>
-                </div>
-                <button class="btn-primary" style="padding:8px 16px;font-size:12px;" onclick="showView('vChat')">ODAYA GİR</button>
-            </div>
-
-            <h3 style="color:#fff;font-size:16px;margin-bottom:10px;">Profil Bilgileri</h3>
-            <div style="background:#0a121d;border:1px solid var(--ln);border-radius:10px;padding:18px;font-size:13px;color:var(--mu);line-height:1.8;">
-                Ad Soyad: Naci<br>Yaş: 23<br>Şehir: Niğde<br>Cinsiyet: Erkek<br>Mesaj kabulü: Açık
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- KATMAN 7: SOHBET ODASI -->
+<!-- GÖRÜNÜM 6: SOHBET ODASI (5 DAKİKADA BİR OTOMATİK DEĞİŞEN GÖRSELLER) -->
 <div id="vChat" class="app-view">
     <section class="bn" id="bn">
         <div class="ly" id="b0"></div>
         <div class="ly" id="b1"></div>
-        <canvas id="fc"></canvas>
-        <div class="glow"></div>
     </section>
 
     <main class="chat-body-grid">
+        <!-- SOL PANEL: ÇEVRİMİÇİ KİŞİLER -->
         <aside class="pn" id="L">
-            <h2>Çevrimiçi Kişiler <span class="cnt" id="cn"></span></h2>
+            <h2>Kullanıcılar <span class="cnt" id="cn">0</span></h2>
             <div id="ul"></div>
             <div class="sl" style="font-size:14px">Her sohbet yeni bir başlangıçtır…<b>♡</b></div>
         </aside>
+
+        <!-- ORTA PANEL: SOHBET KANVASI -->
         <section class="cw" id="cw">
             <div class="ly" id="c0"></div>
             <div class="ly" id="c1"></div>
-            <div id="sp"></div>
             <div class="room" id="rm"></div>
-            <div id="iv"></div>
+            
+            <!-- DAVET BİLDİRİM BANTI (20 SN SAYAN) -->
+            <div id="invBannerContainer"></div>
+
             <div class="msgs" id="ms"></div>
             <div class="cmp" id="cp"></div>
             <div class="pop" id="pp"></div>
         </section>
+
+        <!-- SAĞ PANEL: GÜVENLİK BİLGİSİ (BEYAZ NET METİNLER) -->
         <aside class="pn" id="R"></aside>
     </main>
 </div>
@@ -319,279 +319,614 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 <div id="ts"></div>
 
 <script>
-/* EKRAN GEÇİŞ YÖNETİCİSİ */
+/* İLERİDE KOD İÇERİSİNDEN DEĞİŞTİREBİLECEĞİNİZ 6'ŞAR ADET RESİM LİNKİ */
+let topImages = [
+    "https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=1200",
+    "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200",
+    "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1200",
+    "https://images.unsplash.com/photo-1543269865-cbf427effbad?w=1200",
+    "https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=1200",
+    "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1200"
+];
+
+let chatBackgrounds = [
+    "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1200",
+    "https://images.unsplash.com/photo-1531482615713-2afd69097998?w=1200",
+    "https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=1200",
+    "https://images.unsplash.com/photo-1529333166437-7750a6dd5a70?w=1200",
+    "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=1200",
+    "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200"
+];
+
+let topIdx = 0, chatBgIdx = 0;
+function rotateBackgrounds() {
+    topIdx = (topIdx + 1) % topImages.length;
+    chatBgIdx = (chatBgIdx + 1) % chatBackgrounds.length;
+    
+    const b0 = document.getElementById('b0');
+    if(b0){
+        b0.style.backgroundImage = `url('${topImages[topIdx]}')`;
+        b0.classList.add('on');
+    }
+    
+    const c0 = document.getElementById('c0');
+    if(c0){
+        c0.style.backgroundImage = `url('${chatBackgrounds[chatBgIdx]}')`;
+        c0.classList.add('on');
+    }
+}
+setInterval(rotateBackgrounds, 300000);
+
+/* 30 ADET KATILIMCI VE VERİTABANI */
+const registeredUsers = [
+    { id: 'u1', name: 'Arzu', city: 'İstanbul', age: 25, isOnline: true, question: { text: "Bir ekip çalışmasında en önemli yaklaşım hangisidir?", opts: ["İş birliği", "Her şeyi tek başına yapmak", "Bilgiyi saklamak"], correctIndex: 0 } },
+    { id: 'u2', name: 'Alya', city: 'Ankara', age: 20, isOnline: true, question: { text: "En çok vakit geçirmekten hoşlandığım aktivite nedir?", opts: ["Müzik dinlemek", "Spor yapmak", "Kitap okumak"], correctIndex: 0 } },
+    { id: 'u3', name: 'Ali', city: 'Ankara', age: 27, isOnline: true, question: { text: "En sevdiğim doğa sporu nedir?", opts: ["Yürüyüş", "Yüzme", "Tırmanış"], correctIndex: 0 } },
+    { id: 'u4', name: 'Naci', city: 'Niğde', age: 24, isOnline: true, question: { text: "Eskişehir'den geçen meşhur nehir hangisidir?", opts: ["Porsuk Çayı", "Kızılırmak", "Sakarya"], correctIndex: 0 } },
+    { id: 'u5', name: 'Elif', city: 'Konya', age: 22, isOnline: true, question: { text: "Öğrenci öğrenmeye çalışan kişi ise, okulu bitirmiş kişiye ne denir?", opts: ["Mezun", "Okumuş", "Öğrenmiş"], correctIndex: 0 } },
+    { id: 'u6', name: 'Selin', city: 'Gaziantep', age: 26, isOnline: false, question: { text: "Gaziantep'in meşhur tescilli lezzeti hangisidir?", opts: ["Baklava", "Mantı", "Lahmacun"], correctIndex: 0 } },
+    { id: 'u7', name: 'Emre', city: 'İzmir', age: 28, isOnline: true, question: { text: "İzmir'in simgesi olan saat kulesi hangi meydandadır?", opts: ["Konak Meydanı", "Alsancak", "Kordon"], correctIndex: 0 } },
+    { id: 'u8', name: 'Zeynep', city: 'Bursa', age: 23, isOnline: true, question: { text: "Bursa'nın en meşhur dağı hangisidir?", opts: ["Uludağ", "Erciyes", "Palandöken"], correctIndex: 0 } },
+    { id: 'u9', name: 'Tolga', city: 'Eskişehir', age: 27, isOnline: false, question: { text: "Lüle taşı hangi ilimizle özdeşleşmiştir?", opts: ["Eskişehir", "Kütahya", "Bursa"], correctIndex: 0 } },
+    { id: 'u10', name: 'Derya', city: 'Adana', age: 25, isOnline: true, question: { text: "Adana kebap hangi etten yapılır?", opts: ["Erkek koyun eti", "Tavuk eti", "Balık eti"], correctIndex: 0 } }
+];
+
+/* PANELİMDEKİ GELEN MESAJLAR (GÖRSELDEKİ ÖRNEKLER DÂHİL) */
+let panelMessages = [
+    {
+        id: 'm1',
+        senderName: 'Alya',
+        senderAge: 20,
+        senderCity: 'Ankara',
+        body: 'dede',
+        date: '11.10.2026 05:19:12'
+    },
+    {
+        id: 'm2',
+        senderName: 'Alya',
+        senderAge: 20,
+        senderCity: 'Ankara',
+        body: 'fufu',
+        date: '11.10.2026 05:17:54'
+    },
+    {
+        id: 'm3',
+        senderName: 'Alya',
+        senderAge: 20,
+        senderCity: 'Ankara',
+        body: '[SOHBET] Alya sohbet davetinizi kabul etti. Panelinizden odaya girebilirsiniz.',
+        date: '29.09.2026 07:01:20'
+    }
+];
+
+let currentUser = registeredUsers[0]; // Arzu Varsayılan
+let targetUser = null;
+let pendingActionType = '';
+let activeRoomMembers = [currentUser]; 
+let activeInvitation = null; 
+let invTimer = null;
+let msgs = [];
+let audioPlayer = null;
+let pk = '';
+
+const EM = ['😊','😍','😂','😉','👍','🙏','❤️','🔥','☕','🌹','🎉','😎','🥰','😢','🤝','✨'];
+const ST = ['🔥','☕','❤️','🎉','🌹','👋','😍','🥂'];
+const QR = ['👋 Merhaba','☕ Kahve içelim mi?','😊 Nasılsın?','🌙 İyi akşamlar'];
+
+function toast(t){const e=document.getElementById('ts');e.textContent=t;e.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>e.style.display='none',2600)}
+function modal(h){document.getElementById('bx').innerHTML=h;document.getElementById('md').classList.add('s')}
+function closeM(){document.getElementById('md').classList.remove('s')}
+document.getElementById('md').onclick=e=>{if(e.target.id=='md')closeM()};
+
 function showView(vId){
     document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active-view'));
     document.querySelectorAll('.menu-links button').forEach(b => b.classList.remove('active-btn'));
 
     const target = document.getElementById(vId);
-    if(target){ target.classList.add('active-view'); }
+    if(target) target.classList.add('active-view');
 
-    if(vId === 'vHome'){ document.getElementById('btnNavHome').classList.add('active-btn'); }
-    else if(vId === 'vRegisterChoice'){ document.getElementById('btnNavReg').classList.add('active-btn'); }
-    else if(vId === 'vLogin'){ document.getElementById('btnNavLogin').classList.add('active-btn'); }
-    else if(vId === 'vPanel'){ document.getElementById('btnNavPanel').classList.add('active-btn'); }
-    else if(vId === 'vChat'){ document.getElementById('btnNavChat').classList.add('active-btn'); }
-
-    if(vId === 'vChat'){
+    if(vId === 'vHome') document.getElementById('btnNavHome').classList.add('active-btn');
+    else if(vId === 'vRegisterChoice') document.getElementById('btnNavReg').classList.add('active-btn');
+    else if(vId === 'vLogin') document.getElementById('btnNavLogin').classList.add('active-btn');
+    else if(vId === 'vPanel'){
+        document.getElementById('btnNavPanel').classList.add('active-btn');
+        renderPanelInbox();
+    }
+    else if(vId === 'vChat'){
+        document.getElementById('btnNavChat').classList.add('active-btn');
         document.body.classList.add('chat-active');
-        fsz();
+        draw();
     } else {
         document.body.classList.remove('chat-active');
     }
     window.scrollTo({top:0, behavior:'smooth'});
 }
 
-/* KATILIMCI VE SORU VERİLERİ */
-let currentUser = { name: "Naci", group: "ÖĞRENCİ", email: "naci@eserkon.com" };
-let activeProfile = null;
-
-const profilesData = [
+/* PANELİM GELEN KUTUSUNU BİREBİR GÖRSELDEKİ GİBİ RENDER ETME */
+function renderPanelInbox(){
+    document.getElementById('panelWelcome').textContent = `Hoş Geldiniz, ${currentUser.name}`;
+    const box = document.getElementById('panelInboxList');
     
-    { id:'p1', name:'Elif', age:20, city:'Konya', group:'ÖĞRENCİ', photo:'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400', messages:61, correct:42, question:{ text:"Öğrenci öğrenmeye çalışan kişi ise, okulu bitirmiş kişiye ne denir?", opts:["Mezun", "Öğrenmiş", "Okumuş"], correctIndex:0 } },
-    { id:'p2', name:'Selin', age:28, city:'Gaziantep', group:'ÖĞRENCİ DEĞİL', photo:'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400', messages:57, correct:39, question:{ text:"Gaziantep'in meşhur tescilli lezzeti hangisidir?", opts:["Baklava", "Mantı", "Lahmacun"], correctIndex:0 } },
-    { id:'p3', name:'Zeynep', age:21, city:'İzmir', group:'ÖĞRENCİ', photo:'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=400', messages:53, correct:36, question:{ text:"İzmir'in simgesi olan saat kulesi hangi meydandadır?", opts:["Konak Meydanı", "Alsancak Meydanı", "Kordon"], correctIndex:0 } },
-    { id:'p4', name:'Duru', age:26, city:'Eskişehir', group:'ÖĞRENCİ DEĞİL', photo:'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400', messages:49, correct:34, question:{ text:"Eskişehir'den geçen meşhur nehir hangisidir?", opts:["Porsuk Çayı", "Kızılırmak", "Sakarya Nehri"], correctIndex:0 } },
-    { id:'p5', name:'Ece', age:22, city:'Eskişehir', group:'ÖĞRENCİ', photo:'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=400', messages:46, correct:33, question:{ text:"Lüle taşı hangi ilimizle özdeşleşmiştir?", opts:["Eskişehir", "Kütahya", "Bursa"], correctIndex:0 } }
-];
-      { id:'p1', name:'Elif', age:20, city:'Konya', group:'ÖĞRENCİ', photo:'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400', messages:61, correct:42, question:{ text:"Öğrenci öğrenmeye çalışan kişi ise, okulu bitirmiş kişiye ne denir?", opts:["Mezun", "Öğrenmiş", "Okumuş"], correctIndex:0 } },
-    { id:'p2', name:'Selin', age:28, city:'Gaziantep', group:'ÖĞRENCİ DEĞİL', photo:'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400', messages:57, correct:39, question:{ text:"Gaziantep'in meşhur tescilli lezzeti hangisidir?", opts:["Baklava", "Mantı", "Lahmacun"], correctIndex:0 } },
-    { id:'p3', name:'Zeynep', age:21, city:'İzmir', group:'ÖĞRENCİ', photo:'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=400', messages:53, correct:36, question:{ text:"İzmir'in simgesi olan saat kulesi hangi meydandadır?", opts:["Konak Meydanı", "Alsancak Meydanı", "Kordon"], correctIndex:0 } },
-    { id:'p4', name:'Duru', age:26, city:'Eskişehir', group:'ÖĞRENCİ DEĞİL', photo:'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400', messages:49, correct:34, question:{ text:"Eskişehir'den geçen meşhur nehir hangisidir?", opts:["Porsuk Çayı", "Kızılırmak", "Sakarya Nehri"], correctIndex:0 } },
-    { id:'p5', name:'Ece', age:22, city:'Eskişehir', group:'ÖĞRENCİ', photo:'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=400', messages:46, correct:33, question:{ text:"Lüle taşı hangi ilimizle özdeşleşmiştir?", opts:["Eskişehir", "Kütahya", "Bursa"], correctIndex:0 } }
-];
+    if(panelMessages.length === 0){
+        box.innerHTML = `<div style="text-align:center;color:var(--mu);padding:30px;">Gelen kutunuzda henüz mesaj bulunmuyor.</div>`;
+        return;
+    }
 
-      { id:'p1', name:'Elif', age:20, city:'Konya', group:'ÖĞRENCİ', photo:'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400', messages:61, correct:42, question:{ text:"Öğrenci öğrenmeye çalışan kişi ise, okulu bitirmiş kişiye ne denir?", opts:["Mezun", "Öğrenmiş", "Okumuş"], correctIndex:0 } },
-    { id:'p2', name:'Selin', age:28, city:'Gaziantep', group:'ÖĞRENCİ DEĞİL', photo:'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400', messages:57, correct:39, question:{ text:"Gaziantep'in meşhur tescilli lezzeti hangisidir?", opts:["Baklava", "Mantı", "Lahmacun"], correctIndex:0 } },
-    { id:'p3', name:'Zeynep', age:21, city:'İzmir', group:'ÖĞRENCİ', photo:'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=400', messages:53, correct:36, question:{ text:"İzmir'in simgesi olan saat kulesi hangi meydandadır?", opts:["Konak Meydanı", "Alsancak Meydanı", "Kordon"], correctIndex:0 } },
-    { id:'p4', name:'Duru', age:26, city:'Eskişehir', group:'ÖĞRENCİ DEĞİL', photo:'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400', messages:49, correct:34, question:{ text:"Eskişehir'den geçen meşhur nehir hangisidir?", opts:["Porsuk Çayı", "Kızılırmak", "Sakarya Nehri"], correctIndex:0 } },
-    { id:'p5', name:'Ece', age:22, city:'Eskişehir', group:'ÖĞRENCİ', photo:'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=400', messages:46, correct:33, question:{ text:"Lüle taşı hangi ilimizle özdeşleşmiştir?", opts:["Eskişehir", "Kütahya", "Bursa"], correctIndex:0 } }
-];
-
-function renderHomeProfiles(){
-    const grid = document.getElementById('homeProfilesGrid');
-    grid.innerHTML = profilesData.map(p => `
-        <div class="profile-card">
-            <span style="font-size:10px;padding:3px 8px;background:#06182a;border:1px solid var(--ln);border-radius:10px;color:var(--gd);">${p.group}</span>
-            <img src="${p.photo}" class="profile-avatar" alt="">
-            <h3>${p.name}</h3>
-            <p>${p.age} yaş • ${p.city}</p>
-            <div class="profile-stats">${p.messages} mesaj - ${p.correct} doğru cevap</div>
-            <button class="btn-primary" style="width:100%;padding:8px;font-size:12px;" onclick="clickProfile('${p.id}')">💬 Mesaj Yaz</button>
+    box.innerHTML = panelMessages.map(m => `
+        <div class="panel-msg-card" id="msgCard_${m.id}">
+            <div class="panel-msg-header">
+                <div class="panel-msg-avatar">${m.senderName[0]}</div>
+                <div class="panel-msg-user-info">
+                    <b>${m.senderName}</b>
+                    <span>${m.senderAge} yaş • ${m.senderCity}</span>
+                </div>
+            </div>
+            <div class="panel-msg-body">
+                ${m.body}
+            </div>
+            <div class="panel-msg-footer">
+                <div class="panel-msg-date">${m.date}</div>
+                <div class="panel-msg-actions">
+                    <button class="btn-yellow" onclick="replyMsg('${m.senderName}')">YANITLA</button>
+                    <button onclick="inviteToRoom('${m.senderName}')">☕ ODAYA DAVET</button>
+                    <button onclick="likeUser('${m.senderName}')">♥ BEĞEN</button>
+                    <button onclick="showInterest('${m.senderName}')">💬 İLGİ GÖSTER</button>
+                    <button class="btn-red" onclick="reportUser('${m.senderName}')">ŞİKAYET ET</button>
+                    <button onclick="deleteMsg('${m.id}')">SİL</button>
+                </div>
+            </div>
         </div>
     `).join('');
 }
 
-function selectGroup(g){
-    currentUser.group = g;
-    alert("Grup seçildi: " + g + ". Kayıt ekranına yönlendiriliyorsunuz.");
-    showView('vHome');
+/* PANEL BUTON AKSİYONLARI */
+function replyMsg(name){
+    modal(`
+        <h3 style="margin-top:0;color:var(--gd);">${name} Kişisine Yanıt Yaz</h3>
+        <textarea id="replyText" rows="3" placeholder="Mesajınızı buraya yazın..."></textarea><br><br>
+        <button class="btn-primary" onclick="sendReply('${name}')">Yanıtı Gönder</button>
+        <button class="btn-secondary" onclick="closeM()">İptal</button>
+    `);
 }
 
-function handleLogin(){
-    const email = document.getElementById('loginEmail').value;
-    if(email){ currentUser.email = email; }
-    alert("Giriş başarılı! Panele yönlendiriliyorsunuz.");
-    document.getElementById('panelWelcome').textContent = "Hoş geldiniz, " + currentUser.name + " .";
-    document.getElementById('panelGroupBadge').textContent = "Kayıt grubunuz: " + currentUser.group;
-    showView('vPanel');
+function sendReply(name){
+    const txt = document.getElementById('replyText').value.trim();
+    if(txt){
+        toast(`${name} kişisine yanıtınız gönderildi.`);
+        closeM();
+    }
 }
 
-function logoutUser(){
-    showView('vHome');
-    alert("Güvenli çıkış yapıldı.");
+function inviteToRoom(name){
+    sendRoomInvitation(currentUser.name, name);
+    toast(`${name} sohbet odasına davet edildi.`);
 }
 
-function clickProfile(id){
-    activeProfile = profilesData.find(p => p.id === id);
-    const accessKey = 'es_access_' + id;
+function likeUser(name){
+    toast(`${name} profilini beğendiniz! ♥`);
+}
+
+function showInterest(name){
+    toast(`${name} kişisine ilgi gönderildi! 💬`);
+}
+
+function reportUser(name){
+    toast(`${name} şikayet edildi. Yönetim inceleyecek.`);
+}
+
+function deleteMsg(id){
+    panelMessages = panelMessages.filter(m => m.id !== id);
+    renderPanelInbox();
+    toast("Mesaj silindi.");
+}
+
+/* SORU DOĞRULAMA & KÜSME MEKANİZMASI */
+function handleCardAction(targetName, actionType){
+    targetUser = registeredUsers.find(u => u.name === targetName);
+    if(!targetUser) return;
+    pendingActionType = actionType;
+
+    const accessKey = 'es_access_' + targetUser.id;
     const accessData = JSON.parse(localStorage.getItem(accessKey) || '{}');
     const now = Date.now();
 
     if(accessData.grantedUntil && accessData.grantedUntil > now){
-        openMsgView();
-        return;
-    }
-    if(accessData.blockedUntil && accessData.blockedUntil > now){
-        const hrs = Math.ceil((accessData.blockedUntil - now) / (1000 * 60 * 60));
-        alert("Bu katılımcının sorusuna bugün yanlış cevap verdiniz. Tekrar denemek için " + hrs + " saat beklemelisiniz.");
+        executeAction();
         return;
     }
 
-    document.getElementById('qAvatar').src = activeProfile.photo;
-    document.getElementById('qNameTitle').textContent = activeProfile.name;
-    document.getElementById('qTextContent').textContent = activeProfile.question.text;
-    
+    if(accessData.blockedUntil && accessData.blockedUntil > now){
+        alert(`Bugün ${targetUser.name}'in sorusuna doğru cevap veremediğin için ${targetUser.name} sana küstü. ${targetUser.name} ile yarın tekrar görüşebilirsin.`);
+        return;
+    }
+
+    document.getElementById('qAvatar').textContent = targetUser.name[0];
+    document.getElementById('qNameTitle').textContent = targetUser.name;
+    document.getElementById('qTextContent').textContent = targetUser.question.text;
+
     const optCont = document.getElementById('qOptionsContainer');
-    optCont.innerHTML = activeProfile.question.opts.map((opt, idx) => `
-        <button class="btn-secondary" style="width:100%;text-align:left;padding:14px;" onclick="answerQuestion(${idx})">${opt}</button>
+    optCont.innerHTML = targetUser.question.opts.map((opt, idx) => `
+        <button class="btn-secondary" style="width:100%;text-align:left;padding:14px;font-size:13px;" onclick="answerQuestion(${idx})">${opt}</button>
     `).join('');
 
     showView('vQuestion');
 }
 
-function answerQuestion(idx){
-    const accessKey = 'es_access_' + activeProfile.id;
+function answerQuestion(selectedIdx){
+    const accessKey = 'es_access_' + targetUser.id;
     const now = Date.now();
     const oneDay = 24 * 60 * 60 * 1000;
 
-    if(idx === activeProfile.question.correctIndex){
+    if(selectedIdx === targetUser.question.correctIndex){
         localStorage.setItem(accessKey, JSON.stringify({ grantedUntil: now + oneDay }));
-        alert("Tebrikler! Soruyu doğru cevapladınız. İletişim hakkı kazandınız.");
-        openMsgView();
+        toast("Tebrikler! Doğru cevap verdiniz.");
+        executeAction();
     } else {
         localStorage.setItem(accessKey, JSON.stringify({ blockedUntil: now + oneDay }));
-        alert("Yanlış cevap! Katılımcı size küstü. Yarın tekrar deneyebilirsiniz.");
+        alert(`Bugün ${targetUser.name}'in sorusuna doğru cevap veremediğin için ${targetUser.name} sana küstü. ${targetUser.name} ile yarın tekrar görüşebilirsin.`);
         showView('vHome');
     }
 }
 
-function openMsgView(){
-    document.getElementById('msgTargetTitle').textContent = activeProfile.name + " ile İletişim";
-    document.getElementById('directMsgText').value = "";
-    showView('vMessage');
+function executeAction(){
+    if(pendingActionType === 'examine'){
+        modal(`
+            <h3 style="margin-top:0;color:var(--gd);">${targetUser.name} - Profil Detayı</h3>
+            <p style="color:#fff;line-height:1.6;">
+                <b>Ad Soyad:</b> ${targetUser.name}<br>
+                <b>Şehir:</b> ${targetUser.city}<br>
+                <b>Yaş:</b> ${targetUser.age}<br>
+                <b>Durum:</b> Soru doğru cevaplandı, erişim izni açık.
+            </p>
+            <button class="btn-primary" onclick="handleCardAction('${targetUser.name}', 'chat');closeM();">Sohbet Et</button>
+            <button class="btn-secondary" onclick="closeM()">Kapat</button>
+        `);
+    } else if(pendingActionType === 'message'){
+        modal(`
+            <h3 style="margin-top:0;color:var(--gd);">${targetUser.name} Kişisine Mesaj Yaz</h3>
+            <textarea id="privateMsgText" rows="3" placeholder="Mesajınızı yazın..."></textarea><br><br>
+            <button class="btn-primary" onclick="sendDirectMsg('${targetUser.name}')">Gönder</button>
+            <button class="btn-secondary" onclick="closeM()">İptal</button>
+        `);
+    } else if(pendingActionType === 'chat' || pendingActionType === 'invite'){
+        sendRoomInvitation(currentUser.name, targetUser.name);
+    }
 }
 
-function sendDirectMessage(){
-    const txt = document.getElementById('directMsgText').value.trim();
-    if(!txt){ alert("Lütfen bir mesaj yazın."); return; }
-    alert("Mesajınız " + activeProfile.name + " kişisine iletildi!");
+function sendDirectMsg(targetName){
+    const txt = document.getElementById('privateMsgText').value.trim();
+    if(txt){
+        // Karşı tarafın kutusuna mesaj ekler
+        panelMessages.unshift({
+            id: 'm_' + Date.now(),
+            senderName: currentUser.name,
+            senderAge: currentUser.age,
+            senderCity: currentUser.city,
+            body: txt,
+            date: new Date().toLocaleString('tr-TR')
+        });
+        toast(`Mesajınız ${targetName} kişisine gönderildi.`);
+        closeM();
+    }
+}
+
+function sendRoomInvitation(fromName, toName){
+    activeInvitation = {
+        from: fromName,
+        to: toName,
+        leftSeconds: 20
+    };
+
+    if(invTimer) clearInterval(invTimer);
+    invTimer = setInterval(() => {
+        if(activeInvitation){
+            activeInvitation.leftSeconds--;
+            if(activeInvitation.leftSeconds <= 0){
+                activeInvitation = null;
+                clearInterval(invTimer);
+                draw();
+            } else {
+                draw();
+            }
+        }
+    }, 1000);
+
+    showView('vChat');
+    toast(`${toName} kişisine davet gönderildi.`);
+}
+
+function acceptInvitation(){
+    if(activeInvitation){
+        const inviter = registeredUsers.find(u => u.name === activeInvitation.from);
+        if(inviter && !activeRoomMembers.some(m => m.name === inviter.name)){
+            activeRoomMembers.push(inviter);
+        }
+        activeInvitation = null;
+        if(invTimer) clearInterval(invTimer);
+        toast("Davet kabul edildi! Sohbet odasına katıldınız.");
+        draw();
+    }
+}
+
+function declineInvitation(){
+    toast("Müsait değilim bildirimi iletildi.");
+    activeInvitation = null;
+    if(invTimer) clearInterval(invTimer);
+    draw();
+}
+
+function renderHomeProfiles(){
+    const grid = document.getElementById('homeProfilesGrid');
+    grid.innerHTML = registeredUsers.map(u => `
+        <div class="profile-card">
+            <div class="profile-avatar">${u.name[0]}</div>
+            <h3>${u.name}</h3>
+            <p>${u.city} • ${u.age} Yaş</p>
+            <div style="font-size:11px;font-weight:bold;color:${u.isOnline ? 'var(--gr)' : '#777'};margin-bottom:10px;">
+                ${u.isOnline ? '● Çevrimiçi' : '○ Çevrimdışı'}
+            </div>
+            <div class="card-actions">
+                <button class="btn-secondary" onclick="handleCardAction('${u.name}', 'examine')">Profil İncele</button>
+                <button class="btn-primary" onclick="handleCardAction('${u.name}', 'message')">Mesaj Yaz</button>
+                <button class="btn-secondary" onclick="handleCardAction('${u.name}', 'chat')">Sohbet Et</button>
+                <button class="btn-primary" onclick="handleCardAction('${u.name}', 'invite')">Davet Et</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function registerUser(){
+    const fName = document.getElementById('regFirstName').value.trim();
+    const lName = document.getElementById('regLastName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const phone = document.getElementById('regPhone').value.trim();
+    const cityAge = document.getElementById('regCityAge').value.trim() || 'Türkiye';
+    
+    const qText = document.getElementById('regQuestion').value.trim();
+    const optCorrect = document.getElementById('regOptCorrect').value.trim();
+    const optWrong1 = document.getElementById('regOptWrong1').value.trim();
+    const optWrong2 = document.getElementById('regOptWrong2').value.trim();
+
+    if(!fName || !email || !phone || !qText || !optCorrect || !optWrong1 || !optWrong2){
+        alert("Lütfen tüm alanları doldurun.");
+        return;
+    }
+
+    const fullName = fName + (lName ? " " + lName : "");
+    const newUser = {
+        id: 'u_' + Date.now(),
+        name: fullName,
+        city: cityAge,
+        age: 25,
+        isOnline: true,
+        question: { text: qText, opts: [optCorrect, optWrong1, optWrong2], correctIndex: 0 }
+    };
+
+    registeredUsers.unshift(newUser);
+    currentUser = newUser;
+    renderHomeProfiles();
+    showView('vPanel');
+    toast("Kaydınız oluşturuldu!");
+}
+
+function handleLogin(){
+    const name = document.getElementById('loginName').value.trim();
+    const user = registeredUsers.find(u => u.name.toLowerCase().includes(name.toLowerCase()));
+    if(user){
+        currentUser = user;
+        showView('vPanel');
+        toast("Giriş yapıldı.");
+    } else {
+        alert("Kullanıcı bulunamadı.");
+    }
+}
+
+function logoutUser(){
     showView('vHome');
+    toast("Çıkış yapıldı.");
 }
 
-/* SOHBET ODASI VE MÜZİK/ŞÖMİNE YÖNETİMİ */
-const NM=['Naci','Murat','Zeynep','Emre','Selin','Tolga','Derya','Çağrı','Elif','Serkan','Buse'],CL=['#e9b95f','#7fc4ff','#ff9fb2','#9be3a1','#c7a6ff','#ffb27a'],MAX=4,
-EM=['😊','😍','😂','😉','👍','🙏','❤️','🔥','☕','🌹','🎉','😎','🥰','😢','🤝','✨'],ST=['🔥','☕','❤️','🎉','🌹','👋','😍','🥂'];
-const $=s=>document.querySelector(s),L=$('#L'),R=$('#R'),me='Arzu';
-const col=n=>CL[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%CL.length];
-const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let PH=null;try{PH=localStorage.getItem('esph')}catch(e){}function chPh(){fin('image/*',f=>comp(f,200,.8,d=>{PH=d;try{localStorage.setItem('esph',d)}catch(e){}draw()}))}const av=(n,on)=>`<span class="av${on?' on':''}" style="background:${n==me&&PH?`url('${PH}') center/cover`:col(n)}">${n==me&&PH?'':n[0]}</span>`;
-const now=()=>new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
-const NT=`<div style="text-align:center;padding:12px;"><img src="sen30.jpg" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--gd);margin-bottom:6px;"><br><b style="font-family:Georgia,serif;font-size:13px;color:var(--gd);">ESERKON YAŞAM MERKEZİ</b><br><span style="font-size:11px;color:var(--mu);">Güvenli Sohbet Alanı</span></div>`;
-const DS='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><radialGradient id="a" cx=".5" cy=".6" r=".7"><stop offset="0" stop-color="#d9731c"/><stop offset=".35" stop-color="#6b2d0e"/><stop offset="1" stop-color="#0a0605"/></radialGradient></defs><rect width="1200" height="800" fill="url(#a)"/><rect x="470" y="260" width="260" height="300" rx="14" fill="#2a1208"/><path d="M600 540c-70-40-60-130 0-200 60 70 70 160 0 200z" fill="#ffb347"/><path d="M600 540c-35-25-30-80 0-120 30 45 36 95 0 120z" fill="#fff0a8"/><g fill="#120a07"><circle cx="300" cy="400" r="42"/><path d="M230 700c-10-170 20-250 70-250s80 80 70 250z"/><circle cx="900" cy="390" r="46"/><path d="M820 700c-10-190 20-260 80-260s90 70 80 260z"/></g><g fill="#e9b95f"><rect x="372" y="520" width="34" height="26" rx="6"/><rect x="796" y="500" width="34" height="26" rx="6"/></g></svg>`);
+function leave(){
+    activeRoomMembers = [currentUser];
+    showView('vHome');
+    toast('Odadan çıktınız.');
+}
 
-let room=['Arzu','Zeynep'],pend={},admin=false,reps=[],inv={from:'Naci',left:20},pk='',au=null,
-msgs=[{w:'Zeynep',t:'Merhaba Arzu, nasılsın?',h:'20:14'},{w:'Arzu',t:'Merhaba Zeynep, iyiyim sen nasılsın?',h:'20:16'},{w:'Zeynep',t:'Teşekkür ederim, seninle sohbet etmek çok keyifli. 😊',h:'20:17'}];
+function sendChatMessage(text){
+    const val = text || document.getElementById('chatInput').value.trim();
+    if(!val) return;
+    msgs.push({ w: currentUser.name, t: val, h: new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}) });
+    if(!text) document.getElementById('chatInput').value = '';
+    draw();
+}
 
-function toast(t){const e=$('#ts');e.textContent=t;e.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>e.style.display='none',2600)}
-function sys(t){msgs.push({s:1,t})}
-function modal(h){$('#bx').innerHTML=h;$('#md').classList.add('s')}
-function closeM(){$('#md').classList.remove('s')}
-$('#md').onclick=e=>{if(e.target.id=='md')closeM()};
+function pickImage(){
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'image/*,.pdf,.doc';
+    inp.onchange = e => {
+        const file = e.target.files[0];
+        if(file){
+            const reader = new FileReader();
+            reader.onload = ev => {
+                if(file.type.startsWith('image/')){
+                    msgs.push({ w: currentUser.name, t: '<img class="pi" src="'+ev.target.result+'">', h: new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}) });
+                } else {
+                    msgs.push({ w: currentUser.name, t: '📎 <b>Dosya:</b> ' + file.name, h: new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}) });
+                }
+                draw();
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+    inp.click();
+}
 
-let S={b:Array(6).fill(null),c:Array(6).fill(null)},ix={b:0,c:0},ly={b:0,c:0};
-try{S=JSON.parse(localStorage.getItem('esimg'))||S}catch(e){}
-const lst=k=>S[k].filter(Boolean);
-function sv(){try{localStorage.setItem('esimg',JSON.stringify(S))}catch(e){toast('Tarayıcı alanı doldu, kaydedilemedi')}}
-function show(k){const l=lst(k),src=l.length?l[ix[k]%l.length]:null,n=ly[k]^1;ly[k]=n;
-const e=$('#'+k+n),o=$('#'+k+(n^1));e.style.backgroundImage=src?`url("${src}")`:k=='c'?`url("${DS}")`:'none';e.classList.add('on');o.classList.remove('on');
-if(k=='b'){$('#bn').classList.toggle('def',!l.length)}}
-function nxt(){ix.b++;ix.c++;show('b');show('c')}
-setInterval(nxt,300000);
-function comp(f,mx,q,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',q))};im.src=r.result};r.readAsDataURL(f)}
-function fin(a,cb){const i=document.createElement('input');i.type='file';i.accept=a;i.onchange=()=>i.files[0]&&cb(i.files[0]);i.click()}
-function pick(k,i){fin('image/*',f=>comp(f,1280,.7,d=>{S[k][i]=d;sv();show(k);mg()}))}
-function mg(){const sec=(k,t)=>`<h4 style="margin:14px 0 6px">${t} <small style="color:var(--mu);font-weight:400">${lst(k).length}/6 · en az 5 önerilir</small></h4><div class="gr6">${S[k].map((s,i)=>`<div class="sl6" onclick="pick('${k}',${i})" style="${s?`background-image:url('${s}')`:''}">${s?`<button class="rd" onclick="event.stopPropagation();S['${k}'][${i}]=null;sv();show('${k}');mg()">✕</button>`:'+'}</div>`).join('')}</div>`;
-modal(`<h3 style="margin:0 0 4px">Görselleri Yönet</h3><small style="color:var(--mu)">Görseller 5 dakikada bir kendiliğinden değişir.</small>${sec('b','🔥 Üst bölüm: yanan şömine')}${sec('c','💬 Mesaj alanı: sohbet eden kadın ve erkek')}<p><button class="btn-primary" onclick="nxt();toast('Görseller değişti')">Şimdi değiştir</button> <button class="btn-secondary" onclick="closeM()">Kapat</button></p>`)}
+function sendSticker(s){
+    msgs.push({ w: currentUser.name, t: '<span class="stk">'+s+'</span>', h: new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}) });
+    togglePop('');
+    draw();
+}
 
-const fc=$('#fc'),fx=fc.getContext('2d');let P=[];
-function fsz(){if(fc){fc.width=fc.clientWidth||600;fc.height=fc.clientHeight||110}}
-function fire(){if(fc && $('#bn').classList.contains('def')){const w=fc.width,h=fc.height;fx.globalCompositeOperation='source-over';
-const g=fx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#2a1509');g.addColorStop(1,'#0c0603');fx.fillStyle=g;fx.fillRect(0,0,w,h);
-fx.fillStyle='#4a2a14';fx.fillRect(w/2-120,h*.12,240,h);fx.fillStyle='#0a0504';fx.fillRect(w/2-98,h*.26,196,h);fx.globalCompositeOperation='lighter';
-for(let i=0;i<5;i++)P.push({x:w/2+(Math.random()-.5)*120,y:h-4,vx:(Math.random()-.5)*.6,vy:-(1+Math.random()*1.5),l:1,r:6+Math.random()*9});
-P=P.filter(p=>p.l>0);for(const p of P){p.x+=p.vx+Math.sin(p.y/9)*.3;p.y+=p.vy;p.l-=.022;const a=Math.max(p.l,0);fx.fillStyle=`rgba(255,${Math.round(60+150*a)},${Math.round(20*a)},${a*.5})`;fx.beginPath();fx.arc(p.x,p.y,p.r*a+2,0,7);fx.fill()}}
-requestAnimationFrame(fire)}
+function togglePop(k){
+    const p = document.getElementById('pp');
+    if(pk === k){ p.classList.remove('s'); pk = ''; return; }
+    pk = k;
+    if(k === 'e'){
+        p.innerHTML = EM.map(e => `<button onclick="insertEmoji('${e}')">${e}</button>`).join('');
+    } else if(k === 'g'){
+        p.innerHTML = ST.map(e => `<button onclick="sendSticker('${e}')">${e}</button>`).join('');
+    } else if(k === 'm'){
+        p.innerHTML = `
+            <button onclick="pickImage()" style="font-size:13px;padding:6px;display:block;width:100%;text-align:left;color:#fff;">📷 Fotoğraf / Dosya Yükle</button>
+            <button onclick="openMusicMenu();togglePop('');" style="font-size:13px;padding:6px;display:block;width:100%;text-align:left;color:#fff;">🎵 Müzik Seçenekleri</button>
+        `;
+    }
+    p.classList.add('s');
+}
 
-function invite(n){pend[n]=1;draw();setTimeout(()=>{delete pend[n];if(room.length<MAX){room.push(n);sys(n+' odaya katıldı')}draw()},1500)}
-function leave(){room=['Arzu'];msgs=[];sys('Odadan çıktınız. Yeni kişileri davet edebilirsiniz.');draw();showView('vHome');}
-function kick(n){room=room.filter(x=>x!=n);sys(n+' yönetici tarafından odadan çıkarıldı');draw()}
-function acc(){if(room.includes(inv.from))toast('Zaten odadasınız');else if(room.length>=MAX)toast('Oda dolu, davet kabul edilemedi');else{room.push(inv.from);sys(inv.from+' odaya katıldı')}inv=null;draw()}
-function busy(){toast('Davet sahibine müsait olmadığınız bildirildi');inv=null;draw()}
-function sendInv(){inv={from:'Naci',left:20};draw()}
-function send(){const i=$('#in'),t=i.value.trim();if(!t)return;msgs.push({w:me,t,h:now()});i.value='';draw();reply()}
-function reply(){const o=room.filter(x=>x!=me);if(o.length)setTimeout(()=>{msgs.push({w:o[Math.random()*o.length|0],t:'Güzel, devam edelim 😊',h:now()});draw()},1200)}
-const QR=['👋 Merhaba','☕ Kahve içelim mi?','😊 Nasılsın?','🌙 İyi akşamlar'];
-function qs(t){msgs.push({w:me,t,h:now()});draw();reply()}
-function pic(){fin('image/*',f=>comp(f,600,.7,d=>{msgs.push({w:me,t:'[Fotoğraf]',i:d,h:now()});draw();reply()}))}
-function ins(e){const i=$('#in');i.value+=e;i.focus()}
-function stk(e){msgs.push({w:me,t:e,k:1,h:now()});pop(pk);draw();reply()}
-function pop(k){const p=$('#pp');if(pk==k){p.classList.remove('s');pk='';return}pk=k;
-p.innerHTML=k=='e'?EM.map(e=>`<button onclick="ins('${e}')">${e}</button>`).join(''):k=='g'?ST.map(e=>`<button onclick="stk('${e}')"><span class="stk" style="font-size:30px">${e}</span></button>`).join(''):`<button onclick="pop('p');pic()">📷 Fotoğraf gönder</button><button onclick="pop('p');fin('*/*',f=>{msgs.push({w:me,t:'📎 '+f.name,h:now()});draw()})">📎 Dosya gönder</button>`;p.classList.add('s')}
+function insertEmoji(e){
+    const inp = document.getElementById('chatInput');
+    if(inp){ inp.value += e; inp.focus(); }
+    togglePop('');
+}
 
-/* MÜZİK SEÇENEKLERİ MENÜSÜ */
 function openMusicMenu(){
     modal(`
         <h3 style="margin-top:0;color:var(--gd);">🎵 Romantik Müzik Seçenekleri</h3>
-        <p style="color:var(--mu);font-size:12px;">Dilediğiniz romantik müziği seçerek sohbetinize eşlik etmesini sağlayabilirsiniz. Yeni müzik linkleri ekleyebilirsiniz.</p>
+        <p style="color:#ffffff;font-size:12px;">Sohbet ederken arkaplanda dinleyebileceğiniz müzikler.</p>
         <div style="display:grid;gap:8px;margin:15px 0;">
-            <button class="btn-secondary" style="text-align:left;" onclick="playSelectedMusic('Akustik Gitar Romantik', 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3')">🎸 Akustik Gitar Melodisi</button>
-            <button class="btn-secondary" style="text-align:left;" onclick="playSelectedMusic('Hafif Piyano Romantik', 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3')">🎹 Hafif Piyano Akışı</button>
-            <button class="btn-secondary" style="text-align:left;" onclick="playSelectedMusic('Sakin Kafe Caz', 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3')">🎷 Sakin Kafe Caz</button>
+            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Akustik Gitar', 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3')">🎸 Akustik Gitar Melodisi</button>
+            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Hafif Piyano', 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3')">🎹 Hafif Piyano Akışı</button>
+            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Sakin Kafe Caz', 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3')">🎷 Sakin Kafe Caz</button>
         </div>
-        <div style="border-top:1px solid var(--ln);padding-top:12px;margin-top:10px;">
-            <label style="font-size:12px;color:var(--mu);">Özel Müzik Linki Ekle (MP3 URL):</label>
-            <input type="text" id="customMusicUrl" placeholder="https://site.com/muzik.mp3" style="width:100%;margin:6px 0 10px;padding:8px;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:6px;">
-            <button class="btn-primary" onclick="playCustomMusic()">Özel Müziği Çal</button>
+        <div style="border-top:1px solid var(--ln);padding-top:10px;">
+            <label style="font-size:11px;color:var(--mu);">Kendi MP3 Müzik Linkinizi Ekle:</label>
+            <input type="text" id="customMp3" placeholder="https://site.com/muzik.mp3" style="width:100%;margin:5px 0;padding:6px;background:var(--bg);color:#fff;border:1px solid var(--ln);border-radius:6px;">
+            <button class="btn-primary" onclick="playMusic('Özel Müzik', document.getElementById('customMp3').value)">Çal</button>
         </div>
         <div style="margin-top:15px;text-align:right;">
-            <button class="btn-secondary" onclick="stopMusic()" style="background:#572630;border-color:#873843;">Müziği Durdur</button>
+            <button class="btn-secondary" onclick="stopMusic()" style="background:#572630;">Durdur</button>
             <button class="btn-secondary" onclick="closeM()">Kapat</button>
         </div>
     `);
 }
 
-function playSelectedMusic(name, url){
-    if(au){ au.pause(); au = null; }
-    au = new Audio(url);
-    au.loop = true;
-    au.play().then(()=>{
-        toast('🎶 Oynatılıyor: ' + name);
-        closeM();
-        draw();
-    }).catch(err=>{
-        toast('Müzik başlatılamadı, linki kontrol edin.');
-    });
-}
-
-function playCustomMusic(){
-    const url = $('#customMusicUrl').value.trim();
-    if(!url){ toast('Lütfen geçerli bir müzik linki girin.'); return; }
-    playSelectedMusic('Özel Müzik', url);
+function playMusic(name, url){
+    if(!url) return;
+    if(audioPlayer) audioPlayer.pause();
+    audioPlayer = new Audio(url);
+    audioPlayer.loop = true;
+    audioPlayer.play().then(() => { toast(`🎶 Oynatılıyor: ${name}`); closeM(); }).catch(() => toast("Müzik çalınamadı."));
 }
 
 function stopMusic(){
-    if(au){ au.pause(); au = null; toast('Müzik durduruldu.'); }
+    if(audioPlayer){ audioPlayer.pause(); audioPlayer = null; toast("Müzik durduruldu."); }
     closeM();
-    draw();
 }
 
-function rep(n,t){modal(`<h3 style="margin-top:0">Şikayet Et: ${n}</h3><select id="rs"><option>Rahatsız edici mesajlar</option><option>Hakaret / küfür</option><option>Taciz</option><option>Uygunsuz içerik</option><option>Diğer</option></select><textarea id="rn" rows="3" placeholder="İsterseniz not ekleyin…"></textarea><button class="btn-primary" onclick="sendRep('${n}',${JSON.stringify(t).replace(/"/g,'&quot;')})">Şikayeti Gönder</button> <button class="btn-secondary" onclick="closeM()">Vazgeç</button>`)}
-function sendRep(w,t){reps.push({who:w,t,why:$('#rs').value,n:$('#rn').value,at:now()});closeM();toast('Şikayetiniz yöneticiye iletildi')}
+function draw(){
+    if(document.getElementById('cn')) document.getElementById('cn').textContent = registeredUsers.length;
+    
+    if(document.getElementById('ul')){
+        document.getElementById('ul').innerHTML = registeredUsers.map(u => `
+            <div class="u">
+                <span class="av ${u.isOnline ? 'on' : 'off'}">${u.name[0]}</span>
+                <span class="n">${u.name}</span>
+                <button class="btn-primary" style="padding:4px 8px;font-size:11px;" onclick="handleCardAction('${u.name}', 'invite')">Davet Et</button>
+            </div>
+        `).join('');
+    }
 
-function draw(){const iv=$('#in')?$('#in').value:'';
-if($('#mine')){$('#mine').outerHTML=`<span class="av chat-only-btn" id="mine" onclick="chPh()" title="${admin?'Yönetici':'Profil fotoğrafını değiştir'}" style="cursor:pointer;background:${admin?'#e5675f':PH?`url('${PH}') center/cover`:col(me)}">${admin?'Y':PH?'':me[0]}</span>`;}
-if($('#cn')){$('#cn').textContent=NM.length+1;}
-if($('#ul')){$('#ul').innerHTML=NM.map(n=>{const b=admin?'':room.includes(n)?'<span style="color:var(--gr);font-size:12px">Odada</span>':pend[n]?'<button disabled>Gönderildi…</button>':room.length>=MAX?'<button disabled>Oda dolu</button>':`<button class="btn-primary" style="padding:4px 8px;font-size:12px;" onclick="invite('${n}')">Davet Et</button>`;return`<div class="u">${av(n,1)}<span class="n">${n}</span>${b}</div>`}).join('');}
-if($('#sp')){$('#sp').innerHTML=admin?'<div class="spy">👁 <b>Gizli izleme:</b> Odaya girdiğinizi katılımcılar göremez. Yalnızca siz görüyorsunuz.</div>':'';}
-if($('#rm')){$('#rm').innerHTML=`<span style="flex:1 1 100%"><b>☕ Kafe Sohbet Odası</b> <small style="color:var(--mu)">· ${room.length}/${MAX} kişi · nazik ve saygılı sohbetler için</small></span>`+room.map(n=>`<span class="chip">${av(n)}${n}${admin?`<button class="rd" title="Odadan çıkar" onclick="kick('${n}')">✕</button>`:n!=me?`<button class="rd" title="Şikayet Et" onclick="rep('${n}','')">⚑</button>`:''}</span>`).join('');}
-if($('#iv')){$('#iv').innerHTML=inv&&!admin?`<div class="inv"><span style="font-size:24px">💬</span><div><b>${inv.from.toLocaleUpperCase('tr')} size davet gönderdi.</b><br><small>Bu davet ${inv.left} saniye içinde kaybolacak.</small></div><button class="btn-primary" onclick="acc()">KABUL ET</button><button class="btn-secondary" onclick="busy()">MÜSAİT DEĞİLİM</button></div>`:'';}
-if($('#ms')){$('#ms').innerHTML=msgs.map(m=>{if(m.s)return`<div class="sys">${esc(m.t)}</div>`;const own=m.w==me&&!admin;
-return`<div class="r${own?' rr':''}">${av(m.w)}<div class="m"><b><span style="color:${own?'#2a1a02':col(m.w)}">${m.w}</span>${own?'':admin?'':`<button class="fl" title="Şikayet Et" onclick="rep('${m.w}',${JSON.stringify(m.t).replace(/"/g,'&quot;')})">⚑ Şikayet</button>`}</b>${m.i?`<img class="pi" src="${m.i}" alt="Gönderilen fotoğraf">`:m.k?`<span class="stk">${m.t}</span>`:esc(m.t)}<i>${m.h}${own?' ✓✓':''}</i></div></div>`}).join('');
-$('#ms').scrollTop=1e9;}
-if($('#cp')){$('#cp').innerHTML=admin?'<span style="padding:8px;color:var(--mu)">Yalnızca izleme modu — mesaj yazılamaz.</span>':`<div class="qr">${QR.map(q=>`<button onclick="qs('${q}')">${q}</button>`).join('')}</div><button class="rb" onclick="pop('p')" title="Ekle">＋</button><div class="ib"><input id="in" placeholder="Mesajınızı yazın…" autocomplete="off"><button onclick="pop('e')" title="Emoji">☺</button></div><button class="btn-primary rb" onclick="send()" title="Gönder">➤</button><div class="tl"><button id="mu" class="${au?'btn-primary':''}" onclick="openMusicMenu()" title="Müzik Seçenekleri">🎵 Müzik</button><button onclick="pic()" title="Fotoğraf">🖼</button><button onclick="pop('g')" title="GIF">GIF</button><button onclick="pop('e')" title="Emoji">😀</button></div>`;}
-const i=$('#in');if(i){i.value=iv;i.onkeydown=e=>{if(e.key=='Enter')send()}}
-if($('#lv')){$('#lv').style.display=admin?'none':'';}
-if($('#R')){$('#R').innerHTML=admin?`<h2>Şikayetler <span class="cnt" style="background:#4a1a18;color:var(--rd)">${reps.length}</span></h2>`+(reps.length?reps.map((r,k)=>`<div class="rep"><b>${r.who}</b> · ${r.why} <small>${r.at}</small>${r.t?`<q>“${esc(r.t)}”</q>`:''}${r.n?`<small>Not: ${esc(r.n)}</small><br>`:''}<button class="rd" onclick="kick('${r.who}');reps.splice(${k},1);draw()">Odadan Çıkar</button><button onclick="reps.splice(${k},1);draw()">Kapat</button></div>`).join(''):'<p style="color:var(--mu);font-size:13px">Henüz şikayet yok.</p>'):
-`<h2><span style="display:flex;gap:10px;align-items:center"><span class="shd">🔒</span><span>Güvenlik Bilgisi<br><small style="color:var(--mu);font-weight:400">Güvenli bir sohbet ortamı</small></span></span></h2><ul class="ok"><li>Bağlantı şifrelidir (HTTPS)</li><li>Rahatsız edenleri tek dokunuşla şikayet edebilirsiniz</li><li>Şikayetler yöneticiye anında ulaşır</li><li>Güvenliğiniz için sohbetler yönetici tarafından denetlenebilir</li></ul><h3 class="rl">Gizlilik ve Kullanım Kuralları</h3><ul class="ok"><li>Küfür, hakaret ve taciz yasaktır</li><li>Telefon, adres, şifre gibi kişisel bilgilerinizi paylaşmayın</li><li>Kurallara uymayanlar odadan çıkarılabilir</li></ul><div class="sl">Güvenli bir ortamda daha güzel sohbetler…<b>♡</b></div>${NT}`}
+    if(document.getElementById('rm')){
+        document.getElementById('rm').innerHTML = `<span style="flex:1 1 100%;color:#ffffff;font-weight:bold;">☕ Kafe Sohbet Odası <small style="color:var(--mu)">· ${activeRoomMembers.length}/4 kişi</small></span>` + 
+        activeRoomMembers.map(m => `
+            <span class="chip">
+                <span class="av">${m.name[0]}</span>
+                ${m.name}
+            </span>
+        `).join('');
+    }
+
+    const invCont = document.getElementById('invBannerContainer');
+    if(invCont){
+        if(activeInvitation){
+            invCont.innerHTML = `
+                <div class="inv-banner">
+                    <span style="font-size:22px">💬</span>
+                    <div style="flex:1;">
+                        <b style="color:var(--gd);">${activeInvitation.from.toUpperCase()} size bir sohbet daveti / mesaj gönderdi.</b><br>
+                        <small style="color:#fff;">Bu davet ${activeInvitation.leftSeconds} saniye içinde kaybolacak.</small>
+                    </div>
+                    <button class="btn-primary" onclick="acceptInvitation()">KABUL ET</button>
+                    <button class="btn-secondary" onclick="declineInvitation()">MÜSAİT DEĞİLİM</button>
+                </div>
+            `;
+        } else {
+            invCont.innerHTML = '';
+        }
+    }
+
+    if(document.getElementById('ms')){
+        if(msgs.length === 0){
+            document.getElementById('ms').innerHTML = `<div style="text-align:center;color:var(--mu);font-size:12px;margin:auto;">Sohbet odasındasınız. Henüz mesaj gönderilmedi.</div>`;
+        } else {
+            document.getElementById('ms').innerHTML = msgs.map(m => {
+                const isMine = m.w === currentUser.name;
+                return `
+                    <div class="r ${isMine ? 'rr' : ''}">
+                        <span class="av">${m.w[0]}</span>
+                        <div class="m">
+                            <b>${m.w}</b>
+                            ${m.t}
+                            <i>${m.h}</i>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        document.getElementById('ms').scrollTop = 1e9;
+    }
+
+    if(document.getElementById('cp')){
+        document.getElementById('cp').innerHTML = `
+            <div class="qr">${QR.map(q => `<button onclick="sendChatMessage('${q}')">${q}</button>`).join('')}</div>
+            <button class="rb btn-secondary" onclick="togglePop('m')" title="Ekle">＋</button>
+            <div class="ib"><input id="chatInput" placeholder="Mesajınızı yazın…" autocomplete="off"></div>
+            <button class="rb btn-secondary" onclick="togglePop('e')" title="Emoji">☺</button>
+            <button class="btn-primary rb" onclick="sendChatMessage()" title="Gönder">➤</button>
+            <div class="tl">
+                <button onclick="openMusicMenu()">🎵 Müzik</button>
+                <button onclick="togglePop('g')">GIF</button>
+            </div>
+        `;
+        const i = document.getElementById('chatInput');
+        if(i) i.onkeydown = e => { if(e.key === 'Enter') sendChatMessage(); };
+    }
+
+    if(document.getElementById('R')){
+        document.getElementById('R').innerHTML = `
+            <h2><span style="display:flex;gap:10px;align-items:center"><span class="shd">🔒</span><span>Güvenlik Bilgisi<br><small style="color:#ffffff;font-weight:normal;">Güvenli bir sohbet ortamı</small></span></span></h2>
+            <ul class="ok">
+                <li>Bağlantı şifrelidir (HTTPS)</li>
+                <li>Rahatsız edenleri tek dokunuşla şikayet edebilirsiniz</li>
+                <li>Şikayetler yöneticiye anında ulaşır</li>
+                <li>Güvenliğiniz için sohbetler yönetici tarafından denetlenebilir</li>
+            </ul>
+            <h3 style="color:var(--gd);font-size:14px;margin-top:16px;">Gizlilik ve Kullanım Kuralları</h3>
+            <ul class="ok">
+                <li>Küfür, hakaret ve taciz yasaktır</li>
+                <li>Telefon, adres, şifre gibi kişisel bilgilerinizi paylaşmayın</li>
+                <li>Kurallara uymayanlar odadan çıkarılabilir</li>
+            </ul>
+            <div class="sl">Güvenli bir ortamda daha güzel sohbetler…<b>♡</b></div>
+        `;
+    }
 }
 
-if($('#ad')){$('#ad').onchange=e=>{admin=e.target.checked;draw()};}
-setInterval(()=>{if(inv&&!admin){inv.left--;if(inv.left<=0){inv=null;draw()}else{const s=$('#iv small');if(s)s.textContent='Bu davet '+inv.left+' saniye içinde kaybolacak.'}}},1000);
-function hv(){const d=location.hash=='#yonetici';document.body.classList.toggle('dv',d);if(!d&&admin){admin=false;$('#ad').checked=false;draw()}}hv();addEventListener('hashchange',hv);
-draw();show('b');show('c');fsz();fire();window.onresize=fsz;
-
+// Başlangıç İşlemleri
 renderHomeProfiles();
+rotateBackgrounds();
 showView('vHome');
 </script>
 </body>
