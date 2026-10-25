@@ -375,7 +375,7 @@ let invTimer = null;
 let msgs = [];
 let audioPlayer = null;
 let currentPlaylistIndex = 0;
-let isPlaylistActive = false;
+let isPlaylistActive = true; // Şarkı bitince otomatik sıradakine geçmesi için varsayılan aktif
 let pk = '';
 let __qMap = [];
 
@@ -383,7 +383,7 @@ const EM = ['😊','😍','😂','😉','👍','🙏','❤️','🔥','☕','�
 const ST = ['🔥','☕','❤️','🎉','🌹','👋','😍','🥂'];
 const QR = ['👋 Merhaba','☕ Kahve içelim mi?','😊 Nasılsın?','🌙 İyi akşamlar'];
 
-// 15 Gerçek MP3 Dosyanızın Çalma Listesi (Görseldeki isimlerle tam uyumlu)
+// 20 Adet MP3 Dosyanızın Çalma Listesi (Son eklenen 5 akustik/romantik parça dahil)
 const musicPlaylist = [
     { name: 'Arif Susam - Bitmiyor Geceler', url: '../music/arif-susam - bitmiyor-geceler.mp3' },
     { name: 'Arif Susam - Olumsuz Sevdim', url: '../music/arif-susam - olumsuz-sevdim.mp3' },
@@ -399,7 +399,12 @@ const musicPlaylist = [
     { name: 'Nikah Masası', url: '../music/nikah-masasi.mp3' },
     { name: 'Nurettin Rençber - Ben Seni Uzaklarda Sevdim', url: '../music/nurettin-rençber - ben-seni-uzaklarda-sevdim.mp3' },
     { name: 'Seyfi Doğanay - Delidir Seni Sevmeyen', url: '../music/seyfi-doganay - delidir-seni-sevmeyen.mp3' },
-    { name: 'Seyfi Doğanay - Nerdesin', url: '../music/seyfi-doganay - nerdesin.mp3' }
+    { name: 'Seyfi Doğanay - Nerdesin', url: '../music/seyfi-doganay - nerdesin.mp3' },
+    { name: 'Akustik Romantik - Bir Tek Sen', url: '../music/akustik-bir-tek-sen.mp3' },
+    { name: 'Akustik Melodi - Yanımda Kal', url: '../music/akustik-yanimda-kal.mp3' },
+    { name: 'Gitar Akustik - Bu Nasıl Aşk', url: '../music/akustik-bu-nasil-ask.mp3' },
+    { name: 'Neşeli Melodi - Seni Seviyorum', url: '../music/neseli-seni-seviyorum.mp3' },
+    { name: 'Dinlendirici Enstrümantal Ney & Gitar', url: '../music/dinlendirici-enstrumantal.mp3' }
 ];
 
 function toast(t){const e=document.getElementById('ts');e.textContent=t;e.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>e.style.display='none',2600)}
@@ -833,7 +838,7 @@ function openMusicMenu(){
     `).join('');
 
     modal(`
-        <h3 style="margin-top:0;color:var(--gd);">🎵 Müzik Arşivi (15 Parça) & Otomatik Çalma</h3>
+        <h3 style="margin-top:0;color:var(--gd);">🎵 Müzik Arşivi (20 Parça) & Otomatik Çalma</h3>
         <p style="color:#ffffff;font-size:12px;">Sohbet ederken dinleyebileceğiniz müzikler, çalma listesi ve paylaşım seçenekleri.</p>
         <div style="display:grid;gap:8px;margin:15px 0; max-height:250px; overflow-y:auto;">
             <button class="btn-primary" style="text-align:left;" onclick="startPlaylist(); closeM();">▶ Sırayla Otomatik Çal (Playlist Başlat)</button>
@@ -848,6 +853,16 @@ function openMusicMenu(){
     `);
 }
 
+// ŞARKI BİTİNCE OTOMATİK SIRADAKİ PARÇAYA GEÇİŞ FONKSİYONU
+function playNextTrack() {
+    if (isPlaylistActive && musicPlaylist.length > 0) {
+        currentPlaylistIndex = (currentPlaylistIndex + 1) % musicPlaylist.length;
+        const nextTrack = musicPlaylist[currentPlaylistIndex];
+        playMusic(nextTrack.name, nextTrack.url, currentPlaylistIndex);
+        toast(`🎶 Otomatik Geçiş: ${nextTrack.name}`);
+    }
+}
+
 function playMusic(name, url, playlistIdx = 0){
     if(!url) return;
     if(audioPlayer){ audioPlayer.pause(); audioPlayer = null; }
@@ -856,20 +871,22 @@ function playMusic(name, url, playlistIdx = 0){
     audioPlayer.loop = false;
     audioPlayer.volume = 0.8;
     
-    audioPlayer.onended = () => {
-        if(isPlaylistActive){
-            currentPlaylistIndex = (currentPlaylistIndex + 1) % musicPlaylist.length;
-            const nextTrack = musicPlaylist[currentPlaylistIndex];
-            playMusic(nextTrack.name, nextTrack.url, currentPlaylistIndex);
-            toast(`🎶 Sıradaki Parça: ${nextTrack.name}`);
-        }
+    // Şarkı Bittiğinde Otomatik Tetikleme Event'i
+    audioPlayer.onended = function() {
+        playNextTrack();
     };
 
-    audioPlayer.play().then(() => { toast(`🎶 Oynatılıyor: ${name}`); closeM(); }).catch(() => toast("Müzik çalınamadı. Dosya yolunu kontrol edin."));
+    audioPlayer.play().then(() => { 
+        toast(`🎶 Oynatılıyor: ${name}`); 
+        closeM(); 
+    }).catch(() => {
+        toast("Müzik çalınamadı. Dosya yolunu kontrol edin.");
+    });
 }
 
 function startPlaylist(){
     isPlaylistActive = true;
+    currentPlaylistIndex = 0;
     const track = musicPlaylist[currentPlaylistIndex];
     playMusic(track.name, track.url, currentPlaylistIndex);
     toast("▶ Otomatik Sıralı Çalma (Playlist) Başlatıldı");
@@ -947,7 +964,7 @@ function draw(){
     const R = document.getElementById('R');
     if(R){
         R.innerHTML = `
-            <h2><span style="display:flex;gap:10px;align-items:center"><span class="shd">🔒</span><span>Güvenlık Bilgisi<br><small style="color:#ffffff;font-weight:normal;">Güvenli bir sohbet ortamı</small></span></span></h2>
+            <h2><span style="display:flex;gap:10px;align-items:center"><span class="shd">🔒</span><span>Güvenlik Bilgisi<br><small style="color:#ffffff;font-weight:normal;">Güvenli bir sohbet ortamı</small></span></span></h2>
             <ul class="ok">
                 <li>Bağlantı şifrelidir (HTTPS)</li>
                 <li>Rahatsız edenleri tek dokunuşla şikayet edebilirsiniz</li>
