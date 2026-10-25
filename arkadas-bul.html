@@ -242,16 +242,15 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     </div>
 </div>
 
-<!-- GÖRÜNÜM 6: SOHBET ODASI (ŞÖMİNE VİDEOLARI EKLENDİ) -->
+<!-- GÖRÜNÜM 6: SOHBET ODASI -->
 <div id="vChat" class="app-view">
-    <!-- Üst Kısım Canlı Şömine Video Bant Alanı (2 dakikada bir otomatik değişir) -->
     <section class="bn" id="bn">
-    <video class="fireplace-video on" autoplay muted loop playsinline src="../sohbet/somine1.mp4"></video>
-    <video class="fireplace-video" autoplay muted loop playsinline src="../sohbet/somine2.mp4"></video>
-    <video class="fireplace-video" autoplay muted loop playsinline src="../sohbet/somine3.mp4"></video>
-    <video class="fireplace-video" autoplay muted loop playsinline src="../sohbet/somine4.mp4"></video>
-    <video class="fireplace-video" autoplay muted loop playsinline src="../sohbet/somine5.mp4"></video>
-</section>
+        <video class="fireplace-video on" autoplay muted loop playsinline preload="auto" src="../sohbet/somine1.mp4"></video>
+        <video class="fireplace-video" autoplay muted loop playsinline preload="auto" src="../sohbet/somine2.mp4"></video>
+        <video class="fireplace-video" autoplay muted loop playsinline preload="auto" src="../sohbet/somine3.mp4"></video>
+        <video class="fireplace-video" autoplay muted loop playsinline preload="auto" src="../sohbet/somine4.mp4"></video>
+        <video class="fireplace-video" autoplay muted loop playsinline preload="auto" src="../sohbet/somine5.mp4"></video>
+    </section>
 
     <main class="chat-body-grid">
         <aside class="pn" id="L">
@@ -261,12 +260,11 @@ body.chat-active .chat-only-btn{display:inline-flex;}
         </aside>
 
         <section class="cw" id="cw">
-            <!-- Sohbet Alanı Şömine Video Arka Planları -->
-            <video class="cw-video on" autoplay muted loop playsinline src="../sohbet/somine1.mp4"></video>
-            <video class="cw-video" autoplay muted loop playsinline src="../sohbet/somine2.mp4"></video>
-            <video class="cw-video" autoplay muted loop playsinline src="../sohbet/somine3.mp4"></video>
-            <video class="cw-video" autoplay muted loop playsinline src="../sohbet/somine4.mp4"></video>
-            <video class="cw-video" autoplay muted loop playsinline src="../sohbet/somine5.mp4"></video>
+            <video class="cw-video on" autoplay muted loop playsinline preload="auto" src="../sohbet/somine1.mp4"></video>
+            <video class="cw-video" autoplay muted loop playsinline preload="auto" src="../sohbet/somine2.mp4"></video>
+            <video class="cw-video" autoplay muted loop playsinline preload="auto" src="../sohbet/somine3.mp4"></video>
+            <video class="cw-video" autoplay muted loop playsinline preload="auto" src="../sohbet/somine4.mp4"></video>
+            <video class="cw-video" autoplay muted loop playsinline preload="auto" src="../sohbet/somine5.mp4"></video>
 
             <div class="room" id="rm"></div>
             <div id="invBannerContainer"></div>
@@ -283,7 +281,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 <div id="ts"></div>
 
 <script>
-// Canlı Şömine Videolarının Otomatik Değişimi (2 Dakikada Bir - 120000 ms)
+// Canlı Şömine Videolarının Otomatik Değişimi (2 Dakikada Bir - Donma Önleyici Optimizasyon)
 let fireVidIdx = 0;
 function rotateFireplaceVideos() {
     const topVideos = document.querySelectorAll('.bn .fireplace-video');
@@ -291,12 +289,20 @@ function rotateFireplaceVideos() {
     if(topVideos.length === 0) return;
 
     topVideos[fireVidIdx].classList.remove('on');
-    if(cwVideos[fireVidIdx]) cwVideos[fireVidIdx].classList.remove('on');
+    topVideos[fireVidIdx].pause();
+    if(cwVideos[fireVidIdx]) {
+        cwVideos[fireVidIdx].classList.remove('on');
+        cwVideos[fireVidIdx].pause();
+    }
 
     fireVidIdx = (fireVidIdx + 1) % topVideos.length;
 
     topVideos[fireVidIdx].classList.add('on');
-    if(cwVideos[fireVidIdx]) cwVideos[fireVidIdx].classList.add('on');
+    topVideos[fireVidIdx].play().catch(() => {});
+    if(cwVideos[fireVidIdx]) {
+        cwVideos[fireVidIdx].classList.add('on');
+        cwVideos[fireVidIdx].play().catch(() => {});
+    }
 }
 setInterval(rotateFireplaceVideos, 120000);
 
@@ -307,7 +313,20 @@ let defaultUsers = [
     { id: 'u4', name: 'Nur', email: 'nur@demo.eserkon', phone: '0537 444 55 66', city: 'Bolu', age: 35, isOnline: false, isRestricted: false, question: { text: "Bolu'nun doğa harikası gölü?", opts: ["Gölcük / Abant", "Uzungöl", "Van Gölü"], correctIndex: 0 } }
 ];
 
-let registeredUsers = JSON.parse(localStorage.getItem('eserkon_users')) || defaultUsers;
+// Giriş Hatasını Kesin Çözen Güvenli Kayıt Senkronizasyonu
+let registeredUsers = JSON.parse(localStorage.getItem('eserkon_users'));
+if (!registeredUsers || registeredUsers.length === 0) {
+    registeredUsers = defaultUsers;
+    localStorage.setItem('eserkon_users', JSON.stringify(registeredUsers));
+} else {
+    defaultUsers.forEach(def => {
+        if (!registeredUsers.some(u => u.name.toLowerCase() === def.name.toLowerCase() || u.email.toLowerCase() === def.email.toLowerCase())) {
+            registeredUsers.push(def);
+        }
+    });
+    localStorage.setItem('eserkon_users', JSON.stringify(registeredUsers));
+}
+
 function saveUsersToStorage(){ localStorage.setItem('eserkon_users', JSON.stringify(registeredUsers)); }
 
 let currentUser = JSON.parse(localStorage.getItem('eserkon_active_user')) || null;
@@ -683,7 +702,7 @@ function handleLogin(){
         activeRoomMembers = [user];
         showView('vPanel');
         toast(`Hoş geldiniz, ${user.name}`);
-    } else { alert("Kullanıcı bulunamadı."); }
+    } else { alert("Kayıt bulunamadı. Lütfen adınızı veya e-postanızı kontrol edin."); }
 }
 
 function logoutUser(){ setActiveUser(null); activeRoomMembers = []; showView('vHome'); toast("Çıkış yapıldı."); }
@@ -757,11 +776,10 @@ function openMusicMenu(){
         <p style="color:#ffffff;font-size:12px;">Sohbet ederken dinleyebileceğiniz müzikler veya şömine ambiyansı.</p>
         <div style="display:grid;gap:8px;margin:15px 0;">
             <button class="btn-primary" style="text-align:left;" onclick="toast('🔥 Canlı şömine videoları her 2 dakikada bir otomatik değişmektedir.'); closeM();">🔥 Canlı Şömine Atmosferi (Aktif)</button>
-            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Akustik Gitar', '../music/mp1.mp3')">🎸 Romantik</button>
-            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Akustik Gitar', '../music/mp2.mp3')">🎸 Romantik</button>
-            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Akustik Gitar', '../music/mp3.mp3')">🎸 Romantik</button>
-            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Akustik Gitar', '../music/mp4.mp3')">🎸 Romantik</button>
-            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Akustik Gitar', '../music/mp1.mp3')">🎸 Romantik</button>
+            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Romantik Melodi 1', '../music/mp1.mp3')">🎸 Romantik 1</button>
+            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Romantik Melodi 2', '../music/mp2.mp3')">🎸 Romantik 2</button>
+            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Romantik Melodi 3', '../music/mp3.mp3')">🎸 Romantik 3</button>
+            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Romantik Melodi 4', '../music/mp4.mp3')">🎸 Romantik 4</button>
             <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Hafif Piyano', 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3')">🎹 Hafif Piyano Akışı</button>
         </div>
         <div style="margin-top:15px;text-align:right;">
@@ -773,13 +791,21 @@ function openMusicMenu(){
 
 function playMusic(name, url){
     if(!url) return;
-    if(audioPlayer) audioPlayer.pause();
+    if(audioPlayer){ audioPlayer.pause(); audioPlayer = null; }
     audioPlayer = new Audio(url);
     audioPlayer.loop = true;
-    audioPlayer.play().then(() => { toast(`🎶 Oynatılıyor: ${name}`); closeM(); }).catch(() => toast("Müzik çalınamadı."));
+    audioPlayer.volume = 0.8;
+    audioPlayer.play().then(() => { toast(`🎶 Oynatılıyor: ${name}`); closeM(); }).catch(() => toast("Müzik çalınamadı. Dosya yolunu kontrol edin."));
 }
 
-function stopMusic(){ if(audioPlayer){ audioPlayer.pause(); audioPlayer = null; toast("Müzik durduruldu."); } closeM(); }
+function stopMusic(){ 
+    if(audioPlayer){ 
+        audioPlayer.pause(); 
+        audioPlayer = null; 
+        toast("Müzik durduruldu."); 
+    } 
+    closeM(); 
+}
 
 function draw(){
     if(document.getElementById('cn')) document.getElementById('cn').textContent = registeredUsers.length;
