@@ -197,7 +197,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
                 <div class="form-group">
                     <label>Kullanıcı Rolü</label>
                     <select id="regRole">
-                        <option value="Normal">Normal Katılımcı</option>
+                        <option value="Normal Ziyaretçi">Normal Ziyaretçi</option>
                         <option value="Öğrenci">Öğrenci</option>
                         <option value="Öğretmen">Öğretmen</option>
                     </select>
@@ -270,6 +270,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
                     <option value="Genel">💬 Genel Salon</option>
                     <option value="Öğretmen">📚 Öğretmenler Odası</option>
                     <option value="Öğrenci">🎓 Öğrenciler Odası</option>
+                    <option value="Normal Ziyaretçi">⭐ Normal Ziyaretçi Odası</option>
                 </select>
             </div>
             <div id="ul"></div>
@@ -298,7 +299,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 <div id="ts"></div>
 
 <script>
-// Canlı Şömine Videolarının Otomatik Değişimi (2 Dakikada Bir - Donma Önleyici Optimizasyon)
+// Canlı Şömine Videolarının Otomatik Değişimi
 let fireVidIdx = 0;
 function rotateFireplaceVideos() {
     const topVideos = document.querySelectorAll('.bn .fireplace-video');
@@ -326,8 +327,8 @@ setInterval(rotateFireplaceVideos, 120000);
 let defaultUsers = [
     { id: 'u1', name: 'Soner sungur', email: 'soner@demo.eserkon', role: 'Öğretmen', phone: '0535 111 22 33', city: 'MARDİN', age: 25, isOnline: true, isRestricted: false, question: { text: "Mardin'in neyi meşhurdur?", opts: ["Kalesi ve Taş Evleri", "Tadelle", "Karpuz"], correctIndex: 0 } },
     { id: 'u2', name: 'ali', email: 'ali@demo.eserkon', role: 'Öğrenci', phone: '0532 222 33 44', city: 'van', age: 22, isOnline: false, isRestricted: false, question: { text: "Van gölünde yaşayan tek balık türü?", opts: ["İnci Kefali", "Hamsi", "Alabalık"], correctIndex: 0 } },
-    { id: 'u3', name: 'Rümeysa', email: 'rumeysa@demo.eserkon', role: 'Normal', phone: '0536 333 44 55', city: 'Bursa', age: 26, isOnline: false, isRestricted: false, question: { text: "Bursa'nın en ünlü yemeği nedir?", opts: ["İskender Kebap", "Lahmacun", "Pide"], correctIndex: 0 } },
-    { id: 'u4', name: 'Nur', email: 'nur@demo.eserkon', role: 'Normal', phone: '0537 444 55 66', city: 'Bolu', age: 35, isOnline: false, isRestricted: false, question: { text: "Bolu'nun doğa harikası gölü?", opts: ["Gölcük / Abant", "Uzungöl", "Van Gölü"], correctIndex: 0 } }
+    { id: 'u3', name: 'Rümeysa', email: 'rumeysa@demo.eserkon', role: 'Normal Ziyaretçi', phone: '0536 333 44 55', city: 'Bursa', age: 26, isOnline: false, isRestricted: false, question: { text: "Bursa'nın en ünlü yemeği nedir?", opts: ["İskender Kebap", "Lahmacun", "Pide"], correctIndex: 0 } },
+    { id: 'u4', name: 'Nur', email: 'nur@demo.eserkon', role: 'Normal Ziyaretçi', phone: '0537 444 55 66', city: 'Bolu', age: 35, isOnline: false, isRestricted: false, question: { text: "Bolu'nun doğa harikası gölü?", opts: ["Gölcük / Abant", "Uzungöl", "Van Gölü"], correctIndex: 0 } }
 ];
 
 let registeredUsers = JSON.parse(localStorage.getItem('eserkon_users'));
@@ -382,13 +383,23 @@ const EM = ['😊','😍','😂','😉','👍','🙏','❤️','🔥','☕','�
 const ST = ['🔥','☕','❤️','🎉','🌹','👋','😍','🥂'];
 const QR = ['👋 Merhaba','☕ Kahve içelim mi?','😊 Nasılsın?','🌙 İyi akşamlar'];
 
-// Müzik Grupları ve Playlist
+// 15 Gerçek MP3 Dosyanızın Çalma Listesi (Görseldeki isimlerle tam uyumlu)
 const musicPlaylist = [
-    { name: 'Romantik Seni Seviyorum 4', url: '../music/mp4.mp3' },
-    { name: 'Romantik Melodi 1', url: '../music/mp1.mp3' },
-    { name: 'Romantik Melodi 2', url: '../music/mp2.mp3' },
-    { name: 'Romantik Melodi 3', url: '../music/mp3.mp3' },
-    { name: 'Hafif Piyano Akışı', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' }
+    { name: 'Arif Susam - Bitmiyor Geceler', url: '../music/arif-susam - bitmiyor-geceler.mp3' },
+    { name: 'Arif Susam - Olumsuz Sevdim', url: '../music/arif-susam - olumsuz-sevdim.mp3' },
+    { name: 'Arif Susam - Sakın Unutma', url: '../music/arif-susam - sakin-unutma.mp3' },
+    { name: 'Cengiz Kurtoğlu - Gece Olunca', url: '../music/cengiz-kurtoglu - gece-olunca.mp3' },
+    { name: 'Harika Avcı - Alışırım', url: '../music/harika-avci - alisirim.mp3' },
+    { name: 'Hayri Şahin - Sen de Sev', url: '../music/hayri-sahin - sen-de-sev.mp3' },
+    { name: 'İbrahim Erkal - Canısı', url: '../music/ibrahim-erkal - canisi.mp3' },
+    { name: 'Kayahan - Bir Aşk Hikayesi', url: '../music/kayahan - bir-ask-hikayesi.mp3' },
+    { name: 'Murat İnce - Ayrılık Sevdi Bizi', url: '../music/murat-ince - ayrilik-sevdi-bizi.mp3' },
+    { name: 'Murat İnce - Çekil Git', url: '../music/murat-ince - cekil-git.mp3' },
+    { name: 'Murat İnce - Sevdim Seni', url: '../music/murat-ince - sevdim-seni.mp3' },
+    { name: 'Nikah Masası', url: '../music/nikah-masasi.mp3' },
+    { name: 'Nurettin Rençber - Ben Seni Uzaklarda Sevdim', url: '../music/nurettin-rençber - ben-seni-uzaklarda-sevdim.mp3' },
+    { name: 'Seyfi Doğanay - Delidir Seni Sevmeyen', url: '../music/seyfi-doganay - delidir-seni-sevmeyen.mp3' },
+    { name: 'Seyfi Doğanay - Nerdesin', url: '../music/seyfi-doganay - nerdesin.mp3' }
 ];
 
 function toast(t){const e=document.getElementById('ts');e.textContent=t;e.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>e.style.display='none',2600)}
@@ -446,7 +457,7 @@ function renderHomeProfiles(){
         card.innerHTML = `
             <div class="profile-avatar">${u.name[0]}</div>
             <h3>${u.name}</h3>
-            <p>${u.city || 'Türkiye'} • ${u.age || 25} Yaş <br><small style="color:var(--gd)">[${u.role || 'Normal'}]</small></p>
+            <p>${u.city || 'Türkiye'} • ${u.age || 25} Yaş <br><small style="color:var(--gd)">[${u.role || 'Normal Ziyaretçi'}]</small></p>
             <div style="font-size:11px;font-weight:bold;color:${u.isOnline ? 'var(--gr)' : '#777'};margin-bottom:10px;">
                 ${u.isOnline ? '● Çevrimiçi' : '○ Çevrimdışı'}
             </div>
@@ -525,7 +536,7 @@ function executeAction(){
     if(pendingActionType === 'examine'){
         modal(`
             <h3 style="margin-top:0;color:var(--gd);">${targetUser.name} - Detay</h3>
-            <p style="color:#fff;"><b>Şehir:</b> ${targetUser.city}<br><b>Yaş:</b> ${targetUser.age}<br><b>Rol:</b> ${targetUser.role || 'Normal'}</p>
+            <p style="color:#fff;"><b>Şehir:</b> ${targetUser.city}<br><b>Yaş:</b> ${targetUser.age}<br><b>Rol:</b> ${targetUser.role || 'Normal Ziyaretçi'}</p>
             <button class="btn-primary" onclick="triggerProfileAction('${targetUser.id}', 'chat');">Sohbet Et</button>
             <button class="btn-secondary" onclick="closeM()">Kapat</button>
         `);
@@ -614,7 +625,7 @@ function renderPanelInbox(){
     let html = `
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;border-bottom:1px solid var(--ln);padding-bottom:15px;text-align:left;">
             <div>
-                <h2 style="margin:0 0 4px;color:#fff;font-size:22px;">Hoş Geldiniz, ${currentUser.name} <small style="color:var(--gd);">[${currentUser.role || 'Normal'}]</small></h2>
+                <h2 style="margin:0 0 4px;color:#fff;font-size:22px;">Hoş Geldiniz, ${currentUser.name} <small style="color:var(--gd);">[${currentUser.role || 'Normal Ziyaretçi'}]</small></h2>
                 <p style="color:var(--mu);margin:0;font-size:13px;">Gelen mesajlar, bildirimler ve sohbet davetleriniz aşağıda listelenmiştir.</p>
             </div>
             <button class="btn-primary" style="padding:10px 18px;" onclick="showView('vChat')">☕ SOHBET ODASINA GEÇ</button>
@@ -676,7 +687,7 @@ function renderAdminPanel(){
     document.getElementById('userCount').textContent = registeredUsers.length;
     document.getElementById('adminUsersTableBody').innerHTML = registeredUsers.map(u => `
         <tr><td><div class="admin-user-cell"><div class="admin-user-avatar">${u.name[0]}</div><span>${u.name}</span></div></td>
-        <td>${u.email}</td><td><span style="color:var(--gd)">${u.role || 'Normal'}</span></td><td>${u.phone}</td><td>${u.city}</td>
+        <td>${u.email}</td><td><span style="color:var(--gd)">${u.role || 'Normal Ziyaretçi'}</span></td><td>${u.phone}</td><td>${u.city}</td>
         <td><button class="btn-danger" onclick="banUser('${u.id}')">Sil</button></td></tr>
     `).join('');
 }
@@ -817,18 +828,18 @@ function insertEmoji(e){
 }
 
 function openMusicMenu(){
+    let playlistButtons = musicPlaylist.map((song, idx) => `
+        <button class="btn-secondary" style="text-align:left;" onclick="playMusic('${song.name}', '${song.url}', ${idx})">🎵 ${song.name}</button>
+    `).join('');
+
     modal(`
-        <h3 style="margin-top:0;color:var(--gd);">🎵 Müzik Grupları ve Otomatik Çalma</h3>
+        <h3 style="margin-top:0;color:var(--gd);">🎵 Müzik Arşivi (15 Parça) & Otomatik Çalma</h3>
         <p style="color:#ffffff;font-size:12px;">Sohbet ederken dinleyebileceğiniz müzikler, çalma listesi ve paylaşım seçenekleri.</p>
-        <div style="display:grid;gap:8px;margin:15px 0;">
+        <div style="display:grid;gap:8px;margin:15px 0; max-height:250px; overflow-y:auto;">
             <button class="btn-primary" style="text-align:left;" onclick="startPlaylist(); closeM();">▶ Sırayla Otomatik Çal (Playlist Başlat)</button>
             <button class="btn-secondary" style="text-align:left; background:#1b3a5a;" onclick="shareCurrentMusicToChat()">📢 Dinle & Paylaş (Odaya Gönder)</button>
             <hr style="border-color:var(--ln);margin:5px 0;">
-            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Romantik Seni Seviyorum 4', '../music/mp4.mp3', 0)">🎸 Romantik Seni Seviyorum 4</button>
-            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Romantik Melodi 1', '../music/mp1.mp3', 1)">🎸 Romantik 1</button>
-            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Romantik Melodi 2', '../music/mp2.mp3', 2)">🎸 Romantik 2</button>
-            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Romantik Melodi 3', '../music/mp3.mp3', 3)">🎸 Romantik 3</button>
-            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Hafif Piyano', 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3', 4)">🎹 Hafif Piyano Akışı</button>
+            ${playlistButtons}
         </div>
         <div style="margin-top:15px;text-align:right;">
             <button class="btn-secondary" onclick="stopMusic()" style="background:#572630;">Müziği Durdur</button>
@@ -889,7 +900,7 @@ function draw(){
         ul.innerHTML = registeredUsers.map(u => `
             <div class="u">
                 <span class="av ${u.isOnline ? 'on' : 'off'}">${u.name[0]}</span>
-                <span class="n">${u.name} <br><small style="color:var(--mu);font-size:10px;">[${u.role || 'Normal'}]</small></span>
+                <span class="n">${u.name} <br><small style="color:var(--mu);font-size:10px;">[${u.role || 'Normal Ziyaretçi'}]</small></span>
                 <button class="btn-primary" style="padding:4px 8px;font-size:11px;" onclick="triggerProfileAction('${u.id}', 'invite')">Davet</button>
             </div>
         `).join('');
