@@ -192,7 +192,17 @@ body.chat-active .chat-only-btn{display:inline-flex;}
                 <div class="form-group"><label>E-posta Adresi</label><input type="email" id="regEmail" placeholder="ornek@mail.com"></div>
                 <div class="form-group"><label>Telefon Numarası</label><input type="tel" id="regPhone" placeholder="05XX XXX XX XX"></div>
             </div>
-            <div class="form-group"><label>Şehir / Yaş</label><input type="text" id="regCityAge" placeholder="Örn: Ankara • 25"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="form-group"><label>Şehir / Yaş</label><input type="text" id="regCityAge" placeholder="Örn: Ankara • 25"></div>
+                <div class="form-group">
+                    <label>Kullanıcı Rolü</label>
+                    <select id="regRole">
+                        <option value="Normal">Normal Katılımcı</option>
+                        <option value="Öğrenci">Öğrenci</option>
+                        <option value="Öğretmen">Öğretmen</option>
+                    </select>
+                </div>
+            </div>
             <hr style="border-color:var(--ln);margin:15px 0;">
             <div class="form-group"><label>Profil Sorunuz</label><input type="text" id="regQuestion" placeholder="Örn: Bir ekip çalışmasında en önemli yaklaşım?"></div>
             <div class="form-group"><label>1. Doğru Seçenek</label><input type="text" id="regOptCorrect" placeholder="Doğru cevap"></div>
@@ -233,7 +243,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
             </div>
             <div id="tabUsers" class="admin-tab-content">
                 <table class="admin-table">
-                    <thead><tr><th>AD</th><th>E-POSTA</th><th>TELEFON</th><th>ŞEHİR</th><th>İŞLEM</th></tr></thead>
+                    <thead><tr><th>AD</th><th>E-POSTA</th><th>ROL</th><th>TELEFON</th><th>ŞEHİR</th><th>İŞLEM</th></tr></thead>
                     <tbody id="adminUsersTableBody"></tbody>
                 </table>
             </div>
@@ -255,6 +265,13 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     <main class="chat-body-grid">
         <aside class="pn" id="L">
             <h2>Kullanıcılar <span class="cnt" id="cn">0</span></h2>
+            <div style="margin-bottom:10px;">
+                <select id="chatRoomFilter" onchange="switchChatRoom(this.value)" style="width:100%;padding:6px;background:#020b15;border:1px solid var(--ln);color:#fff;border-radius:6px;font-size:12px;">
+                    <option value="Genel">💬 Genel Salon</option>
+                    <option value="Öğretmen">📚 Öğretmenler Odası</option>
+                    <option value="Öğrenci">🎓 Öğrenciler Odası</option>
+                </select>
+            </div>
             <div id="ul"></div>
             <div class="sl" style="font-size:14px">Her sohbet yeni bir başlangıçtır…<b>♡</b></div>
         </aside>
@@ -307,13 +324,12 @@ function rotateFireplaceVideos() {
 setInterval(rotateFireplaceVideos, 120000);
 
 let defaultUsers = [
-    { id: 'u1', name: 'Soner sungur', email: 'soner@demo.eserkon', phone: '0535 111 22 33', city: 'MARDİN', age: 25, isOnline: true, isRestricted: false, question: { text: "Mardin'in neyi meşhurdur?", opts: ["Kalesi ve Taş Evleri", "Tadelle", "Karpuz"], correctIndex: 0 } },
-    { id: 'u2', name: 'ali', email: 'ali@demo.eserkon', phone: '0532 222 33 44', city: 'van', age: 22, isOnline: false, isRestricted: false, question: { text: "Van gölünde yaşayan tek balık türü?", opts: ["İnci Kefali", "Hamsi", "Alabalık"], correctIndex: 0 } },
-    { id: 'u3', name: 'Rümeysa', email: 'rumeysa@demo.eserkon', phone: '0536 333 44 55', city: 'Bursa', age: 26, isOnline: false, isRestricted: false, question: { text: "Bursa'nın en ünlü yemeği nedir?", opts: ["İskender Kebap", "Lahmacun", "Pide"], correctIndex: 0 } },
-    { id: 'u4', name: 'Nur', email: 'nur@demo.eserkon', phone: '0537 444 55 66', city: 'Bolu', age: 35, isOnline: false, isRestricted: false, question: { text: "Bolu'nun doğa harikası gölü?", opts: ["Gölcük / Abant", "Uzungöl", "Van Gölü"], correctIndex: 0 } }
+    { id: 'u1', name: 'Soner sungur', email: 'soner@demo.eserkon', role: 'Öğretmen', phone: '0535 111 22 33', city: 'MARDİN', age: 25, isOnline: true, isRestricted: false, question: { text: "Mardin'in neyi meşhurdur?", opts: ["Kalesi ve Taş Evleri", "Tadelle", "Karpuz"], correctIndex: 0 } },
+    { id: 'u2', name: 'ali', email: 'ali@demo.eserkon', role: 'Öğrenci', phone: '0532 222 33 44', city: 'van', age: 22, isOnline: false, isRestricted: false, question: { text: "Van gölünde yaşayan tek balık türü?", opts: ["İnci Kefali", "Hamsi", "Alabalık"], correctIndex: 0 } },
+    { id: 'u3', name: 'Rümeysa', email: 'rumeysa@demo.eserkon', role: 'Normal', phone: '0536 333 44 55', city: 'Bursa', age: 26, isOnline: false, isRestricted: false, question: { text: "Bursa'nın en ünlü yemeği nedir?", opts: ["İskender Kebap", "Lahmacun", "Pide"], correctIndex: 0 } },
+    { id: 'u4', name: 'Nur', email: 'nur@demo.eserkon', role: 'Normal', phone: '0537 444 55 66', city: 'Bolu', age: 35, isOnline: false, isRestricted: false, question: { text: "Bolu'nun doğa harikası gölü?", opts: ["Gölcük / Abant", "Uzungöl", "Van Gölü"], correctIndex: 0 } }
 ];
 
-// Giriş Hatasını Kesin Çözen Güvenli Kayıt Senkronizasyonu
 let registeredUsers = JSON.parse(localStorage.getItem('eserkon_users'));
 if (!registeredUsers || registeredUsers.length === 0) {
     registeredUsers = defaultUsers;
@@ -352,16 +368,28 @@ function savePanelMsgs(){ localStorage.setItem('eserkon_panel_msgs', JSON.string
 let targetUser = null;
 let pendingActionType = '';
 let activeRoomMembers = currentUser ? [currentUser] : []; 
+let activeChatRoom = 'Genel';
 let activeInvitation = null; 
 let invTimer = null;
 let msgs = [];
 let audioPlayer = null;
+let currentPlaylistIndex = 0;
+let isPlaylistActive = false;
 let pk = '';
 let __qMap = [];
 
 const EM = ['😊','😍','😂','😉','👍','🙏','❤️','🔥','☕','🌹','🎉','😎','🥰','😢','🤝','✨'];
 const ST = ['🔥','☕','❤️','🎉','🌹','👋','😍','🥂'];
 const QR = ['👋 Merhaba','☕ Kahve içelim mi?','😊 Nasılsın?','🌙 İyi akşamlar'];
+
+// Müzik Grupları ve Playlist
+const musicPlaylist = [
+    { name: 'Romantik Seni Seviyorum 4', url: '../music/mp4.mp3' },
+    { name: 'Romantik Melodi 1', url: '../music/mp1.mp3' },
+    { name: 'Romantik Melodi 2', url: '../music/mp2.mp3' },
+    { name: 'Romantik Melodi 3', url: '../music/mp3.mp3' },
+    { name: 'Hafif Piyano Akışı', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' }
+];
 
 function toast(t){const e=document.getElementById('ts');e.textContent=t;e.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>e.style.display='none',2600)}
 function modal(h){document.getElementById('bx').innerHTML=h;document.getElementById('md').classList.add('s')}
@@ -418,7 +446,7 @@ function renderHomeProfiles(){
         card.innerHTML = `
             <div class="profile-avatar">${u.name[0]}</div>
             <h3>${u.name}</h3>
-            <p>${u.city || 'Türkiye'} • ${u.age || 25} Yaş</p>
+            <p>${u.city || 'Türkiye'} • ${u.age || 25} Yaş <br><small style="color:var(--gd)">[${u.role || 'Normal'}]</small></p>
             <div style="font-size:11px;font-weight:bold;color:${u.isOnline ? 'var(--gr)' : '#777'};margin-bottom:10px;">
                 ${u.isOnline ? '● Çevrimiçi' : '○ Çevrimdışı'}
             </div>
@@ -497,7 +525,7 @@ function executeAction(){
     if(pendingActionType === 'examine'){
         modal(`
             <h3 style="margin-top:0;color:var(--gd);">${targetUser.name} - Detay</h3>
-            <p style="color:#fff;"><b>Şehir:</b> ${targetUser.city}<br><b>Yaş:</b> ${targetUser.age}</p>
+            <p style="color:#fff;"><b>Şehir:</b> ${targetUser.city}<br><b>Yaş:</b> ${targetUser.age}<br><b>Rol:</b> ${targetUser.role || 'Normal'}</p>
             <button class="btn-primary" onclick="triggerProfileAction('${targetUser.id}', 'chat');">Sohbet Et</button>
             <button class="btn-secondary" onclick="closeM()">Kapat</button>
         `);
@@ -586,7 +614,7 @@ function renderPanelInbox(){
     let html = `
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;border-bottom:1px solid var(--ln);padding-bottom:15px;text-align:left;">
             <div>
-                <h2 style="margin:0 0 4px;color:#fff;font-size:22px;">Hoş Geldiniz, ${currentUser.name}</h2>
+                <h2 style="margin:0 0 4px;color:#fff;font-size:22px;">Hoş Geldiniz, ${currentUser.name} <small style="color:var(--gd);">[${currentUser.role || 'Normal'}]</small></h2>
                 <p style="color:var(--mu);margin:0;font-size:13px;">Gelen mesajlar, bildirimler ve sohbet davetleriniz aşağıda listelenmiştir.</p>
             </div>
             <button class="btn-primary" style="padding:10px 18px;" onclick="showView('vChat')">☕ SOHBET ODASINA GEÇ</button>
@@ -648,7 +676,7 @@ function renderAdminPanel(){
     document.getElementById('userCount').textContent = registeredUsers.length;
     document.getElementById('adminUsersTableBody').innerHTML = registeredUsers.map(u => `
         <tr><td><div class="admin-user-cell"><div class="admin-user-avatar">${u.name[0]}</div><span>${u.name}</span></div></td>
-        <td>${u.email}</td><td>${u.phone}</td><td>${u.city}</td>
+        <td>${u.email}</td><td><span style="color:var(--gd)">${u.role || 'Normal'}</span></td><td>${u.phone}</td><td>${u.city}</td>
         <td><button class="btn-danger" onclick="banUser('${u.id}')">Sil</button></td></tr>
     `).join('');
 }
@@ -667,22 +695,34 @@ function showAdminTab(t){
     if(t === 'reports') document.getElementById('tabReports').style.display = 'block';
 }
 
+function isEmailValid(email){
+    const blockedDomains = ['temp-mail.org', '10minutemail.com', 'guerrillamail.com', 'trashmail.com', 'fakeinbox.com', 'disposable.com'];
+    const domain = email.split('@')[1];
+    if(!domain) return false;
+    if(blockedDomains.some(b => domain.toLowerCase().includes(b))) return false;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+}
+
 function registerUser(){
     const fN = document.getElementById('regFirstName').value.trim();
     const lN = document.getElementById('regLastName').value.trim();
     const em = document.getElementById('regEmail').value.trim().toLowerCase();
     const ph = document.getElementById('regPhone').value.trim();
     const ca = document.getElementById('regCityAge').value.trim() || 'Türkiye';
+    const ro = document.getElementById('regRole').value;
     const qT = document.getElementById('regQuestion').value.trim();
     const cO = document.getElementById('regOptCorrect').value.trim();
     const w1 = document.getElementById('regOptWrong1').value.trim();
     const w2 = document.getElementById('regOptWrong2').value.trim();
 
     if(!fN || !em || !ph || !qT || !cO || !w1 || !w2){ alert("Tüm alanları doldurun."); return; }
+    if(!isEmailValid(em)){ alert("⚠️ Geçersiz veya geçici (sahte/yasaklı) e-posta adresi tespit edildi. Lütfen geçerli bir e-posta girin."); return; }
+
     const fullName = fN + (lN ? " " + lN : "");
     const newUser = {
         id: 'u_' + Date.now(),
-        name: fullName, email: em, phone: ph, city: ca, age: 25, isOnline: true, isRestricted: false,
+        name: fullName, email: em, role: ro, phone: ph, city: ca, age: 25, isOnline: true, isRestricted: false,
         question: { text: qT, opts: [cO, w1, w2], correctIndex: 0 }
     };
     registeredUsers.unshift(newUser);
@@ -708,11 +748,17 @@ function handleLogin(){
 function logoutUser(){ setActiveUser(null); activeRoomMembers = []; showView('vHome'); toast("Çıkış yapıldı."); }
 function leave(){ showView('vHome'); toast('Çıkıldı.'); }
 
+function switchChatRoom(roomName){
+    activeChatRoom = roomName;
+    toast(`Oda değiştirildi: ${roomName} Odası`);
+    draw();
+}
+
 function sendChatMessage(text){
     if(!currentUser) return;
     const val = text || document.getElementById('chatInput').value.trim();
     if(!val) return;
-    msgs.push({ w: currentUser.name, t: val, h: new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}) });
+    msgs.push({ w: currentUser.name, r: activeChatRoom, t: val, h: new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}) });
     if(!text) document.getElementById('chatInput').value = '';
     draw();
 }
@@ -728,9 +774,9 @@ function pickImage(){
             const reader = new FileReader();
             reader.onload = ev => {
                 if(file.type.startsWith('image/')){
-                    msgs.push({ w: currentUser.name, t: '<img class="pi" src="'+ev.target.result+'">', h: new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}) });
+                    msgs.push({ w: currentUser.name, r: activeChatRoom, t: '<img class="pi" src="'+ev.target.result+'">', h: new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}) });
                 } else {
-                    msgs.push({ w: currentUser.name, t: '📎 <b>Dosya:</b> ' + file.name, h: new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}) });
+                    msgs.push({ w: currentUser.name, r: activeChatRoom, t: '📎 <b>Dosya:</b> ' + file.name, h: new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}) });
                 }
                 draw();
             };
@@ -742,7 +788,7 @@ function pickImage(){
 
 function sendSticker(s){
     if(!currentUser) return;
-    msgs.push({ w: currentUser.name, t: '<span class="stk">'+s+'</span>', h: new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}) });
+    msgs.push({ w: currentUser.name, r: activeChatRoom, t: '<span class="stk">'+s+'</span>', h: new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}) });
     togglePop('');
     draw();
 }
@@ -772,16 +818,17 @@ function insertEmoji(e){
 
 function openMusicMenu(){
     modal(`
-        <h3 style="margin-top:0;color:var(--gd);">🎵 Müzik ve Canlı Şömine Seçenekleri</h3>
-        <p style="color:#ffffff;font-size:12px;">Sohbet ederken dinleyebileceğiniz müzikler veya şömine ambiyansı.</p>
+        <h3 style="margin-top:0;color:var(--gd);">🎵 Müzik Grupları ve Otomatik Çalma</h3>
+        <p style="color:#ffffff;font-size:12px;">Sohbet ederken dinleyebileceğiniz müzikler, çalma listesi ve paylaşım seçenekleri.</p>
         <div style="display:grid;gap:8px;margin:15px 0;">
-            <button class="btn-primary" style="text-align:left;" onclick="toast('🔥 Canlı şömine videoları her 2 dakikada bir otomatik değişmektedir.'); closeM();">🔥 Canlı Şömine Atmosferi (Aktif)</button>
-            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Romantik Melodi 4', '../music/mp4.mp3')">🎸 Romantik Seni Seviyorum 4</button>
-            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Romantik Melodi 1', '../music/mp1.mp3')">🎸 Romantik 1 1</button>
-            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Romantik Melodi 2', '../music/mp2.mp3')">🎸 Romantik 2 2</button>
-            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Romantik Melodi 3', '../music/mp3.mp3')">🎸 Romantik 3 3</button>
-            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Romantik Melodi 4', '../muzik1/mp4.mp3')">🎸 Romantik Seni Seviyorum 4</button>
-            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Hafif Piyano', 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3')">🎹 Hafif Piyano Akışı</button>
+            <button class="btn-primary" style="text-align:left;" onclick="startPlaylist(); closeM();">▶ Sırayla Otomatik Çal (Playlist Başlat)</button>
+            <button class="btn-secondary" style="text-align:left; background:#1b3a5a;" onclick="shareCurrentMusicToChat()">📢 Dinle & Paylaş (Odaya Gönder)</button>
+            <hr style="border-color:var(--ln);margin:5px 0;">
+            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Romantik Seni Seviyorum 4', '../music/mp4.mp3', 0)">🎸 Romantik Seni Seviyorum 4</button>
+            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Romantik Melodi 1', '../music/mp1.mp3', 1)">🎸 Romantik 1</button>
+            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Romantik Melodi 2', '../music/mp2.mp3', 2)">🎸 Romantik 2</button>
+            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Romantik Melodi 3', '../music/mp3.mp3', 3)">🎸 Romantik 3</button>
+            <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Hafif Piyano', 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3', 4)">🎹 Hafif Piyano Akışı</button>
         </div>
         <div style="margin-top:15px;text-align:right;">
             <button class="btn-secondary" onclick="stopMusic()" style="background:#572630;">Müziği Durdur</button>
@@ -790,16 +837,43 @@ function openMusicMenu(){
     `);
 }
 
-function playMusic(name, url){
+function playMusic(name, url, playlistIdx = 0){
     if(!url) return;
     if(audioPlayer){ audioPlayer.pause(); audioPlayer = null; }
+    currentPlaylistIndex = playlistIdx;
     audioPlayer = new Audio(url);
-    audioPlayer.loop = true;
+    audioPlayer.loop = false;
     audioPlayer.volume = 0.8;
+    
+    audioPlayer.onended = () => {
+        if(isPlaylistActive){
+            currentPlaylistIndex = (currentPlaylistIndex + 1) % musicPlaylist.length;
+            const nextTrack = musicPlaylist[currentPlaylistIndex];
+            playMusic(nextTrack.name, nextTrack.url, currentPlaylistIndex);
+            toast(`🎶 Sıradaki Parça: ${nextTrack.name}`);
+        }
+    };
+
     audioPlayer.play().then(() => { toast(`🎶 Oynatılıyor: ${name}`); closeM(); }).catch(() => toast("Müzik çalınamadı. Dosya yolunu kontrol edin."));
 }
 
+function startPlaylist(){
+    isPlaylistActive = true;
+    const track = musicPlaylist[currentPlaylistIndex];
+    playMusic(track.name, track.url, currentPlaylistIndex);
+    toast("▶ Otomatik Sıralı Çalma (Playlist) Başlatıldı");
+}
+
+function shareCurrentMusicToChat(){
+    if(!audioPlayer){ toast("⚠️ Şu anda çalan aktif bir müzik yok."); return; }
+    const currentTrack = musicPlaylist[currentPlaylistIndex] || { name: 'Özel Müzik' };
+    sendChatMessage(`🎵 Şu anda dinliyorum ve seninle paylaşıyorum: <b>${currentTrack.name}</b> 🎧✨`);
+    closeM();
+    toast("Müzik sohbette paylaşıldı!");
+}
+
 function stopMusic(){ 
+    isPlaylistActive = false;
     if(audioPlayer){ 
         audioPlayer.pause(); 
         audioPlayer = null; 
@@ -815,14 +889,14 @@ function draw(){
         ul.innerHTML = registeredUsers.map(u => `
             <div class="u">
                 <span class="av ${u.isOnline ? 'on' : 'off'}">${u.name[0]}</span>
-                <span class="n">${u.name}</span>
+                <span class="n">${u.name} <br><small style="color:var(--mu);font-size:10px;">[${u.role || 'Normal'}]</small></span>
                 <button class="btn-primary" style="padding:4px 8px;font-size:11px;" onclick="triggerProfileAction('${u.id}', 'invite')">Davet</button>
             </div>
         `).join('');
     }
     const rm = document.getElementById('rm');
     if(rm){
-        rm.innerHTML = `<span style="flex:1 1 100%;color:#fff;font-weight:bold;">Kafe Sohbet Odası <small style="color:var(--mu)">· ${activeRoomMembers.length}/4 kişi</small></span>` + 
+        rm.innerHTML = `<span style="flex:1 1 100%;color:#fff;font-weight:bold;">${activeChatRoom} Odası <small style="color:var(--mu)">· ${activeRoomMembers.length}/4 kişi</small></span>` + 
         activeRoomMembers.map(m => `<span class="chip"><span class="av">${m.name[0]}</span>${m.name}</span>`).join('');
     }
     const invCont = document.getElementById('invBannerContainer');
@@ -833,7 +907,8 @@ function draw(){
     }
     const ms = document.getElementById('ms');
     if(ms){
-        ms.innerHTML = msgs.length === 0 ? `<div style="text-align:center;color:var(--mu);margin:auto;">Sohbet odasındasınız. Henüz mesaj gönderilmedi.</div>` : msgs.map(m => `
+        const roomMsgs = msgs.filter(m => m.r === activeChatRoom);
+        ms.innerHTML = roomMsgs.length === 0 ? `<div style="text-align:center;color:var(--mu);margin:auto;">${activeChatRoom} Odasındasınız. Henüz mesaj gönderilmedi.</div>` : roomMsgs.map(m => `
             <div class="r ${currentUser && m.w === currentUser.name ? 'rr' : ''}">
                 <span class="av">${m.w[0]}</span>
                 <div class="m"><b>${m.w}</b>${m.t}<i>${m.h}</i></div>
