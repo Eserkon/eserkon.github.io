@@ -63,7 +63,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 .form-group label{display:block;margin-bottom:5px;font-weight:700;font-size:12px;color:var(--gd);}
 .form-group input, .form-group select, .form-group textarea{width:100%;background:#020b15;border:1px solid var(--ln);color:#fff;padding:9px;border-radius:8px;outline:none;}
 
-/* PANELİM MESAJ KARTLARI (GÖNDERDİĞİNİZ GÖRSELİN AYNISI) */
+/* PANELİM MESAJ KARTLARI */
 .panel-msg-card{background:#061423;border:1px solid #1a3a5a;border-radius:10px;padding:16px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 12px rgba(0,0,0,0.3);text-align:left;}
 .panel-msg-header{display:flex;align-items:center;gap:12px;}
 .panel-msg-avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--gd);background:#102236;display:grid;place-items:center;font-weight:bold;color:var(--gd);font-size:18px;flex-shrink:0;}
@@ -80,18 +80,16 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 
 /* YÖNETİCİ & PANEL STİLLERİ */
 .admin-card{background:#081d33;border:1px solid var(--ln);border-radius:12px;padding:16px;margin-bottom:14px;}
-.admin-badge{background:var(--rd);color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:bold;}
-.admin-search-bar{display:flex;gap:8px;margin-bottom:16px;}
-.admin-search-bar input{flex:1;background:#020b15;border:1px solid var(--ln);color:#fff;padding:10px 14px;border-radius:8px;outline:none;font-size:13px;}
 .admin-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;}
 .admin-table th,.admin-table td{padding:12px 10px;border-bottom:1px solid #0d2847;text-align:left;vertical-align:middle;}
 .admin-table th{background:#041324;color:var(--gd);font-size:11px;letter-spacing:1px;border-top:1px solid var(--ln);}
 .admin-user-cell{display:flex;align-items:center;gap:10px;font-weight:bold;color:#fff;}
 .admin-user-avatar{width:36px;height:36px;border-radius:50%;border:1px solid var(--gd);background:#102236;display:grid;place-items:center;color:var(--gd);font-weight:bold;font-size:15px;flex-shrink:0;}
 
-/* SOHBET ODASI */
+/* SOHBET ODASI VE ŞÖMİNE VİDEO BANTI */
 .bn{position:relative;height:120px;flex:none;overflow:hidden;border-bottom:1px solid var(--ln);background:#1a0d06}
-.ly{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.5s ease-in-out}.ly.on{opacity:1}
+.fireplace-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.5s ease-in-out;pointer-events:none;}
+.fireplace-video.on{opacity:1;}
 
 .chat-body-grid{flex:1;min-height:0;display:grid;grid-template-columns:250px 1fr 280px;gap:10px;padding:10px;background:#020b15;}
 .pn{background:var(--pn);border:1px solid var(--ln);border-radius:12px;overflow:auto;padding:12px}
@@ -104,7 +102,9 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 .av.off::after{content:"";position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:#777;border:2px solid var(--pn)}
 
 .cw{position:relative;display:flex;flex-direction:column;min-height:0;border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:#0a1f33}
-.cw::before{content:"";position:absolute;inset:0;background:rgba(2,11,21,.35);z-index:1}.cw>*{position:relative;z-index:2}.cw>.ly{position:absolute;inset:0;z-index:0}
+.cw::before{content:"";position:absolute;inset:0;background:rgba(2,11,21,.35);z-index:1}.cw>*{position:relative;z-index:2}
+.cw-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.5s ease-in-out;z-index:0;pointer-events:none;}
+.cw-video.on{opacity:1;}
 
 .room{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 12px;background:#020b15cc;border-bottom:1px solid var(--ln)}
 .chip{display:flex;align-items:center;gap:6px;border:1px solid var(--ln);border-radius:20px;padding:2px 8px 2px 2px;background:var(--pn);color:#ffffff;}
@@ -215,14 +215,14 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     </div>
 </div>
 
-<!-- GÖRÜNÜM 4: KATILIMCI PANELİ (GİRİŞ YAPILMIŞ / YAPILMAMIŞ ÖZELLİK) -->
+<!-- GÖRÜNÜM 4: KATILIMCI PANELİ -->
 <div id="vPanel" class="app-view">
     <div class="container" style="max-width:1100px;">
         <div class="card-box" id="panelCardContent"></div>
     </div>
 </div>
 
-<!-- GÖRÜNÜM 5: YÖNETİCİ PANELİ (Ctrl + Shift + A veya #yonetici) -->
+<!-- GÖRÜNÜM 5: YÖNETİCİ PANELİ -->
 <div id="vAdmin" class="app-view">
     <div class="container" style="max-width:1180px;">
         <div class="card-box">
@@ -242,9 +242,17 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     </div>
 </div>
 
-<!-- GÖRÜNÜM 6: SOHBET ODASI -->
+<!-- GÖRÜNÜM 6: SOHBET ODASI (ŞÖMİNE VİDEOLARI EKLENDİ) -->
 <div id="vChat" class="app-view">
-    <section class="bn" id="bn"><div class="ly" id="b0"></div><div class="ly" id="b1"></div></section>
+    <!-- Üst Kısım Canlı Şömine Video Bant Alanı (2 dakikada bir otomatik değişir) -->
+    <section class="bn" id="bn">
+        <video class="fireplace-video on" autoplay muted loop playsinline src="video_1.mp4"></video>
+        <video class="fireplace-video" autoplay muted loop playsinline src="video_2.mp4"></video>
+        <video class="fireplace-video" autoplay muted loop playsinline src="video_3.mp4"></video>
+        <video class="fireplace-video" autoplay muted loop playsinline src="video_4.mp4"></video>
+        <video class="fireplace-video" autoplay muted loop playsinline src="video_5.mp4"></video>
+    </section>
+
     <main class="chat-body-grid">
         <aside class="pn" id="L">
             <h2>Kullanıcılar <span class="cnt" id="cn">0</span></h2>
@@ -253,7 +261,13 @@ body.chat-active .chat-only-btn{display:inline-flex;}
         </aside>
 
         <section class="cw" id="cw">
-            <div class="ly" id="c0"></div><div class="ly" id="c1"></div>
+            <!-- Sohbet Alanı Şömine Video Arka Planları -->
+            <video class="cw-video on" autoplay muted loop playsinline src="video_1.mp4"></video>
+            <video class="cw-video" autoplay muted loop playsinline src="video_2.mp4"></video>
+            <video class="cw-video" autoplay muted loop playsinline src="video_3.mp4"></video>
+            <video class="cw-video" autoplay muted loop playsinline src="video_4.mp4"></video>
+            <video class="cw-video" autoplay muted loop playsinline src="video_5.mp4"></video>
+
             <div class="room" id="rm"></div>
             <div id="invBannerContainer"></div>
             <div class="msgs" id="ms"></div>
@@ -269,31 +283,22 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 <div id="ts"></div>
 
 <script>
-let topImages = [
-    "images/somine-mp4",
-    "images/ ",
-    "images/ ",
-    "images/ ",
-    "images/ ",
-    "images/ "
-];
-let chatBackgrounds = [
-    "images/kafe1.png",
-    "images/sohbet-masa.png",
-    "images/sen.png",
-    "images/park.png",
-    "images/cafem3.png"
-];
-let topIdx = 0, chatBgIdx = 0;
-function rotateBackgrounds() {
-    topIdx = (topIdx + 1) % topImages.length;
-    chatBgIdx = (chatBgIdx + 1) % chatBackgrounds.length;
-    const b0 = document.getElementById('b0');
-    if(b0){ b0.style.backgroundImage = `url('${topImages[topIdx]}')`; b0.classList.add('on'); }
-    const c0 = document.getElementById('c0');
-    if(c0){ c0.style.backgroundImage = `url('${chatBackgrounds[chatBgIdx]}')`; c0.classList.add('on'); }
+// Canlı Şömine Videolarının Otomatik Değişimi (2 Dakikada Bir - 120000 ms)
+let fireVidIdx = 0;
+function rotateFireplaceVideos() {
+    const topVideos = document.querySelectorAll('.bn .fireplace-video');
+    const cwVideos = document.querySelectorAll('.cw .cw-video');
+    if(topVideos.length === 0) return;
+
+    topVideos[fireVidIdx].classList.remove('on');
+    if(cwVideos[fireVidIdx]) cwVideos[fireVidIdx].classList.remove('on');
+
+    fireVidIdx = (fireVidIdx + 1) % topVideos.length;
+
+    topVideos[fireVidIdx].classList.add('on');
+    if(cwVideos[fireVidIdx]) cwVideos[fireVidIdx].classList.add('on');
 }
-setInterval(rotateBackgrounds, 300000);
+setInterval(rotateFireplaceVideos, 120000);
 
 let defaultUsers = [
     { id: 'u1', name: 'Soner sungur', email: 'soner@demo.eserkon', phone: '0535 111 22 33', city: 'MARDİN', age: 25, isOnline: true, isRestricted: false, question: { text: "Mardin'in neyi meşhurdur?", opts: ["Kalesi ve Taş Evleri", "Tadelle", "Karpuz"], correctIndex: 0 } },
@@ -541,7 +546,6 @@ function declineInvitation(){
     draw();
 }
 
-/* PANELİM GÖRÜNÜMÜ (GÖNDERDİĞİNİZ GÖRSELİN TAM AYNISI) */
 function renderPanelInbox(){
     const cardContent = document.getElementById('panelCardContent');
     if(!currentUser){
@@ -735,7 +739,7 @@ function togglePop(k){
     } else if(k === 'm'){
         p.innerHTML = `
             <button onclick="pickImage()" style="font-size:13px;padding:6px;display:block;width:100%;text-align:left;color:#fff;background:none;border:none;cursor:pointer;">📷 Fotoğraf / Dosya Yükle</button>
-            <button onclick="openMusicMenu();togglePop('');" style="font-size:13px;padding:6px;display:block;width:100%;text-align:left;color:#fff;background:none;border:none;cursor:pointer;">🎵 Müzik Seçenekleri</button>
+            <button onclick="openMusicMenu();togglePop('');" style="font-size:13px;padding:6px;display:block;width:100%;text-align:left;color:#fff;background:none;border:none;cursor:pointer;">🎵 Müzik ve Şömine Seçenekleri</button>
         `;
     }
     p.classList.add('s');
@@ -749,14 +753,15 @@ function insertEmoji(e){
 
 function openMusicMenu(){
     modal(`
-        <h3 style="margin-top:0;color:var(--gd);">🎵 Romantik Müzik Seçenekleri</h3>
-        <p style="color:#ffffff;font-size:12px;">Sohbet ederken arkaplanda dinleyebileceğiniz müzikler.</p>
+        <h3 style="margin-top:0;color:var(--gd);">🎵 Müzik ve Canlı Şömine Seçenekleri</h3>
+        <p style="color:#ffffff;font-size:12px;">Sohbet ederken dinleyebileceğiniz müzikler veya şömine ambiyansı.</p>
         <div style="display:grid;gap:8px;margin:15px 0;">
+            <button class="btn-primary" style="text-align:left;" onclick="toast('🔥 Canlı şömine videoları her 2 dakikada bir otomatik değişmektedir.'); closeM();">🔥 Canlı Şömine Atmosferi (Aktif)</button>
             <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Akustik Gitar', 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3')">🎸 Akustik Gitar Melodisi</button>
             <button class="btn-secondary" style="text-align:left;" onclick="playMusic('Hafif Piyano', 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3')">🎹 Hafif Piyano Akışı</button>
         </div>
         <div style="margin-top:15px;text-align:right;">
-            <button class="btn-secondary" onclick="stopMusic()" style="background:#572630;">Durdur</button>
+            <button class="btn-secondary" onclick="stopMusic()" style="background:#572630;">Müziği Durdur</button>
             <button class="btn-secondary" onclick="closeM()">Kapat</button>
         </div>
     `);
@@ -814,7 +819,7 @@ function draw(){
             <button class="rb btn-secondary" onclick="togglePop('e')" title="Emoji">☺</button>
             <button class="btn-primary rb" onclick="sendChatMessage()" title="Gönder">➤</button>
             <div class="tl">
-                <button onclick="openMusicMenu()" title="Müzik">🎵 Müzik</button>
+                <button onclick="openMusicMenu()" title="Müzik ve Şömine">🎵 Müzik</button>
                 <button onclick="togglePop('g')" title="GIF">GIF</button>
             </div>
         `;
@@ -845,7 +850,6 @@ function draw(){
 
 // Başlangıç Kurulumu
 renderHomeProfiles();
-rotateBackgrounds();
 showView('vHome');
 </script>
 </body>
