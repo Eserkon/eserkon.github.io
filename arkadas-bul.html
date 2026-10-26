@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"> 
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ESERKON | Yaşam Merkezi & Yönetim Portalı</title>
 <meta name="color-scheme" content="dark">
 <style>
@@ -223,7 +223,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     </section>
 
     <main class="chat-body-grid">
-        <!-- SOL TARAF: KULLANICILAR VE İŞLEM BUTONLARI (GÖRSELDEKİ GİBİ) -->
+        <!-- SOL TARAF: KULLANICILAR VE İŞLEM BUTONLARI -->
         <aside class="pn" id="L">
             <h2>Kullanıcılar <span class="cnt" id="cn">0</span></h2>
             <div style="margin-bottom:10px;">
@@ -240,11 +240,11 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 
         <section class="cw" id="cw">
             <div class="cw-video-layer" id="cwVideos">
-                <video class="fireplace-video on" autoplay muted loop playsinline preload="auto" src="/sohbet/eserkon1.mp4"></video>
-                <video class="fireplace-video" muted loop playsinline preload="metadata" src="/sohbet/eserkon2.mp4"></video>
-                <video class="fireplace-video" muted loop playsinline preload="metadata" src="/sohbet/eserkon3.mp4"></video>
-                <video class="fireplace-video" muted loop playsinline preload="metadata" src="/sohbet/eserkon4.mp4"></video>
-                <video class="fireplace-video" muted loop playsinline preload="metadata" src="/sohbet/eserkon5.mp4"></video>
+                <video class="fireplace-video on" autoplay muted loop playsinline preload="auto" src="/sohbet/somine1.mp4"></video>
+                <video class="fireplace-video" muted loop playsinline preload="metadata" src="/sohbet/somine2.mp4"></video>
+                <video class="fireplace-video" muted loop playsinline preload="metadata" src="/sohbet/somine3.mp4"></video>
+                <video class="fireplace-video" muted loop playsinline preload="metadata" src="/sohbet/somine4.mp4"></video>
+                <video class="fireplace-video" muted loop playsinline preload="metadata" src="/sohbet/somine5.mp4"></video>
             </div>
             <div class="room" id="rm"></div>
             <div id="invBannerContainer"></div>
@@ -289,17 +289,17 @@ body.chat-active .chat-only-btn{display:inline-flex;}
         <div class="admin-app">
             <aside class="admin-side">
                 <div class="label" style="font-size:10px;color:#7788a5;font-weight:bold;margin-bottom:5px;">YÖNETİM MENÜSÜ</div>
-                <div class="admin-nav">
-                    <button class="active" onclick="showAdminView('dashboard')">▦ Genel Bakış</button>
-                    <button onclick="showAdminView('media')">🎞 Görselleri Yönet</button>
-                    <button onclick="showAdminView('reports')">⚑ Şikâyetler</button>
-                    <button onclick="showAdminView('members')">♙ Katılımcılar</button>
-                    <button onclick="showAdminView('gallery')">🖼 Profil Galerisi</button>
-                    <button onclick="showAdminView('room')">▤ Sohbet Odalarını İzle</button>
-                    <button onclick="showAdminView('actions')">⚖ Yaptırım Merkezi</button>
-                    <button onclick="showAdminView('announcement')">📢 Toplu Duyuru / Uyarı</button>
-                    <button onclick="showAdminView('audit')">◷ İşlem Kayıtları</button>
-                    <button onclick="showAdminView('settings')">⚙ Güvenlik Ayarları</button>
+                <div class="admin-nav" id="adminNavContainer">
+                    <button class="active" onclick="showAdminView('dashboard', this)">▦ Genel Bakış</button>
+                    <button onclick="showAdminView('media', this)">🎞 Görselleri Yönet</button>
+                    <button onclick="showAdminView('reports', this)">⚑ Şikâyetler</button>
+                    <button onclick="showAdminView('members', this)">♙ Katılımcılar</button>
+                    <button onclick="showAdminView('gallery', this)">🖼 Profil Galerisi</button>
+                    <button onclick="showAdminView('room', this)">▤ Sohbet Odalarını İzle</button>
+                    <button onclick="showAdminView('actions', this)">⚖ Yaptırım Merkezi</button>
+                    <button onclick="showAdminView('announcement', this)">📢 Toplu Duyuru / Uyarı</button>
+                    <button onclick="showAdminView('audit', this)">◷ İşlem Kayıtları</button>
+                    <button onclick="showAdminView('settings', this)">⚙ Güvenlik Ayarları</button>
                 </div>
             </aside>
 
@@ -334,14 +334,14 @@ body.chat-active .chat-only-btn{display:inline-flex;}
                     </div>
                 </div>
 
-                <div id="admView-reports" class="admin-view"><div class="card-box" style="margin:0;"><h3>Şikâyetler</h3></div></div>
-                <div id="admView-members" class="admin-view"><div class="card-box" style="margin:0;"><h3>Katılımcılar</h3></div></div>
-                <div id="admView-gallery" class="admin-view"><div class="card-box" style="margin:0;"><h3>Profil Galerisi</h3></div></div>
-                <div id="admView-room" class="admin-view"><div class="card-box" style="margin:0;"><h3>Canlı Odalar</h3></div></div>
-                <div id="admView-actions" class="admin-view"><div class="card-box" style="margin:0;"><h3>Yaptırımlar</h3></div></div>
-                <div id="admView-announcement" class="admin-view"><div class="card-box" style="margin:0;"><h3>Duyurular</h3></div></div>
-                <div id="admView-audit" class="admin-view"><div class="card-box" style="margin:0;"><h3>Kayıtlar</h3></div></div>
-                <div id="admView-settings" class="admin-view"><div class="card-box" style="margin:0;"><h3>Ayarlar</h3></div></div>
+                <div id="admView-reports" class="admin-view"><div class="card-box" style="margin:0;"><h3 style="color:var(--gd);">Şikâyetler</h3><p style="color:var(--mu);">Kullanıcılardan gelen şikayetler burada listelenir.</p></div></div>
+                <div id="admView-members" class="admin-view"><div class="card-box" style="margin:0;"><h3 style="color:var(--gd);">Katılımcılar</h3><p style="color:var(--mu);">Kayıtlı üyelerin listesi ve yönetimi.</p></div></div>
+                <div id="admView-gallery" class="admin-view"><div class="card-box" style="margin:0;"><h3 style="color:var(--gd);">Profil Galerisi</h3><p style="color:var(--mu);">Yüklenen profil görselleri denetim paneli.</p></div></div>
+                <div id="admView-room" class="admin-view"><div class="card-box" style="margin:0;"><h3 style="color:var(--gd);">Canlı Odalar</h3><p style="color:var(--mu);">Aktif sohbet odalarının anlık durumu.</p></div></div>
+                <div id="admView-actions" class="admin-view"><div class="card-box" style="margin:0;"><h3 style="color:var(--gd);">Yaptırımlar</h3><p style="color:var(--mu);">Engellenen veya kısıtlanan hesaplar.</p></div></div>
+                <div id="admView-announcement" class="admin-view"><div class="card-box" style="margin:0;"><h3 style="color:var(--gd);">Toplu Duyurular</h3><p style="color:var(--mu);">Tüm kullanıcılara sistem duyurusu gönderin.</p></div></div>
+                <div id="admView-audit" class="admin-view"><div class="card-box" style="margin:0;"><h3 style="color:var(--gd);">İşlem Kayıtları</h3><p style="color:var(--mu);">Sistem logları ve yönetici aktiviteleri.</p></div></div>
+                <div id="admView-settings" class="admin-view"><div class="card-box" style="margin:0;"><h3 style="color:var(--gd);">Güvenlik Ayarları</h3><p style="color:var(--mu);">Sistem güvenlik ve denetim yapılandırması.</p></div></div>
             </main>
         </div>
     </div>
@@ -420,26 +420,11 @@ let pk = '';
 let targetUser = null;
 
 let musicPlaylist = JSON.parse(localStorage.getItem('eserkon_playlist')) || [
-    { name: 'MP1', url: 'music/mp1.mp3' },
-    { name: 'MP2', url: 'music/mp2.mp3' },
-    { name: 'MP3', url: 'music/mp3.mp3' },
-    { name: 'Yalnız Çoban', url: 'music/yalniz-coban.mp3' },
-
-    { name: 'Arif Susam - Bitmiyor Geceler', url: 'music/arif-susam - bitmiyor-geceler.mp3' },
-    { name: 'Arif Susam - Olumsuz Sevdim', url: 'music/arif-susam - olumsuz-sevdim.mp3' },
-    { name: 'Arif Susam - Sakin Unutma', url: 'music/arif-susam - sakin-unutma.mp3' },
-    { name: 'Cengiz Kurtoğlu - Gece Olunca', url: 'music/cengiz-kurtoglu - gece-olunca.mp3' },
-    { name: 'Harika Avcı - Alışırım', url: 'music/harika-avci - alisirim.mp3' },
-    { name: 'Hayri Şahin - Sen De Sev', url: 'music/hayri-sahin - sen-de-sev.mp3' },
-    { name: 'İbrahim Erkal - Canısı', url: 'music/ibrahim-erkal - canisi.mp3' },
-    { name: 'Kayahan - Bir Aşk Hikayesi', url: 'music/kayahan - bir-ask-hikayesi.mp3' },
-    { name: 'Murat İnce - Ayrılık Sevdi Bizi', url: 'music/murat-ince - ayrilik-sevdi-bizi.mp3' },
-    { name: 'Murat İnce - Çekil Git', url: 'music/murat-ince - cekil-git.mp3' },
-    { name: 'Murat İnce - Sevdim Seni', url: 'music/murat-ince - sevdim-seni.mp3' },
-    { name: 'Nikah Masası', url: 'music/nikah-masasi.mp3' },
-    { name: 'Nurettin Rençber - Ben Seni Uzaklarda Sevdim', url: 'music/nurettin-rencber - ben-seni-uzaklarda-sevdim.mp3' },
-    { name: 'Seyfi Doğanay - Delidir Seni Sevmeyen', url: 'music/seyfi-doganay - delidir-seni-sevmeyen.mp3' },
-    { name: 'Seyfi Doğanay - Nerdesin', url: 'music/seyfi-doganay - nerdesin.mp3' }
+    { name: 'Arif Susam - Bitmiyor Geceler', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' },
+    { name: 'Cengiz Kurtoğlu - Gece Olunca', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' },
+    { name: 'İbrahim Erkal - Canısı', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3' },
+    { name: 'Kayahan - Bir Aşk Hikayesi', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3' },
+    { name: 'Akustik Romantik - Bir Tek Sen', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3' }
 ];
 
 function toast(t){const e=document.getElementById('ts');e.textContent=t;e.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>e.style.display='none',2600)}
@@ -462,6 +447,16 @@ function checkAdminAccess(){
     } else {
         if(btnAdmin) btnAdmin.style.display = 'none';
     }
+}
+
+// YÖNETİCİ PANELİ SEKMELERİNİ DEĞİŞTİRME FONKSİYONU
+function showAdminView(viewName, btnEl){
+    document.querySelectorAll('.admin-view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.admin-nav button').forEach(b => b.classList.remove('active'));
+    
+    const target = document.getElementById('admView-' + viewName);
+    if(target) target.classList.add('active');
+    if(btnEl) btnEl.classList.add('active');
 }
 
 function showView(vId){
@@ -551,7 +546,7 @@ function showUserActionsModal(userName){
         <p style="color:#fff;font-size:13px;">Bu kullanıcı ile ilgili yapmak istediğiniz işlemi seçin:</p>
         <div style="display:grid;gap:8px;margin-top:15px;">
             <button class="btn-primary" onclick="toast('${userName} şikayet edildi.'); closeM();">🚨 Şikayet Et</button>
-            <button class="btn-secondary" onclick="toast('${userName} kişisine davet gönderildi.'); closeM();">☕ Odaya Davet Gönder</button>
+            <button class="btn-secondary" onclick="toast('${userName} kişisine davet gönderildi.'); closeM();">☕ Odata Davet Gönder</button>
             <button class="btn-secondary" onclick="closeM(); showView('vChat');">💬 Sohbet Et</button>
             <button class="btn-secondary" onclick="closeM()">Kapat</button>
         </div>
@@ -861,7 +856,6 @@ function draw(){
     if(document.getElementById('cn')) document.getElementById('cn').textContent = registeredUsers.length;
     const ul = document.getElementById('ul');
     if(ul){
-        // GÖRSELDEKİ GİBİ SOL PANELDE İŞLEM BUTONU EKLENDİ
         ul.innerHTML = registeredUsers.map(u => `
             <div class="u">
                 <span class="av ${u.isOnline ? 'on' : 'off'}">${u.name[0]}</span>
