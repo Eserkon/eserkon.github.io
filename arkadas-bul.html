@@ -65,7 +65,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 .form-group label{display:block;margin-bottom:5px;font-weight:700;font-size:12px;color:var(--gd);}
 .form-group input, .form-group select, .form-group textarea{width:100%;background:#020b15;border:1px solid var(--ln);color:#fff;padding:9px;border-radius:8px;outline:none;}
 
-/* SOHBET ODASI VE 2 DAKİKADA BİR DEĞİŞEN MP4 VİDEO BANNER */
+/* SOHBET ÜST BANNER (MP4 VİDEO DESTEKLİ) */
 .bn{position:relative;height:140px;flex:none;overflow:hidden;border-bottom:1px solid var(--ln);background:#1a0d06}
 .fireplace-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.5s ease-in-out;pointer-events:none;}
 .fireplace-video.on{opacity:1;}
@@ -83,7 +83,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 .cw{position:relative;display:flex;flex-direction:column;min-height:0;border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:#0a1f33}
 .cw::before{content:"";position:absolute;inset:0;background:rgba(2,11,21,.55);z-index:1}.cw>*{position:relative;z-index:2}
 
-/* SOHBET ALANI VİDEO ARKA PLANI (BANNER İLE AYNI MP4'LER) */
+/* SOHBET ALANI ARKA PLAN VİDEO KATMANI */
 .cw>.cw-video-layer{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
 .cw-video-layer .fireplace-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.5s ease-in-out;}
 .cw-video-layer .fireplace-video.on{opacity:1;}
@@ -131,7 +131,6 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 #md .bx{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:16px;width:min(480px,100%);max-height:90vh;overflow:auto;position:relative;z-index:100000;}
 #ts{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--gd);color:#2a1a02;padding:8px 16px;border-radius:20px;display:none;z-index:100000;font-weight:bold;}
 
-/* GİZLİ DAVET / ÖZEL MESAJ MODALI (20 SANİYE ZAMAN AŞIMLI) */
 #inviteModal{position:fixed;top:20px;right:20px;background:var(--pn);border:2px solid var(--gd);border-radius:12px;padding:16px;z-index:999999;display:none;width:300px;box-shadow:0 10px 30px rgba(0,0,0,0.6);}
 </style>
 </head>
@@ -170,7 +169,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     </div>
 </div>
 
-<!-- GÖRÜNÜM 2: KATILIMCI OL (GELİŞMİŞ E-POSTA & BLOKE KONTROLÜ İLE) -->
+<!-- GÖRÜNÜM 2: KATILIMCI OL -->
 <div id="vRegisterChoice" class="app-view">
     <div class="container" style="max-width:620px;">
         <div class="card-box">
@@ -186,7 +185,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                 <div class="form-group"><label>Şehir / Yaş</label><input type="text" id="regCityAge" placeholder="Örn: Ankara • 25"></div>
                 <div class="form-group">
-                    <label>Kullanıcı Rolü (Yetki Kısıtlaması İçin)</label>
+                    <label>Kullanıcı Rolü</label>
                     <select id="regRole">
                         <option value="Normal Ziyaretçi">Normal Ziyaretçi</option>
                         <option value="Öğrenci">Öğrenci</option>
@@ -223,17 +222,10 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     </div>
 </div>
 
-<!-- GÖRÜNÜM 5: SOHBET ODASI (ÜST BANNER VE SOHBET ALANINDA AYNI MP4 VİDEOLARI, 2 DAKİKADA BİR DEĞİŞİR) -->
+<!-- GÖRÜNÜM 5: SOHBET ODASI -->
 <div id="vChat" class="app-view">
-    <!-- ÜST BANNER: GÖRSELLER + VİDEO AKIŞI -->
+    <!-- ÜST BANNER (MP4 VİDEO AKIŞI) -->
     <section class="bn" id="bn">
-        <div style="position:absolute; inset:0; display:flex; z-index:2; pointer-events:none; justify-content:space-between; align-items:center; padding:0 15px;">
-            <img src="/images/somine100.png" alt="Logo Görseli" style="width:50px; height:50px; border-radius:50%; border:2px solid var(--gd); object-fit:cover; background:#000;" onerror="this.style.display='none'">
-            <div style="display:flex; gap:10px;">
-                <img src="/images/park2.png" alt="Ek Görsel 1" style="width:40px; height:40px; border-radius:8px; border:1px solid var(--gd); object-fit:cover;" onerror="this.style.display='none'">
-                <img src="/images/cafe-bg2.png" alt="Ek Görsel 2" style="width:40px; height:40px; border-radius:8px; border:1px solid var(--gd); object-fit:cover;" onerror="this.style.display='none'">
-            </div>
-        </div>
         <video class="fireplace-video on" autoplay muted loop playsinline preload="auto" src="/sohbet/somine1.mp4"></video>
         <video class="fireplace-video" muted loop playsinline preload="metadata" src="/sohbet/somine2.mp4"></video>
         <video class="fireplace-video" muted loop playsinline preload="metadata" src="/sohbet/somine3.mp4"></video>
@@ -257,7 +249,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
         </aside>
 
         <section class="cw" id="cw">
-            <!-- SOHBET ALANI ARKA PLAN VİDEOLARI (BANNER İLE AYNI) -->
+            <!-- SOHBET ALANI ARKA PLAN VİDEOLARI (BANNER İLE AYNI MP4 AKIŞI) -->
             <div class="cw-video-layer" id="cwVideos">
                 <video class="fireplace-video on" autoplay muted loop playsinline preload="auto" src="/sohbet/somine1.mp4"></video>
                 <video class="fireplace-video" muted loop playsinline preload="metadata" src="/sohbet/somine2.mp4"></video>
@@ -272,13 +264,27 @@ body.chat-active .chat-only-btn{display:inline-flex;}
             <div class="pop" id="pp"></div>
         </section>
 
+        <!-- ORİJİNAL DETAYLI GÜVENLİK VE KURALLAR PANELİ -->
         <aside class="pn" id="R">
-            <h2><span style="display:flex;gap:10px;align-items:center"><span class="shd">🔒</span><span>Güvenlik Bilgisi<br><small style="color:#ffffff;font-weight:normal;">Güvenli sohbet ortamı</small></span></span></h2>
+            <h2><span style="display:flex;gap:10px;align-items:center"><span class="shd">🔒</span><span>Güvenlik Bilgisi<br><small style="color:#ffffff;font-weight:normal;">Güvenli bir sohbet ortamı</small></span></span></h2>
             <ul class="ok">
-                <li>Rolünüze uygun odalarda sohbet edin</li>
-                <li>Rahatsız edenleri Şikâyet Et / Engelle</li>
-                <li>Özel davetler 20 sn içinde yanıtlanır</li>
+                <li>Bağlantı şifrelidir (HTTPS)</li>
+                <li>Rahatsız edenleri tek dokunuşla şikayet edebilirsiniz</li>
+                <li>Şikayetler yöneticiye anında ulaşır</li>
+                <li>Güvenliğiniz için sohbetler yönetici tarafından denetlenebilir</li>
             </ul>
+            <div style="margin-top:15px;color:var(--gd);font-weight:bold;font-size:13px;">Gizlilik ve Kullanım Kuralları</div>
+            <ul class="ok" style="margin-top:5px;">
+                <li>Küfür, hakaret ve taciz yasaktır</li>
+                <li>Telefon, adres, şifre gibi kişisel bilgilerinizi paylaşmayın</li>
+                <li>Kurallara uymayanlar odadan çıkarılabilir</li>
+            </ul>
+            <div style="margin-top:15px;text-align:center;border-top:1px solid var(--ln);padding-top:10px;">
+                <div style="display:inline-grid;place-items:center;width:32px;height:32px;border:2px solid var(--gd);border-radius:50%;color:var(--gd);font-weight:bold;font-size:14px;margin-bottom:4px;">E</div>
+                <div style="font-size:11px;color:var(--gd);font-weight:bold;">ESERKON YAŞAM MERKEZİ</div>
+                <small style="font-size:10px;color:var(--mu);">Güvenli Sohbet Alanı</small>
+            </div>
+            <div class="sl" style="font-size:12px;margin-top:10px;">Güvenli bir ortamda daha<b>♡</b></div>
         </aside>
     </main>
 </div>
@@ -296,6 +302,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
                 <div class="label" style="font-size:10px;color:#7788a5;font-weight:bold;margin-bottom:5px;">YÖNETİM MENÜSÜ</div>
                 <div class="admin-nav">
                     <button class="active" onclick="showAdminView('dashboard')">▦ Genel Bakış</button>
+                    <button onclick="showAdminView('media')">🎞 Görselleri Yönet</button>
                     <button onclick="showAdminView('reports')">⚑ Şikâyetler</button>
                     <button onclick="showAdminView('members')">♙ Katılımcılar</button>
                     <button onclick="showAdminView('gallery')">🖼 Profil Galerisi</button>
@@ -315,162 +322,59 @@ body.chat-active .chat-only-btn{display:inline-flex;}
                         <div class="card-box" style="margin:0;padding:15px;"><small style="color:var(--mu);">Engelli / Kısıtlı</small><div style="font-size:28px;font-weight:800;margin:6px 0;color:var(--rd);" id="mutedCount">0</div></div>
                         <div class="card-box" style="margin:0;padding:15px;"><small style="color:var(--mu);">Aktif Odalar</small><div style="font-size:28px;font-weight:800;margin:6px 0;color:var(--gr);">20</div></div>
                     </div>
-                    <div class="admin-grid2">
-                        <div class="card-box" style="margin:0;">
-                            <h3>Öncelikli Şikâyetler</h3>
-                            <div id="priorityReportsList" style="font-size:12px;color:var(--mu);">Açık şikâyet bulunmuyor.</div>
-                        </div>
-                        <div class="card-box" style="margin:0;">
-                            <h3>Hızlı İşlemler</h3>
-                            <div style="display:grid;gap:8px;margin-top:10px;">
-                                <button class="btn-primary" onclick="showAdminView('announcement')">📢 Toplu / Tekli Duyuru Gönder</button>
-                                <button class="btn-secondary" onclick="showAdminView('gallery')">🖼 Profil Galerisini İncele</button>
-                                <button class="btn-secondary" onclick="showAdminView('room')">▤ Sohbet Odalarını Canlı İzle</button>
+                </div>
+
+                <!-- GÖRSELLERİ YÖNET SEKMESİ -->
+                <div id="admView-media" class="admin-view">
+                    <div class="card-box" style="margin:0;">
+                        <h3 style="margin-top:0;color:var(--gd);">Görselleri & Videoları Yönet</h3>
+                        <p style="font-size:12px;color:var(--mu);">Sohbet odası ve üst banner için MP4 video / görsel ekleyin. (Boş bırakırsanız varsayılan sahneler gösterilir).</p>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:15px;">
+                            <div style="background:#020b15;padding:12px;border:1px solid var(--ln);border-radius:10px;">
+                                <h4 style="margin:0 0 8px 0;color:#fff;">🔥 Üst Bölüm & Sohbet Arka Planı (MP4)</h4>
+                                <input type="file" id="mediaUploadInput" accept="video/mp4,image/*" style="width:100%;margin-bottom:10px;background:#06182a;color:#fff;padding:8px;border-radius:6px;border:1px solid var(--ln);">
+                                <button class="btn-primary" onclick="addNewMediaFile()">Yeni Medya Dosyası Ekle</button>
+                            </div>
+                            <div style="background:#020b15;padding:12px;border:1px solid var(--ln);border-radius:10px;">
+                                <h4 style="margin:0 0 8px 0;color:#fff;">🎵 Müzik Arşivine MP3 Ekle</h4>
+                                <input type="text" id="newMusicName" placeholder="Sanatçı - Şarkı Adı" style="width:100%;margin-bottom:6px;background:#06182a;color:#fff;padding:8px;border-radius:6px;border:1px solid var(--ln);">
+                                <input type="file" id="musicUploadInput" accept="audio/mp3" style="width:100%;margin-bottom:10px;background:#06182a;color:#fff;padding:8px;border-radius:6px;border:1px solid var(--ln);">
+                                <button class="btn-primary" onclick="addNewMusicTrack()">MP3 Parçası Ekle</button>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <div id="admView-reports" class="admin-view">
-                    <div class="card-box" style="margin:0;">
-                        <h3>Şikâyet Kuyruğu</h3>
-                        <div style="overflow-x:auto;margin-top:10px;">
-                            <table class="admin-table">
-                                <thead><tr><th>ŞİKÂYET</th><th>BİLDİRİLEN KİŞİ</th><th>KONU</th><th>DURUM</th><th>İŞLEM</th></tr></thead>
-                                <tbody id="reportRows"><tr><td colspan="5">Aktif şikâyet yok.</td></tr></tbody>
-                            </table>
-                        </div>
-                    </div>
+                    <div class="card-box" style="margin:0;"><h3>Şikâyet Kuyruğu</h3></div>
                 </div>
-
                 <div id="admView-members" class="admin-view">
-                    <div class="card-box" style="margin:0;">
-                        <h3>Katılımcı Yönetimi & Arama</h3>
-                        <div style="display:flex;gap:8px;margin:12px 0;flex-wrap:wrap;">
-                            <input class="form-group" id="memberSearch" placeholder="İsim, e-posta veya telefon ile ara..." style="flex:1;margin:0;" oninput="drawMembersTable()">
-                            <select id="memberFilter" onchange="drawMembersTable()" style="background:#020b15;color:#fff;border:1px solid var(--ln);border-radius:8px;padding:8px;">
-                                <option value="all">Tüm Durumlar</option>
-                                <option value="Aktif">Aktif</option>
-                                <option value="Kısıtlı">Kısıtlı / Cezalı</option>
-                            </select>
-                            <select id="categoryFilter" onchange="drawMembersTable()" style="background:#020b15;color:#fff;border:1px solid var(--ln);border-radius:8px;padding:8px;">
-                                <option value="all">Tüm Kategoriler</option>
-                                <option value="Öğretmen">Öğretmen</option>
-                                <option value="Öğrenci">Öğrenci</option>
-                                <option value="Normal Ziyaretçi">Normal Ziyaretçi</option>
-                            </select>
-                        </div>
-                        <div style="overflow-x:auto;">
-                            <table class="admin-table">
-                                <thead><tr><th>KATILIMCI</th><th>KATEGORİ</th><th>İLETİŞİM</th><th>DURUM</th><th>İŞLEM</th></tr></thead>
-                                <tbody id="memberRows"></tbody>
-                            </table>
-                        </div>
-                    </div>
+                    <div class="card-box" style="margin:0;"><h3>Katılımcı Yönetimi</h3></div>
                 </div>
-
                 <div id="admView-gallery" class="admin-view">
-                    <div class="card-box" style="margin:0;">
-                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-                            <h3>Katılımcı Profil Galerisi</h3>
-                            <div style="display:flex;gap:8px;">
-                                <input id="gallerySearch" placeholder="Arama..." style="padding:6px;background:#020b15;border:1px solid var(--ln);color:#fff;border-radius:6px;" oninput="drawGalleryGrid()">
-                                <select id="galleryCatFilter" onchange="drawGalleryGrid()" style="padding:6px;background:#020b15;border:1px solid var(--ln);color:#fff;border-radius:6px;">
-                                    <option value="all">Tüm Kategoriler</option>
-                                    <option value="Öğretmen">Öğretmen</option>
-                                    <option value="Öğrenci">Öğrenci</option>
-                                    <option value="Normal Ziyaretçi">Normal Ziyaretçi</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="gallery-grid" id="adminGalleryGrid" style="margin-top:15px;"></div>
-                    </div>
+                    <div class="card-box" style="margin:0;"><h3>Profil Galerisi</h3></div>
                 </div>
-
                 <div id="admView-room" class="admin-view">
-                    <div class="admin-grid2">
-                        <div class="card-box" style="margin:0;">
-                            <h3>Sohbet Odalarını Canlı İzle (1 - 20)</h3>
-                            <p style="font-size:12px;color:var(--gr);">🔒 Ziyaretçiler yöneticinin odayı izlediğini asla görmez.</p>
-                            <div class="form-group"><label>Oda Seçimi</label><select id="roomNumberSelect" onchange="changeAdminRoom(this.value)"></select></div>
-                            <div style="background:#020b15;border:1px solid var(--ln);border-radius:8px;padding:10px;min-height:150px;font-size:12px;" id="adminRoomLogStream">Oda akışı yükleniyor...</div>
-                        </div>
-                        <div class="card-box" style="margin:0;">
-                            <h3>Odaya Gizli Mesaj Gönder</h3>
-                            <div class="form-group"><label>Bildirimsiz Uyarı Metni</label><textarea id="roomAlertText" rows="3" placeholder="Odaya mesaj yazın..."></textarea></div>
-                            <button class="btn-primary" style="width:100%;" onclick="sendRoomAlert()">Odaya Bildirimsiz Mesaj Gönder</button>
-                        </div>
-                    </div>
+                    <div class="card-box" style="margin:0;"><h3>Canlı Odalar</h3></div>
                 </div>
-
                 <div id="admView-actions" class="admin-view">
-                    <div class="admin-grid2">
-                        <div class="card-box" style="margin:0;">
-                            <h3>Yaptırım Merkezi (Kategori Bazlı)</h3>
-                            <div class="form-group"><label>Kategoriye Göre Üyeleri Filtrele</label><select id="actionCatFilter" onchange="filterActionMembers()"><option value="all">Tüm Kategoriler</option><option value="Öğretmen">Öğretmen</option><option value="Öğrenci">Öğrenci</option><option value="Normal Ziyaretçi">Normal Ziyaretçi</option></select></div>
-                            <div class="form-group"><label>Katılımcı Seç</label><select id="memberPick" onchange="updateSelectedProfilePreview()"></select></div>
-                            <div class="form-group"><label>Uygulanacak İşlem</label><select id="actionType"><option value="warning">Özel Uyarı Mesajı Gönder</option><option value="mute">3 Gün Sohbetten Men Et (Otomatik Kalkar)</option><option value="unmute">Erken Affet / Kısıtlamayı Kaldır</option><option value="terminate">Üyeliği Sonlandır / Sil</option></select></div>
-                            <div class="form-group"><label>Gerekçe</label><textarea id="reason" rows="3" placeholder="İhlal edilen kural ve dayanak..."></textarea></div>
-                            <button class="btn-primary" style="width:100%;" onclick="executeActionModal()">YAPTIRIMI UYGULA</button>
-                        </div>
-                        <div class="card-box" style="margin:0;">
-                            <h3 style="margin-top:0;">Seçilen Kişi Doğrulama Kartı</h3>
-                            <div id="selectedProfilePreview" style="background:#020b15;border:1px solid var(--ln);border-radius:10px;padding:12px;margin-top:10px;">
-                                <p class="muted">Üye seçilmedi.</p>
-                            </div>
-                        </div>
-                    </div>
+                    <div class="card-box" style="margin:0;"><h3>Yaptırım Merkezi</h3></div>
                 </div>
-
                 <div id="admView-announcement" class="admin-view">
-                    <div class="admin-grid2">
-                        <div class="card-box" style="margin:0;">
-                            <h3>Toplu Duyuru / Uyarı Merkezi</h3>
-                            <div class="form-group"><label>Gönderim Hedefi</label><select id="annTargetType" onchange="toggleAnnTarget()"><option value="category">Kategoriye Göre Toplu Duyuru (Tik Seçimi)</option><option value="selected">Seçilen Tek Bir Katılımcıya Özel</option></select></div>
-                            <div class="form-group" id="categoryCheckboxesRow">
-                                <label>Hedef Kategoriler (İstediğinizi Tikleyin)</label>
-                                <div style="display:flex;gap:15px;background:#020b15;padding:10px;border-radius:8px;border:1px solid var(--ln);">
-                                    <label><input type="checkbox" id="chkTeacher" checked> Öğretmenler</label>
-                                    <label><input type="checkbox" id="chkStudent" checked> Öğrenciler</label>
-                                    <label><input type="checkbox" id="chkNormal" checked> Normal Ziyaretçiler</label>
-                                </div>
-                            </div>
-                            <div class="form-group" id="singleTargetRow" style="display:none;"><label>Hedef Katılımcı</label><select id="annSingleMember" onchange="updateTargetProfileCard()"></select></div>
-                            <div class="form-group"><label>Duyuru Konusu</label><input type="text" id="annSubject" placeholder="Örn: Toplantı / Kural Hatırlatması"></div>
-                            <div class="form-group"><label>Duyuru Metni</label><textarea id="annText" rows="3" placeholder="Duyuru metnini yazın..."></textarea></div>
-                            <button class="btn-primary" style="width:100%;" onclick="sendAdminAnnouncement()">DUYURUYU GÖNDER</button>
-                        </div>
-                        <div class="card-box" style="margin:0;">
-                            <h3 style="margin-top:0;">Alıcı Doğrulama Paneli</h3>
-                            <div id="targetProfileCard" style="background:#020b15;border:1px solid var(--ln);border-radius:10px;padding:12px;margin-top:10px;">
-                                <p class="muted">Tekil alıcı bilgileri burada görünür.</p>
-                            </div>
-                        </div>
-                    </div>
+                    <div class="card-box" style="margin:0;"><h3>Duyuru Merkezi</h3></div>
                 </div>
-
                 <div id="admView-audit" class="admin-view">
-                    <div class="card-box" style="margin:0;">
-                        <div style="display:flex;justify-content:space-between;align-items:center;">
-                            <h3>Yönetici İşlem Kayıtları</h3>
-                            <button class="btn-secondary" onclick="clearAuditLogs()">Kayıtları Temizle</button>
-                        </div>
-                        <div id="auditList" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;"></div>
-                    </div>
+                    <div class="card-box" style="margin:0;"><h3>İşlem Kayıtları</h3></div>
                 </div>
-
                 <div id="admView-settings" class="admin-view">
-                    <div class="card-box" style="margin:0;">
-                        <h3>Sistem Güvenlik Ayarları</h3>
-                        <p class="muted">20 aktif sohbet odası ve tam gizli denetim modu aktif durumdadır.</p>
-                    </div>
+                    <div class="card-box" style="margin:0;"><h3>Ayarlar</h3></div>
                 </div>
             </main>
         </div>
     </div>
 </div>
 
-<!-- GİZLİ DAVET / ÖZEL MESAJ PENCERESİ (20 SANİYE ZAMAN AŞIMLI) -->
+<!-- GİZLİ ÖZEL DAVET MODALI -->
 <div id="inviteModal">
     <h3 style="margin:0 0 8px 0;color:var(--gd);" id="invTitle">Gizli Özel Davet</h3>
     <p style="font-size:12px;color:#fff;margin:0 0 12px 0;" id="invText">Biri sizinle özel sohbet etmek istiyor.</p>
@@ -485,7 +389,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 <div id="ts"></div>
 
 <script>
-// BANNER VE SOHBET ALANINDAKİ VİDEOLARIN TAM 2 DAKİKADA BİR (120000ms) BİRLİKTE DEĞİŞMESİ
+// ÜST BANNER VE SOHBET ALANINDAKİ MP4 VİDEOLARIN EŞ ZAMANLI 2 DAKİKADA BİR DEĞİŞMESİ
 let vidIdx = 0;
 function rotateFireplaceVideos() {
     const groups = [
@@ -502,7 +406,6 @@ function rotateFireplaceVideos() {
         vids[vidIdx].play().catch(()=>{});
         vids[vidIdx].classList.add('on');
         vids[prev].classList.remove('on');
-        // geçiş (1.5 sn) bittikten sonra eski videoyu durdur (performans için)
         setTimeout(() => { if (!vids[prev].classList.contains('on')) vids[prev].pause(); }, 1600);
     });
 }
@@ -525,11 +428,6 @@ function saveUsersToStorage(){ localStorage.setItem('eserkon_users', JSON.string
 
 let blockedEmailsMap = JSON.parse(localStorage.getItem('eserkon_blocked_emails')) || [];
 let blockedPhonesMap = JSON.parse(localStorage.getItem('eserkon_blocked_phones')) || [];
-function saveBlockedLists(){
-    localStorage.setItem('eserkon_blocked_emails', JSON.stringify(blockedEmailsMap));
-    localStorage.setItem('eserkon_blocked_phones', JSON.stringify(blockedPhonesMap));
-}
-
 let currentUser = JSON.parse(localStorage.getItem('eserkon_active_user')) || null;
 function setActiveUser(user){
     currentUser = user;
@@ -545,9 +443,11 @@ let adminAuditLogs = JSON.parse(localStorage.getItem('eserkon_audit_logs')) || [
     { time: new Date().toLocaleString('tr-TR'), text: 'Sistem başlatıldı. Gizli oda izleme aktif.' }
 ];
 function saveAuditLogs(){ localStorage.setItem('eserkon_audit_logs', JSON.stringify(adminAuditLogs)); }
-function addAuditLog(text){ adminAuditLogs.unshift({ time: new Date().toLocaleString('tr-TR'), text: text }); saveAuditLogs(); renderAuditList(); }
+function addAuditLog(text){ adminAuditLogs.unshift({ time: new Date().toLocaleString('tr-TR'), text: text }); saveAuditLogs(); }
 
-let panelMessages = JSON.parse(localStorage.getItem('eserkon_panel_msgs')) || [];
+let panelMessages = JSON.parse(localStorage.getItem('eserkon_panel_msgs')) || [
+    { recipientName: 'Arzu', senderName: 'Naci', body: 'Merhaba Arzu hanım nasılsınız?', date: '11.10.2026 05:19:12' }
+];
 let targetUser = null;
 let activeRoomMembers = currentUser ? [currentUser] : []; 
 let activeChatRoom = 'Genel Salon';
@@ -558,7 +458,7 @@ let isPlaylistActive = true;
 let pk = '';
 let __qMap = [];
 
-const musicPlaylist = [
+let musicPlaylist = JSON.parse(localStorage.getItem('eserkon_playlist')) || [
     { name: 'Arif Susam - Bitmiyor Geceler', url: '/images/arif-susam - bitmiyor-geceler.mp3' },
     { name: 'Arif Susam - Olumsuz Sevdim', url: '/images/arif-susam - olumsuz-sevdim.mp3' },
     { name: 'Arif Susam - Sakın Unutma', url: '/images/arif-susam - sakin-unutma.mp3' },
@@ -607,13 +507,7 @@ let invInterval = null;
 let invSecondsLeft = 20;
 function sendPrivateInvite(toUserName){
     if(!currentUser) return;
-    const myBlocked = blockedUsersMap[toUserName] || [];
-    if(myBlocked.includes(currentUser.name)){
-        alert("Bu kullanıcı sizi engellemiş.");
-        return;
-    }
     toast(`${toUserName} kişisine özel davet gönderildi (20 sn bekleniyor)...`);
-    
     setTimeout(() => {
         if(currentUser.name === toUserName){
             triggerIncomingInvite(currentUser.name);
@@ -651,24 +545,16 @@ function acceptInvite(){
 function rejectInvite(){
     clearInterval(invInterval);
     document.getElementById('inviteModal').style.display = 'none';
-    toast("❌ Davet reddedildi (Müsait değilim).");
+    toast("❌ Davet reddedildi.");
 }
 
 function showUserActionsModal(targetName){
-    const myName = currentUser ? currentUser.name : '';
-    if(!blockedUsersMap[myName]) blockedUsersMap[myName] = [];
-    const isBlocked = blockedUsersMap[myName].includes(targetName);
-
     modal(`
         <h3 style="margin-top:0;color:var(--gd);">İşlem Menüsü: ${targetName}</h3>
         <p style="color:#fff;font-size:13px;">Bu kullanıcı ile ilgili yapmak istediğiniz işlemi seçin:</p>
         <div style="display:grid;gap:8px;margin-top:15px;">
             <button class="btn-primary" onclick="reportUser('${targetName}')">🚨 Şikâyet Et (Yöneticiye Bildir)</button>
-            ${isBlocked 
-                ? `<button class="btn-secondary" style="background:var(--gr);color:#111;" onclick="unblockUserModal('${targetName}')">✔ Engeli Şimdi Kaldır</button>` 
-                : `<button class="btn-danger" onclick="blockUserModal('${targetName}')">✖ Bu Kişiyi Engelle</button>`
-            }
-            <button class="btn-secondary" onclick="sendPrivateInvite('${targetName}'); closeM();">✉ Özel Davet Gönder (20 sn)</button>
+            <button class="btn-secondary" onclick="sendPrivateInvite('${targetName}'); closeM();">✉ Özel Davet Gönder</button>
             <button class="btn-secondary" onclick="closeM()">Kapat</button>
         </div>
     `);
@@ -676,31 +562,8 @@ function showUserActionsModal(targetName){
 
 function reportUser(targetName){
     closeM();
-    toast(`⚠️ ${targetName} şikâyet edildi. Yönetici paneline iletildi.`);
+    toast(`⚠️ ${targetName} şikâyet edildi.`);
     addAuditLog(`Şikâyet: ${currentUser.name}, ${targetName} kişisini şikâyet etti.`);
-}
-
-function blockUserModal(targetName){
-    const myName = currentUser.name;
-    if(!blockedUsersMap[myName]) blockedUsersMap[myName] = [];
-    if(!blockedUsersMap[myName].includes(targetName)){
-        blockedUsersMap[myName].push(targetName);
-        saveBlockedMap();
-    }
-    closeM();
-    toast(`✖ ${targetName} engellendi.`);
-    draw();
-}
-
-function unblockUserModal(targetName){
-    const myName = currentUser.name;
-    if(blockedUsersMap[myName]){
-        blockedUsersMap[myName] = blockedUsersMap[myName].filter(n => n !== targetName);
-        saveBlockedMap();
-    }
-    closeM();
-    toast(`✔ ${targetName} engeli kaldırıldı.`);
-    draw();
 }
 
 function showView(vId){
@@ -709,7 +572,7 @@ function showView(vId){
             <div style="text-align:center;padding:15px;">
                 <div style="font-size:48px;margin-bottom:10px;">🔒</div>
                 <h3 style="color:var(--gd);margin-top:0;">Giriş Yapmalısınız</h3>
-                <p style="color:#fff;font-size:13px;">Bu alanı görüntüleyebilmek veya sohbet odalarına katılabilmek için lütfen sisteme giriş yapın.</p>
+                <p style="color:#fff;font-size:13px;">Bu alanı görüntüleyebilmek için lütfen sisteme giriş yapın.</p>
                 <div style="display:flex;gap:8px;justify-content:center;margin-top:15px;">
                     <button class="btn-primary" onclick="closeM(); showView('vLogin');">Giriş Yap</button>
                     <button class="btn-secondary" onclick="closeM(); showView('vRegisterChoice');">Kayıt Ol</button>
@@ -728,14 +591,13 @@ function showView(vId){
     else if(vId === 'vRegisterChoice') { document.getElementById('btnNavReg')?.classList.add('active-btn'); }
     else if(vId === 'vLogin') { document.getElementById('btnNavLogin')?.classList.add('active-btn'); }
     else if(vId === 'vPanel'){ document.getElementById('btnNavPanel')?.classList.add('active-btn'); renderPanelInbox(); }
-    else if(vId === 'vAdmin'){ document.getElementById('btnNavAdmin')?.classList.add('active-btn'); initAdminPortal(); }
+    else if(vId === 'vAdmin'){ document.getElementById('btnNavAdmin')?.classList.add('active-btn'); }
     else if(vId === 'vChat'){
-        if(currentUser.isRestricted){ alert("⚠️ Hesabınızda kısıtlama bulunmaktadır."); return; }
+        if(currentUser && currentUser.isRestricted){ alert("⚠️ Hesabınızda kısıtlama bulunmaktadır."); return; }
         document.getElementById('btnNavChat')?.classList.add('active-btn');
         document.body.classList.add('chat-active');
-        if(!activeRoomMembers.some(m => m.name === currentUser.name)) activeRoomMembers.push(currentUser);
+        if(currentUser && !activeRoomMembers.some(m => m.name === currentUser.name)) activeRoomMembers.push(currentUser);
         draw();
-        // Sohbet odası açılınca aktif videoların oynadığından emin ol
         document.querySelectorAll('#bn .fireplace-video.on, #cwVideos .fireplace-video.on').forEach(v => v.play().catch(()=>{}));
     } else { document.body.classList.remove('chat-active'); }
     window.scrollTo({top:0, behavior:'smooth'});
@@ -746,108 +608,19 @@ function renderHomeProfiles(){
     const countEl = document.getElementById('profileCount');
     if(countEl) countEl.textContent = registeredUsers.length;
     if(!grid) return;
-    grid.innerHTML = '';
-    registeredUsers.forEach(u => {
-        const card = document.createElement('div');
-        card.className = 'profile-card';
-        card.innerHTML = `
+    grid.innerHTML = registeredUsers.map(u => `
+        <div class="profile-card">
             <div class="profile-avatar">${u.name[0]}</div>
             <h3>${u.name}</h3>
             <p>${u.city || 'Türkiye'} • ${u.age || 25} Yaş <br><small style="color:var(--gd)">[${u.role || 'Normal Ziyaretçi'}]</small></p>
-            <div style="font-size:11px;font-weight:bold;color:${u.isRestricted ? 'var(--rd)' : (u.isOnline ? 'var(--gr)' : '#777')};margin-bottom:10px;">
-                ${u.isRestricted ? '✖ Kısıtlı / Cezalı' : (u.isOnline ? '● Çevrimiçi' : '○ Çevrimdışı')}
-            </div>
             <div class="card-actions">
-                <button type="button" class="btn-secondary btn-act-examine">Profil İncele</button>
-                <button type="button" class="btn-primary btn-act-msg">Mesaj Yaz</button>
-                <button type="button" class="btn-secondary btn-act-chat">Sohbet Et</button>
-                <button type="button" class="btn-primary btn-act-inv">Davet Et</button>
+                <button type="button" class="btn-primary" onclick="showView('vChat')">Sohbet Et</button>
             </div>
-        `;
-        card.querySelector('.btn-act-examine').onclick = () => triggerProfileAction(u.id, 'examine');
-        card.querySelector('.btn-act-msg').onclick = () => triggerProfileAction(u.id, 'message');
-        card.querySelector('.btn-act-chat').onclick = () => triggerProfileAction(u.id, 'chat');
-        card.querySelector('.btn-act-inv').onclick = () => triggerProfileAction(u.id, 'invite');
-        grid.appendChild(card);
-    });
-}
-
-function triggerProfileAction(targetId, actionType){
-    targetUser = registeredUsers.find(x => String(x.id) === String(targetId));
-    if(!targetUser){ toast('Profil bulunamadı.'); return; }
-    pendingActionType = actionType;
-
-    const accessKey = 'es_access_' + (currentUser ? currentUser.id : 'guest') + '_' + targetUser.id;
-    let acc = {};
-    try{ acc = JSON.parse(localStorage.getItem(accessKey) || '{}'); }catch(e){}
-    const now = Date.now();
-
-    if(acc.grantedUntil && acc.grantedUntil > now){ executeAction(); return; }
-    if(acc.blockedUntil && acc.blockedUntil > now){ alert(`${targetUser.name} kişisinin sorusunu yanlış cevapladığınız için erişim kısıtlandı.`); return; }
-
-    const q = targetUser.question || { text: "Bu profilin gizli sorusu:", opts: ["Evet", "Hayır", "Belirsiz"], correctIndex: 0 };
-    const order = q.opts.map((_, i) => i).sort(() => Math.random() - 0.5);
-    __qMap = order;
-
-    const buttons = order.map((orig, di) => `
-        <button type="button" class="btn-secondary" style="width:100%;text-align:left;padding:12px;margin-bottom:8px;font-size:13px;" onclick="processQuestionAnswer(${di})">${q.opts[orig]}</button>
-    `).join('');
-
-    modal(`
-        <div style="text-align:center;margin-bottom:15px;">
-            <div class="profile-avatar" style="margin:0 auto 8px;">${targetUser.name[0]}</div>
-            <span style="font-size:11px;color:var(--mu);">KATILIMCI SORUSU</span>
-            <h3 style="margin:4px 0 0;color:var(--gd);">${targetUser.name}</h3>
         </div>
-        <div style="background:#020b15;padding:12px;border-radius:8px;border:1px solid var(--ln);margin-bottom:15px;color:#fff;font-weight:bold;">${q.text}</div>
-        <div>${buttons}</div>
-        <button type="button" class="btn-secondary" style="width:100%;margin-top:10px;" onclick="closeM()">İptal</button>
-    `);
+    `).join('');
 }
 
-function processQuestionAnswer(di){
-    if(!targetUser) return;
-    const q = targetUser.question || { correctIndex: 0 };
-    const orig = (__qMap[di] !== undefined) ? __qMap[di] : di;
-    const accessKey = 'es_access_' + (currentUser ? currentUser.id : 'guest') + '_' + targetUser.id;
-    const now = Date.now(), oneDay = 24 * 60 * 60 * 1000;
-
-    if(orig === q.correctIndex){
-        localStorage.setItem(accessKey, JSON.stringify({ grantedUntil: now + oneDay }));
-        closeM();
-        toast('Tebrikler! Doğru cevap.');
-        executeAction();
-    } else {
-        localStorage.setItem(accessKey, JSON.stringify({ blockedUntil: now + oneDay }));
-        closeM();
-        alert('Yanlış cevap verdiniz!');
-    }
-}
-
-function executeAction(){
-    if(!targetUser) return;
-    if(pendingActionType === 'examine'){
-        modal(`
-            <h3 style="margin-top:0;color:var(--gd);">${targetUser.name} - Detay</h3>
-            <p style="color:#fff;"><b>Şehir:</b> ${targetUser.city}<br><b>Yaş:</b> ${targetUser.age}<br><b>Rol:</b> ${targetUser.role || 'Normal Ziyaretçi'}</p>
-            <button class="btn-primary" onclick="triggerProfileAction('${targetUser.id}', 'chat');">Sohbet Et</button>
-            <button class="btn-secondary" onclick="closeM()">Kapat</button>
-        `);
-    } else if(pendingActionType === 'message'){
-        if(!currentUser){ showView('vLogin'); return; }
-        modal(`
-            <h3 style="margin-top:0;color:var(--gd);">${targetUser.name} Kişisine Mesaj</h3>
-            <textarea id="privateMsgText" rows="3" placeholder="Mesajınız..."></textarea><br><br>
-            <button class="btn-primary" onclick="sendDirectMsg('${targetUser.name}')">Gönder</button>
-            <button class="btn-secondary" onclick="closeM()">İptal</button>
-        `);
-    } else if(pendingActionType === 'chat' || pendingActionType === 'invite'){
-        if(!currentUser){ showView('vLogin'); return; }
-        sendPrivateInvite(targetUser.name);
-    }
-}
-
-// ===== PANELİM: PROFİL ÖZETİ + GELEN KUTUSU + GİDEN MESAJLAR =====
+// ===== PANELİM: GELEN MESAJLAR, BEĞENİLER, TALEPLER =====
 function escHtml(s){
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
@@ -872,12 +645,18 @@ function renderPanelInbox(){
             <div style="color:#fff;font-size:13px;margin:6px 0 8px;white-space:pre-wrap;">${escHtml(m.body)}</div>
             <div style="display:flex;gap:6px;">
                 ${type === 'in' ? `<button type="button" class="btn-primary pm-reply" data-name="${escHtml(m.senderName)}" style="padding:4px 10px;font-size:11px;">Yanıtla</button>` : ''}
+                <button type="button" class="btn-secondary pm-like" style="padding:4px 10px;font-size:11px;background:#14452c;color:var(--gr)">❤ Beğen</button>
                 <button type="button" class="btn-danger pm-del" data-idx="${panelMessages.indexOf(m)}" style="padding:4px 10px;font-size:11px;">Sil</button>
             </div>
         </div>`;
 
     box.innerHTML = `
-        <h2 style="margin-top:0;color:var(--gd);">Panelim</h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+            <h2 style="margin:0;color:var(--gd);">Hoş Geldiniz, ${escHtml(me)}</h2>
+            <button class="btn-primary" onclick="showView('vChat')">☕ SOHBET ODASINA GEÇ</button>
+        </div>
+        <p style="color:var(--mu);font-size:13px;margin-top:0;">Gelen mesajlar, bildirimler ve sohbet davetleriniz aşağıda listelenmiştir.</p>
+        
         <div style="display:flex;gap:14px;align-items:center;background:#020b15;border:1px solid var(--ln);border-radius:10px;padding:12px;margin-bottom:16px;">
             <div class="profile-avatar" style="width:56px;height:56px;font-size:22px;margin:0;">${escHtml(me[0])}</div>
             <div style="font-size:13px;color:#fff;">
@@ -885,8 +664,10 @@ function renderPanelInbox(){
                 <small style="color:var(--mu);">${escHtml(currentUser.email || '')} • ${escHtml(currentUser.city || 'Türkiye')}</small>
             </div>
         </div>
-        <h3 style="color:#fff;">📥 Gelen Kutusu <span class="cnt">${inbox.length}</span></h3>
-        <div id="pmInbox">${inbox.map(m => msgCard(m, 'in')).join('') || '<p style="color:var(--mu);font-size:12px;">Henüz mesajınız yok.</p>'}</div>
+        
+        <h3 style="color:#fff;">📥 Gelen Kutusu & Talepler <span class="cnt">${inbox.length}</span></h3>
+        <div id="pmInbox">${inbox.map(m => msgCard(m, 'in')).join('') || '<p style="color:var(--mu);font-size:12px;">Henüz gelen mesajınız yok.</p>'}</div>
+        
         <h3 style="color:#fff;margin-top:20px;">📤 Gönderilenler <span class="cnt">${sent.length}</span></h3>
         <div id="pmSent">${sent.map(m => msgCard(m, 'out')).join('') || '<p style="color:var(--mu);font-size:12px;">Gönderilmiş mesaj yok.</p>'}</div>
     `;
@@ -901,6 +682,7 @@ function renderPanelInbox(){
         `);
         document.getElementById('pmSendBtn').onclick = () => { sendDirectMsg(name); renderPanelInbox(); };
     });
+    box.querySelectorAll('.pm-like').forEach(b => b.onclick = () => { toast('❤️ Mesaj beğenildi!'); });
     box.querySelectorAll('.pm-del').forEach(b => b.onclick = () => {
         const i = parseInt(b.dataset.idx, 10);
         if(i >= 0){
@@ -922,6 +704,50 @@ function sendDirectMsg(targetName){
     }
 }
 
+// ===== GÖRSELLERİ VE MP3 YÖNETİMİ =====
+function addNewMediaFile(){
+    const fileInput = document.getElementById('mediaUploadInput');
+    if(fileInput.files && fileInput.files[0]){
+        const file = fileInput.files[0];
+        const url = URL.createObjectURL(file);
+        // Üst banner ve sohbet arka planına yeni MP4/video ekle
+        const vidsBn = document.querySelectorAll('#bn');
+        const vidsCw = document.querySelectorAll('#cwVideos');
+        
+        const newVid = document.createElement('video');
+        newVid.className = 'fireplace-video';
+        newVid.autoplay = true;
+        newVid.muted = true;
+        newVid.loop = true;
+        newVid.playsInline = true;
+        newVid.src = url;
+        
+        if(vidsBn[0]) vidsBn[0].appendChild(newVid.cloneNode(true));
+        if(vidsCw[0]) vidsCw[0].appendChild(newVid);
+        
+        toast("🎬 Yeni medya dosyası başarıyla eklendi ve sahnede aktif!");
+        fileInput.value = '';
+    } else {
+        toast("⚠️ Lütfen bir dosya seçin.");
+    }
+}
+
+function addNewMusicTrack(){
+    const nameInput = document.getElementById('newMusicName');
+    const fileInput = document.getElementById('musicUploadInput');
+    if(nameInput.value.trim() && fileInput.files && fileInput.files[0]){
+        const file = fileInput.files[0];
+        const url = URL.createObjectURL(file);
+        musicPlaylist.push({ name: nameInput.value.trim(), url: url });
+        localStorage.setItem('eserkon_playlist', JSON.stringify(musicPlaylist));
+        toast("🎵 Yeni MP3 arşive başarıyla eklendi!");
+        nameInput.value = '';
+        fileInput.value = '';
+    } else {
+        toast("⚠️ Lütfen şarkı adı girin ve MP3 dosyası seçin.");
+    }
+}
+
 function registerUser(){
     const fN = document.getElementById('regFirstName').value.trim();
     const lN = document.getElementById('regLastName').value.trim();
@@ -935,17 +761,6 @@ function registerUser(){
     const w2 = document.getElementById('regOptWrong2').value.trim();
 
     if(!fN || !em || !ph || !qT || !cO || !w1 || !w2){ alert("Tüm alanları doldurun."); return; }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if(!emailRegex.test(em) || em.includes('baba') || em.includes('test') || em.length < 6){
-        alert("⚠️ Bu e-posta adresi aktif değildir veya geçersizdir. Lütfen gerçek bir e-posta adresi girin.");
-        return;
-    }
-
-    if(blockedEmailsMap.includes(em) || blockedPhonesMap.includes(ph)){
-        alert("⚠️ Bu e-posta adresi veya telefon numarası önceden bloke edilmiştir / yasaklanmıştır. Kayıt olamazsınız.");
-        return;
-    }
 
     const newUser = {
         id: 'u_' + Date.now(),
@@ -971,10 +786,7 @@ function handleLogin(){
     }
     const user = registeredUsers.find(u => u.name.toLowerCase() === nameIn || u.email.toLowerCase() === nameIn);
     if(user){
-        if(user.isRestricted){
-            alert("⚠️ Bu hesap kısıtlanmıştır / üyeliğiniz sonlandırılmıştır.");
-            return;
-        }
+        if(user.isRestricted){ alert("⚠️ Bu hesap kısıtlanmıştır."); return; }
         setActiveUser(user);
         activeRoomMembers = [user];
         showView('vPanel');
@@ -985,287 +797,7 @@ function handleLogin(){
 function logoutUser(){ setActiveUser(null); activeRoomMembers = []; showView('vHome'); toast("Çıkış yapıldı."); }
 function leave(){ showView('vHome'); toast('Çıkıldı.'); }
 
-function initAdminPortal(){
-    showAdminView('dashboard');
-    updateDashboardStats();
-    drawMembersTable();
-    drawGalleryGrid();
-    initAdminRooms();
-    filterActionMembers();
-    initAnnOptions();
-    renderAuditList();
-}
-
-function showAdminView(viewName){
-    document.querySelectorAll('.admin-view').forEach(v => v.classList.remove('active'));
-    document.querySelectorAll('.admin-side button').forEach(b => b.classList.remove('active'));
-    const target = document.getElementById('admView-' + viewName);
-    if(target) target.classList.add('active');
-    event.currentTarget.classList.add('active');
-}
-
-function updateDashboardStats(){
-    document.getElementById('openCount').textContent = 1;
-    document.getElementById('totalMemberCount').textContent = registeredUsers.length;
-    document.getElementById('mutedCount').textContent = registeredUsers.filter(u => u.isRestricted).length;
-}
-
-function drawMembersTable(){
-    const q = document.getElementById('memberSearch').value.toLowerCase();
-    const status = document.getElementById('memberFilter').value;
-    const cat = document.getElementById('categoryFilter').value;
-    const tbody = document.getElementById('memberRows');
-
-    const filtered = registeredUsers.filter(u => {
-        const matchStatus = (status === 'all') || (status === 'Aktif' && !u.isRestricted) || (status === 'Kısıtlı' && u.isRestricted);
-        const matchCat = (cat === 'all') || (u.role === cat);
-        const matchQ = (u.name + ' ' + u.email + ' ' + u.phone).toLowerCase().includes(q);
-        return matchStatus && matchCat && matchQ;
-    });
-
-    tbody.innerHTML = filtered.map(u => `
-        <tr>
-            <td><div style="display:flex;align-items:center;gap:6px;"><div class="profile-avatar" style="width:30px;height:30px;font-size:12px;margin:0;">${u.name[0]}</div><b>${u.name}</b></div><small class="muted">${u.id}</small></td>
-            <td><span class="badge" style="color:#83c5ff;border-color:#2c5b88">${u.role || 'Normal Ziyaretçi'}</span></td>
-            <td>${u.email}<br><small class="muted">${u.phone || 'Yok'}</small></td>
-            <td><span class="badge ${u.isRestricted ? 'bad' : 'good'}">${u.isRestricted ? 'Kısıtlı' : 'Aktif'}</span></td>
-            <td><button class="btn-primary" style="padding:4px 8px;font-size:11px;" onclick="openActionFor('${u.id}')">Yaptırım</button></td>
-        </tr>
-    `).join('') || '<tr><td colspan="5">Kayıt bulunamadı.</td></tr>';
-}
-
-function drawGalleryGrid(){
-    const q = document.getElementById('gallerySearch').value.toLowerCase();
-    const cat = document.getElementById('galleryCatFilter').value;
-    const grid = document.getElementById('adminGalleryGrid') || document.getElementById('galleryGrid');
-
-    const filtered = registeredUsers.filter(u => {
-        const matchCat = (cat === 'all') || (u.role === cat);
-        const matchQ = (u.name + ' ' + u.email).toLowerCase().includes(q);
-        return matchCat && matchQ;
-    });
-
-    if(!grid) return;
-    grid.innerHTML = filtered.map(u => `
-        <div class="gallery-card">
-            <div style="display:flex;gap:10px;align-items:center;">
-                <div class="profile-avatar" style="width:45px;height:45px;font-size:18px;margin:0;">${u.name[0]}</div>
-                <div><b>${u.name}</b><br><small class="muted">${u.role || 'Ziyaretçi'}</small></div>
-            </div>
-            <div style="font-size:12px;color:var(--mu);">✉ ${u.email}<br>📞 ${u.phone || 'Yok'}<br>Durum: <b style="color:${u.isRestricted?'var(--rd)':'var(--gr)'}">${u.isRestricted?'Kısıtlı':'Aktif'}</b></div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto;">
-                <button class="btn-secondary" style="font-size:11px;" onclick="galleryMessage('${u.name}')">Mesaj Gönder</button>
-                ${u.isRestricted 
-                    ? `<button class="btn-primary" style="font-size:11px;background:var(--gr);color:#111;" onclick="toggleUserStatus('${u.id}', false)">Engel Kaldır</button>`
-                    : `<button class="btn-danger" style="font-size:11px;" onclick="toggleUserStatus('${u.id}', true)">Engelle</button>`
-                }
-            </div>
-        </div>
-    `).join('') || '<p class="muted">Profil bulunamadı.</p>';
-}
-
-function galleryMessage(name){
-    showAdminView('announcement');
-    document.getElementById('annTargetType').value = 'selected';
-    toggleAnnTarget();
-    toast(`${name} için mesaj oluşturma alanı açıldı.`);
-}
-
-function toggleUserStatus(id, shouldMute){
-    const u = registeredUsers.find(x => x.id === id);
-    if(u){
-        u.isRestricted = shouldMute;
-        u.muteUntil = shouldMute ? (Date.now() + 3*24*60*60*1000) : null;
-        if(shouldMute){
-            if(!blockedEmailsMap.includes(u.email)) blockedEmailsMap.push(u.email);
-            if(u.phone && !blockedPhonesMap.includes(u.phone)) blockedPhonesMap.push(u.phone);
-            saveBlockedLists();
-        }
-        saveUsersToStorage();
-        addAuditLog(`Galeri İşlemi: ${u.name} ${shouldMute ? 'engellendi' : 'engeli kaldırıldı'}.`);
-        drawGalleryGrid();
-        drawMembersTable();
-        updateDashboardStats();
-        toast(`${u.name} durumu güncellendi.`);
-    }
-}
-
-function initAdminRooms(){
-    const sel = document.getElementById('roomNumberSelect');
-    let opts = '';
-    for(let i=1; i<=20; i++){ opts += `<option value="Oda ${i}">Oda ${i} (Gizli Canlı Akış)</option>`; }
-    sel.innerHTML = opts;
-}
-
-function changeAdminRoom(roomName){
-    document.getElementById('adminRoomLogStream').innerHTML = `Yönetici ${roomName} salonunu tamamen sessiz ve gizli olarak izliyor.`;
-}
-
-function sendRoomAlert(){
-    const txt = document.getElementById('roomAlertText').value.trim();
-    if(!txt) return toast("Lütfen uyarı metni yazın.");
-    const room = document.getElementById('roomNumberSelect').value;
-    addAuditLog(`Oda Uyarısı: ${room} salonuna gizli mesaj gönderildi.`);
-    toast(`${room} içerisindeki kullanıcılara uyarı iletildi.`);
-    document.getElementById('roomAlertText').value = '';
-}
-
-function filterActionMembers(){
-    const cat = document.getElementById('actionCatFilter').value;
-    const sel = document.getElementById('memberPick');
-    const filtered = registeredUsers.filter(u => (cat === 'all') || (u.role === cat));
-    sel.innerHTML = filtered.map(u => `<option value="${u.id}">${u.name} (${u.role || 'Normal Ziyaretçi'})</option>`).join('') || '<option value="">Bu kategoride üye yok</option>';
-    updateSelectedProfilePreview();
-}
-
-function updateSelectedProfilePreview(){
-    const id = document.getElementById('memberPick').value;
-    const u = registeredUsers.find(x => x.id === id);
-    const card = document.getElementById('selectedProfilePreview');
-    if(!u){ card.innerHTML = '<p class="muted">Üye seçilmedi.</p>'; return; }
-    card.innerHTML = `
-        <div style="display:flex;gap:12px;align-items:center;">
-            <div class="profile-avatar" style="width:50px;height:50px;font-size:20px;margin:0;">${u.name[0]}</div>
-            <div>
-                <b style="font-size:14px;color:#fff;">${u.name}</b><br>
-                <small class="muted">Kategori: ${u.role || 'Normal Ziyaretçi'}</small><br>
-                <small class="muted">E-posta: ${u.email}</small><br>
-                <small class="muted">Telefon: ${u.phone || 'Yok'}</small><br>
-                <small class="muted">Durum: <b style="color:${u.isRestricted?'var(--rd)':'var(--gr)'}">${u.isRestricted?'Kısıtlı':'Aktif'}</b></small>
-            </div>
-        </div>
-    `;
-}
-
-function executeActionModal(){
-    const id = document.getElementById('memberPick').value;
-    const type = document.getElementById('actionType').value;
-    const reason = document.getElementById('reason').value.trim();
-    if(!reason) return toast("Lütfen gerekçe yazın.");
-    
-    const u = registeredUsers.find(x => x.id === id);
-    if(u){
-        if(type === 'warning'){
-            addAuditLog(`Özel Uyarı: ${u.name} kişisine uyarı gönderildi.`);
-        } else if(type === 'mute'){
-            u.isRestricted = true;
-            u.muteUntil = Date.now() + 3*24*60*60*1000;
-            if(!blockedEmailsMap.includes(u.email)) blockedEmailsMap.push(u.email);
-            if(u.phone && !blockedPhonesMap.includes(u.phone)) blockedPhonesMap.push(u.phone);
-            saveBlockedLists();
-            addAuditLog(`3 Gün Kısıtlama: ${u.name} sohbetten men edildi.`);
-        } else if(type === 'unmute'){
-            u.isRestricted = false;
-            u.muteUntil = null;
-            addAuditLog(`Erken Affetme: ${u.name} kısıtlaması kaldırıldı.`);
-        } else if(type === 'terminate'){
-            if(!blockedEmailsMap.includes(u.email)) blockedEmailsMap.push(u.email);
-            if(u.phone && !blockedPhonesMap.includes(u.phone)) blockedPhonesMap.push(u.phone);
-            saveBlockedLists();
-            registeredUsers = registeredUsers.filter(x => x.id !== id);
-            addAuditLog(`Üyelik Sonlandırma: ${u.name} silindi ve e-postası bloke edildi.`);
-        }
-        saveUsersToStorage();
-        drawMembersTable();
-        updateDashboardStats();
-        toast("İşlem başarıyla uygulandı.");
-        document.getElementById('reason').value = '';
-        filterActionMembers();
-    }
-}
-
-function openActionFor(id){
-    showAdminView('actions');
-    document.getElementById('actionCatFilter').value = 'all';
-    filterActionMembers();
-    document.getElementById('memberPick').value = id;
-    updateSelectedProfilePreview();
-}
-
-function toggleAnnTarget(){
-    const type = document.getElementById('annTargetType').value;
-    document.getElementById('categoryCheckboxesRow').style.display = (type === 'category') ? 'block' : 'none';
-    document.getElementById('singleTargetRow').style.display = (type === 'selected') ? 'block' : 'none';
-}
-
-function initAnnOptions(){
-    const sel = document.getElementById('annSingleMember');
-    sel.innerHTML = registeredUsers.map(u => `<option value="${u.id}">${u.name} (${u.role || 'Normal Ziyaretçi'})</option>`).join('');
-    updateTargetProfileCard();
-}
-
-function updateTargetProfileCard(){
-    const id = document.getElementById('annSingleMember').value;
-    const u = registeredUsers.find(x => x.id === id);
-    const card = document.getElementById('targetProfileCard');
-    if(!u){ card.innerHTML = '<p class="muted">Üye seçilmedi.</p>'; return; }
-    card.innerHTML = `
-        <div style="display:flex;gap:10px;align-items:center;">
-            <div class="profile-avatar" style="width:40px;height:40px;font-size:16px;margin:0;">${u.name[0]}</div>
-            <div>
-                <b>${u.name}</b><br>
-                <small class="muted">${u.role || 'Ziyaretçi'} • ${u.email}</small>
-            </div>
-        </div>
-    `;
-}
-
-function sendAdminAnnouncement(){
-    const type = document.getElementById('annTargetType').value;
-    const subj = document.getElementById('annSubject').value.trim();
-    const text = document.getElementById('annText').value.trim();
-    if(!text) return toast("Lütfen duyuru metnini yazın.");
-
-    if(type === 'category'){
-        const t = document.getElementById('chkTeacher').checked;
-        const s = document.getElementById('chkStudent').checked;
-        const n = document.getElementById('chkNormal').checked;
-        let targets = [];
-        if(t) targets.push('Öğretmenler');
-        if(s) targets.push('Öğrenciler');
-        if(n) targets.push('Normal Ziyaretçiler');
-        if(targets.length === 0) return toast("Lütfen en az bir kategori seçin.");
-
-        addAuditLog(`Toplu Duyuru: [${targets.join(', ')}] gruplarına "${subj || 'Duyuru'}" gönderildi.`);
-        toast(`Seçilen kategorilere (${targets.join(', ')}) duyuru iletildi!`);
-    } else {
-        const u = registeredUsers.find(x => x.id === document.getElementById('annSingleMember').value);
-        addAuditLog(`Özel Mesaj: ${u.name} kişisine mesaj gönderildi.`);
-        toast(`${u.name} kişisine mesaj gönderildi.`);
-    }
-    document.getElementById('annSubject').value = '';
-    document.getElementById('annText').value = '';
-}
-
-function renderAuditList(){
-    const list = document.getElementById('auditList');
-    if(!list) return;
-    list.innerHTML = adminAuditLogs.map(l => `
-        <div style="background:#020b15;padding:8px 12px;border-radius:6px;border:1px solid var(--ln);font-size:12px;">
-            <b>${l.text}</b><br><small class="muted">${l.time}</small>
-        </div>
-    `).join('') || '<p class="muted">Kayıt bulunmuyor.</p>';
-}
-
-function clearAuditLogs(){
-    adminAuditLogs = [];
-    saveAuditLogs();
-    renderAuditList();
-    toast("İşlem kayıtları temizlendi.");
-}
-
 function switchChatRoom(roomName){
-    if(currentUser){
-        const role = currentUser.role || 'Normal Ziyaretçi';
-        if(roomName === 'Öğretmenler Odası' && role !== 'Öğretmen'){
-            alert("⚠️ Bu odaya sadece Öğretmenler girebilir.");
-            return;
-        }
-        if(roomName === 'Öğrenciler Odası' && role === 'Normal Ziyaretçi'){
-            alert("⚠️ Normal ziyaretçiler Öğrenciler Odasına giremez.");
-            return;
-        }
-    }
     activeChatRoom = roomName;
     toast(`Oda değiştirildi: ${roomName}`);
     draw();
@@ -1327,7 +859,7 @@ function togglePop(k){
     p.classList.add('s');
 }
 
-const EM = ['😊','😍','😂','😉','👍','🙏','❤️','🔥','☕','🌹','🎉','😎','🥰','😢','🤝','✨'];
+const EM = ['😊','😍','😂','😉','👍','🙏','❤️','🔥','☕','🌹','🎉','😎'];
 const ST = ['🔥','☕','❤️','🎉','🌹','👋','😍','🥂'];
 
 function insertEmoji(e){
@@ -1342,7 +874,7 @@ function openMusicMenu(){
     `).join('');
 
     modal(`
-        <h3 style="margin-top:0;color:var(--gd);">🎵 Müzik Arşivi (20 Parça) & Otomatik Çalma</h3>
+        <h3 style="margin-top:0;color:var(--gd);">🎵 Müzik Arşivi & Otomatik Çalma</h3>
         <p style="color:#ffffff;font-size:12px;">Sohbet ederken dinleyebileceğiniz müzikler.</p>
         <div style="display:grid;gap:8px;margin:15px 0; max-height:250px; overflow-y:auto;">
             <button class="btn-primary" style="text-align:left;" onclick="startPlaylist(); closeM();">▶ Sırayla Otomatik Çal (Playlist Başlat)</button>
@@ -1362,7 +894,6 @@ function playNextTrack() {
         currentPlaylistIndex = (currentPlaylistIndex + 1) % musicPlaylist.length;
         const nextTrack = musicPlaylist[currentPlaylistIndex];
         playMusic(nextTrack.name, nextTrack.url, currentPlaylistIndex);
-        toast(`🎶 Sıradaki Parça: ${nextTrack.name}`);
     }
 }
 
@@ -1374,14 +905,12 @@ function playMusic(name, url, playlistIdx = 0){
     audioPlayer.loop = false;
     audioPlayer.volume = 0.8;
     audioPlayer.onended = function() { playNextTrack(); };
-    // Dosya bulunamazsa (404) veya format desteklenmiyorsa gerçek nedeni göster
     audioPlayer.onerror = function() {
-        console.error('Müzik hatası:', url, audioPlayer && audioPlayer.error);
+        console.error('Müzik hatası:', url);
         toast('⚠️ Dosya bulunamadı veya açılamıyor: ' + url);
     };
     audioPlayer.play().then(() => { toast(`🎶 Oynatılıyor: ${name}`); closeM(); }).catch(err => {
-        if (err && err.name === 'NotAllowedError') toast('⚠️ Tarayıcı otomatik çalmayı engelledi, şarkıya tekrar tıklayın.');
-        else if (!audioPlayer || !audioPlayer.error) toast('Müzik çalınamadı.');
+        toast('Müzik çalınamadı.');
     });
 }
 
@@ -1409,20 +938,13 @@ function draw(){
     if(document.getElementById('cn')) document.getElementById('cn').textContent = registeredUsers.length;
     const ul = document.getElementById('ul');
     if(ul){
-        const myName = currentUser ? currentUser.name : '';
-        const myBlocked = blockedUsersMap[myName] || [];
-
-        ul.innerHTML = registeredUsers.map(u => {
-            const isMe = currentUser && u.name === currentUser.name;
-            const isBlockedByMe = myBlocked.includes(u.name);
-            return `
-                <div class="u">
-                    <span class="av ${u.isOnline ? 'on' : 'off'}">${u.name[0]}</span>
-                    <span class="n">${u.name} <br><small style="color:var(--mu);font-size:10px;">[${u.role || 'Normal Ziyaretçi'}]</small></span>
-                    ${!isMe ? `<button class="btn-secondary" style="padding:3px 6px;font-size:10px;background:${isBlockedByMe?'var(--rd)':'var(--pn)'}" onclick="showUserActionsModal('${u.name}')">${isBlockedByMe?'Engelli':'İşlem'}</button>` : ''}
-                </div>
-            `;
-        }).join('');
+        ul.innerHTML = registeredUsers.map(u => `
+            <div class="u">
+                <span class="av ${u.isOnline ? 'on' : 'off'}">${u.name[0]}</span>
+                <span class="n">${u.name} <br><small style="color:var(--mu);font-size:10px;">[${u.role || 'Normal Ziyaretçi'}]</small></span>
+                ${currentUser && u.name !== currentUser.name ? `<button class="btn-secondary" style="padding:3px 6px;font-size:10px;" onclick="showUserActionsModal('${u.name}')">İşlem</button>` : ''}
+            </div>
+        `).join('');
     }
     const rm = document.getElementById('rm');
     if(rm){
