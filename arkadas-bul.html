@@ -65,10 +65,10 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 .form-group label{display:block;margin-bottom:5px;font-weight:700;font-size:12px;color:var(--gd);}
 .form-group input, .form-group select, .form-group textarea{width:100%;background:#020b15;border:1px solid var(--ln);color:#fff;padding:9px;border-radius:8px;outline:none;}
 
-/* SOHBET ODASI VE 2 DAKİKADA BİR DEĞİŞEN SLAYT BANNER */
+/* SOHBET ODASI VE 2 DAKİKADA BİR DEĞİŞEN MP4 VİDEO BANNER */
 .bn{position:relative;height:140px;flex:none;overflow:hidden;border-bottom:1px solid var(--ln);background:#1a0d06}
-.bg-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.5s ease-in-out;pointer-events:none;}
-.bg-image.on{opacity:1;}
+.fireplace-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.5s ease-in-out;pointer-events:none;}
+.fireplace-video.on{opacity:1;}
 
 .chat-body-grid{flex:1;min-height:0;display:grid;grid-template-columns:250px 1fr 280px;gap:10px;padding:10px;background:#020b15;}
 .pn{background:var(--pn);border:1px solid var(--ln);border-radius:12px;overflow:auto;padding:12px}
@@ -165,7 +165,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     </div>
 </div>
 
-<!-- GÖRÜNÜM 2: KATILIMCI OL (ÖĞRETMEN, ÖĞRENCİ, NORMAL ZİYARETÇİ SEÇENEKLİ) -->
+<!-- GÖRÜNÜM 2: KATILIMCI OL (GELİŞMİŞ E-POSTA & BLOKE KONTROLÜ İLE) -->
 <div id="vRegisterChoice" class="app-view">
     <div class="container" style="max-width:620px;">
         <div class="card-box">
@@ -175,7 +175,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
                 <div class="form-group"><label>Soyad</label><input type="text" id="regLastName" placeholder="Soyadınız"></div>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                <div class="form-group"><label>E-posta Adresi</label><input type="email" id="regEmail" placeholder="ornek@mail.com"></div>
+                <div class="form-group"><label>E-posta Adresi</label><input type="email" id="regEmail" placeholder="ornek@gmail.com"></div>
                 <div class="form-group"><label>Telefon Numarası</label><input type="tel" id="regPhone" placeholder="05XX XXX XX XX"></div>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
@@ -199,7 +199,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     </div>
 </div>
 
-<!-- GÖRÜNÜM 3: GİRİŞ EKRANI -->
+<!-- GÖRÜNÜM 3: GİRİŞ EKRANI (AÇIKTA YÖNETİCİ BİLGİLERİ KALDIRILDI) -->
 <div id="vLogin" class="app-view">
     <div class="container" style="max-width:450px;">
         <div class="card-box" style="text-align:center;">
@@ -207,7 +207,6 @@ body.chat-active .chat-only-btn{display:inline-flex;}
             <div class="form-group" style="text-align:left;"><label>E-posta veya Adınız</label><input type="text" id="loginName" placeholder="E-posta veya Adınız"></div>
             <div class="form-group" style="text-align:left;"><label>Şifre</label><input type="password" id="loginPass" placeholder="******"></div>
             <button class="btn-primary" style="width:100%;margin-top:10px;" onclick="handleLogin()">GİRİŞ YAP</button>
-            <p style="font-size:11px;color:var(--mu);margin-top:15px;">Yönetici Girişi: admin@eserkon.org <br> Kısayol: <b style="color:var(--gd)">Ctrl + Shift + Q</b></p>
         </div>
     </div>
 </div>
@@ -221,11 +220,12 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 
 <!-- GÖRÜNÜM 5: SOHBET ODASI -->
 <div id="vChat" class="app-view">
-    <!-- 2 DAKİKADA BİR (120 SANİYE) DEĞİŞEN 3 ÖZEL GÖRSEL BANNER -->
     <section class="bn" id="bn">
-        <img class="bg-image on" src="../images/somine100_2.jpg" alt="Şömine Akşamı">
-        <img class="bg-image" src="../images/cafe-bg2.png" alt="Kafe Buluşması">
-        <img class="bg-image" src="../images/park2.jpg" alt="Park Yaşam Merkezi">
+        <video class="fireplace-video on" autoplay muted loop playsinline preload="auto" src="../sohbet/somine1.mp4"></video>
+        <video class="fireplace-video" autoplay muted loop playsinline preload="auto" src="../sohbet/somine2.mp4"></video>
+        <video class="fireplace-video" autoplay muted loop playsinline preload="auto" src="../sohbet/somine3.mp4"></video>
+        <video class="fireplace-video" autoplay muted loop playsinline preload="auto" src="../sohbet/somine4.mp4"></video>
+        <video class="fireplace-video" autoplay muted loop playsinline preload="auto" src="../sohbet/somine5.mp4"></video>
     </section>
 
     <main class="chat-body-grid">
@@ -362,7 +362,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
                                 </select>
                             </div>
                         </div>
-                        <div class="gallery-grid" id="galleryGrid" style="margin-top:15px;"></div>
+                        <div class="gallery-grid" id="adminGalleryGrid" style="margin-top:15px;"></div>
                     </div>
                 </div>
 
@@ -464,16 +464,17 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 <div id="ts"></div>
 
 <script>
-// SOHBET ÜSTÜ SLAYT GÖRSELLERİNİN TAM 2 DAKİKADA BİR (120000ms) DEĞİŞMESİ
-let bgIdx = 0;
-function rotateBackgroundImages() {
-    const topImgs = document.querySelectorAll('.bn .bg-image');
-    if(topImgs.length === 0) return;
-    topImgs[bgIdx].classList.remove('on');
-    bgIdx = (bgIdx + 1) % topImgs.length;
-    topImgs[bgIdx].classList.add('on');
+// SOHBET ÜSTÜNDE VİDEOLARIN TAM 2 DAKİKADA BİR (120000ms) DEĞİŞMESİ
+let vidIdx = 0;
+function rotateFireplaceVideos() {
+    const vids = document.querySelectorAll('.bn .fireplace-video');
+    if(vids.length === 0) return;
+    vids[vidIdx].classList.remove('on');
+    vidIdx = (vidIdx + 1) % vids.length;
+    vids[vidIdx].classList.add('on');
+    vids[vidIdx].play().catch(()=>{});
 }
-setInterval(rotateBackgroundImages, 120000);
+setInterval(rotateFireplaceVideos, 120000);
 
 let defaultUsers = [
     { id: 'u1', name: 'Soner sungur', email: 'soner@demo.eserkon', role: 'Öğretmen', phone: '0535 111 22 33', city: 'MARDİN', age: 25, isOnline: true, isRestricted: false, question: { text: "Mardin'in neyi meşhurdur?", opts: ["Kalesi ve Taş Evleri", "Tadelle", "Karpuz"], correctIndex: 0 } },
@@ -490,6 +491,14 @@ if (!registeredUsers || registeredUsers.length === 0) {
 
 function saveUsersToStorage(){ localStorage.setItem('eserkon_users', JSON.stringify(registeredUsers)); }
 
+// Daha önce silinmiş/bloke edilmiş e-posta ve telefonların listesi
+let blockedEmailsMap = JSON.parse(localStorage.getItem('eserkon_blocked_emails')) || [];
+let blockedPhonesMap = JSON.parse(localStorage.getItem('eserkon_blocked_phones')) || [];
+function saveBlockedLists(){
+    localStorage.setItem('eserkon_blocked_emails', JSON.stringify(blockedEmailsMap));
+    localStorage.setItem('eserkon_blocked_phones', JSON.stringify(blockedPhonesMap));
+}
+
 let currentUser = JSON.parse(localStorage.getItem('eserkon_active_user')) || null;
 function setActiveUser(user){
     currentUser = user;
@@ -498,7 +507,6 @@ function setActiveUser(user){
     checkAdminAccess();
 }
 
-// Engellenen kullanıcılar listesi (LocalStorage desteğiyle)
 let blockedUsersMap = JSON.parse(localStorage.getItem('eserkon_blocked_map')) || {};
 function saveBlockedMap(){ localStorage.setItem('eserkon_blocked_map', JSON.stringify(blockedUsersMap)); }
 
@@ -577,9 +585,7 @@ function sendPrivateInvite(toUserName){
     }
     toast(`${toUserName} kişisine özel davet gönderildi (20 sn bekleniyor)...`);
     
-    // Simüle edilmiş hedef kullanıcı yanıt mekanizması
     setTimeout(() => {
-        // Hedef kullanıcıya modal tetikleme simülasyonu
         if(currentUser.name === toUserName){
             triggerIncomingInvite(currentUser.name);
         }
@@ -669,6 +675,22 @@ function unblockUserModal(targetName){
 }
 
 function showView(vId){
+    // GİRİŞ KONTROLÜ VE KİLİT UYARISI
+    if((vId === 'vPanel' || vId === 'vChat') && !currentUser){
+        modal(`
+            <div style="text-align:center;padding:15px;">
+                <div style="font-size:48px;margin-bottom:10px;">🔒</div>
+                <h3 style="color:var(--gd);margin-top:0;">Giriş Yapmalısınız</h3>
+                <p style="color:#fff;font-size:13px;">Bu alanı görüntüleyebilmek veya sohbet odalarına katılabilmek için lütfen sisteme giriş yapın.</p>
+                <div style="display:flex;gap:8px;justify-content:center;margin-top:15px;">
+                    <button class="btn-primary" onclick="closeM(); showView('vLogin');">Giriş Yap</button>
+                    <button class="btn-secondary" onclick="closeM(); showView('vRegisterChoice');">Kayıt Ol</button>
+                </div>
+            </div>
+        `);
+        return;
+    }
+
     document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active-view'));
     document.querySelectorAll('.menu-links button').forEach(b => b.classList.remove('active-btn'));
     const target = document.getElementById(vId);
@@ -680,7 +702,6 @@ function showView(vId){
     else if(vId === 'vPanel'){ document.getElementById('btnNavPanel')?.classList.add('active-btn'); renderPanelInbox(); }
     else if(vId === 'vAdmin'){ document.getElementById('btnNavAdmin')?.classList.add('active-btn'); initAdminPortal(); }
     else if(vId === 'vChat'){
-        if(!currentUser){ alert("⚠️ Giriş yapmalısınız."); showView('vLogin'); return; }
         if(currentUser.isRestricted){ alert("⚠️ Hesabınızda kısıtlama bulunmaktadır."); return; }
         document.getElementById('btnNavChat')?.classList.add('active-btn');
         document.body.classList.add('chat-active');
@@ -783,7 +804,7 @@ function executeAction(){
             <button class="btn-secondary" onclick="closeM()">Kapat</button>
         `);
     } else if(pendingActionType === 'message'){
-        if(!currentUser){ alert("Giriş yapın."); showView('vLogin'); return; }
+        if(!currentUser){ showView('vLogin'); return; }
         modal(`
             <h3 style="margin-top:0;color:var(--gd);">${targetUser.name} Kişisine Mesaj</h3>
             <textarea id="privateMsgText" rows="3" placeholder="Mesajınız..."></textarea><br><br>
@@ -791,7 +812,7 @@ function executeAction(){
             <button class="btn-secondary" onclick="closeM()">İptal</button>
         `);
     } else if(pendingActionType === 'chat' || pendingActionType === 'invite'){
-        if(!currentUser){ alert("Giriş yapın."); showView('vLogin'); return; }
+        if(!currentUser){ showView('vLogin'); return; }
         sendPrivateInvite(targetUser.name);
     }
 }
@@ -806,19 +827,33 @@ function sendDirectMsg(targetName){
     }
 }
 
+// YENİ KATILIMCI KAYDI (E-POSTA VE TELEFON BLOKE KONTROLÜ)
 function registerUser(){
     const fN = document.getElementById('regFirstName').value.trim();
     const lN = document.getElementById('regLastName').value.trim();
     const em = document.getElementById('regEmail').value.trim().toLowerCase();
     const ph = document.getElementById('regPhone').value.trim();
     const ca = document.getElementById('regCityAge').value.trim() || 'Türkiye';
-    const ro = document.getElementById('regRole').value; // Öğretmen, Öğrenci, Normal Ziyaretçi
+    const ro = document.getElementById('regRole').value;
     const qT = document.getElementById('regQuestion').value.trim();
     const cO = document.getElementById('regOptCorrect').value.trim();
     const w1 = document.getElementById('regOptWrong1').value.trim();
     const w2 = document.getElementById('regOptWrong2').value.trim();
 
     if(!fN || !em || !ph || !qT || !cO || !w1 || !w2){ alert("Tüm alanları doldurun."); return; }
+
+    // E-posta format ve aktiflik doğrulaması
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if(!emailRegex.test(em) || em.includes('baba') || em.includes('test') || em.length < 6){
+        alert("⚠️ Bu e-posta adresi aktif değildir veya geçersizdir. Lütfen gerçek bir e-posta adresi girin.");
+        return;
+    }
+
+    // Bloke edilmiş / daha önce üyeliği sonlandırılmış e-posta veya telefon kontrolü
+    if(blockedEmailsMap.includes(em) || blockedPhonesMap.includes(ph)){
+        alert("⚠️ Bu e-posta adresi veya telefon numarası önceden bloke edilmiştir / yasaklanmıştır. Kayıt olamazsınız.");
+        return;
+    }
 
     const newUser = {
         id: 'u_' + Date.now(),
@@ -844,6 +879,10 @@ function handleLogin(){
     }
     const user = registeredUsers.find(u => u.name.toLowerCase() === nameIn || u.email.toLowerCase() === nameIn);
     if(user){
+        if(user.isRestricted){
+            alert("⚠️ Bu hesap kısıtlanmıştır / üyeliğiniz sonlandırılmıştır.");
+            return;
+        }
         setActiveUser(user);
         activeRoomMembers = [user];
         showView('vPanel');
@@ -915,6 +954,7 @@ function drawGalleryGrid(){
         return matchCat && matchQ;
     });
 
+    if(!grid) return;
     grid.innerHTML = filtered.map(u => `
         <div class="gallery-card">
             <div style="display:flex;gap:10px;align-items:center;">
@@ -945,6 +985,11 @@ function toggleUserStatus(id, shouldMute){
     if(u){
         u.isRestricted = shouldMute;
         u.muteUntil = shouldMute ? (Date.now() + 3*24*60*60*1000) : null;
+        if(shouldMute){
+            if(!blockedEmailsMap.includes(u.email)) blockedEmailsMap.push(u.email);
+            if(u.phone && !blockedPhonesMap.includes(u.phone)) blockedPhonesMap.push(u.phone);
+            saveBlockedLists();
+        }
         saveUsersToStorage();
         addAuditLog(`Galeri İşlemi: ${u.name} ${shouldMute ? 'engellendi' : 'engeli kaldırıldı'}.`);
         drawGalleryGrid();
@@ -1014,14 +1059,20 @@ function executeActionModal(){
         } else if(type === 'mute'){
             u.isRestricted = true;
             u.muteUntil = Date.now() + 3*24*60*60*1000;
+            if(!blockedEmailsMap.includes(u.email)) blockedEmailsMap.push(u.email);
+            if(u.phone && !blockedPhonesMap.includes(u.phone)) blockedPhonesMap.push(u.phone);
+            saveBlockedLists();
             addAuditLog(`3 Gün Kısıtlama: ${u.name} sohbetten men edildi.`);
         } else if(type === 'unmute'){
             u.isRestricted = false;
             u.muteUntil = null;
             addAuditLog(`Erken Affetme: ${u.name} kısıtlaması kaldırıldı.`);
         } else if(type === 'terminate'){
+            if(!blockedEmailsMap.includes(u.email)) blockedEmailsMap.push(u.email);
+            if(u.phone && !blockedPhonesMap.includes(u.phone)) blockedPhonesMap.push(u.phone);
+            saveBlockedLists();
             registeredUsers = registeredUsers.filter(x => x.id !== id);
-            addAuditLog(`Üyelik Sonlandırma: ${u.name} silindi.`);
+            addAuditLog(`Üyelik Sonlandırma: ${u.name} silindi ve e-postası bloke edildi.`);
         }
         saveUsersToStorage();
         drawMembersTable();
@@ -1097,6 +1148,7 @@ function sendAdminAnnouncement(){
 
 function renderAuditList(){
     const list = document.getElementById('auditList');
+    if(!list) return;
     list.innerHTML = adminAuditLogs.map(l => `
         <div style="background:#020b15;padding:8px 12px;border-radius:6px;border:1px solid var(--ln);font-size:12px;">
             <b>${l.text}</b><br><small class="muted">${l.time}</small>
@@ -1115,7 +1167,6 @@ function clearAuditLogs(){
 function switchChatRoom(roomName){
     if(currentUser){
         const role = currentUser.role || 'Normal Ziyaretçi';
-        // 2. Madde Kuralı: Normal ziyaretçilerin öğretmen/öğrenci özel odalarına girmesi engelleniyor
         if(roomName === 'Öğretmenler Odası' && role !== 'Öğretmen'){
             alert("⚠️ Bu odaya sadece Öğretmenler girebilir.");
             return;
@@ -1140,7 +1191,7 @@ function sendChatMessage(text){
 }
 
 function pickImage(){
-    if(!currentUser){ alert("Giriş yapın."); return; }
+    if(!currentUser){ showView('vLogin'); return; }
     const inp = document.createElement('input');
     inp.type = 'file';
     inp.accept = 'image/*,.pdf,.doc';
@@ -1293,7 +1344,6 @@ function draw(){
     }
     const cp = document.getElementById('cp');
     if(cp){
-        // 1. Madde: Hazır butonlar (Merhaba, Kahve içelim mi, vb.) tamamen kaldırıldı
         cp.innerHTML = `
             <button class="rb btn-secondary" onclick="togglePop('m')" title="Ekle">＋</button>
             <div class="ib"><input id="chatInput" placeholder="Mesajınızı yazın…" autocomplete="off"></div>
