@@ -571,7 +571,7 @@ const musicPlaylist = [
     { name: 'Murat İnce - Çekil Git', url: '../images/murat-ince - cekil-git.mp3' },
     { name: 'Murat İnce - Sevdim Seni', url: '../images/murat-ince - sevdim-seni.mp3' },
     { name: 'Nikah Masası', url: '../images/nikah-masasi.mp3' },
-    { name: 'Nurettin Rençber - Ben Seni Uzaklarda Sevdim', url: '../images/nurettin-rençber - ben-seni-uzaklarda-sevdim.mp3' },
+    { name: 'Nurettin Rençber - Ben Seni Uzaklarda Sevdim', url: '../images/nurettin-rencber - ben-seni-uzaklarda-sevdim.mp3' },
     { name: 'Seyfi Doğanay - Delidir Seni Sevmeyen', url: '../images/seyfi-doganay - delidir-seni-sevmeyen.mp3' },
     { name: 'Seyfi Doğanay - Nerdesin', url: '../images/seyfi-doganay - nerdesin.mp3' },
     { name: 'Akustik Romantik - Bir Tek Sen', url: '../images/muzik1_2.mp3' },
@@ -1370,11 +1370,19 @@ function playMusic(name, url, playlistIdx = 0){
     if(!url) return;
     if(audioPlayer){ audioPlayer.pause(); audioPlayer = null; }
     currentPlaylistIndex = playlistIdx;
-    audioPlayer = new Audio(url);
+    audioPlayer = new Audio(encodeURI(url));
     audioPlayer.loop = false;
     audioPlayer.volume = 0.8;
     audioPlayer.onended = function() { playNextTrack(); };
-    audioPlayer.play().then(() => { toast(`🎶 Oynatılıyor: ${name}`); closeM(); }).catch(() => { toast("Müzik çalınamadı."); });
+    // Dosya bulunamazsa (404) veya format desteklenmiyorsa gerçek nedeni göster
+    audioPlayer.onerror = function() {
+        console.error('Müzik hatası:', url, audioPlayer && audioPlayer.error);
+        toast('⚠️ Dosya bulunamadı veya açılamıyor: ' + url);
+    };
+    audioPlayer.play().then(() => { toast(`🎶 Oynatılıyor: ${name}`); closeM(); }).catch(err => {
+        if (err && err.name === 'NotAllowedError') toast('⚠️ Tarayıcı otomatik çalmayı engelledi, şarkıya tekrar tıklayın.');
+        else if (!audioPlayer || !audioPlayer.error) toast('Müzik çalınamadı.');
+    });
 }
 
 function startPlaylist(){
