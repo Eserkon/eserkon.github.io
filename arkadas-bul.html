@@ -847,6 +847,71 @@ function executeAction(){
     }
 }
 
+// ===== PANELİM: PROFİL ÖZETİ + GELEN KUTUSU + GİDEN MESAJLAR =====
+function escHtml(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderPanelInbox(){
+    const box = document.getElementById('panelCardContent');
+    if(!box) return;
+    if(!currentUser){
+        box.innerHTML = '<p style="color:var(--mu);text-align:center;">Panelinizi görmek için giriş yapın.</p>';
+        return;
+    }
+    const me = currentUser.name;
+    const inbox = panelMessages.filter(m => m.recipientName === me);
+    const sent  = panelMessages.filter(m => m.senderName === me);
+
+    const msgCard = (m, type) => `
+        <div style="background:#020b15;border:1px solid var(--ln);border-radius:10px;padding:10px 12px;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;">
+                <b style="color:var(--gd);">${type === 'in' ? 'Gönderen: ' + escHtml(m.senderName) : 'Alıcı: ' + escHtml(m.recipientName)}</b>
+                <small style="color:var(--mu);">${escHtml(m.date)}</small>
+            </div>
+            <div style="color:#fff;font-size:13px;margin:6px 0 8px;white-space:pre-wrap;">${escHtml(m.body)}</div>
+            <div style="display:flex;gap:6px;">
+                ${type === 'in' ? `<button type="button" class="btn-primary pm-reply" data-name="${escHtml(m.senderName)}" style="padding:4px 10px;font-size:11px;">Yanıtla</button>` : ''}
+                <button type="button" class="btn-danger pm-del" data-idx="${panelMessages.indexOf(m)}" style="padding:4px 10px;font-size:11px;">Sil</button>
+            </div>
+        </div>`;
+
+    box.innerHTML = `
+        <h2 style="margin-top:0;color:var(--gd);">Panelim</h2>
+        <div style="display:flex;gap:14px;align-items:center;background:#020b15;border:1px solid var(--ln);border-radius:10px;padding:12px;margin-bottom:16px;">
+            <div class="profile-avatar" style="width:56px;height:56px;font-size:22px;margin:0;">${escHtml(me[0])}</div>
+            <div style="font-size:13px;color:#fff;">
+                <b style="font-size:15px;">${escHtml(me)}</b> <small style="color:var(--gd);">[${escHtml(currentUser.role || 'Normal Ziyaretçi')}]</small><br>
+                <small style="color:var(--mu);">${escHtml(currentUser.email || '')} • ${escHtml(currentUser.city || 'Türkiye')}</small>
+            </div>
+        </div>
+        <h3 style="color:#fff;">📥 Gelen Kutusu <span class="cnt">${inbox.length}</span></h3>
+        <div id="pmInbox">${inbox.map(m => msgCard(m, 'in')).join('') || '<p style="color:var(--mu);font-size:12px;">Henüz mesajınız yok.</p>'}</div>
+        <h3 style="color:#fff;margin-top:20px;">📤 Gönderilenler <span class="cnt">${sent.length}</span></h3>
+        <div id="pmSent">${sent.map(m => msgCard(m, 'out')).join('') || '<p style="color:var(--mu);font-size:12px;">Gönderilmiş mesaj yok.</p>'}</div>
+    `;
+
+    box.querySelectorAll('.pm-reply').forEach(b => b.onclick = () => {
+        const name = b.dataset.name;
+        modal(`
+            <h3 style="margin-top:0;color:var(--gd);">${escHtml(name)} Kişisine Yanıt</h3>
+            <textarea id="privateMsgText" rows="3" placeholder="Yanıtınız..." style="width:100%;background:#020b15;border:1px solid var(--ln);color:#fff;padding:9px;border-radius:8px;"></textarea><br><br>
+            <button class="btn-primary" id="pmSendBtn">Gönder</button>
+            <button class="btn-secondary" onclick="closeM()">İptal</button>
+        `);
+        document.getElementById('pmSendBtn').onclick = () => { sendDirectMsg(name); renderPanelInbox(); };
+    });
+    box.querySelectorAll('.pm-del').forEach(b => b.onclick = () => {
+        const i = parseInt(b.dataset.idx, 10);
+        if(i >= 0){
+            panelMessages.splice(i, 1);
+            localStorage.setItem('eserkon_panel_msgs', JSON.stringify(panelMessages));
+            renderPanelInbox();
+            toast('Mesaj silindi.');
+        }
+    });
+}
+
 function sendDirectMsg(targetName){
     const txt = document.getElementById('privateMsgText').value.trim();
     if(txt){
