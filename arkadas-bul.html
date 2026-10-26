@@ -311,20 +311,6 @@ body.chat-active .chat-only-btn{display:inline-flex;}
                         <div class="card-box" style="margin:0;padding:15px;"><small style="color:var(--mu);">Engelli / Kısıtlı</small><div style="font-size:28px;font-weight:800;margin:6px 0;color:var(--rd);" id="mutedCount">0</div></div>
                         <div class="card-box" style="margin:0;padding:15px;"><small style="color:var(--mu);">Aktif Odalar</small><div style="font-size:28px;font-weight:800;margin:6px 0;color:var(--gr);">20</div></div>
                     </div>
-                    <div class="admin-grid2">
-                        <div class="card-box" style="margin:0;">
-                            <h3>Öncelikli Şikâyetler</h3>
-                            <div id="priorityReportsList" style="font-size:12px;color:var(--mu);">Açık şikâyet bulunmuyor.</div>
-                        </div>
-                        <div class="card-box" style="margin:0;">
-                            <h3>Hızlı İşlemler</h3>
-                            <div style="display:grid;gap:8px;margin-top:10px;">
-                                <button class="btn-primary" onclick="showAdminView('announcement')">📢 Toplu / Tekli Duyuru Gönder</button>
-                                <button class="btn-secondary" onclick="showAdminView('gallery')">🖼 Profil Galerisini İncele</button>
-                                <button class="btn-secondary" onclick="showAdminView('room')">▤ Sohbet Odalarını Canlı İzle</button>
-                            </div>
-                        </div>
-                    </div>
                 </div>
 
                 <div id="admView-reports" class="admin-view">
@@ -387,7 +373,6 @@ body.chat-active .chat-only-btn{display:inline-flex;}
                     <div class="admin-grid2">
                         <div class="card-box" style="margin:0;">
                             <h3>Sohbet Odalarını Canlı İzle (1 - 20)</h3>
-                            <p style="font-size:12px;color:var(--gr);">🔒 Ziyaretçiler yöneticinin odayı izlediğini asla görmez.</p>
                             <div class="form-group"><label>Oda Seçimi</label><select id="roomNumberSelect" onchange="changeAdminRoom(this.value)"></select></div>
                             <div style="background:#020b15;border:1px solid var(--ln);border-radius:8px;padding:10px;min-height:150px;font-size:12px;" id="adminRoomLogStream">Oda akışı yükleniyor...</div>
                         </div>
@@ -416,11 +401,26 @@ body.chat-active .chat-only-btn{display:inline-flex;}
                     </div>
                 </div>
 
+                <!-- DÜZELTİLEN TOPLU / TEKLİ DUYURU BÖLÜMÜ -->
                 <div id="admView-announcement" class="admin-view">
                     <div class="card-box" style="margin:0;">
                         <h3>Toplu / Tekli Duyuru</h3>
-                        <div class="form-group"><label>Duyuru Metni</label><textarea id="announcementText" rows="4" placeholder="Tüm kullanıcılara iletilecek duyuru..."></textarea></div>
-                        <button class="btn-primary" onclick="sendBroadcastAnnouncement()">Duyuruyu Yayınla</button>
+                        <div class="form-group">
+                            <label>Gönderim Türü Seçin</label>
+                            <select id="announcementTargetType" onchange="toggleAnnouncementTarget(this.value)">
+                                <option value="all">Tüm Kullanıcılara (Toplu Duyuru)</option>
+                                <option value="single">Belirli Bir Katılımcıya (Tekli Mesaj)</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="singleUserSelectGroup" style="display:none;">
+                            <label>Hedef Katılımcı</label>
+                            <select id="announcementSingleUser"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Duyuru / Mesaj Metni</label>
+                            <textarea id="announcementText" rows="4" placeholder="İletilecek duyuru veya mesaj metni..."></textarea>
+                        </div>
+                        <button class="btn-primary" onclick="sendBroadcastAnnouncement()">Mesajı / Duyuruyu Gönder</button>
                     </div>
                 </div>
 
@@ -540,11 +540,40 @@ function showAdminView(viewName, btnEl){
     if(target) target.classList.add('active');
     if(btnEl) btnEl.classList.add('active');
 
-    // Sekmeye göre veri doldurma
     if(viewName === 'members') drawMembersTable();
     if(viewName === 'gallery') drawGalleryGrid();
     if(viewName === 'actions') initActionSelects();
     if(viewName === 'room') initAdminRoomSelector();
+    if(viewName === 'announcement') initAnnouncementUserSelect();
+}
+
+function toggleAnnouncementTarget(val){
+    const group = document.getElementById('singleUserSelectGroup');
+    if(group){
+        group.style.display = (val === 'single') ? 'block' : 'none';
+    }
+}
+
+function initAnnouncementUserSelect(){
+    const sel = document.getElementById('announcementSingleUser');
+    if(!sel) return;
+    sel.innerHTML = registeredUsers.map(u => `<option value="${u.name}">${u.name} (${u.role || 'Ziyaretçi'})</option>`).join('');
+}
+
+function sendBroadcastAnnouncement(){
+    const type = document.getElementById('announcementTargetType').value;
+    const txt = document.getElementById('announcementText').value.trim();
+    if(!txt){ toast("⚠️ Lütfen duyuru metni girin."); return; }
+
+    if(type === 'all'){
+        toast("📢 Toplu duyuru tüm katılımcılara iletildi.");
+    } else {
+        const targetName = document.getElementById('announcementSingleUser').value;
+        panelMessages.unshift({ recipientName: targetName, senderName: 'Yönetici', body: txt, date: new Date().toLocaleString('tr-TR') });
+        localStorage.setItem('eserkon_panel_msgs', JSON.stringify(panelMessages));
+        toast(`✉️ ${targetName} adlı kullanıcıya özel mesaj gönderildi.`);
+    }
+    document.getElementById('announcementText').value = '';
 }
 
 function showView(vId){
@@ -634,7 +663,6 @@ function triggerProfileAction(targetId, actionType){
     }
 }
 
-// YÖNETİCİ TABLOLARI VE GALERİ İŞLEMLERİ
 function drawMembersTable(){
     const tbody = document.getElementById('memberRows');
     const search = document.getElementById('memberSearch').value.toLowerCase();
@@ -723,7 +751,6 @@ function sendRoomAlert(){
 function executeActionModal(){
     const uId = document.getElementById('memberPick').value;
     const action = document.getElementById('actionType').value;
-    const reason = document.getElementById('reason').value.trim();
     
     let user = registeredUsers.find(x => String(x.id) === String(uId));
     if(!user) { toast("Lütfen üye seçin."); return; }
@@ -762,14 +789,6 @@ function deleteUser(uId){
     drawMembersTable();
     updateAdminDashboardStats();
     toast("Kullanıcı silindi.");
-}
-
-function sendBroadcastAnnouncement(){
-    const txt = document.getElementById('announcementText').value.trim();
-    if(txt){
-        toast("📢 Toplu duyuru tüm katılımcılara iletildi.");
-        document.getElementById('announcementText').value = '';
-    }
 }
 
 function escHtml(s){
