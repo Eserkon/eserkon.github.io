@@ -199,7 +199,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     </div>
 </div>
 
-<!-- GÖRÜNÜM 3: GİRİŞ EKRANI (AÇIKTA YÖNETİCİ BİLGİLERİ KALDIRILDI) -->
+<!-- GÖRÜNÜM 3: GİRİŞ EKRANI -->
 <div id="vLogin" class="app-view">
     <div class="container" style="max-width:450px;">
         <div class="card-box" style="text-align:center;">
@@ -218,9 +218,17 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     </div>
 </div>
 
-<!-- GÖRÜNÜM 5: SOHBET ODASI -->
+<!-- GÖRÜNÜM 5: SOHBET ODASI (ÜZERİNDE GÖRSELLER VE 2 DAKİKADA BİR DEĞİŞEN ŞÖMİNE VİDEOLARI İLE) -->
 <div id="vChat" class="app-view">
+    <!-- GÖNDERDİĞİNİZ 3 GÖRSEL VE VİDEO AKIŞ ALANI -->
     <section class="bn" id="bn">
+        <div style="position:absolute; inset:0; display:flex; z-index:2; pointer-events:none; justify-content:space-between; align-items:center; padding:0 15px;">
+            <img src="../images/somine100.png" alt="Logo Görseli" style="width:50px; height:50px; border-radius:50%; border:2px solid var(--gd); object-fit:cover; background:#000;" onerror="this.style.display='none'">
+            <div style="display:flex; gap:10px;">
+                <img src="../images/park2.png" alt="Ek Görsel 1" style="width:40px; height:40px; border-radius:8px; border:1px solid var(--gd); object-fit:cover;" onerror="this.style.display='none'">
+                <img src="../images/cafe-bg2.png" alt="Ek Görsel 2" style="width:40px; height:40px; border-radius:8px; border:1px solid var(--gd); object-fit:cover;" onerror="this.style.display='none'">
+            </div>
+        </div>
         <video class="fireplace-video on" autoplay muted loop playsinline preload="auto" src="../sohbet/somine1.mp4"></video>
         <video class="fireplace-video" autoplay muted loop playsinline preload="auto" src="../sohbet/somine2.mp4"></video>
         <video class="fireplace-video" autoplay muted loop playsinline preload="auto" src="../sohbet/somine3.mp4"></video>
@@ -491,7 +499,6 @@ if (!registeredUsers || registeredUsers.length === 0) {
 
 function saveUsersToStorage(){ localStorage.setItem('eserkon_users', JSON.stringify(registeredUsers)); }
 
-// Daha önce silinmiş/bloke edilmiş e-posta ve telefonların listesi
 let blockedEmailsMap = JSON.parse(localStorage.getItem('eserkon_blocked_emails')) || [];
 let blockedPhonesMap = JSON.parse(localStorage.getItem('eserkon_blocked_phones')) || [];
 function saveBlockedLists(){
@@ -527,7 +534,6 @@ let isPlaylistActive = true;
 let pk = '';
 let __qMap = [];
 
-// 20 ADET MP3 MÜZİK ARŞİVİ
 const musicPlaylist = [
     { name: 'Arif Susam - Bitmiyor Geceler', url: '../images/arif-susam - bitmiyor-geceler.mp3' },
     { name: 'Arif Susam - Olumsuz Sevdim', url: '../images/arif-susam - olumsuz-sevdim.mp3' },
@@ -573,7 +579,6 @@ function checkAdminAccess(){
     }
 }
 
-// 20 SANİYELİK DAVET / ÖZEL MESAJ ZAMAN AŞIMI MANTIĞI
 let invInterval = null;
 let invSecondsLeft = 20;
 function sendPrivateInvite(toUserName){
@@ -675,7 +680,6 @@ function unblockUserModal(targetName){
 }
 
 function showView(vId){
-    // GİRİŞ KONTROLÜ VE KİLİT UYARISI
     if((vId === 'vPanel' || vId === 'vChat') && !currentUser){
         modal(`
             <div style="text-align:center;padding:15px;">
@@ -827,7 +831,6 @@ function sendDirectMsg(targetName){
     }
 }
 
-// YENİ KATILIMCI KAYDI (E-POSTA VE TELEFON BLOKE KONTROLÜ)
 function registerUser(){
     const fN = document.getElementById('regFirstName').value.trim();
     const lN = document.getElementById('regLastName').value.trim();
@@ -842,14 +845,12 @@ function registerUser(){
 
     if(!fN || !em || !ph || !qT || !cO || !w1 || !w2){ alert("Tüm alanları doldurun."); return; }
 
-    // E-posta format ve aktiflik doğrulaması
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if(!emailRegex.test(em) || em.includes('baba') || em.includes('test') || em.length < 6){
         alert("⚠️ Bu e-posta adresi aktif değildir veya geçersizdir. Lütfen gerçek bir e-posta adresi girin.");
         return;
     }
 
-    // Bloke edilmiş / daha önce üyeliği sonlandırılmış e-posta veya telefon kontrolü
     if(blockedEmailsMap.includes(em) || blockedPhonesMap.includes(ph)){
         alert("⚠️ Bu e-posta adresi veya telefon numarası önceden bloke edilmiştir / yasaklanmıştır. Kayıt olamazsınız.");
         return;
@@ -893,7 +894,6 @@ function handleLogin(){
 function logoutUser(){ setActiveUser(null); activeRoomMembers = []; showView('vHome'); toast("Çıkış yapıldı."); }
 function leave(){ showView('vHome'); toast('Çıkıldı.'); }
 
-// YÖNETİM MERKEZİ MANTIĞI
 function initAdminPortal(){
     showAdminView('dashboard');
     updateDashboardStats();
@@ -1163,7 +1163,6 @@ function clearAuditLogs(){
     toast("İşlem kayıtları temizlendi.");
 }
 
-// SOHBET ODASI VE ROL BAZLI ERİŞİM KONTROLÜ
 function switchChatRoom(roomName){
     if(currentUser){
         const role = currentUser.role || 'Normal Ziyaretçi';
