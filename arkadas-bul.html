@@ -81,7 +81,12 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 .av.off::after{content:"";position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:#777;border:2px solid var(--pn)}
 
 .cw{position:relative;display:flex;flex-direction:column;min-height:0;border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:#0a1f33}
-.cw::before{content:"";position:absolute;inset:0;background:rgba(2,11,21,.45);z-index:1}.cw>*{position:relative;z-index:2}
+.cw::before{content:"";position:absolute;inset:0;background:rgba(2,11,21,.55);z-index:1}.cw>*{position:relative;z-index:2}
+
+/* SOHBET ALANI VİDEO ARKA PLANI (BANNER İLE AYNI MP4'LER) */
+.cw>.cw-video-layer{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+.cw-video-layer .fireplace-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.5s ease-in-out;}
+.cw-video-layer .fireplace-video.on{opacity:1;}
 
 .room{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 12px;background:#020b15cc;border-bottom:1px solid var(--ln)}
 .chip{display:flex;align-items:center;gap:6px;border:1px solid var(--ln);border-radius:20px;padding:2px 8px 2px 2px;background:var(--pn);color:#ffffff;}
@@ -218,9 +223,9 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     </div>
 </div>
 
-<!-- GÖRÜNÜM 5: SOHBET ODASI (ÜZERİNDE GÖRSELLER VE 2 DAKİKADA BİR DEĞİŞEN ŞÖMİNE VİDEOLARI İLE) -->
+<!-- GÖRÜNÜM 5: SOHBET ODASI (ÜST BANNER VE SOHBET ALANINDA AYNI MP4 VİDEOLARI, 2 DAKİKADA BİR DEĞİŞİR) -->
 <div id="vChat" class="app-view">
-    <!-- GÖNDERDİĞİNİZ 3 GÖRSEL VE VİDEO AKIŞ ALANI -->
+    <!-- ÜST BANNER: GÖRSELLER + VİDEO AKIŞI -->
     <section class="bn" id="bn">
         <div style="position:absolute; inset:0; display:flex; z-index:2; pointer-events:none; justify-content:space-between; align-items:center; padding:0 15px;">
             <img src="../images/somine100.png" alt="Logo Görseli" style="width:50px; height:50px; border-radius:50%; border:2px solid var(--gd); object-fit:cover; background:#000;" onerror="this.style.display='none'">
@@ -230,10 +235,10 @@ body.chat-active .chat-only-btn{display:inline-flex;}
             </div>
         </div>
         <video class="fireplace-video on" autoplay muted loop playsinline preload="auto" src="../sohbet/somine1.mp4"></video>
-        <video class="fireplace-video" autoplay muted loop playsinline preload="auto" src="../sohbet/somine2.mp4"></video>
-        <video class="fireplace-video" autoplay muted loop playsinline preload="auto" src="../sohbet/somine3.mp4"></video>
-        <video class="fireplace-video" autoplay muted loop playsinline preload="auto" src="../sohbet/somine4.mp4"></video>
-        <video class="fireplace-video" autoplay muted loop playsinline preload="auto" src="../sohbet/somine5.mp4"></video>
+        <video class="fireplace-video" muted loop playsinline preload="metadata" src="../sohbet/somine2.mp4"></video>
+        <video class="fireplace-video" muted loop playsinline preload="metadata" src="../sohbet/somine3.mp4"></video>
+        <video class="fireplace-video" muted loop playsinline preload="metadata" src="../sohbet/somine4.mp4"></video>
+        <video class="fireplace-video" muted loop playsinline preload="metadata" src="../sohbet/somine5.mp4"></video>
     </section>
 
     <main class="chat-body-grid">
@@ -252,6 +257,14 @@ body.chat-active .chat-only-btn{display:inline-flex;}
         </aside>
 
         <section class="cw" id="cw">
+            <!-- SOHBET ALANI ARKA PLAN VİDEOLARI (BANNER İLE AYNI) -->
+            <div class="cw-video-layer" id="cwVideos">
+                <video class="fireplace-video on" autoplay muted loop playsinline preload="auto" src="../sohbet/somine1.mp4"></video>
+                <video class="fireplace-video" muted loop playsinline preload="metadata" src="../sohbet/somine2.mp4"></video>
+                <video class="fireplace-video" muted loop playsinline preload="metadata" src="../sohbet/somine3.mp4"></video>
+                <video class="fireplace-video" muted loop playsinline preload="metadata" src="../sohbet/somine4.mp4"></video>
+                <video class="fireplace-video" muted loop playsinline preload="metadata" src="../sohbet/somine5.mp4"></video>
+            </div>
             <div class="room" id="rm"></div>
             <div id="invBannerContainer"></div>
             <div class="msgs" id="ms"></div>
@@ -472,15 +485,26 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 <div id="ts"></div>
 
 <script>
-// SOHBET ÜSTÜNDE VİDEOLARIN TAM 2 DAKİKADA BİR (120000ms) DEĞİŞMESİ
+// BANNER VE SOHBET ALANINDAKİ VİDEOLARIN TAM 2 DAKİKADA BİR (120000ms) BİRLİKTE DEĞİŞMESİ
 let vidIdx = 0;
 function rotateFireplaceVideos() {
-    const vids = document.querySelectorAll('.bn .fireplace-video');
-    if(vids.length === 0) return;
-    vids[vidIdx].classList.remove('on');
-    vidIdx = (vidIdx + 1) % vids.length;
-    vids[vidIdx].classList.add('on');
-    vids[vidIdx].play().catch(()=>{});
+    const groups = [
+        document.querySelectorAll('#bn .fireplace-video'),
+        document.querySelectorAll('#cwVideos .fireplace-video')
+    ];
+    const total = groups[0].length;
+    if (total === 0) return;
+    const prev = vidIdx;
+    vidIdx = (vidIdx + 1) % total;
+    groups.forEach(vids => {
+        if (!vids[prev] || !vids[vidIdx]) return;
+        vids[vidIdx].currentTime = 0;
+        vids[vidIdx].play().catch(()=>{});
+        vids[vidIdx].classList.add('on');
+        vids[prev].classList.remove('on');
+        // geçiş (1.5 sn) bittikten sonra eski videoyu durdur (performans için)
+        setTimeout(() => { if (!vids[prev].classList.contains('on')) vids[prev].pause(); }, 1600);
+    });
 }
 setInterval(rotateFireplaceVideos, 120000);
 
@@ -711,6 +735,8 @@ function showView(vId){
         document.body.classList.add('chat-active');
         if(!activeRoomMembers.some(m => m.name === currentUser.name)) activeRoomMembers.push(currentUser);
         draw();
+        // Sohbet odası açılınca aktif videoların oynadığından emin ol
+        document.querySelectorAll('#bn .fireplace-video.on, #cwVideos .fireplace-video.on').forEach(v => v.play().catch(()=>{}));
     } else { document.body.classList.remove('chat-active'); }
     window.scrollTo({top:0, behavior:'smooth'});
 }
