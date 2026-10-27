@@ -121,13 +121,20 @@ function bindValidation(form) {
     submitButton.textContent = 'Gönderiliyor...';
 
     try {
-      // Doğrudan Cloudflare Worker adresine yönlendirildi:
       const workerUrl = 'https://tiny-meadow-871e.eserkon-yasam-merkezi.workers.dev';
+
+      // Sizin orijinal FormData yapınızı Cloudflare Worker'ın okuyabileceği JSON nesnesine çevirdik:
+      const formData = new FormData(form);
+      const jsonData = {};
+      formData.forEach((value, key) => { jsonData[key] = value; });
 
       const response = await fetch(workerUrl, {
         method: 'POST',
-        body: new FormData(form),
-        headers: { Accept: 'application/json' }
+        headers: { 
+          'Content-Type': 'application/json',
+          'Accept': 'application/json' 
+        },
+        body: JSON.stringify(jsonData)
       });
 
       if (!response.ok) throw new Error('request_failed');
