@@ -121,7 +121,10 @@ function bindValidation(form) {
     submitButton.textContent = 'Gönderiliyor...';
 
     try {
-      const response = await fetch(form.action, {
+      // Doğrudan Cloudflare Worker adresine yönlendirildi:
+      const workerUrl = 'https://tiny-meadow-871e.eserkon-yasam-merkezi.workers.dev';
+
+      const response = await fetch(workerUrl, {
         method: 'POST',
         body: new FormData(form),
         headers: { Accept: 'application/json' }
