@@ -66,10 +66,10 @@
         <!-- SLIDER ALANI (5 RESİM - 4 SANİYEDE BİR TİTRENİP DEĞİŞİR) -->
         <div class="avatar-wrapper">
             <img src="../images/rema1.jpg" class="avatar-img active" id="img1">
-<img src="../images/rema2.jpg" class="avatar-img" id="img2">
-<img src="../images/rema3.jpg" class="avatar-img" id="img3">
-<img src="../images/rema4.jpg" class="avatar-img" id="img4">
-<img src="../images/rema5.jpg" class="avatar-img" id="img5">
+            <img src="../images/rema2.jpg" class="avatar-img" id="img2">
+            <img src="../images/rema3.jpg" class="avatar-img" id="img3">
+            <img src="../images/rema4.jpg" class="avatar-img" id="img4">
+            <img src="../images/rema5.jpg" class="avatar-img" id="img5">
             <div class="online-status" title="Çevrim İçi"></div>
         </div>
 
@@ -197,8 +197,8 @@ function showAlert(msg, isSuccess) {
     box.innerText = msg;
 }
 
-// TALEP GÖNDERME (FIREBASE'E YAZAR)
-function sendAccessRequest() {
+// TALEP GÖNDERME (FIREBASE + CLOUDFLARE WORKER / BREVO -> PROTONMAIL)
+async function sendAccessRequest() {
     const name = document.getElementById('reqName').value.trim();
     const email = document.getElementById('reqEmail').value.trim();
     const phone = document.getElementById('reqPhone').value.trim();
@@ -219,8 +219,28 @@ function sendAccessRequest() {
         date: nowStr,
         status: "BEKLEYEN",
         code: ""
-    }).then(() => {
+    }).then(async () => {
         localStorage.setItem("last_req_id", reqId);
+
+        // Cloudflare Worker POST isteği ile ProtonMail'e bildirim gönderme tetikleyicisi
+        try {
+            await fetch('https://tiny-meadow-871e.eserkon-yasam-merkezi.workers.dev', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    subject: "Yeni Özel Erişim Talebi - ESERKON",
+                    name: name,
+                    email: email,
+                    phone: phone,
+                    message: `${name} adlı kullanıcı özel erişim talebinde bulundu. E-posta: ${email}, Telefon: ${phone}`
+                })
+            });
+        } catch (mailErr) {
+            console.error("Mail bildirim hatası:", mailErr);
+        }
+
         showAlert("Erişim talebiniz Sekreterlik (Rema Al Zahrani) paneline iletildi. Onay kodu e-posta adresinize gönderilecektir.", true);
         setTimeout(() => switchTab('login'), 2500);
     }).catch(err => {
