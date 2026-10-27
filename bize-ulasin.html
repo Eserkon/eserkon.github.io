@@ -100,7 +100,7 @@
     .marquee {
       display: inline-block;
       padding-left: 100%;
-      animation: kay 35s linear infinite; /* Yavaşlatıldı */
+      animation: kay 35s linear infinite;
     }
 
     @keyframes kay {
@@ -120,7 +120,7 @@
       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
     }
 
-    /* SOL SOL BİLGİ VE SLIDER PANELİ */
+    /* SOL BİLGİ VE SLIDER PANELİ */
     .left-sidebar {
       width: 380px;
       background: rgba(30, 41, 59, 0.4);
@@ -142,7 +142,6 @@
       margin-bottom: 25px;
     }
 
-    /* 5 RESİMLİ 4 SANİYEDE BİR DÖNEN SLIDER */
     .avatar-wrapper {
       position: relative;
       width: 130px;
@@ -256,7 +255,6 @@
       box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
     }
 
-    /* DOSYA YÜKLEME ALANI */
     .file-box {
       border: 1px dashed rgba(255, 255, 255, 0.2);
       border-radius: 10px;
@@ -326,7 +324,6 @@
 </head>
 <body>
 
-  <!-- STANDART HEADER -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-logo">
@@ -336,21 +333,17 @@
     </div>
   </header>
 
-  <!-- YAVAŞLATILMIŞ MARQUEE DUYURU BANDI -->
   <div class="marquee-container">
     <div class="marquee">
       📢 ESERKON YAŞAM MERKEZİ İÇİN TALEPLERİNİZİ, ŞİKAYETLERİNİZİ VE ÖNERİLERİNİZİ BİZE YAZABİLİRSİNİZ ✉️ BİZİM İÇİN GÖRÜŞLERİNİZ ÇOK ÖNEMLİDİR.
     </div>
   </div>
 
-  <!-- ANA KART -->
   <div class="main-card">
     
-    <!-- SOL BİLGİ VE SLIDER PANELİ -->
     <div class="left-sidebar">
       <div class="top-badge"><i class="fa-solid fa-envelope"></i> KURUMSAL İLETİŞİM</div>
 
-      <!-- 5 RESİMLİ SLIDER -->
       <div class="avatar-wrapper">
         <img src="images/rema1.jpg" class="avatar-img active" id="img1">
         <img src="images/rema2.jpg" class="avatar-img" id="img2">
@@ -370,7 +363,6 @@
       </div>
     </div>
 
-    <!-- SAĞ FORM PANELİ -->
     <div class="right-content">
       
       <form id="bizeUlasinForm">
@@ -424,7 +416,6 @@
           </div>
         </div>
 
-        <!-- DOSYA / RESİM / BELGE YÜKLEME ALANI -->
         <div class="form-group">
           <label>Resim / Belge / Dosya Ekle</label>
           <div class="file-box">
@@ -455,7 +446,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 
   <script>
-    // SLIDER: 5 RESİM 4 SANİYEDE BİR DÖNER
+    // SLIDER
     let currentImgIndex = 0;
     const images = document.querySelectorAll('.avatar-img');
     setInterval(() => {
@@ -463,9 +454,6 @@
         currentImgIndex = (currentImgIndex + 1) % images.length;
         images[currentImgIndex].classList.add('active');
     }, 4000);
-
-    // BREVO API KEY VE FIREBASE YAPILANDIRMASI
-    const BREVO_API_KEY = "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";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBulqksGKcpWIOPa3nfv6Cw8F72K8Dmdjg",
@@ -531,25 +519,22 @@
                 status: "OKUNMADI"
             });
 
-            // 2. Brevo API ile Bildirim (eserkon.yasam.merkezi@protonmail.com)
-            const payload = {
-                templateId: 1,
-                to: [{ email: "eserkon.yasam.merkezi@protonmail.com", name: "ESERKON Sekreteryası" }],
-                params: {
-                    subject: "ESERKON İletişim Formu: " + subject,
-                    preview_text: name + " tarafından yeni bir iletişim mesajı gönderildi.",
-                    message: `<strong>Gönderen:</strong> ${name}<br><strong>E-posta:</strong> ${email}<br><strong>Telefon:</strong> ${phone}<br><strong>Konu/Tür:</strong> ${subject}<br><br><strong>Mesaj:</strong><br>${message}`
-                }
-            };
+            // 2. Doğrudan Brevo yerine Cloudflare Worker köprüsüne istek atıyoruz (401 hatası biter)
+            const workerUrl = "https://tiny-meadow-871e.eserkon-yasam-merkezi.workers.dev";
 
-            await fetch("https://api.brevo.com/v3/smtp/email", {
+            await fetch(workerUrl, {
                 method: "POST",
                 headers: {
-                    "accept": "application/json",
-                    "api-key": BREVO_API_KEY,
-                    "content-type": "application/json"
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
                 },
-                body: JSON.stringify(payload)
+                body: JSON.stringify({
+                    name: name,
+                    email: email,
+                    phone: phone,
+                    subject: subject,
+                    message: message
+                })
             });
 
             form.style.display = "none";
