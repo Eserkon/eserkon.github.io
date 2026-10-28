@@ -15,7 +15,6 @@
         .left-sidebar { width: 380px; background: rgba(30, 41, 59, 0.4); border-right: 1px solid rgba(255, 255, 255, 0.05); padding: 40px 30px; display: flex; flex-direction: column; align-items: center; }
         .top-badge { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); padding: 6px 16px; border-radius: 20px; font-size: 11px; letter-spacing: 1px; color: #94a3b8; margin-bottom: 35px; }
         
-        /* 5 RESİMLİ 4 SANİYEDE BİR DÖNEN SLIDER VE ÇEVRİMİÇİ SİMGESİ */
         .avatar-wrapper { position: relative; width: 140px; height: 140px; margin-bottom: 20px; }
         .avatar-img { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; border: 3px solid #6366f1; box-shadow: 0 0 25px rgba(99, 102, 241, 0.3); transition: opacity 0.8s ease-in-out; position: absolute; top: 0; left: 0; opacity: 0; }
         .avatar-img.active { opacity: 1; }
@@ -59,11 +58,10 @@
 <body>
 
 <div class="main-card">
-    <!-- SOL PANEL: REMA AL ZAHRANİ PROFiLİ -->
+    <!-- SOL PANEL: REMA AL ZAHRANİ PROFİLİ -->
     <div class="left-sidebar">
         <div class="top-badge"><i class="fa-solid fa-shield-halved"></i> GÜVENLİ ÖZEL ERİŞİM</div>
         
-        <!-- SLIDER ALANI (5 RESİM - 4 SANİYEDE BİR TİTRENİP DEĞİŞİR) -->
         <div class="avatar-wrapper">
             <img src="../images/rema1.jpg" class="avatar-img active" id="img1">
             <img src="../images/rema2.jpg" class="avatar-img" id="img2">
@@ -122,7 +120,7 @@
             </div>
 
             <button class="submit-btn" onclick="sendAccessRequest()">Erişim Talebi Gönder <i class="fa-solid fa-arrow-right"></i></button>
-            <div class="footer-note"><i class="fa-solid fa-circle-check"></i> Bilgileriniz asla kayıt edilmemektedir.</div>
+            <div class="footer-note"><i class="fa-solid fa-circle-check"></i> Bilgileriniz güvenle saklanmaktadır.</div>
         </div>
 
         <!-- SEKMELİ FORM 2: KODLA KULLANICI GİRİŞİ -->
@@ -147,8 +145,8 @@
 </div>
 
 <!-- Firebase SDK -->
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
 
 <script>
 // SLIDER: 5 RESİM 4 SANİYEDE BİR DÖNER
@@ -162,13 +160,14 @@ setInterval(() => {
 
 // FIREBASE YAPILANDIRMASI
 const firebaseConfig = {
-    apiKey: "AIzaSyBulqksGKcpWIOPa3nfv6Cw8F72K8Dmdjg",
-    authDomain: "eserkon-karakter-merkezi.firebaseapp.com",
-    databaseURL: "https://eserkon-karakter-merkezi-default-rtdb.firebaseio.com",
-    projectId: "eserkon-karakter-merkezi",
-    storageBucket: "eserkon-karakter-merkezi.firebasestorage.app",
-    messagingSenderId: "416718756965",
-    appId: "1:416718756965:web:a9ac357f4db06a950aba8c"
+    apiKey: "AIzaSyDYWDjR8NCBd03BeuitXxoD8lKQEpp-1Vg",
+    authDomain: "eserkon-d383d.firebaseapp.com",
+    databaseURL: "https://eserkon-d383d-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "eserkon-d383d",
+    storageBucket: "eserkon-d383d.firebasestorage.app",
+    messagingSenderId: "385331009090",
+    appId: "1:385331009090:web:5226a6863ee1b031dc3fdb",
+    measurementId: "G-LMT1YD1WVL"
 };
 
 if (!firebase.apps.length) {
@@ -197,7 +196,7 @@ function showAlert(msg, isSuccess) {
     box.innerText = msg;
 }
 
-// TALEP GÖNDERME (FIREBASE + CLOUDFLARE WORKER / BREVO -> PROTONMAIL)
+// TALEP GÖNDERME (Sekreter paneli ile tam uyumlu 'requests' tablosuna kaydeder)
 async function sendAccessRequest() {
     const name = document.getElementById('reqName').value.trim();
     const email = document.getElementById('reqEmail').value.trim();
@@ -209,38 +208,20 @@ async function sendAccessRequest() {
     }
 
     const reqId = "req_" + Date.now();
-    const nowStr = new Date().toLocaleString("tr-TR");
+    const nowStr = new Date().toISOString();
 
-    db.ref("access_requests/" + reqId).set({
+    // Sekreter panelinin okuduğu 'requests' düğümüne kayıt atılıyor
+    db.ref("requests/" + reqId).set({
         id: reqId,
-        name: name,
+        fullName: name,
         email: email,
         phone: phone,
-        date: nowStr,
-        status: "BEKLEYEN",
-        code: ""
-    }).then(async () => {
-        localStorage.setItem("last_req_id", reqId);
-
-        // Cloudflare Worker POST isteği ile ProtonMail'e bildirim gönderme tetikleyicisi
-        try {
-            await fetch('https://tiny-meadow-871e.eserkon-yasam-merkezi.workers.dev', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    subject: "Yeni Özel Erişim Talebi - ESERKON",
-                    name: name,
-                    email: email,
-                    phone: phone,
-                    message: `${name} adlı kullanıcı özel erişim talebinde bulundu. E-posta: ${email}, Telefon: ${phone}`
-                })
-            });
-        } catch (mailErr) {
-            console.error("Mail bildirim hatası:", mailErr);
-        }
-
+        timestamp: nowStr,
+        status: "pending",
+        approved: false,
+        sent: false,
+        category: "ziyaretci"
+    }).then(() => {
         showAlert("Erişim talebiniz Sekreterlik (Rema Al Zahrani) paneline iletildi. Onay kodu e-posta adresinize gönderilecektir.", true);
         setTimeout(() => switchTab('login'), 2500);
     }).catch(err => {
@@ -248,7 +229,7 @@ async function sendAccessRequest() {
     });
 }
 
-// KOD DOĞRULAMA
+// KOD DOĞRULAMA (one_time_tokens tablosunu kontrol eder)
 function verifyCodeAndLogin() {
     const code = document.getElementById('otpCodeInput').value.trim();
     if(!code || code.length !== 6) {
@@ -256,25 +237,19 @@ function verifyCodeAndLogin() {
         return;
     }
 
-    db.ref("access_requests").once("value").then(snapshot => {
-        const data = snapshot.val();
-        let found = false;
-        if(data) {
-            Object.values(data).forEach(item => {
-                if(item.code === code && item.status === "ONAYLANDI") {
-                    found = true;
-                }
-            });
-        }
-
-        if(found) {
+    db.ref("one_time_tokens/" + code).once("value").then(snapshot => {
+        const tokenData = snapshot.val();
+        
+        if(tokenData && tokenData.approved === true && tokenData.isUsed !== true) {
             showAlert("Kod doğrulandı! Özgeçmişe yönlendiriliyorsunuz...", true);
+            // Kodu kullanıldı olarak işaretle
+            db.ref("one_time_tokens/" + code).update({ isUsed: true });
             localStorage.setItem("eserkon_access_granted", "true");
             setTimeout(() => {
                 window.location.href = "ozgecmis.html";
             }, 1500);
         } else {
-            showAlert("Geçersiz veya henüz onaylanmamış kod.", false);
+            showAlert("Geçersiz, süresi dolmuş veya henüz onaylanmamış kod.", false);
         }
     });
 }
