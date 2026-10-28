@@ -59,6 +59,17 @@
         .btn-reject { background: #be123c; color: #fff; }
         .btn-block { background: #854d0e; color: #fff; }
         .btn-del { background: #475569; color: #fff; }
+
+        /* SEKRETER KISAYOL MODAL / PANEL STİLİ */
+        #sekreterModal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(7, 12, 18, 0.85); backdrop-filter: blur(8px);
+            display: none; justify-content: center; align-items: center; z-index: 1000;
+        }
+        .sekreter-box {
+            background: #0f172a; border: 1px solid rgba(255,255,255,0.1);
+            width: 500px; border-radius: 16px; padding: 30px; box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
     </style>
 </head>
 <body>
@@ -107,7 +118,7 @@
     <div class="top-bar">
         <div>
             <div class="page-title" id="pageTitle">Erişim Talepleri</div>
-            <div class="page-subtitle">ESERKON kurumsal iletişim ve erişim yönetimi</div>
+            <div class="page-subtitle">ESERKON kurumsal iletişim ve erişim yönetimi (Kısayol: Ctrl + Shift + Q)</div>
         </div>
         <div class="top-actions">
             <div class="clock-box" id="liveClock">--.--.---- --:--:--</div>
@@ -133,7 +144,7 @@
                         <th>İLETİŞİM</th>
                         <th>TARİH</th>
                         <th>DURUM</th>
-                        <th>İŞLEMLER (Kod Gönder, Olumsuz, Engelle, Sil)</th>
+                        <th>İŞLEMLER</th>
                     </tr>
                 </thead>
                 <tbody id="requestsTableBody">
@@ -193,7 +204,24 @@
     </div>
 </div>
 
-<!-- Firebase SDK (EmailJS tamamen kaldırıldı) -->
+<!-- SEKRETER KISAYOL MODAL PANELİ -->
+<div id="sekreterModal">
+    <div class="sekreter-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3 style="color: #38bdf8;"><i class="fa-solid fa-user-shield"></i> Sekreter Hızlı Erişim Paneli</h3>
+            <button onclick="toggleSekreterModal(false)" style="background:none; border:none; color:#fff; font-size:18px; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <p style="font-size: 13px; color: #94a3b8; margin-bottom: 20px;">
+            Ctrl + Shift + Q tuş kombinasyonu ile bu hızlı erişim paneli açılmıştır. Buradan sekreterlik işlemlerinizi hızlıca yönetebilirsiniz.
+        </p>
+        <div style="display: flex; gap: 10px;">
+            <button onclick="openTab('erisim-talepleri'); toggleSekreterModal(false);" class="btn-act btn-code" style="padding: 10px 16px; font-size: 12px;">Erişim Taleplerine Git</button>
+            <button onclick="toggleSekreterModal(false)" class="btn-act btn-del" style="padding: 10px 16px; font-size: 12px;">Kapat</button>
+        </div>
+    </div>
+</div>
+
+<!-- Firebase SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 
@@ -285,16 +313,13 @@ function generate6DigitOTP() {
     return Math.floor(100000 + Math.random() * 900000).toString();
 }
 
-// Sekreter "Kodu Gönder" Butonuna Bastığında Çalışacak Brevo Fonksiyonu
 async function approveAndSendCode(id, targetEmail, name) {
     const code = generate6DigitOTP();
 
-    // Önce Firebase Veritabanını Güncelle
     db.ref("access_requests/" + id).update({
         status: "ONAYLANDI",
         code: code
     }).then(async () => {
-        // Brevo API Payload Hazırlığı (Template ID: 3 - Logolu Şablon)
         const payload = {
             templateId: 3,
             to: [{ email: targetEmail, name: name }],
@@ -343,7 +368,22 @@ function deleteReq(id) {
 function escapeHTML(str) {
     return String(str || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 }
-    <script src="/sekreter-paneli-kisayol.js"></script>
+
+// CTRL + SHIFT + Q KISAYOL DİNLEYİCİSİ
+function toggleSekreterModal(show) {
+    const modal = document.getElementById('sekreterModal');
+    modal.style.display = show ? 'flex' : 'none';
+}
+
+document.addEventListener('keydown', function(event) {
+    // Ctrl + Shift + Q kombinasyonu
+    if (event.ctrlKey && event.shiftKey && (event.key === 'Q' || event.key === 'q')) {
+        event.preventDefault();
+        const modal = document.getElementById('sekreterModal');
+        const isOpen = modal.style.display === 'flex';
+        toggleSekreterModal(!isOpen);
+    }
+});
 </script>
 </body>
 </html>
