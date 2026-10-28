@@ -1,13 +1,13 @@
 /* =========================================================
    ESERKON - Sekreter Paneli Kısayol ve Güvenli Giriş Modülü
-   Kısayol: Alt + S (Sadece şifre bilen yetkili açabilir)
+   Kısayol: Alt + S (Sadece şifre bilen sekreter açabilir)
    ========================================================= */
 (function () {
   if (window.__eserkonSekreterKisayol) return;
   window.__eserkonSekreterKisayol = true;
 
-  // Yönetim panelinizin dosya adı (Aynı klasörde olmalıdır)
-  var PANEL_URL = 'yonetim-paneli.html'; 
+  // Açılacak Sekreter Paneli Dosya Adı
+  var PANEL_URL = 'sekreter-paneli.html'; 
 
   var box = null, oldOverflow = '';
 
@@ -44,18 +44,18 @@
     oldOverflow = document.documentElement.style.overflow;
     document.documentElement.style.overflow = 'hidden';
 
-    // Çarpı butonu ile kapatma
+    // Çarpı butonu ile pencereyi kapatma
     document.getElementById('sekreterCloseBtn').onclick = closeSekreterGiris;
 
-    // Giriş Butonu Kontrolü
+    // Form Gönderildiğinde Doğrulama ve Sekreter Paneli Yükleme
     document.getElementById('sekreterLoginForm').onsubmit = function(e) {
       e.preventDefault();
       var email = document.getElementById('sekreterEmail').value.trim();
       var pass = document.getElementById('sekreterPass').value.trim();
 
-      // Sekreter/Yönetici giriş yetkilendirmesi
+      // Sekreter Giriş Doğrulaması (İhtiyacınıza göre değiştirebilirsiniz)
       if (email === "eserkonm@protonmail.com" && pass === "123456") { 
-        // Giriş başarılı: Asıl yönetim panelini tam ekran iframe olarak yükle
+        // Giriş başarılı: sekreter-paneli.html dosyasını tam ekran yükle
         box.innerHTML = `<iframe src="${PANEL_URL}" style="width:100%; height:100%; border:0; display:block; background:#06111e;"></iframe>
         <button id="sekreterCloseBtn2" style="position:absolute; top:12px; right:20px; z-index:2147483647; padding:8px 16px; background:#991b1b; color:#fff; border:none; border-radius:8px; font-weight:bold; font-size:12px; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,0.5);">Çıkış Yap / Kapat</button>`;
         
