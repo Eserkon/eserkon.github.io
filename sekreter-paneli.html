@@ -60,7 +60,7 @@
         .btn-block { background: #854d0e; color: #fff; }
         .btn-del { background: #475569; color: #fff; }
 
-        /* SEKRETER KISAYOL MODAL / PANEL STİLİ */
+        /* SEKRETER KISAYOL MODAL PANELİ STİLİ */
         #sekreterModal {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(7, 12, 18, 0.85); backdrop-filter: blur(8px);
@@ -118,10 +118,13 @@
     <div class="top-bar">
         <div>
             <div class="page-title" id="pageTitle">Erişim Talepleri</div>
-            <div class="page-subtitle">ESERKON kurumsal iletişim ve erişim yönetimi (Kısayol: Ctrl + Shift + Q)</div>
+            <div class="page-subtitle">ESERKON kurumsal iletişim ve erişim yönetimi (Kısayol: Alt + S)</div>
         </div>
         <div class="top-actions">
             <div class="clock-box" id="liveClock">--.--.---- --:--:--</div>
+            <button onclick="toggleSekreterModal(true)" class="btn-act btn-code" style="padding: 9px 14px; font-weight: 700;">
+                <i class="fa-solid fa-user-shield"></i> Sekreter Paneli
+            </button>
             <button class="logout-btn" onclick="alert('Çıkış yapıldı.')"><i class="fa-solid fa-right-from-bracket"></i> Çıkış Yap</button>
         </div>
     </div>
@@ -212,7 +215,7 @@
             <button onclick="toggleSekreterModal(false)" style="background:none; border:none; color:#fff; font-size:18px; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <p style="font-size: 13px; color: #94a3b8; margin-bottom: 20px;">
-            Ctrl + Shift + Q tuş kombinasyonu ile bu hızlı erişim paneli açılmıştır. Buradan sekreterlik işlemlerinizi hızlıca yönetebilirsiniz.
+            Alt + S tuş kombinasyonu ile bu hızlı erişim paneli açılmıştır. Buradan sekreterlik işlemlerinizi hızlıca yönetebilirsiniz.
         </p>
         <div style="display: flex; gap: 10px;">
             <button onclick="openTab('erisim-talepleri'); toggleSekreterModal(false);" class="btn-act btn-code" style="padding: 10px 16px; font-size: 12px;">Erişim Taleplerine Git</button>
@@ -226,7 +229,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 
 <script>
-// Brevo API Key ve Konfigürasyon Tanımları
 const BREVO_API_KEY = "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";
 
 function openTab(tabKey) {
@@ -369,13 +371,14 @@ function escapeHTML(str) {
     return String(str || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 }
 
-// CTRL + SHIFT + Q KISAYOL DİNLEYİCİSİ
 function toggleSekreterModal(show) {
     const modal = document.getElementById('sekreterModal');
-    modal.style.display = show ? 'flex' : 'none';
+    if(modal) {
+        modal.style.display = show ? 'flex' : 'none';
+    }
 }
 
-// ALT + S KISAYOL DİNLEYİCİSİ (Sekreter Paneli)
+// ALT + S KISAYOL DİNLEYİCİSİ
 document.addEventListener('keydown', function(event) {
     if (event.altKey && (event.key === 'S' || event.key === 's' || event.key === 'Ş' || event.key === 'ş')) {
         event.preventDefault();
