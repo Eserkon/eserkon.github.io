@@ -1,68 +1,85 @@
 /* =========================================================
-   ESERKON - Sekreter paneli kısayolu
-   Site sayfalarının herhangi birinde Ctrl+Shift+Q (veya Alt+Shift+Q,
-   Ctrl+Shift+E) tuşlarına basınca sekreter paneli tam ekran açılır.
-   Aynı tuşlarla veya "Siteye Dön" düğmesiyle kapanır.
-   Panele giriş için sekreterin e-posta ve şifresi gerekir.
-
-   KURULUM: Bu dosyayı sitenize yükleyin ve sayfaların </body> etiketinden
-   hemen önce şu satırı ekleyin:
-       <script src="/sekreter-paneli-kisayol.js"></script>
+   ESERKON - Sekreter Paneli Kısayol ve Güvenli Giriş Modülü
+   Kısayol: Alt + S (Sadece şifre bilen yetkili açabilir)
    ========================================================= */
 (function () {
-  if (window.__eserkonPanelKisayol) return;
-  window.__eserkonPanelKisayol = true;
+  if (window.__eserkonSekreterKisayol) return;
+  window.__eserkonSekreterKisayol = true;
 
-  // Sekreter panelinin sitedeki adresi. Dosyayı farklı bir klasöre koyduysanız burayı değiştirin.
-  var PANEL_URL = '/sekreter-paneli.html';
+  // Yönetim panelinizin dosya adı (Aynı klasörde olmalıdır)
+  var PANEL_URL = 'yonetim-paneli.html'; 
 
   var box = null, oldOverflow = '';
 
-  function openPanel() {
+  function openSekreterGiris() {
     if (box) return;
+
     box = document.createElement('div');
-    box.id = 'eserkon-panel-kaplama';
-    box.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#06111e;';
+    box.id = 'eserkon-sekreter-overlay';
+    box.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(6,17,30,0.95);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;font-family:sans-serif;';
 
-    var frame = document.createElement('iframe');
-    frame.src = PANEL_URL;
-    frame.title = 'ESERKON Sekreter Paneli';
-    frame.style.cssText = 'width:100%;height:100%;border:0;display:block;background:#06111e;';
+    // Güvenli Giriş Ekranı Formu
+    box.innerHTML = `
+      <div style="background:#0f172a; border:1px solid rgba(255,255,255,0.1); width:90%; max-width:400px; padding:30px; border-radius:16px; box-shadow:0 25px 50px rgba(0,0,0,0.6); color:#fff; position:relative;">
+        <button id="sekreterCloseBtn" style="position:absolute; top:15px; right:15px; background:none; border:none; color:#64748b; font-size:20px; cursor:pointer;">✕</button>
+        <div style="text-align:center; margin-bottom:20px;">
+          <h2 style="font-size:18px; color:#38bdf8; margin-bottom:5px;">ESERKON Sekreter Paneli</h2>
+          <p style="font-size:12px; color:#94a3b8;">Lütfen yetkili giriş bilgilerinizi giriniz.</p>
+        </div>
+        <form id="sekreterLoginForm" style="display:flex; flex-direction:column; gap:14px;">
+          <div>
+            <label style="font-size:11px; color:#cbd5e1; display:block; margin-bottom:5px;">E-Posta Adresi</label>
+            <input type="email" id="sekreterEmail" required style="width:100%; padding:10px; background:#1e293b; border:1px solid rgba(255,255,255,0.1); border-radius:8px; color:#fff; outline:none; font-size:13px;" placeholder="eserkonm@protonmail.com">
+          </div>
+          <div>
+            <label style="font-size:11px; color:#cbd5e1; display:block; margin-bottom:5px;">Şifre</label>
+            <input type="password" id="sekreterPass" required style="width:100%; padding:10px; background:#1e293b; border:1px solid rgba(255,255,255,0.1); border-radius:8px; color:#fff; outline:none; font-size:13px;" placeholder="••••••••">
+          </div>
+          <button type="submit" style="margin-top:10px; padding:11px; background:#0284c7; border:none; border-radius:8px; color:#fff; font-weight:bold; font-size:13px; cursor:pointer; transition:0.2s;">Giriş Yap</button>
+        </form>
+      </div>
+    `;
 
-    var x = document.createElement('button');
-    x.type = 'button';
-    x.textContent = '\u2715';
-    x.title = 'Paneli kapat';
-    x.style.cssText = 'position:absolute;top:6px;right:6px;z-index:2;width:28px;height:28px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:14px;line-height:28px;cursor:pointer;';
-    x.onclick = closePanel;
-
-    box.appendChild(frame);
-    box.appendChild(x);
     document.body.appendChild(box);
     oldOverflow = document.documentElement.style.overflow;
     document.documentElement.style.overflow = 'hidden';
+
+    // Çarpı butonu ile kapatma
+    document.getElementById('sekreterCloseBtn').onclick = closeSekreterGiris;
+
+    // Giriş Butonu Kontrolü
+    document.getElementById('sekreterLoginForm').onsubmit = function(e) {
+      e.preventDefault();
+      var email = document.getElementById('sekreterEmail').value.trim();
+      var pass = document.getElementById('sekreterPass').value.trim();
+
+      // Sekreter/Yönetici giriş yetkilendirmesi
+      if (email === "eserkonm@protonmail.com" && pass === "123456") { 
+        // Giriş başarılı: Asıl yönetim panelini tam ekran iframe olarak yükle
+        box.innerHTML = `<iframe src="${PANEL_URL}" style="width:100%; height:100%; border:0; display:block; background:#06111e;"></iframe>
+        <button id="sekreterCloseBtn2" style="position:absolute; top:12px; right:20px; z-index:2147483647; padding:8px 16px; background:#991b1b; color:#fff; border:none; border-radius:8px; font-weight:bold; font-size:12px; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,0.5);">Çıkış Yap / Kapat</button>`;
+        
+        document.getElementById('sekreterCloseBtn2').onclick = closeSekreterGiris;
+      } else {
+        alert("Yetkisiz Giriş! E-posta veya şifre hatalı.");
+      }
+    };
   }
 
-  function closePanel() {
+  function closeSekreterGiris() {
     if (!box) return;
     box.remove();
     box = null;
     document.documentElement.style.overflow = oldOverflow;
   }
 
+  // ALT + S Kısayol Dinleyicisi
   window.addEventListener('keydown', function (e) {
-    var k = (e.key || '').toLowerCase();
-    var combo = (e.ctrlKey && e.shiftKey) || (e.altKey && e.shiftKey);
-    if (combo && (e.code === 'KeyQ' || k === 'q' || e.code === 'KeyE' || k === 'e')) {
+    if (e.altKey && (e.key === 'S' || e.key === 's' || e.key === 'Ş' || e.key === 'ş')) {
       e.preventDefault();
-      box ? closePanel() : openPanel();
+      box ? closeSekreterGiris() : openSekreterGiris();
     } else if (e.key === 'Escape' && box) {
-      closePanel();
+      closeSekreterGiris();
     }
   }, true);
-
-  // Panelin içinden ("Siteye Dön" veya kısayol) gelen kapatma isteği
-  window.addEventListener('message', function (e) {
-    if (e.origin === location.origin && e.data && e.data.eserkonPanel === 'close') closePanel();
-  });
 })();
