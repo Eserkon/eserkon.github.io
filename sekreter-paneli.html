@@ -15,7 +15,6 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-storage-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
 <style>
 *{box-sizing:border-box}
@@ -42,9 +41,6 @@ button{cursor:pointer}
 .nav button:hover,.nav button.active{background:rgba(56,189,248,.10);color:#fff}
 .cnt{margin-left:auto;background:var(--gold);color:#071525;border-radius:10px;font-size:10px;font-weight:800;padding:1px 7px;display:none}
 .main{margin-left:270px;width:calc(100% - 270px);padding:28px}
-.mode-banner{margin-bottom:16px;padding:10px 14px;border-radius:10px;font-size:12px;line-height:1.55;border:1px solid}
-.mode-banner.demo{background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.35);color:#fcd34d}
-.mode-banner.live{background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.4);color:#fca5a5}
 .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
 .topbar h1{font-size:23px;margin:0}.topbar p{color:var(--muted);font-size:12px;margin:7px 0 0}
 .topbar-right{display:flex;gap:12px;align-items:center}
@@ -477,7 +473,7 @@ body:not(.secretary-authenticated) .app{display:none!important}
       <div class="form-grid">
         <div class="form-group"><label>GÜNLÜK LİMİT (e-posta)</label><input id="dailyLimit" type="number" min="1" class="input" onchange="saveDailyLimit()"></div>
       </div>
-      <div class="hint">Kullandığınız e-posta servisinin (EmailJS veya Brevo) planındaki limiti buraya yazın. Panel yalnızca uyarı verir, limiti servis uygular.</div>
+      <div class="hint">Brevo altyapınızın günlük gönderim sınırını buraya yazın. Panel yalnızca uyarı verir, limiti servis uygular.</div>
     </div>
   </section>
 
@@ -502,11 +498,10 @@ body:not(.secretary-authenticated) .app{display:none!important}
 
 <script>
 /* =========================================================
-   CANLI ÇALIŞMA: gerçek Firebase verisi, gerçek e-posta, gerçek kayıt.
-   Erişim: yalnızca SECRETARY_EMAILS içindeki hesapla giriş yapılabilir.
+   CANLI ÇALIŞMA: gerçek Firebase verisi, Vercel/Brevo e-posta, gerçek kayıt.
    ========================================================= */
 const IS_LIVE=true;
-const MAIL_ENDPOINT=''; // Brevo için sunucu fonksiyonu adresi (örn. '/api/mail'); boşsa EmailJS kullanılır
+const MAIL_ENDPOINT='/api/mail'; // Vercel Sunucusuz Brevo API Adresi
 const SECRETARY_EMAILS=['eserkon.yasam.merkezi@protonmail.com'];
 
 const firebaseConfig = {
@@ -519,9 +514,6 @@ const firebaseConfig = {
   appId: "1:385331009090:web:5226a6863ee1b031dc3fdb",
   measurementId: "G-LMT1YD1WVL"
 };
-const EMAILJS_PUBLIC_KEY="iD25PRIO9JPLrKxnp";
-const EMAILJS_SERVICE_ID="service_cqriom";
-const EMAILJS_TEMPLATE_ID="template_h3kkjdf";
 
 const CATS={ogrenci:'Öğrenci',ogretmen:'Öğretmen',veli:'Veli',ziyaretci:'Normal Ziyaretçi',vatandas:'Vatandaş',gonullu:'Gönüllü',kurum:'Kurum / Sponsor',diger:'Diğer'};
 const catLabel=c=>CATS[c]||CATS.diger;
@@ -548,7 +540,6 @@ let db=null,storage=null,auth=null;
 if(typeof firebase!=='undefined'){
   if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
   db=firebase.database();storage=firebase.storage();auth=firebase.auth();
-  if(!MAIL_ENDPOINT&&typeof emailjs!=='undefined')emailjs.init({publicKey:EMAILJS_PUBLIC_KEY});
 }
 function avFallback(img){const l=['../images/rema.png','/images/rema.png'];const i=parseInt(img.dataset.t||'0',10);if(i>=l.length){img.style.display='none';return}img.dataset.t=i+1;img.src=l[i]}
 
@@ -693,7 +684,6 @@ if(auth){
   document.getElementById("secretaryLoginButton").disabled=true;
 }
 
-/* ---------- site içinden açıldığında (Ctrl+Shift+Q) kapatma ---------- */
 const IN_FRAME=window.parent!==window;
 if(IN_FRAME)document.getElementById("backToSite").style.display="inline-block";
 function closePanelOverlay(){try{parent.postMessage({eserkonPanel:"close"},location.origin)}catch(e){}}
@@ -782,7 +772,7 @@ function htmlToText(h){return String(h||'').replace(/<style[\s\S]*?<\/style>/gi,
 function val(id){const e=document.getElementById(id);return e?e.value:''}
 function senderName(){return sig().person||'Sekreter'}
 
-/* ---------- İMZA KÜTÜPHANESİ (yazılı / görsel / HTML) ---------- */
+/* ---------- İMZA KÜTÜPHANESİ ---------- */
 const SIG_STORE='eserkon_sigs';
 function loadSigs(){try{const a=JSON.parse(localStorage.getItem(SIG_STORE)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 let sigs=loadSigs();
@@ -840,7 +830,6 @@ function imageBlock(s){
   const u=safeUrl(s.link);
   return `<div style="padding:14px 26px 18px;border-top:1px solid #e2ebf5;text-align:center">${u?`<a href="${esc(u)}" target="_blank">${img}</a>`:img}</div>`;
 }
-/* Tek e-posta üreticisi: kind = approval | rejection | message */
 function buildEmail(o){
   const sig=o.sig,usesCode=sigUsesCode(sig),name=o.name||'Ziyaretçimiz';
   const hello=`<p style="margin:0 0 12px">Sayın ${esc(name)},</p>`;
@@ -911,7 +900,6 @@ function copySignatureHtml(){
   else{const t=document.createElement("textarea");t.value=html;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();done()}
 }
 
-/* ---------- imza ekleme / düzenleme penceresi ---------- */
 let sgPendingBlob=null,sgPendingSrc='',sgEditId=null,sgEditType='',sgPrevMode='code';
 function shrinkImage(file,maxW){
   return new Promise((res,rej)=>{
@@ -999,27 +987,47 @@ async function saveSigEditor(){
 }
 
 /* =========================================================
-   E-POSTA / DOSYA GÖNDERİMİ
+   GÜVENLİ VERCEL VİRAL / BREVO E-POSTA MOTORU
    ========================================================= */
 async function sendEmail(o){
   if(!o.to)throw new Error("Alıcı e-posta adresi bulunamadı.");
   const text=o.text||htmlToText(o.html);
+  
   if(MAIL_ENDPOINT){
-    const r=await fetch(MAIL_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to:o.to,name:o.name||'',subject:o.subject||'',html:o.html,text})});
-    if(!r.ok)throw new Error('E-posta servisi hata verdi ('+r.status+')');
-    return r.json().catch(()=>({}));
-  }
-  if(typeof emailjs==='undefined')throw new Error('E-posta servisi (EmailJS) yüklenemedi.');
-  try{
-    return await emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID,{
-      to_email:o.to,name:o.name||"ESERKON",subject:o.subject||"",message:text,message_html:o.html,
-      access_code:o.code||"",time:new Date().toLocaleString("tr-TR")
+    let idToken = '';
+    try {
+      if (auth && auth.currentUser) {
+        idToken = await auth.currentUser.getIdToken();
+      }
+    } catch(err) {
+      console.warn('Oturum anahtarı alınamadı', err);
+    }
+
+    const r=await fetch(MAIL_ENDPOINT,{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'Authorization': idToken ? ('Bearer ' + idToken) : ''
+      },
+      body:JSON.stringify({
+        to: o.to,
+        name: o.name||'',
+        subject: o.subject||'',
+        html: o.html,
+        text
+      })
     });
-  }catch(err){
-    const detail=(err&&(err.text||err.message))||JSON.stringify(err);
-    throw new Error("EmailJS: "+detail+(err&&err.status?" (kod "+err.status+")":"")+(err&&(err.status===429||err.status===402)?" — günlük/aylık gönderim limitiniz dolmuş olabilir":""));
+    
+    const resData = await r.json().catch(()=>({}));
+    if(!r.ok) {
+      throw new Error(resData.error || ('E-posta gönderilemedi (Hata kodu: ' + r.status + ')'));
+    }
+    return resData;
   }
+  
+  throw new Error('E-posta servis adresi tanımlanmamış.');
 }
+
 async function uploadFile(file,progressId){
   if(!file)return null;
   if(file.size>250*1024*1024)throw new Error("Dosya boyutu 250 MB sınırını aşamaz.");
@@ -1038,6 +1046,7 @@ function todaySent(){
   const d=new Date().toDateString();
   return Object.values(announcements).filter(x=>x&&x.success!==false&&new Date(x.createdAt).toDateString()===d).reduce((n,x)=>n+(Number(x.successCount)||0),0);
 }
+
 const FILE_DEFAULT={individualFile:"Dosya seçilmezse yalnızca mesaj gönderilir.",bulkFile:"Tek dosya yüklenir ve tüm alıcılara aynı indirme bağlantısı gönderilir."};
 function showFileInfo(inputId,infoId){
   const f=document.getElementById(inputId).files[0],el=document.getElementById(infoId),btn=document.getElementById(inputId+"Clear");
@@ -1207,7 +1216,7 @@ async function approveRequest(id,resend){
     closeModal();toast("Erişim kodu e-posta ile gönderildi.");
   }catch(e){
     console.error(e);
-    await logHistory(resend?"Erişim Kodu Yeniden Gönderilemedi":"Erişim Kodu Gönderilemedi",r.email,"Erişim Talebi",false,e.message).catch(()=>{});
+    await logHistory(resend?"Erişim Kodu Yeniden Gönderilemedi":"Erişim Kodu Yeniden Gönderilemedi",r.email,"Erişim Talebi",false,e.message).catch(()=>{});
     if(btn){btn.disabled=false;btn.textContent=resend?"Tekrar Gönder":"Onayla ve Gönder"}
     toast("İşlem başarısız: "+e.message,"err");
   }
@@ -1570,7 +1579,7 @@ function renderStats(){
 }
 function renderLimit(){
   const used=todaySent(),lim=getDailyLimit(),pct=Math.min(100,Math.round(used/lim*100));
-  document.getElementById("limitProvider").textContent=MAIL_ENDPOINT?"Brevo":"EmailJS";
+  document.getElementById("limitProvider").textContent="Brevo (Vercel API)";
   document.getElementById("limitBox").innerHTML=`<div style="display:flex;justify-content:space-between;font-size:13px"><b>Bugün gönderilen: ${used}</b><span class="muted">Limit: ${lim}</span></div>
     <div class="meter"><i style="width:${pct}%;background:${pct>=90?"#f87171":pct>=70?"#fbbf24":"#4ade80"}"></i></div>
     <div class="hint">Kalan: <b style="color:#fff">${Math.max(0,lim-used)}</b> e-posta. Limit değerini “Panel & Ses Ayarları” bölümünden değiştirebilirsiniz.</div>`;
