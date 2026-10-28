@@ -375,13 +375,16 @@ function toggleSekreterModal(show) {
     modal.style.display = show ? 'flex' : 'none';
 }
 
+// CTRL + SHIFT + S KISAYOL DİNLEYİCİSİ
 document.addEventListener('keydown', function(event) {
-    // Ctrl + Shift + Q kombinasyonu
-    if (event.ctrlKey && event.shiftKey && (event.key === 'Q' || event.key === 'q')) {
+    // Ctrl + Shift + S kombinasyonu (Küçük/Büyük harf ve Türkçe karakter duyarlılığı ile)
+    if (event.ctrlKey && event.shiftKey && (event.key === 'S' || event.key === 's' || event.key === 'Ş' || event.key === 'ş')) {
         event.preventDefault();
         const modal = document.getElementById('sekreterModal');
-        const isOpen = modal.style.display === 'flex';
-        toggleSekreterModal(!isOpen);
+        if(modal) {
+            const isOpen = modal.style.display === 'flex';
+            toggleSekreterModal(!isOpen);
+        }
     }
 });
 </script>
