@@ -76,7 +76,7 @@
         const pass = document.getElementById('eserkonUserPass').value.trim();
 
         // Eserkon resmi sekreter e-postası ve belirlediğiniz giriş bilgisi
-        if (email === "eserkon.yasam.merkezi@protonmail.com" && pass === "123456") { // Şifreyi kendi sisteminize göre ayarlayabilirsiniz
+        if (email === "eserkon.yasam.merkezi@protonmail.com" && pass === "wJoselvesahinw2526") { // Şifreyi kendi sisteminize göre ayarlayabilirsiniz
             localStorage.setItem("eserkon_secretary_logged", "true");
             loginModal.style.display = 'none';
             panel.style.display = 'block';
