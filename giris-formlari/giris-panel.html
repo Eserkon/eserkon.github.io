@@ -196,7 +196,7 @@ function showAlert(msg, isSuccess) {
     box.innerText = msg;
 }
 
-// TALEP GÖNDERME (Sekreter paneli ile tam uyumlu 'requests' tablosuna kaydeder)
+// TALEP GÖNDERME
 async function sendAccessRequest() {
     const name = document.getElementById('reqName').value.trim();
     const email = document.getElementById('reqEmail').value.trim();
@@ -210,7 +210,6 @@ async function sendAccessRequest() {
     const reqId = "req_" + Date.now();
     const nowStr = new Date().toISOString();
 
-    // Sekreter panelinin okuduğu 'requests' düğümüne kayıt atılıyor
     db.ref("requests/" + reqId).set({
         id: reqId,
         fullName: name,
@@ -229,7 +228,7 @@ async function sendAccessRequest() {
     });
 }
 
-// KOD DOĞRULAMA (one_time_tokens tablosunu kontrol eder)
+// KOD DOĞRULAMA VE YÖNLENDİRME
 function verifyCodeAndLogin() {
     const code = document.getElementById('otpCodeInput').value.trim();
     if(!code || code.length !== 6) {
@@ -242,11 +241,10 @@ function verifyCodeAndLogin() {
         
         if(tokenData && tokenData.approved === true && tokenData.isUsed !== true) {
             showAlert("Kod doğrulandı! Özgeçmişe yönlendiriliyorsunuz...", true);
-            // Kodu kullanıldı olarak işaretle
             db.ref("one_time_tokens/" + code).update({ isUsed: true });
             localStorage.setItem("eserkon_access_granted", "true");
             setTimeout(() => {
-                window.location.href = "ozgecmis.html";
+                window.location.href = "ozgecmis.html"; // Yönlendirme komutu aktif
             }, 1500);
         } else {
             showAlert("Geçersiz, süresi dolmuş veya henüz onaylanmamış kod.", false);
