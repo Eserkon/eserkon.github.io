@@ -5,6 +5,10 @@
    Aynı tuşlarla veya "Siteye Dön" düğmesiyle kapanır.
    Panele giriş için sekreterin e-posta ve şifresi gerekir.
 
+   YENİ: Sekreter giriş yaptıktan sonra sayfa yenilense bile panel,
+   "Güvenli Çıkış" yapılana (veya panel kapatılana) kadar kendiliğinden
+   yeniden açılır.
+
    KURULUM: Bu dosyayı sitenize yükleyin ve sayfaların </body> etiketinden
    hemen önce şu satırı ekleyin:
        <script src="/eserkon-kisayol.js"></script>
@@ -15,8 +19,14 @@
 
   // Sekreter panelinin sitedeki adresi. Dosyayı farklı bir klasöre koyduysanız burayı değiştirin.
   var PANEL_URL = '/sekreter-paneli.html';
+  // Panelin "açık" olduğunu hatırlayan anahtar (sekmeye özel, sekme kapanınca silinir)
+  var FLAG = 'eserkon_panel_open';
 
   var box = null, oldOverflow = '';
+
+  function clearFlag() {
+    try { sessionStorage.removeItem(FLAG); } catch (e) {}
+  }
 
   function openPanel() {
     if (box) return;
@@ -43,7 +53,9 @@
     document.documentElement.style.overflow = 'hidden';
   }
 
+  // Elle kapatılınca (X, Esc, kısayol, Siteye Dön) yenilemede tekrar açılmasın
   function closePanel() {
+    clearFlag();
     if (!box) return;
     box.remove();
     box = null;
@@ -65,4 +77,13 @@
   window.addEventListener('message', function (e) {
     if (e.origin === location.origin && e.data && e.data.eserkonPanel === 'close') closePanel();
   });
+
+  // Sayfa yenilenince: sekreter girişliyse (panel işaret koymuşsa) paneli yeniden aç
+  function restorePanel() {
+    try {
+      if (sessionStorage.getItem(FLAG) === '1') openPanel();
+    } catch (e) {}
+  }
+  if (document.body) restorePanel();
+  else document.addEventListener('DOMContentLoaded', restorePanel);
 })();
