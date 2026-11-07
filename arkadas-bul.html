@@ -245,6 +245,10 @@ body.chat-active .chat-only-btn{display:inline-flex;}
                     </select>
                 </div>
             </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="form-group"><label>Şifre (en az 6 karakter)</label><input type="password" id="regPass" placeholder="******" autocomplete="new-password"></div>
+                <div class="form-group"><label>Şifre Tekrar</label><input type="password" id="regPass2" placeholder="******" autocomplete="new-password"></div>
+            </div>
             <hr style="border-color:var(--ln);margin:15px 0;">
             <div class="form-group"><label>Profil Sorunuz</label><input type="text" id="regQuestion" placeholder="Örn: Bir ekip çalışmasında en önemli yaklaşım?"></div>
             <div class="form-group"><label>1. Doğru Seçenek</label><input type="text" id="regOptCorrect" placeholder="Doğru cevap"></div>
@@ -260,9 +264,24 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     <div class="container" style="max-width:450px;">
         <div class="card-box" style="text-align:center;">
             <h2 style="margin-top:0;color:#fff;">Katılımcı Girişi</h2>
-            <div class="form-group" style="text-align:left;"><label>E-posta veya Adınız</label><input type="text" id="loginName" placeholder="E-posta veya Adınız"></div>
-            <div class="form-group" style="text-align:left;"><label>Şifre</label><input type="password" id="loginPass" placeholder="******"></div>
+            <div id="loginKnownBox" style="display:none;margin-bottom:12px;">
+                <div style="background:#020b15;border:1px solid var(--ln);border-radius:10px;padding:12px;text-align:left;">
+                    <div style="font-size:12px;color:var(--mu);">Son giriş yapan</div>
+                    <div style="font-weight:700;color:var(--gd);font-size:16px;" id="loginKnownName">—</div>
+                    <button type="button" class="btn-secondary" style="margin-top:8px;font-size:11px;padding:5px 10px;" onclick="clearRememberedUser()">Başka hesapla giriş yap</button>
+                </div>
+            </div>
+            <div class="form-group" style="text-align:left;" id="loginNameGroup">
+                <label>E-posta veya Adınız</label>
+                <input type="text" id="loginName" placeholder="E-posta veya Adınız" autocomplete="username">
+            </div>
+            <div class="form-group" style="text-align:left;">
+                <label>Şifre</label>
+                <input type="password" id="loginPass" placeholder="******" autocomplete="current-password">
+            </div>
             <button class="btn-primary" style="width:100%;margin-top:10px;" onclick="handleLogin()">GİRİŞ YAP</button>
+            <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="openForgotPassword()">Şifremi Unuttum</button>
+            <p style="margin:12px 0 0;font-size:12px;color:var(--mu);">İlk kez misiniz? <a href="#" style="color:var(--gd);" onclick="showView('vRegisterChoice');return false;">Kayıt olun</a></p>
         </div>
     </div>
 </div>
@@ -576,7 +595,24 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 <div id="md"><div class="bx" id="bx"></div></div>
 <div id="ts"></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
+// ===== FIREBASE YAPILANDIRMA =====
+const firebaseConfig = {
+  apiKey: "AIzaSyCZW6sugk1cSnDm-TPUeUN482EFLMNANpI",
+  authDomain: "eserkon-arkadas-bul.firebaseapp.com",
+  databaseURL: "https://eserkon-arkadas-bul-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "eserkon-arkadas-bul",
+  storageBucket: "eserkon-arkadas-bul.firebasestorage.app",
+  messagingSenderId: "866658840780",
+  appId: "1:866658840780:web:539b8dc41b7b107c205269"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.database();
+
 // ===== ORTAK AYARLAR: DOSYA YOLLARI (otomatik yedek yol denemesi) =====
 const MEDIA_BASES = ['../images/', 'images/', '/images/', 'https://www.eserkon.com.tr/images/'];
 const VIDEO_BASES = ['../sohbet/', 'sohbet/', '/sohbet/', 'https://www.eserkon.com.tr/sohbet/'];
@@ -588,6 +624,18 @@ function uid(){ return Date.now().toString(36) + Math.random().toString(36).slic
 function safePlay(v){ try{ const p = v.play(); if(p && p.catch) p.catch(() => {}); }catch(e){} }
 function escHtml(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function cleanText(s){ return String(s == null ? '' : s).replace(/[<>&"'`\\]/g, '').trim(); }
+/* Basit istemci tarafı şifre özeti (Firebase Auth'a geçene kadar) */
+function hashPass(str){
+    str = String(str || '');
+    let h = 5381;
+    for(let i = 0; i < str.length; i++) h = ((h << 5) + h) ^ str.charCodeAt(i);
+    return 'h' + (h >>> 0).toString(16);
+}
+function checkPass(plain, stored){
+    if(!stored) return false;
+    if(stored.startsWith('h')) return hashPass(plain) === stored;
+    return plain === stored; // eski kayıtlara uyumluluk
+}
 function imgNext(img){
     const f = img.dataset.file; const i = parseInt(img.dataset.try || '0', 10);
     if(i >= MEDIA_BASES.length){ img.style.display = 'none'; return; }
@@ -722,11 +770,12 @@ function rotateFireplaceVideos(){
 setInterval(rotateFireplaceVideos, 120000);
 
 let defaultUsers = [
-    { id: 'u1', name: 'Soner sungur', email: 'soner@demo.eserkon', role: 'Öğretmen', phone: '0535 111 22 33', city: 'MARDİN', age: 25, isOnline: true, isRestricted: false, question: { text: "Mardin'in neyi meşhurdur?", opts: ["Kalesi ve Taş Evleri", "Tadelle", "Karpuz"], correctIndex: 0 } },
-    { id: 'u2', name: 'ali', email: 'ali@demo.eserkon', role: 'Öğrenci', phone: '0532 222 33 44', city: 'Van', age: 22, isOnline: false, isRestricted: false, question: { text: "Van gölünde yaşayan tek balık türü?", opts: ["İnci Kefali", "Hamsi", "Alabalık"], correctIndex: 0 } },
-    { id: 'u3', name: 'Rümeysa', email: 'rumeysa@demo.eserkon', role: 'Normal Ziyaretçi', phone: '0536 333 44 55', city: 'Bursa', age: 26, isOnline: false, isRestricted: false, question: { text: "Bursa'nın en ünlü yemeği nedir?", opts: ["İskender Kebap", "Lahmacun", "Pide"], correctIndex: 0 } },
-    { id: 'u4', name: 'Nur', email: 'nur@demo.eserkon', role: 'Normal Ziyaretçi', phone: '0537 444 55 66', city: 'Bolu', age: 35, isOnline: false, isRestricted: false, question: { text: "Bolu'nun doğa harikası gölü?", opts: ["Gölcük / Abant", "Uzungöl", "Van Gölü"], correctIndex: 0 } }
+    { id: 'u1', name: 'Soner sungur', email: 'soner@demo.eserkon', role: 'Öğretmen', phone: '0535 111 22 33', city: 'MARDİN', age: 25, isOnline: true, isRestricted: false, pass: 'he172d9e2', question: { text: "Mardin'in neyi meşhurdur?", opts: ["Kalesi ve Taş Evleri", "Tadelle", "Karpuz"], correctIndex: 0 } },
+    { id: 'u2', name: 'ali', email: 'ali@demo.eserkon', role: 'Öğrenci', phone: '0532 222 33 44', city: 'Van', age: 22, isOnline: false, isRestricted: false, pass: 'he172d9e2', question: { text: "Van gölünde yaşayan tek balık türü?", opts: ["İnci Kefali", "Hamsi", "Alabalık"], correctIndex: 0 } },
+    { id: 'u3', name: 'Rümeysa', email: 'rumeysa@demo.eserkon', role: 'Normal Ziyaretçi', phone: '0536 333 44 55', city: 'Bursa', age: 26, isOnline: false, isRestricted: false, pass: 'he172d9e2', question: { text: "Bursa'nın en ünlü yemeği nedir?", opts: ["İskender Kebap", "Lahmacun", "Pide"], correctIndex: 0 } },
+    { id: 'u4', name: 'Nur', email: 'nur@demo.eserkon', role: 'Normal Ziyaretçi', phone: '0537 444 55 66', city: 'Bolu', age: 35, isOnline: false, isRestricted: false, pass: 'he172d9e2', question: { text: "Bolu'nun doğa harikası gölü?", opts: ["Gölcük / Abant", "Uzungöl", "Van Gölü"], correctIndex: 0 } }
 ];
+/* Demo kullanıcı şifresi: 123456 */
 
 let registeredUsers = JSON.parse(localStorage.getItem('eserkon_users'));
 if (!registeredUsers || registeredUsers.length === 0) {
@@ -746,10 +795,44 @@ function saveBlockedLists(){
 let currentUser = JSON.parse(localStorage.getItem('eserkon_active_user')) || null;
 function setActiveUser(user){
     currentUser = user;
-    if(user) localStorage.setItem('eserkon_active_user', JSON.stringify(user));
-    else localStorage.removeItem('eserkon_active_user');
+    if(user){
+        localStorage.setItem('eserkon_active_user', JSON.stringify(user));
+        // Son giriş yapanı hatırla (sadece isim/e-posta, şifre değil)
+        if(user.email !== 'admin@eserkon.org'){
+            localStorage.setItem('eserkon_last_user', JSON.stringify({ id: user.id, name: user.name, email: user.email }));
+        }
+    } else {
+        localStorage.removeItem('eserkon_active_user');
+    }
     checkAdminAccess();
     updatePanelBadge();
+}
+
+function getRememberedUser(){
+    try{ return JSON.parse(localStorage.getItem('eserkon_last_user') || 'null'); }catch(e){ return null; }
+}
+function clearRememberedUser(){
+    localStorage.removeItem('eserkon_last_user');
+    prepareLoginForm();
+}
+function prepareLoginForm(){
+    const remembered = getRememberedUser();
+    const knownBox = document.getElementById('loginKnownBox');
+    const nameGroup = document.getElementById('loginNameGroup');
+    const nameInput = document.getElementById('loginName');
+    const passInput = document.getElementById('loginPass');
+    if(!knownBox || !nameGroup || !nameInput) return;
+    if(remembered && remembered.name){
+        knownBox.style.display = 'block';
+        document.getElementById('loginKnownName').textContent = remembered.name + (remembered.email ? ' · ' + remembered.email : '');
+        nameGroup.style.display = 'none';
+        nameInput.value = remembered.email || remembered.name || '';
+    } else {
+        knownBox.style.display = 'none';
+        nameGroup.style.display = 'block';
+        nameInput.value = '';
+    }
+    if(passInput){ passInput.value = ''; passInput.focus(); }
 }
 
 let blockedUsersMap = JSON.parse(localStorage.getItem('eserkon_blocked_map')) || {};
@@ -938,14 +1021,23 @@ function showView(vId){
 
     if(vId === 'vHome') { document.getElementById('btnNavHome')?.classList.add('active-btn'); renderHomeProfiles(); }
     else if(vId === 'vRegisterChoice') { document.getElementById('btnNavReg')?.classList.add('active-btn'); }
-    else if(vId === 'vLogin') { document.getElementById('btnNavLogin')?.classList.add('active-btn'); }
+    else if(vId === 'vLogin') { document.getElementById('btnNavLogin')?.classList.add('active-btn'); prepareLoginForm(); }
     else if(vId === 'vPanel'){ document.getElementById('btnNavPanel')?.classList.add('active-btn'); renderPanelInbox(); }
-    else if(vId === 'vAdmin'){ document.getElementById('btnNavAdmin')?.classList.add('active-btn'); initAdminPortal(); }
+    else if(vId === 'vAdmin'){
+        if(!isAdmin()){
+            alert('Bu alana sadece yönetici girebilir.');
+            showView('vHome');
+            return;
+        }
+        document.getElementById('btnNavAdmin')?.classList.add('active-btn');
+        initAdminPortal();
+    }
     else if(vId === 'vChat'){
         const lu = liveUser(); if(lu && lu.isRestricted){ alert("⚠️ Hesabınızda kısıtlama bulunmaktadır."); showView('vPanel'); return; }
         document.getElementById('btnNavChat')?.classList.add('active-btn');
         document.body.classList.add('chat-active');
         if(!activeRoomMembers.some(m => m.name === currentUser.name)) activeRoomMembers.push(currentUser);
+        listenChatRoom(currentRoomKey());
         draw();
         // Sohbet odası açılınca aktif videoların oynadığından emin ol
         document.querySelectorAll('#bn .fireplace-video.on, #cwVideos .fireplace-video.on').forEach(v => safePlay(v));
@@ -1115,12 +1207,16 @@ function registerUser(){
     const ph = cleanText(document.getElementById('regPhone').value);
     const ca = cleanText(document.getElementById('regCityAge').value) || 'Türkiye';
     const ro = document.getElementById('regRole').value;
+    const pass1 = document.getElementById('regPass') ? document.getElementById('regPass').value : '';
+    const pass2 = document.getElementById('regPass2') ? document.getElementById('regPass2').value : '';
     const qT = cleanText(document.getElementById('regQuestion').value);
     const cO = cleanText(document.getElementById('regOptCorrect').value);
     const w1 = cleanText(document.getElementById('regOptWrong1').value);
     const w2 = cleanText(document.getElementById('regOptWrong2').value);
 
     if(!fN || !em || !ph || !qT || !cO || !w1 || !w2){ alert("Tüm alanları doldurun."); return; }
+    if(!pass1 || pass1.length < 6){ alert("Şifre en az 6 karakter olmalıdır."); return; }
+    if(pass1 !== pass2){ alert("Şifreler birbiriyle eşleşmiyor."); return; }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if(!emailRegex.test(em) || em.includes('baba') || em.includes('test') || em.length < 6){
@@ -1128,47 +1224,242 @@ function registerUser(){
         return;
     }
 
-    if(blockedEmailsMap.includes(em) || blockedPhonesMap.includes(ph)){
-        alert("⚠️ Bu e-posta adresi veya telefon numarası önceden bloke edilmiştir / yasaklanmıştır. Kayıt olamazsınız.");
-        return;
-    }
-
-    const newUser = {
-        id: 'u_' + Date.now(),
-        name: fN + (lN ? " " + lN : ""), email: em, role: ro, phone: ph, city: ca, age: 25, isOnline: true, isRestricted: false,
-        question: { text: qT, opts: [cO, w1, w2], correctIndex: 0 }
-    };
-    registeredUsers.unshift(newUser);
-    saveUsersToStorage();
-    setActiveUser(newUser);
-    activeRoomMembers = [newUser];
-    renderHomeProfiles();
-    showView('vPanel');
-    updatePanelBadge(); toast("Kayıt olundu!");
+    toast('Kayıt yapılıyor...');
+    auth.createUserWithEmailAndPassword(em, pass1)
+        .then(cred => {
+            const uid = cred.user.uid;
+            const profile = {
+                id: uid,
+                uid: uid,
+                name: fN + (lN ? " " + lN : ""),
+                email: em,
+                role: ro,
+                phone: ph,
+                city: ca,
+                age: 25,
+                isOnline: true,
+                isRestricted: false,
+                question: { text: qT, opts: [cO, w1, w2], correctIndex: 0 },
+                createdAt: Date.now()
+            };
+            return db.ref('users/' + uid).set(profile).then(() => profile);
+        })
+        .then(profile => {
+            // local listeyi de güncelle (geçiş dönemi)
+            registeredUsers = registeredUsers.filter(u => u.email !== profile.email);
+            registeredUsers.unshift(profile);
+            saveUsersToStorage();
+            setActiveUser(profile);
+            activeRoomMembers = [profile];
+            renderHomeProfiles();
+            showView('vPanel');
+            updatePanelBadge();
+            toast("Kayıt başarılı! Hoş geldiniz.");
+        })
+        .catch(err => {
+            console.error(err);
+            let msg = 'Kayıt başarısız.';
+            if(err.code === 'auth/email-already-in-use') msg = 'Bu e-posta zaten kayıtlı.';
+            else if(err.code === 'auth/invalid-email') msg = 'Geçersiz e-posta adresi.';
+            else if(err.code === 'auth/weak-password') msg = 'Şifre çok zayıf (en az 6 karakter).';
+            alert(msg);
+        });
 }
 
 function handleLogin(){
-    const nameIn = document.getElementById('loginName').value.trim().toLowerCase();
+    let nameIn = (document.getElementById('loginName').value || '').trim().toLowerCase();
+    const passIn = document.getElementById('loginPass') ? document.getElementById('loginPass').value : '';
+    const remembered = getRememberedUser();
+
+    if((!nameIn || document.getElementById('loginNameGroup').style.display === 'none') && remembered){
+        nameIn = (remembered.email || remembered.name || '').toLowerCase();
+    }
+
+    // Yerel yönetici girişi (Firebase dışı yedek)
     if(nameIn === 'admin@eserkon.org' || nameIn === 'admin'){
+        if(passIn !== 'admin123'){ alert("Yönetici şifresi hatalı."); return; }
         setActiveUser({ id: 'admin_1', name: 'Yönetici', email: 'admin@eserkon.org', role: 'Yönetici', phone: '0000', city: 'Merkez', isOnline: true });
         showView('vAdmin');
         toast("👑 Yönetici Paneline Giriş Yapıldı");
         return;
     }
-    const user = registeredUsers.find(u => u.name.toLowerCase() === nameIn || u.email.toLowerCase() === nameIn);
-    if(user){
-        expireRestrictions();
-        if(user.isRestricted){ alert("⚠️ Bu hesap kısıtlanmıştır / üyeliğiniz sonlandırılmıştır."); return; }
-        user.isOnline = true; saveUsersToStorage();
-        setActiveUser(user);
-        activeRoomMembers = [user];
-        showView('vPanel');
-        toast(`Hoş geldiniz, ${user.name}`);
-    } else { alert("Kayıt bulunamadı."); }
+
+    if(!nameIn){ alert("Lütfen e-posta adresinizi girin."); return; }
+    if(!passIn){ alert("Lütfen şifrenizi girin."); return; }
+
+    // E-posta gibi görünmüyorsa listedeki isimden e-postayı bul
+    let emailToUse = nameIn;
+    if(!nameIn.includes('@')){
+        const found = registeredUsers.find(u => u.name.toLowerCase() === nameIn);
+        if(found) emailToUse = found.email;
+        else { alert('Lütfen kayıtlı e-posta adresinizi kullanın.'); return; }
+    }
+
+    toast('Giriş yapılıyor...');
+    auth.signInWithEmailAndPassword(emailToUse, passIn)
+        .then(cred => {
+            const uid = cred.user.uid;
+            return db.ref('users/' + uid).once('value').then(snap => {
+                let profile = snap.val();
+                if(!profile){
+                    // Profil yoksa minimal oluştur
+                    profile = {
+                        id: uid, uid: uid,
+                        name: cred.user.displayName || emailToUse.split('@')[0],
+                        email: emailToUse,
+                        role: 'Normal Ziyaretçi',
+                        phone: '', city: 'Türkiye', age: 25,
+                        isOnline: true, isRestricted: false,
+                        question: { text: 'Güvenlik sorusu yok', opts: ['—'], correctIndex: 0 }
+                    };
+                    return db.ref('users/' + uid).set(profile).then(() => profile);
+                }
+                return profile;
+            });
+        })
+        .then(profile => {
+            if(profile.isRestricted){
+                auth.signOut();
+                alert("⚠️ Bu hesap kısıtlanmıştır / üyeliğiniz sonlandırılmıştır.");
+                return;
+            }
+            // Engelli mi?
+            return db.ref('blocked_users/' + profile.uid).once('value').then(bSnap => {
+                if(bSnap.exists()){
+                    auth.signOut();
+                    alert("⚠️ Bu hesap kalıcı olarak engellenmiştir.");
+                    return null;
+                }
+                profile.isOnline = true;
+                profile.id = profile.uid || profile.id;
+                db.ref('users/' + profile.uid).update({ isOnline: true });
+                // local senkron
+                const idx = registeredUsers.findIndex(u => u.uid === profile.uid || u.email === profile.email);
+                if(idx >= 0) registeredUsers[idx] = profile;
+                else registeredUsers.unshift(profile);
+                saveUsersToStorage();
+                setActiveUser(profile);
+                activeRoomMembers = [profile];
+                showView('vPanel');
+                toast('Hoş geldiniz, ' + profile.name);
+            });
+        })
+        .catch(err => {
+            console.error(err);
+            let msg = 'Giriş başarısız.';
+            if(err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential')
+                msg = 'E-posta veya şifre hatalı.';
+            else if(err.code === 'auth/too-many-requests')
+                msg = 'Çok fazla deneme. Lütfen biraz sonra tekrar deneyin.';
+            alert(msg);
+        });
+}
+
+/* ===== ŞİFREMİ UNUTTUM (Güvenlik sorusu ile – e-posta servisi Firebase ile gelecek) ===== */
+function openForgotPassword(){
+    modal(`
+        <h3 style="margin-top:0;color:var(--gd);">Şifremi Unuttum</h3>
+        <p style="color:#fff;font-size:13px;">Kayıtlı <b>e-posta</b> adresinizi yazın. Firebase üzerinden şifre sıfırlama bağlantısı e-postanıza gönderilir.</p>
+        <div class="form-group" style="text-align:left;">
+            <label>E-posta Adresiniz</label>
+            <input type="email" id="fpIdentity" placeholder="ornek@gmail.com">
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+            <button class="btn-primary" onclick="sendFirebaseReset()">E-posta ile Sıfırlama Gönder</button>
+            <button class="btn-secondary" onclick="forgotStepFind()">Güvenlik Sorusu ile Sıfırla</button>
+            <button class="btn-secondary" onclick="closeM()">İptal</button>
+        </div>
+    `);
+}
+
+function sendFirebaseReset(){
+    const em = (document.getElementById('fpIdentity').value || '').trim().toLowerCase();
+    if(!em || !em.includes('@')){ alert('Geçerli bir e-posta girin.'); return; }
+    toast('Sıfırlama e-postası gönderiliyor...');
+    auth.sendPasswordResetEmail(em)
+        .then(() => {
+            closeM();
+            alert('Şifre sıfırlama bağlantısı e-posta adresinize gönderildi.\nGelen kutusu ve spam klasörünü kontrol edin.');
+        })
+        .catch(err => {
+            console.error(err);
+            let msg = 'Gönderilemedi.';
+            if(err.code === 'auth/user-not-found' || err.code === 'auth/user-not-found') msg = 'Bu e-posta ile kayıtlı kullanıcı yok.';
+            else if(err.code === 'auth/invalid-email') msg = 'Geçersiz e-posta.';
+            alert(msg);
+        });
+}
+
+function forgotStepFind(){
+    const idn = (document.getElementById('fpIdentity').value || '').trim().toLowerCase();
+    if(!idn){ toast('Lütfen e-posta veya ad girin.'); return; }
+    const user = registeredUsers.find(u => u.name.toLowerCase() === idn || u.email.toLowerCase() === idn);
+    if(!user){ alert('Bu bilgilere ait üye bulunamadı.'); return; }
+    if(blockedEmailsMap.includes(user.email)){ alert('Bu hesap engellenmiştir.'); return; }
+
+    const q = user.question || { text: 'Güvenlik sorusu tanımlı değil', opts: ['—'], correctIndex: 0 };
+    const order = q.opts.map((_, i) => i).sort(() => Math.random() - 0.5);
+    window.__fpUserId = user.id;
+    window.__fpOrder = order;
+
+    const buttons = order.map((orig, di) =>
+        `<button type="button" class="btn-secondary" style="width:100%;text-align:left;padding:10px;margin-bottom:6px;" onclick="forgotStepAnswer(${di})">${escHtml(q.opts[orig])}</button>`
+    ).join('');
+
+    modal(`
+        <h3 style="margin-top:0;color:var(--gd);">Güvenlik Sorusu</h3>
+        <p style="color:var(--mu);font-size:12px;">${escHtml(user.name)} hesabı için</p>
+        <div style="background:#020b15;padding:12px;border-radius:8px;border:1px solid var(--ln);margin:10px 0;color:#fff;font-weight:bold;">${escHtml(q.text)}</div>
+        <div>${buttons}</div>
+        <button class="btn-secondary" style="width:100%;margin-top:8px;" onclick="closeM()">İptal</button>
+    `);
+}
+
+function forgotStepAnswer(di){
+    const user = registeredUsers.find(u => u.id === window.__fpUserId);
+    if(!user){ closeM(); return; }
+    const q = user.question || { correctIndex: 0 };
+    const orig = (window.__fpOrder && window.__fpOrder[di] !== undefined) ? window.__fpOrder[di] : di;
+    if(orig !== q.correctIndex){
+        alert('Yanlış cevap. Şifre sıfırlanamadı.');
+        closeM();
+        return;
+    }
+    modal(`
+        <h3 style="margin-top:0;color:var(--gd);">Yeni Şifre Belirle</h3>
+        <p style="color:#fff;font-size:13px;">Güvenlik sorusunu doğru yanıtladınız. Yeni şifrenizi girin.</p>
+        <div class="form-group" style="text-align:left;"><label>Yeni Şifre</label><input type="password" id="fpNew1" placeholder="en az 6 karakter"></div>
+        <div class="form-group" style="text-align:left;"><label>Yeni Şifre Tekrar</label><input type="password" id="fpNew2" placeholder="tekrar"></div>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+            <button class="btn-primary" onclick="forgotStepSave()">Şifreyi Kaydet</button>
+            <button class="btn-secondary" onclick="closeM()">İptal</button>
+        </div>
+    `);
+}
+
+function forgotStepSave(){
+    const p1 = document.getElementById('fpNew1') ? document.getElementById('fpNew1').value : '';
+    const p2 = document.getElementById('fpNew2') ? document.getElementById('fpNew2').value : '';
+    if(!p1 || p1.length < 6){ alert('Şifre en az 6 karakter olmalı.'); return; }
+    if(p1 !== p2){ alert('Şifreler eşleşmiyor.'); return; }
+    const user = registeredUsers.find(u => u.id === window.__fpUserId);
+    if(!user){ closeM(); return; }
+    user.pass = hashPass(p1);
+    saveUsersToStorage();
+    // Hatırlanan kullanıcıyı da güncelle
+    localStorage.setItem('eserkon_last_user', JSON.stringify({ id: user.id, name: user.name, email: user.email }));
+    closeM();
+    toast('Şifreniz güncellendi. Şimdi giriş yapabilirsiniz.');
+    showView('vLogin');
+    prepareLoginForm();
 }
 
 function logoutUser(){
+    if(currentUser && currentUser.uid){
+        db.ref('users/' + currentUser.uid).update({ isOnline: false }).catch(()=>{});
+    }
     if(currentUser){ const u = userByName(currentUser.name); if(u){ u.isOnline = false; saveUsersToStorage(); } }
+    auth.signOut().catch(()=>{});
     setActiveUser(null); activeRoomMembers = []; showView('vHome'); toast("Çıkış yapıldı.");
 }
 function leave(){ showView('vHome'); toast('Çıkıldı.'); }
@@ -1354,8 +1645,15 @@ function executeActionModal(){
         if(!blockedEmailsMap.includes(u.email)) blockedEmailsMap.push(u.email);
         if(u.phone && !blockedPhonesMap.includes(u.phone)) blockedPhonesMap.push(u.phone);
         saveBlockedLists();
-        registeredUsers = registeredUsers.filter(x => x.id !== id);
-        addAuditLog(`Üyelik Sonlandırma: ${u.name} silindi ve e-postası bloke edildi.`);
+        const uid = u.uid || u.id;
+        if(uid){
+            db.ref('blocked_users/' + uid).set({ email: u.email, phone: u.phone || '', at: Date.now(), by: (currentUser && currentUser.name) || 'Yönetici' });
+            db.ref('users/' + uid).remove().catch(()=>{});
+        }
+        registeredUsers = registeredUsers.filter(x => x.id !== id && x.uid !== uid);
+        if(currentUser && (currentUser.id === id || currentUser.uid === uid)){ setActiveUser(null); auth.signOut(); }
+        addAuditLog(`Üyelik Sonlandırma: ${u.name} silindi, e-posta ve telefon kalıcı bloke edildi.`);
+        toast('Üyelik sonlandırıldı. Bu kişi bir daha kayıt olamaz / giremez.');
     }
     saveUsersToStorage();
     drawMembersTable(); drawGalleryGrid(); updateDashboardStats();
@@ -1456,6 +1754,7 @@ function switchChatRoom(roomName){
     activeChatRoom = roomName;
     if(sel) sel.value = roomName;
     toast(`Oda değiştirildi: ${roomName}`);
+    listenChatRoom(currentRoomKey());
     draw();
 }
 
@@ -1779,26 +2078,47 @@ function roomMembers(){
 }
 function pushMsg(t, extra){
     if(!currentUser) return;
-    msgs.push(Object.assign({ id: uid(), w: currentUser.name, r: currentRoomKey(), t, h: nowHM() }, extra || {}));
-    saveMsgs(); draw(); updateDashboardStats();
+    const room = currentRoomKey();
+    const msg = Object.assign({
+        id: uid(),
+        uid: currentUser.uid || currentUser.id || '',
+        w: currentUser.name,
+        name: currentUser.name,
+        r: room,
+        room: room,
+        t: t,
+        text: t,
+        h: nowHM(),
+        time: Date.now()
+    }, extra || {});
+    // Yerel anlık gösterim
+    msgs.push(msg);
+    if(msgs.length > 300) msgs = msgs.slice(-300);
+    saveMsgs();
+    draw();
+    updateDashboardStats();
+    // Firebase'e yaz
+    if(msg.uid){
+        db.ref('chat_messages').push({
+            uid: msg.uid,
+            name: msg.name,
+            text: typeof t === 'string' ? t : String(t),
+            room: room,
+            time: msg.time,
+            h: msg.h,
+            sys: !!msg.sys
+        }).catch(err => console.warn('Mesaj Firebase yazılamadı', err));
+    }
 }
 function refreshAdminRoom(){
-    const sel = document.getElementById('roomNumberSelect'); const box = document.getElementById('adminRoomLogStream');
-    if(!sel || !box) return;
+    const sel = document.getElementById('roomNumberSelect');
+    if(!sel) return;
     const room = sel.value || CHAT_ROOMS[0];
-    const isPriv = room === 'Özel Sohbet Odası';
-    const list = isPriv ? msgs.filter(m => String(m.r).startsWith('Özel:')) : msgs.filter(m => m.r === room);
-    const users = registeredUsers.filter(u => u.isOnline).length;
-    box.innerHTML = `<div style="color:var(--gr);margin-bottom:6px;">👁 Yönetici <b>${escHtml(room)}</b> odasını gizlice izliyor · ${list.length} mesaj · ${users} çevrimiçi üye</div>` +
-        (list.map(m => {
-            const u = userByName(m.w);
-            return `<div class="adm-msg"><div><b style="color:var(--gd);">${escHtml(m.w)}</b> <small class="muted">${escHtml(m.h || '')}${isPriv ? ' · ' + escHtml(String(m.r).replace('Özel:', '')) : ''}</small><div style="color:#fff;word-break:break-word;">${m.sys ? '🛡 ' : ''}${m.t}</div></div>
-                <div style="flex:none;display:flex;gap:4px;">${u ? `<button class="btn-secondary" style="padding:2px 6px;font-size:10px;" title="Yaptırım" onclick="openActionFor('${u.id}')">⚖</button>` : ''}<button class="btn-danger" style="padding:2px 6px;font-size:10px;" title="Mesajı sil" onclick="adminDeleteMsg('${m.id}')">🗑</button></div></div>`;
-        }).join('') || '<div class="muted">Bu odada henüz mesaj yok.</div>');
-    box.scrollTop = box.scrollHeight;
+    listenAdminRoom(room);
 }
 function adminDeleteMsg(id){
     msgs = msgs.filter(m => m.id !== id); saveMsgs();
+    if(id){ db.ref('chat_messages/' + id).remove().catch(()=>{}); }
     addAuditLog('Yönetici bir sohbet mesajını sildi.'); refreshAdminRoom(); draw(); updateDashboardStats();
 }
 function adminRoomTick(){
@@ -1893,6 +2213,119 @@ window.addEventListener('storage', e => {
     }catch(err){ console.warn(err); }
 });
 
+// ===== FIREBASE: Sohbet mesajları canlı dinleme =====
+let chatListenerRef = null;
+let adminChatListenerRef = null;
+
+function listenChatRoom(roomKey){
+    if(chatListenerRef){ chatListenerRef.off(); chatListenerRef = null; }
+    if(!roomKey) return;
+    // Son 100 mesaj
+    chatListenerRef = db.ref('chat_messages').orderByChild('room').equalTo(roomKey).limitToLast(100);
+    chatListenerRef.on('value', snap => {
+        const val = snap.val() || {};
+        const list = Object.keys(val).map(k => {
+            const m = val[k];
+            return {
+                id: k,
+                uid: m.uid,
+                w: m.name || m.w || '?',
+                r: m.room || m.r,
+                t: m.text || m.t || '',
+                h: m.h || '',
+                time: m.time || 0,
+                sys: !!m.sys
+            };
+        }).sort((a,b) => (a.time||0) - (b.time||0));
+        // Bu odaya ait yerel mesajları güncelle
+        const other = msgs.filter(m => m.r !== roomKey);
+        msgs = other.concat(list);
+        if(msgs.length > 300) msgs = msgs.slice(-300);
+        saveMsgs();
+        if(document.getElementById('vChat')?.classList.contains('active-view')) draw();
+        updateDashboardStats();
+    }, err => console.warn('chat dinleme', err));
+}
+
+function listenAdminRoom(roomKey){
+    if(adminChatListenerRef){ adminChatListenerRef.off(); adminChatListenerRef = null; }
+    const box = document.getElementById('adminRoomLogStream');
+    if(!box) return;
+    if(!roomKey){ box.innerHTML = '<div class="muted">Oda seçin.</div>'; return; }
+
+    if(roomKey === 'Özel Sohbet Odası'){
+        // Tüm özel odalar
+        adminChatListenerRef = db.ref('chat_messages').orderByChild('time').limitToLast(80);
+        adminChatListenerRef.on('value', snap => {
+            const val = snap.val() || {};
+            const list = Object.keys(val).map(k => {
+                const m = val[k];
+                return { id: k, w: m.name || '?', r: m.room || '', t: m.text || '', h: m.h || '', time: m.time || 0, sys: !!m.sys, uid: m.uid };
+            }).filter(m => String(m.r).startsWith('Özel:')).sort((a,b) => (a.time||0)-(b.time||0));
+            renderAdminRoomBox(roomKey, list);
+        });
+    } else {
+        adminChatListenerRef = db.ref('chat_messages').orderByChild('room').equalTo(roomKey).limitToLast(80);
+        adminChatListenerRef.on('value', snap => {
+            const val = snap.val() || {};
+            const list = Object.keys(val).map(k => {
+                const m = val[k];
+                return { id: k, w: m.name || '?', r: m.room || '', t: m.text || '', h: m.h || '', time: m.time || 0, sys: !!m.sys, uid: m.uid };
+            }).sort((a,b) => (a.time||0)-(b.time||0));
+            renderAdminRoomBox(roomKey, list);
+        });
+    }
+}
+
+function renderAdminRoomBox(room, list){
+    const box = document.getElementById('adminRoomLogStream');
+    if(!box) return;
+    const users = registeredUsers.filter(u => u.isOnline).length;
+    box.innerHTML = `<div style="color:var(--gr);margin-bottom:6px;">👁 Yönetici <b>${escHtml(room)}</b> odasını gizlice izliyor · ${list.length} mesaj · ${users} çevrimiçi üye · Firebase canlı</div>` +
+        (list.map(m => {
+            const u = registeredUsers.find(x => x.uid === m.uid || x.name === m.w);
+            return `<div class="adm-msg"><div><b style="color:var(--gd);">${escHtml(m.w)}</b> <small class="muted">${escHtml(m.h || '')}${String(m.r).startsWith('Özel:') ? ' · ' + escHtml(String(m.r).replace('Özel:', '')) : ''}</small><div style="color:#fff;word-break:break-word;">${m.sys ? '🛡 ' : ''}${m.t}</div></div>
+                <div style="flex:none;display:flex;gap:4px;">${u ? `<button class="btn-secondary" style="padding:2px 6px;font-size:10px;" title="Yaptırım" onclick="openActionFor('${u.id || u.uid}')">⚖</button>` : ''}<button class="btn-danger" style="padding:2px 6px;font-size:10px;" title="Mesajı sil" onclick="adminDeleteMsg('${m.id}')">🗑</button></div></div>`;
+        }).join('') || '<div class="muted">Bu odada henüz mesaj yok.</div>');
+    box.scrollTop = box.scrollHeight;
+}
+
+// ===== FIREBASE: Kullanıcı listesini canlı dinle =====
+function listenUsersFromFirebase(){
+    db.ref('users').on('value', snap => {
+        const val = snap.val() || {};
+        const list = Object.keys(val).map(k => {
+            const u = val[k];
+            u.id = u.uid || k;
+            u.uid = u.uid || k;
+            return u;
+        });
+        if(list.length){
+            registeredUsers = list;
+            saveUsersToStorage();
+            renderHomeProfiles();
+            if(document.getElementById('vChat')?.classList.contains('active-view')) draw();
+            updateDashboardStats();
+        }
+    }, err => console.warn('users dinleme hatası', err));
+}
+
+// Oturum durumunu dinle
+auth.onAuthStateChanged(user => {
+    if(user){
+        db.ref('users/' + user.uid).once('value').then(snap => {
+            const profile = snap.val();
+            if(profile && !profile.isRestricted){
+                profile.id = profile.uid || user.uid;
+                profile.uid = user.uid;
+                setActiveUser(profile);
+                const idx = registeredUsers.findIndex(u => u.uid === user.uid);
+                if(idx >= 0) registeredUsers[idx] = profile;
+            }
+        }).catch(console.warn);
+    }
+});
+
 expireRestrictions();
 initVideoSources();
 loadCustomMedia();
@@ -1902,6 +2335,7 @@ setInterval(checkIncomingInvites, 2000);
 setInterval(adminRoomTick, 2500);
 renderHomeProfiles();
 checkAdminAccess();
+listenUsersFromFirebase();
 showView('vHome');
 </script>
 </body>
