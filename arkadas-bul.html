@@ -136,8 +136,6 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 .admin-table{width:100%;border-collapse:collapse;font-size:12px;}
 .admin-table th{text-align:left;color:#8595b0;font-size:10px;padding:10px;border-bottom:1px solid var(--line);background:#121c30;}
 .admin-table td{padding:12px 10px;border-bottom:1px solid #25334a;}
-.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:15px;}
-.gallery-card{background:#1a2942;border:1px solid var(--line);border-radius:12px;padding:15px;display:flex;flex-direction:column;gap:10px;}
 
 .ok{list-style:none;padding:0;margin:8px 0}.ok li{padding:5px 0 5px 24px;position:relative;font-size:13px;color:#ffffff;font-weight:bold;line-height:1.4;}.ok li::before{content:"✓";position:absolute;left:0;color:var(--gr);font-weight:900;font-size:15px;}
 .muted{color:var(--mu)}
@@ -185,7 +183,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     </div>
 </div>
 
-<!-- GÖRÜNÜM 2: YENİ ÜYE KAYIT (Ad, Soyad, E-posta, Telefon, Şifre ve Profil Sorusu) -->
+<!-- GÖRÜNÜM 2: YENİ ÜYE KAYIT -->
 <div id="vRegisterChoice" class="app-view">
     <div class="container" style="max-width:500px;">
         <div class="card-box">
@@ -231,7 +229,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     </div>
 </div>
 
-<!-- GÖRÜNÜM 5: SOHBET ODASI (Müzik ve Ekleme Araçları Dahil) -->
+<!-- GÖRÜNÜM 5: SOHBET ODASI -->
 <div id="vChat" class="app-view">
     <section class="bn" id="bn">
         <video class="fireplace-video on" muted loop playsinline preload="metadata" data-file="somine1.mp4"></video>
@@ -315,7 +313,6 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     </div>
 </div>
 
-<!-- MODAL VE BİLDİRİMLER -->
 <div id="md"><div class="bx" id="bx"></div></div>
 <div id="ts"></div>
 
@@ -406,7 +403,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     window.scrollTo({top:0, behavior:'smooth'});
   };
 
-  // KULLANICI KAYIT OLMA (Ad, Soyad, E-posta, Telefon, Şifre ve Soru)
+  // KAYIT OLMA
   window.registerUser = async function() {
     const name = document.getElementById('regName')?.value.trim();
     const surname = document.getElementById('regSurname')?.value.trim();
@@ -430,8 +427,6 @@ body.chat-active .chat-only-btn{display:inline-flex;}
       const newUser = {
         id: uid,
         name: name + " " + surname,
-        firstName: name,
-        lastName: surname,
         email: email,
         phone: phone,
         role: 'Normal Ziyaretçi',
@@ -443,7 +438,6 @@ body.chat-active .chat-only-btn{display:inline-flex;}
       };
 
       await set(ref(db, 'users/' + uid), newUser);
-
       localStorage.setItem('eserkon_active_user', JSON.stringify(newUser));
       
       if(!registeredUsers.some(u => u.id === uid)) {
@@ -460,7 +454,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     }
   };
 
-  // GİRİŞ YAPMA (E-posta ve Şifre ile)
+  // GİRİŞ YAPMA
   window.handleLogin = async function() {
     const email = document.getElementById('loginEmail')?.value.trim();
     const pass = document.getElementById('loginPassword')?.value.trim();
@@ -510,7 +504,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 
   window.leave = function(){ showView('vHome'); toast('Odadan çıkıldı.'); };
 
-  // ANA SAYFA PROFİLLERİ (İstenen 4 Buton Dahil)
+  // ANA SAYFA PROFİLLERİ (Doğru buton fonksiyonları ile)
   window.renderHomeProfiles = function(){
     const grid = document.getElementById('homeProfilesGrid');
     const countEl = document.getElementById('profileCount');
@@ -522,13 +516,20 @@ body.chat-active .chat-only-btn{display:inline-flex;}
         <h3>${u.name}</h3>
         <p>${u.city || 'Türkiye'} • ${u.age || 25} Yaş<br><small style="color:var(--gd)">[${u.role || 'Normal Ziyaretçi'}]</small></p>
         <div class="card-actions">
-          <button type="button" class="btn-secondary" onclick="toast('Profil inceleme yakında aktif.')">Profil İncele</button>
-          <button type="button" class="btn-primary" onclick="toast('Mesaj gönderildi.')">Mesaj Yaz</button>
+          <button type="button" class="btn-secondary" onclick="toast('Profil detayları inceleniyor: ${u.name}')">Profil İncele</button>
+          <button type="button" class="btn-primary" onclick="promptMessageToUser('${u.name}')">Mesaj Yaz</button>
           <button type="button" class="btn-secondary" onclick="showView('vChat')">Sohbet Et</button>
-          <button type="button" class="btn-primary" onclick="toast('Davet gönderildi.')">Davet Et</button>
+          <button type="button" class="btn-primary" onclick="toast('${u.name} kişisine özel davet gönderildi.')">Davet Et</button>
         </div>
       </div>
     `).join('') || '<p class="muted">Henüz kayıtlı üye bulunmuyor.</p>';
+  };
+
+  window.promptMessageToUser = function(targetName) {
+    if(!currentUser) { showView('vLogin'); return; }
+    const msg = prompt(targetName + " kişisine göndermek istediğiniz mesajı yazın:");
+    if(!msg || !msg.trim()) return;
+    toast(targetName + " kişisine mesaj iletildi.");
   };
 
   // PANELİM
@@ -559,11 +560,14 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     draw();
   };
 
-  // SOHBET VE MÜZİK MENÜSÜ İŞLEMLERİ
+  // SOHBET MESAJI GÖNDERME
   window.sendChatMessage = function(text, isHtml){
     const inp = document.getElementById('chatInput');
     let val = (typeof text === 'string' && text) ? text : (inp ? inp.value.trim() : '');
-    if(!val) return;
+    if(!val) {
+      toast("⚠️ Lütfen bir mesaj yazın.");
+      return;
+    }
     if(typeof text !== 'string' || !isHtml) val = escHtml(val);
     if(inp) inp.value = '';
     
@@ -636,7 +640,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     const t = musicPlaylist[idx]; if(!t) return;
     if(audioPlayer){ audioPlayer.pause(); }
     currentPlaylistIndex = idx; isPlaylistActive = true;
-    audioPlayer = new Audio('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3'); // Örnek akış sesi
+    audioPlayer = new Audio('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3');
     audioPlayer.play().then(() => {
       toast('🎶 Oynatılıyor: ' + t.name); closeM();
     }).catch(() => {
@@ -658,13 +662,22 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     closeM();
   };
 
+  // SOHBET EKRANI (Çevrimiçi kullanıcılar yanında "İşlem" butonu ile)
   window.draw = function(){
     const cn = document.getElementById('cn'); if(cn) cn.textContent = registeredUsers.length;
+    const myName = currentUser ? currentUser.name : '';
     const ul = document.getElementById('ul');
     if(ul){
-      ul.innerHTML = registeredUsers.map(u => `
-        <div class="u"><span class="av ${u.isOnline ? 'on' : 'off'}">${escHtml(u.name[0])}</span><span class="n">${escHtml(u.name)} <br><small style="color:var(--mu);font-size:10px;">[${escHtml(u.role || 'Normal Ziyaretçi')}]</small></span></div>
-      `).join('');
+      ul.innerHTML = registeredUsers.map(u => {
+        const isMe = currentUser && u.name === currentUser.name;
+        return `
+          <div class="u" style="display:flex;align-items:center;gap:8px;padding:6px;border-radius:8px;">
+            <span class="av ${u.isOnline ? 'on' : 'off'}">${escHtml(u.name[0])}</span>
+            <span class="n" style="flex:1;">${escHtml(u.name)} <br><small style="color:var(--mu);font-size:10px;">[${escHtml(u.role || 'Normal Ziyaretçi')}]</small></span>
+            ${!isMe ? `<button class="btn-secondary" onclick="toast('${u.name} için işlem menüsü')" style="padding:3px 6px;font-size:10px;">İşlem</button>` : ''}
+          </div>
+        `;
+      }).join('');
     }
     const rm = document.getElementById('rm');
     if(rm){
@@ -704,7 +717,6 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     if(target) target.classList.add('active');
   };
 
-  // Kısayollar ve Logo
   window.addEventListener('keydown', e => {
     if(e.code === 'KeyQ' && ((e.ctrlKey && e.shiftKey) || (e.altKey && e.shiftKey))) { showView('vAdmin'); toast('👑 Yönetici Paneli Açıldı'); }
   });
