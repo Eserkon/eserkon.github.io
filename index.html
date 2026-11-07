@@ -4430,6 +4430,7 @@ countVisit().catch(console.error);
 
 
 
+
 .eserkon-dairesel-yazi text {
 
     font-size: 10.5px;
@@ -4827,6 +4828,33 @@ document.addEventListener("click", function () {
     eserkonMenu.classList.remove("aktif");
 
 });
+
+</script>
+
+	<script type="module">
+  // 1. Firebase Başlangıç Ayarları (Zaten eklemiştik)
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+  import { getDatabase, ref, set, push, onValue } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js";
+  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+
+  const firebaseConfig = { ... }; // Sizin config bilgileriniz
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const auth = getAuth(app);
+
+  // Global yapalım ki HTML butonları (onclick) bu fonksiyonları görebilsin
+  window.eserkonDB = { db, ref, set, push, onValue };
+  window.eserkonAuth = { auth, signInWithEmailAndPassword, createUserWithEmailAndPassword };
+
+  // 2. İŞTE YENİ EKLEYECEĞİMİZ KAYIT VE GİRİŞ FONKSİYONLARI BURAYA GELEcek:
+  
+  window.registerUser = async function() {
+    // Kayıt kodları buraya...
+  }
+
+  window.handleLogin = async function() {
+    // Giriş kodları buraya...
+  }
 
 </script>
 
