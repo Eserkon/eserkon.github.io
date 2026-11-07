@@ -4835,7 +4835,7 @@ document.addEventListener("click", function () {
   // 1. Firebase Modüllerinin Yüklenmesi
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
   import { getDatabase, ref, set, push, onValue } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js";
-  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
 
   // Proje Bağlantı Bilgileriniz
   const firebaseConfig = {
@@ -4852,39 +4852,45 @@ document.addEventListener("click", function () {
   const db = getDatabase(app);
   const auth = getAuth(app);
 
-  // Global erişim
+  // Global erişim (HTML butonlarının görmesi için)
   window.eserkonDB = { db, ref, set, push, onValue };
-  window.eserkonAuth = { auth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut };
+  window.eserkonAuth = { auth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut };
 
-  // 2. KAYIT OLMA FONKSİYONU
+  // 2. YENİ ÜYE KAYIT FONKSİYONU (Sadece İsim ve Şifre)
   window.registerUser = async function() {
-    const emailEl = document.getElementById('regEmail') || document.getElementById('loginEmail');
-    const passEl = document.getElementById('regPassword') || document.getElementById('loginPassword');
     const nameEl = document.getElementById('regName') || document.getElementById('regFirstName');
+    const passEl = document.getElementById('regPassword');
 
-    const email = emailEl ? emailEl.value.trim().toLowerCase() : '';
+    const name = nameEl ? nameEl.value.trim() : '';
     const pass = passEl ? passEl.value.trim() : '';
-    const name = nameEl ? nameEl.value.trim() : 'Kullanıcı';
 
-    if (!email || !pass) {
-      alert("Lütfen geçerli bir e-posta adresi ve şifre giriniz.");
+    if (!name || !pass) {
+      alert("Lütfen adınızı ve belirleyeceğiniz şifreyi giriniz.");
       return;
     }
 
+    // Güvenli sistem e-postası arka planda otomatik üretilir (Kullanıcı hiç görmez)
+    const generatedEmail = "user_" + Date.now() + "@eserkon-arkadas.com";
+
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
+      // Firebase Auth ile hesap oluştur
+      const userCredential = await createUserWithEmailAndPassword(auth, generatedEmail, pass);
       const uid = userCredential.user.uid;
 
-      // Kullanıcı veritabanına kaydediliyor
+      // Realtime Database'e kullanıcı bilgilerini kaydet
       await set(ref(db, 'users/' + uid), {
         uid: uid,
         name: name,
-        email: email,
+        loginEmail: generatedEmail,
         createdAt: Date.now(),
         isBlocked: false
       });
 
-      alert("Kayıt başarılı! Bulut sistemine güvenle eklendiniz.");
+      // Otomatik giriş için bilgileri cihazda sakla
+      localStorage.setItem('eserkon_auto_email', generatedEmail);
+      localStorage.setItem('eserkon_user_name', name);
+
+      alert("Kayıt başarılı! Hoş geldiniz " + name);
       if (typeof showView === 'function') showView('vPanel');
     } catch (error) {
       console.error("Kayıt hatası:", error);
@@ -4892,34 +4898,54 @@ document.addEventListener("click", function () {
     }
   };
 
-  // 3. GİRİŞ YAPMA FONKSİYONU
+  // 3. SADECE ŞİFRE İLE PRATİK GİRİŞ FONKSİYONU
   window.handleLogin = async function() {
-    const emailEl = document.getElementById('loginEmail') || document.getElementById('regEmail');
-    const passEl = document.getElementById('loginPassword') || document.getElementById('regPassword');
-
-    const email = emailEl ? emailEl.value.trim().toLowerCase() : '';
+    const passEl = document.getElementById('loginPassword');
     const pass = passEl ? passEl.value.trim() : '';
 
-    if (!email || !pass) {
-      alert("Lütfen e-posta adresinizi ve şifrenizi giriniz.");
+    if (!pass) {
+      alert("Lütfen şifrenizi giriniz.");
+      return;
+    }
+
+    const savedEmail = localStorage.getItem('eserkon_auto_email');
+
+    if (!savedEmail) {
+      alert("Bu cihazda kayıtlı kullanıcı bulunamadı. Lütfen önce 'Kayıt Ol' formundan adınız ve şifrenizle kaydolun.");
       return;
     }
 
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, email, pass);
+      const userCredential = await signInWithEmailAndPassword(auth, savedEmail, pass);
       window.currentAuthUser = userCredential.user;
       
-      alert("Giriş başarılı! Hoş geldiniz.");
+      alert("Giriş başarılı! Tekrar hoş geldiniz.");
       if (typeof showView === 'function') showView('vPanel');
     } catch (error) {
       console.error("Giriş hatası:", error);
-      alert("Giriş yapılamadı: E-posta veya şifre hatalı.");
+      alert("Giriş yapılamadı: Şifreniz hatalı.");
     }
   };
 
-  console.log("🔥 Eserkon Firebase Güvenlik Altyapısı Aktif!");
-</script>
+  // 4. ŞİFREMİ UNUTTUM FONKSİYONU
+  window.resetPassword = async function() {
+    const savedEmail = localStorage.getItem('eserkon_auto_email');
+    if (!savedEmail) {
+      alert("Bu cihazda kayıtlı hesap bulunamadı.");
+      return;
+    }
 
+    try {
+      await sendPasswordResetEmail(auth, savedEmail);
+      alert("Şifre sıfırlama talebiniz alındı. Yönetici ile iletişime geçebilirsiniz.");
+    } catch (error) {
+      console.error("Hata:", error);
+      alert("Hata: " + error.message);
+    }
+  };
+
+  console.log("🔥 Eserkon Güvenli ve Pratik Giriş Altyapısı Aktif!");
+</script>
 
   <!-- =========================================================
 
