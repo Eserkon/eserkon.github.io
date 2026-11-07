@@ -4831,33 +4831,94 @@ document.addEventListener("click", function () {
 
 </script>
 
-	<script type="module">
-  // 1. Firebase Başlangıç Ayarları (Zaten eklemiştik)
+<script type="module">
+  // 1. Firebase Modüllerinin Yüklenmesi
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
   import { getDatabase, ref, set, push, onValue } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js";
-  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
 
-  const firebaseConfig = { ... }; // Sizin config bilgileriniz
+  // Proje Bağlantı Bilgileriniz
+  const firebaseConfig = {
+    apiKey: "AIzaSyCZW6sugk1cSnDm-TPUeUN482EFLMNANpI",
+    authDomain: "eserkon-arkadas-bul.firebaseapp.com",
+    databaseURL: "https://eserkon-arkadas-bul-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "eserkon-arkadas-bul",
+    storageBucket: "eserkon-arkadas-bul.firebasestorage.app",
+    messagingSenderId: "866658840780",
+    appId: "1:866658840780:web:539b8dc41b7b107c205269"
+  };
+
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
   const auth = getAuth(app);
 
-  // Global yapalım ki HTML butonları (onclick) bu fonksiyonları görebilsin
+  // Global erişim
   window.eserkonDB = { db, ref, set, push, onValue };
-  window.eserkonAuth = { auth, signInWithEmailAndPassword, createUserWithEmailAndPassword };
+  window.eserkonAuth = { auth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut };
 
-  // 2. İŞTE YENİ EKLEYECEĞİMİZ KAYIT VE GİRİŞ FONKSİYONLARI BURAYA GELEcek:
-  
+  // 2. KAYIT OLMA FONKSİYONU
   window.registerUser = async function() {
-    // Kayıt kodları buraya...
-  }
+    const emailEl = document.getElementById('regEmail') || document.getElementById('loginEmail');
+    const passEl = document.getElementById('regPassword') || document.getElementById('loginPassword');
+    const nameEl = document.getElementById('regName') || document.getElementById('regFirstName');
 
+    const email = emailEl ? emailEl.value.trim().toLowerCase() : '';
+    const pass = passEl ? passEl.value.trim() : '';
+    const name = nameEl ? nameEl.value.trim() : 'Kullanıcı';
+
+    if (!email || !pass) {
+      alert("Lütfen geçerli bir e-posta adresi ve şifre giriniz.");
+      return;
+    }
+
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
+      const uid = userCredential.user.uid;
+
+      // Kullanıcı veritabanına kaydediliyor
+      await set(ref(db, 'users/' + uid), {
+        uid: uid,
+        name: name,
+        email: email,
+        createdAt: Date.now(),
+        isBlocked: false
+      });
+
+      alert("Kayıt başarılı! Bulut sistemine güvenle eklendiniz.");
+      if (typeof showView === 'function') showView('vPanel');
+    } catch (error) {
+      console.error("Kayıt hatası:", error);
+      alert("Kayıt başarısız: " + error.message);
+    }
+  };
+
+  // 3. GİRİŞ YAPMA FONKSİYONU
   window.handleLogin = async function() {
-    // Giriş kodları buraya...
-  }
+    const emailEl = document.getElementById('loginEmail') || document.getElementById('regEmail');
+    const passEl = document.getElementById('loginPassword') || document.getElementById('regPassword');
 
+    const email = emailEl ? emailEl.value.trim().toLowerCase() : '';
+    const pass = passEl ? passEl.value.trim() : '';
+
+    if (!email || !pass) {
+      alert("Lütfen e-posta adresinizi ve şifrenizi giriniz.");
+      return;
+    }
+
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, email, pass);
+      window.currentAuthUser = userCredential.user;
+      
+      alert("Giriş başarılı! Hoş geldiniz.");
+      if (typeof showView === 'function') showView('vPanel');
+    } catch (error) {
+      console.error("Giriş hatası:", error);
+      alert("Giriş yapılamadı: E-posta veya şifre hatalı.");
+    }
+  };
+
+  console.log("🔥 Eserkon Firebase Güvenlik Altyapısı Aktif!");
 </script>
-
 
 
   <!-- =========================================================
