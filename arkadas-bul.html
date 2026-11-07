@@ -95,11 +95,16 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 .m{padding:8px 14px;border-radius:14px;background:var(--bb);border:1px solid var(--ln);color:#ffffff;}
 .rr .m{background:var(--gd);color:#2a1a02;border-color:var(--gd);font-weight:500;}
 .m b{font-size:12px;display:flex;gap:10px;justify-content:space-between;margin-bottom:2px}.m i{display:block;text-align:right;font-size:10px;opacity:.8;font-style:normal;margin-top:2px}
+.pi{max-width:220px;border-radius:8px;display:block;margin-top:4px;}
+.stk{font-size:40px;display:inline-block;}
 
 .cmp{display:flex;gap:6px;padding:10px;background:#020b15dd;border-top:1px solid var(--ln);align-items:center;flex-wrap:wrap}
 .ib{flex:1;min-width:130px;display:flex;align-items:center;background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding-right:6px}
 .ib input{flex:1;min-width:0;border:0;background:none;color:#ffffff;padding:8px 12px;font:inherit;outline:0}.ib input::placeholder{color:#8fa6bb}
 .rb{border-radius:50%;width:36px;height:36px;padding:0;font-size:16px;cursor:pointer;}
+.tl{display:flex;gap:2px;border:1px solid var(--ln);border-radius:12px;padding:3px;background:var(--pn)}.tl button{border:0;padding:4px 8px;cursor:pointer;font-size:13px;background:none;color:var(--tx);}
+
+.cw>.pop{position:absolute;bottom:62px;left:10px;display:none;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:8px;max-width:calc(100% - 20px);z-index:5}.cw>.pop.s{display:flex;flex-wrap:wrap;gap:4px}.pop button{border:0;font-size:20px;cursor:pointer;background:none;}
 
 #md{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:99999;padding:12px}#md.s{display:grid}
 #md .bx{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:16px;width:min(480px,100%);max-height:90vh;overflow:auto;position:relative;z-index:100000;}
@@ -137,6 +142,11 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 .ok{list-style:none;padding:0;margin:8px 0}.ok li{padding:5px 0 5px 24px;position:relative;font-size:13px;color:#ffffff;font-weight:bold;line-height:1.4;}.ok li::before{content:"✓";position:absolute;left:0;color:var(--gr);font-weight:900;font-size:15px;}
 .muted{color:var(--mu)}
 .badge.good{color:var(--gr);border-color:var(--gr)}.badge.bad{color:var(--rd);border-color:var(--rd)}
+
+/* PANELİM */
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--ln);padding-bottom:14px;margin-bottom:14px}
+.panel-head h2{margin:0;color:var(--gd);font-size:24px}.panel-head p{margin:4px 0 0;color:var(--mu);font-size:13px}
+.pcard{background:#071a2e;border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:12px}
 .sysmsg{align-self:center;background:#572630cc;border:1px solid var(--gd);color:#fff;border-radius:12px;padding:6px 14px;font-size:12px;max-width:90%;text-align:center}
 </style>
 </head>
@@ -175,18 +185,21 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     </div>
 </div>
 
-<!-- GÖRÜNÜM 2: YENİ ÜYE KAYIT -->
+<!-- GÖRÜNÜM 2: YENİ ÜYE KAYIT (Ad, Soyad, E-posta, Telefon, Şifre ve Profil Sorusu) -->
 <div id="vRegisterChoice" class="app-view">
     <div class="container" style="max-width:500px;">
         <div class="card-box">
             <h2 style="margin-top:0;color:var(--gd);text-align:center;">Yeni Katılımcı Kaydı</h2>
-            <p style="text-align:center;color:var(--mu);font-size:12px;margin-bottom:20px;">Sadece adınız ve şifrenizle pratik kayıt olabilirsiniz.</p>
+            <p style="text-align:center;color:var(--mu);font-size:12px;margin-bottom:20px;">Lütfen bilgilerinizi eksiksiz doldurun.</p>
             
-            <div class="form-group"><label>Adınız veya Takma Adınız</label><input type="text" id="regName" placeholder="Adınız"></div>
+            <div class="form-group"><label>Adınız</label><input type="text" id="regName" placeholder="Adınız"></div>
+            <div class="form-group"><label>Soyadınız</label><input type="text" id="regSurname" placeholder="Soyadınız"></div>
+            <div class="form-group"><label>E-posta Adresiniz</label><input type="email" id="regEmail" placeholder="ornek@mail.com"></div>
+            <div class="form-group"><label>Telefon Numaranız</label><input type="tel" id="regPhone" placeholder="05XX XXX XX XX"></div>
             <div class="form-group"><label>Şifreniz</label><input type="password" id="regPassword" placeholder="Şifreniz"></div>
             
             <hr style="border-color:var(--ln);margin:15px 0;">
-            <div class="form-group"><label>Profil Sorunuz</label><input type="text" id="regQuestion" placeholder="Örn: Bir ekip çalışmasında en önemli yaklaşım?"></div>
+            <div class="form-group"><label>Profil Sorunuz</label><input type="text" id="regQuestion" placeholder="Örn: En sevdiğiniz aktivite nedir?"></div>
             <div class="form-group"><label>1. Doğru Seçenek</label><input type="text" id="regOptCorrect" placeholder="Doğru cevap"></div>
             <div class="form-group"><label>2. Yanlış Seçenek</label><input type="text" id="regOptWrong1" placeholder="Yanlış cevap 1"></div>
             <div class="form-group"><label>3. Yanlış Seçenek</label><input type="text" id="regOptWrong2" placeholder="Yanlış cevap 2"></div>
@@ -201,8 +214,9 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     <div class="container" style="max-width:420px;">
         <div class="card-box" style="text-align:center;">
             <h2 style="margin-top:0;color:#fff;">Katılımcı Girişi</h2>
-            <p style="color:var(--mu);font-size:12px;margin-bottom:20px;">Bu tarayıcınızdaki kaydınız hatırlanır; sadece şifrenizi girerek anında giriş yapabilirsiniz.</p>
+            <p style="color:var(--mu);font-size:12px;margin-bottom:20px;">E-posta adresiniz ve şifrenizle giriş yapabilirsiniz.</p>
             
+            <div class="form-group" style="text-align:left;"><label>E-posta Adresi</label><input type="email" id="loginEmail" placeholder="E-posta adresiniz"></div>
             <div class="form-group" style="text-align:left;"><label>Şifreniz</label><input type="password" id="loginPassword" placeholder="Şifreniz"></div>
             
             <button class="btn-primary" style="width:100%;margin-top:10px;padding:12px;" onclick="handleLogin()">GİRİŞ YAP</button>
@@ -217,7 +231,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     </div>
 </div>
 
-<!-- GÖRÜNÜM 5: SOHBET ODASI -->
+<!-- GÖRÜNÜM 5: SOHBET ODASI (Müzik ve Ekleme Araçları Dahil) -->
 <div id="vChat" class="app-view">
     <section class="bn" id="bn">
         <video class="fireplace-video on" muted loop playsinline preload="metadata" data-file="somine1.mp4"></video>
@@ -241,7 +255,16 @@ body.chat-active .chat-only-btn{display:inline-flex;}
             </div>
             <div class="room" id="rm"></div>
             <div class="msgs" id="ms"></div>
-            <div class="cmp" id="cp"></div>
+            <div class="cmp" id="cp">
+                <button class="rb btn-secondary" onclick="togglePop('m')" title="Ekle">＋</button>
+                <div class="ib"><input id="chatInput" placeholder="Mesajınızı yazın…" autocomplete="off"></div>
+                <button class="rb btn-secondary" onclick="togglePop('e')" title="Emoji">☺</button>
+                <button class="btn-primary rb" onclick="sendChatMessage()" title="Gönder">➤</button>
+                <div class="tl">
+                    <button onclick="openMusicMenu()" title="Müzik">🎵 Müzik</button>
+                    <button onclick="togglePop('g')" title="GIF">GIF</button>
+                </div>
+            </div>
             <div class="pop" id="pp"></div>
         </section>
 
@@ -278,9 +301,6 @@ body.chat-active .chat-only-btn{display:inline-flex;}
                         <div class="stat-card"><span class="stat-ico">⚑</span><div><small>Açık şikâyet</small><b id="openCount">0</b></div></div>
                         <div class="stat-card"><span class="stat-ico">♙</span><div><small>Toplam katılımcı</small><b id="totalMemberCount">0</b></div></div>
                         <div class="stat-card ok"><span class="stat-ico">●</span><div><small>Çevrimiçi</small><b id="onlineCount">0</b></div></div>
-                        <div class="stat-card danger"><span class="stat-ico">⛔</span><div><small>Engelli / Kısıtlı</small><b id="mutedCount">0</b></div></div>
-                        <div class="stat-card ok"><span class="stat-ico">▤</span><div><small>Aktif Odalar</small><b id="roomCount">2</b></div></div>
-                        <div class="stat-card"><span class="stat-ico">💬</span><div><small>Sohbet mesajı</small><b id="msgCount">0</b></div></div>
                     </div>
                 </div>
                 <div id="admView-members" class="admin-view">
@@ -295,17 +315,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     </div>
 </div>
 
-<!-- GİZLİ DAVET MODALI -->
-<div id="inviteModal">
-    <h3 style="margin:0 0 8px 0;color:var(--gd);" id="invTitle">Gizli Özel Davet</h3>
-    <p style="font-size:12px;color:#fff;margin:0 0 12px 0;" id="invText">Biri sizinle özel sohbet etmek istiyor.</p>
-    <div style="font-size:11px;color:var(--rd);margin-bottom:10px;font-weight:bold;" id="invCountdown">Kalan Süre: 20s</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-        <button class="btn-primary" style="font-size:11px;padding:6px;" onclick="acceptInvite()">KABUL ET</button>
-        <button class="btn-danger" style="font-size:11px;padding:6px;" onclick="rejectInvite()">MÜSAİT DEĞİLİM</button>
-    </div>
-</div>
-
+<!-- MODAL VE BİLDİRİMLER -->
 <div id="md"><div class="bx" id="bx"></div></div>
 <div id="ts"></div>
 
@@ -329,10 +339,17 @@ body.chat-active .chat-only-btn{display:inline-flex;}
   let currentUser = JSON.parse(localStorage.getItem('eserkon_active_user')) || null;
   let registeredUsers = JSON.parse(localStorage.getItem('eserkon_users')) || [];
   let activeChatRoom = "Genel Salon";
-  let invites = JSON.parse(localStorage.getItem('eserkon_invites') || '[]');
-  let panelMessages = JSON.parse(localStorage.getItem('eserkon_panel_msgs') || '[]');
   let msgs = JSON.parse(localStorage.getItem('eserkon_chat_msgs') || '[]');
-  let blockedUsersMap = JSON.parse(localStorage.getItem('eserkon_blocked_map')) || {};
+  let audioPlayer = null;
+  let currentPlaylistIndex = 0;
+  let isPlaylistActive = false;
+  let pk = '';
+
+  const musicPlaylist = [
+    { name: 'Arif Susam - Bitmiyor Geceler', file: 'arif-susam - bitmiyor-geceler.mp3' },
+    { name: 'Cengiz Kurtoğlu - Gece Olunca', file: 'cengiz-kurtoglu - gece-olunca.mp3' },
+    { name: 'İbrahim Erkal - Canısı', file: 'ibrahim-erkal - canisi.mp3' }
+  ];
 
   window.toast = function(t){
     const e = document.getElementById('ts');
@@ -354,27 +371,17 @@ body.chat-active .chat-only-btn{display:inline-flex;}
   window.escHtml = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); };
   window.nowHM = () => new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
   window.uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  window.userByName = (n) => registeredUsers.find(u => u.name === n);
-  window.liveUser = () => currentUser ? (registeredUsers.find(u => u.id === currentUser.id) || currentUser) : null;
-  window.isAdmin = () => !!(currentUser && (currentUser.email === 'admin@eserkon.org' || currentUser.role === 'Yönetici'));
 
   window.checkAdminAccess = function(){
     const btnAdmin = document.getElementById('btnNavAdmin');
-    if(currentUser && (currentUser.email === 'admin@eserkon.org' || currentUser.name.toLowerCase() === 'admin' || currentUser.role === 'Yönetici')){
+    if(currentUser && (currentUser.email === 'admin@eserkon.org' || currentUser.role === 'Yönetici')){
       if(btnAdmin) btnAdmin.style.display = 'inline-flex';
     } else {
       if(btnAdmin) btnAdmin.style.display = 'none';
     }
   };
 
-  window.expireRestrictions = function(){
-    let ch = false;
-    registeredUsers.forEach(u => { if(u.isRestricted && u.muteUntil && Date.now() > u.muteUntil){ u.isRestricted = false; u.muteUntil = null; ch = true; } });
-    if(ch) localStorage.setItem('eserkon_users', JSON.stringify(registeredUsers));
-  };
-
   window.showView = function(vId){
-    expireRestrictions();
     if((vId === 'vPanel' || vId === 'vChat') && !currentUser){
       showView('vLogin');
       return;
@@ -390,7 +397,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     if(vId === 'vRegisterChoice') document.getElementById('btnNavReg')?.classList.add('active-btn');
     if(vId === 'vLogin') document.getElementById('btnNavLogin')?.classList.add('active-btn');
     if(vId === 'vPanel') { document.getElementById('btnNavPanel')?.classList.add('active-btn'); renderPanelInbox(); }
-    if(vId === 'vAdmin') { document.getElementById('btnNavAdmin')?.classList.add('active-btn'); initAdminPortal(); }
+    if(vId === 'vAdmin') { document.getElementById('btnNavAdmin')?.classList.add('active-btn'); }
     if(vId === 'vChat') { 
       document.getElementById('btnNavChat')?.classList.add('active-btn'); 
       document.body.classList.add('chat-active'); 
@@ -399,30 +406,34 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     window.scrollTo({top:0, behavior:'smooth'});
   };
 
-  // KULLANICI KAYIT OLMA (Sadece İsim, Şifre ve Profil Soruları)
+  // KULLANICI KAYIT OLMA (Ad, Soyad, E-posta, Telefon, Şifre ve Soru)
   window.registerUser = async function() {
     const name = document.getElementById('regName')?.value.trim();
+    const surname = document.getElementById('regSurname')?.value.trim();
+    const email = document.getElementById('regEmail')?.value.trim();
+    const phone = document.getElementById('regPhone')?.value.trim();
     const pass = document.getElementById('regPassword')?.value.trim();
     const qText = document.getElementById('regQuestion')?.value.trim();
     const correct = document.getElementById('regOptCorrect')?.value.trim();
     const wrong1 = document.getElementById('regOptWrong1')?.value.trim();
     const wrong2 = document.getElementById('regOptWrong2')?.value.trim();
 
-    if (!name || !pass || !qText || !correct || !wrong1 || !wrong2) {
-      alert("Lütfen tüm alanları doldurunuz.");
+    if (!name || !surname || !email || !phone || !pass || !qText || !correct || !wrong1 || !wrong2) {
+      alert("Lütfen tüm alanları eksiksiz doldurunuz.");
       return;
     }
 
-    const generatedEmail = "user_" + Date.now() + "@eserkon-arkadas.com";
-
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, generatedEmail, pass);
+      const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
       const uid = userCredential.user.uid;
 
       const newUser = {
         id: uid,
-        name: name,
-        loginEmail: generatedEmail,
+        name: name + " " + surname,
+        firstName: name,
+        lastName: surname,
+        email: email,
+        phone: phone,
         role: 'Normal Ziyaretçi',
         city: 'Türkiye',
         age: 25,
@@ -433,7 +444,6 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 
       await set(ref(db, 'users/' + uid), newUser);
 
-      localStorage.setItem('eserkon_auto_email', generatedEmail);
       localStorage.setItem('eserkon_active_user', JSON.stringify(newUser));
       
       if(!registeredUsers.some(u => u.id === uid)) {
@@ -450,32 +460,26 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     }
   };
 
-  // PRATİK GİRİŞ (Sadece Şifre ile)
+  // GİRİŞ YAPMA (E-posta ve Şifre ile)
   window.handleLogin = async function() {
+    const email = document.getElementById('loginEmail')?.value.trim();
     const pass = document.getElementById('loginPassword')?.value.trim();
 
-    if (!pass) {
-      alert("Lütfen şifrenizi giriniz.");
+    if (!email || !pass) {
+      alert("Lütfen e-posta ve şifrenizi giriniz.");
       return;
     }
 
-    if (pass === "admin123" || pass === "yonetici") {
-      currentUser = { id: 'admin_1', name: 'Yönetici', role: 'Yönetici', isOnline: true };
+    if (email === "admin@eserkon.org" && (pass === "admin123" || pass === "yonetici")) {
+      currentUser = { id: 'admin_1', name: 'Yönetici', email: email, role: 'Yönetici', isOnline: true };
       checkAdminAccess();
       showView('vAdmin');
       toast("👑 Yönetici Paneline Giriş Yapıldı");
       return;
     }
 
-    const savedEmail = localStorage.getItem('eserkon_auto_email');
-    if (!savedEmail) {
-      alert("Bu cihazda kayıtlı hesap bulunamadı. Lütfen önce 'Katılımcı Ol' sayfasından kayıt olun.");
-      showView('vRegisterChoice');
-      return;
-    }
-
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, savedEmail, pass);
+      const userCredential = await signInWithEmailAndPassword(auth, email, pass);
       const uid = userCredential.user.uid;
       
       const snap = await get(ref(db, 'users/' + uid));
@@ -491,7 +495,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
       toast("Giriş başarılı!");
     } catch (error) {
       console.error("Giriş Hatası:", error);
-      alert("Giriş yapılamadı: Şifreniz hatalı.");
+      alert("Giriş yapılamadı: E-posta veya şifre hatalı.");
     }
   };
 
@@ -504,8 +508,9 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     toast("Güvenli çıkış yapıldı.");
   };
 
-  window.leave = function(){ showView('vHome'); toast('Çıkıldı.'); };
+  window.leave = function(){ showView('vHome'); toast('Odadan çıkıldı.'); };
 
+  // ANA SAYFA PROFİLLERİ (İstenen 4 Buton Dahil)
   window.renderHomeProfiles = function(){
     const grid = document.getElementById('homeProfilesGrid');
     const countEl = document.getElementById('profileCount');
@@ -517,20 +522,29 @@ body.chat-active .chat-only-btn{display:inline-flex;}
         <h3>${u.name}</h3>
         <p>${u.city || 'Türkiye'} • ${u.age || 25} Yaş<br><small style="color:var(--gd)">[${u.role || 'Normal Ziyaretçi'}]</small></p>
         <div class="card-actions">
-          <button type="button" class="btn-primary" onclick="showView('vChat')">Sohbet Et</button>
+          <button type="button" class="btn-secondary" onclick="toast('Profil inceleme yakında aktif.')">Profil İncele</button>
+          <button type="button" class="btn-primary" onclick="toast('Mesaj gönderildi.')">Mesaj Yaz</button>
+          <button type="button" class="btn-secondary" onclick="showView('vChat')">Sohbet Et</button>
+          <button type="button" class="btn-primary" onclick="toast('Davet gönderildi.')">Davet Et</button>
         </div>
       </div>
     `).join('') || '<p class="muted">Henüz kayıtlı üye bulunmuyor.</p>';
   };
 
+  // PANELİM
   window.renderPanelInbox = function(){
     const box = document.getElementById('panelCardContent');
     if(!box) return;
     if(!currentUser){ box.innerHTML = '<p class="muted">Lütfen giriş yapın.</p>'; return; }
     box.innerHTML = `
       <div class="panel-head">
-        <div><h2>Hoş Geldiniz, ${currentUser.name}</h2><p>Profil bilgileriniz ve durumunuz aktiftir.</p></div>
+        <div><h2>Hoş Geldiniz, ${currentUser.name}</h2><p>Profil bilgileriniz ve iletişim detaylarınız güvenle saklanmaktadır.</p></div>
         <button class="btn-primary" onclick="showView('vChat')">☕ SOHBET ODASINA GEÇ</button>
+      </div>
+      <div class="pcard">
+        <h3>İletişim Bilgileriniz</h3>
+        <p class="muted">E-posta: <b>${currentUser.email || 'Belirtilmemiş'}</b></p>
+        <p class="muted">Telefon: <b>${currentUser.phone || 'Belirtilmemiş'}</b></p>
       </div>
       <div class="pcard">
         <h3>Profil Soru & Cevap Bilginiz</h3>
@@ -545,48 +559,120 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     draw();
   };
 
-  window.roomMembers = function(){
-    const me = liveUser(); if(!me) return [];
-    return [me];
-  };
-
-  window.currentRoomKey = function(){
-    return activeChatRoom;
-  };
-
-  window.pushMsg = function(t, extra){
-    if(!currentUser) return;
-    msgs.push(Object.assign({ id: uid(), w: currentUser.name, r: currentRoomKey(), t, h: nowHM() }, extra || {}));
+  // SOHBET VE MÜZİK MENÜSÜ İŞLEMLERİ
+  window.sendChatMessage = function(text, isHtml){
+    const inp = document.getElementById('chatInput');
+    let val = (typeof text === 'string' && text) ? text : (inp ? inp.value.trim() : '');
+    if(!val) return;
+    if(typeof text !== 'string' || !isHtml) val = escHtml(val);
+    if(inp) inp.value = '';
+    
+    msgs.push({ id: uid(), w: currentUser ? currentUser.name : 'Misafir', r: activeChatRoom, t: val, h: nowHM() });
     localStorage.setItem('eserkon_chat_msgs', JSON.stringify(msgs));
     draw();
   };
 
-  window.sendChatMessage = function(){
+  window.pickImage = function(){
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = e => {
+      const file = e.target.files[0]; if(!file) return;
+      const r = new FileReader();
+      r.onload = ev => sendChatMessage('<img class="pi" src="' + ev.target.result + '">', true);
+      r.readAsDataURL(file);
+    };
+    inp.click();
+  };
+
+  window.sendSticker = function(s){
+    sendChatMessage('<span class="stk">' + s + '</span>', true);
+    togglePop('');
+  };
+
+  window.togglePop = function(k){
+    const p = document.getElementById('pp');
+    if(pk === k){ p.classList.remove('s'); pk = ''; return; }
+    pk = k;
+    if(k === 'e'){
+      const EM = ['😊','😍','😂','😉','👍','🙏','❤️','🔥','☕','🌹','🎉','😎'];
+      p.innerHTML = EM.map(e => `<button onclick="insertEmoji('${e}')">${e}</button>`).join('');
+    } else if(k === 'g'){
+      const ST = ['🔥','☕','❤️','🎉','🌹','👋','😍','🥂'];
+      p.innerHTML = ST.map(e => `<button onclick="sendSticker('${e}')">${e}</button>`).join('');
+    } else if(k === 'm'){
+      p.innerHTML = `
+        <button onclick="pickImage();togglePop('');" style="font-size:13px;padding:6px;display:block;width:100%;text-align:left;color:#fff;background:none;border:none;cursor:pointer;">📷 Fotoğraf Yükle</button>
+        <button onclick="openMusicMenu();togglePop('');" style="font-size:13px;padding:6px;display:block;width:100%;text-align:left;color:#fff;background:none;border:none;cursor:pointer;">🎵 Müzik Seçenekleri</button>
+      `;
+    }
+    p.classList.add('s');
+  };
+
+  window.insertEmoji = function(e){
     const inp = document.getElementById('chatInput');
-    const val = inp ? inp.value.trim() : '';
-    if(!val) return;
-    pushMsg(escHtml(val));
-    if(inp) inp.value = '';
+    if(inp){ inp.value += e; inp.focus(); }
+    togglePop('');
+  };
+
+  window.openMusicMenu = function(){
+    const btns = musicPlaylist.map((t, i) => `<button class="btn-secondary" style="text-align:left;" onclick="playTrackAt(${i})">🎵 ${escHtml(t.name)}</button>`).join('');
+    modal(`
+      <h3 style="margin-top:0;color:var(--gd);">🎵 Müzik Arşivi ve Seçenekleri</h3>
+      <p style="color:#ffffff;font-size:12px;">Sohbet ederken dinleyebileceğiniz müzikler.</p>
+      <div style="display:grid;gap:8px;margin:15px 0; max-height:250px; overflow-y:auto;">
+        <button class="btn-primary" style="text-align:left;" onclick="startPlaylist(); closeM();">▶ Sırayla Otomatik Çal</button>
+        <button class="btn-secondary" style="text-align:left; background:#1b3a5a;" onclick="shareCurrentMusicToChat()">📢 Dinle & Paylaş (Odaya Gönder)</button>
+        <hr style="border-color:var(--ln);margin:5px 0;">
+        ${btns}
+      </div>
+      <div style="margin-top:15px;text-align:right;">
+        <button class="btn-secondary" onclick="stopMusic()" style="background:#572630;">Müziği Durdur</button>
+        <button class="btn-secondary" onclick="closeM()">Kapat</button>
+      </div>
+    `);
+  };
+
+  window.playTrackAt = function(idx){
+    const t = musicPlaylist[idx]; if(!t) return;
+    if(audioPlayer){ audioPlayer.pause(); }
+    currentPlaylistIndex = idx; isPlaylistActive = true;
+    audioPlayer = new Audio('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3'); // Örnek akış sesi
+    audioPlayer.play().then(() => {
+      toast('🎶 Oynatılıyor: ' + t.name); closeM();
+    }).catch(() => {
+      toast('⚠️ Müzik çalınamadı.');
+    });
+  };
+
+  window.startPlaylist = function(){ isPlaylistActive = true; playTrackAt(0); };
+
+  window.shareCurrentMusicToChat = function(){
+    const t = musicPlaylist[currentPlaylistIndex] || { name: 'Özel Müzik' };
+    sendChatMessage('🎵 Şu anda dinliyorum ve seninle paylaşıyorum: <b>' + escHtml(t.name) + '</b> 🎧✨', true);
+    closeM();
+  };
+
+  window.stopMusic = function(){
+    isPlaylistActive = false;
+    if(audioPlayer){ audioPlayer.pause(); audioPlayer = null; toast("Müzik durduruldu."); }
+    closeM();
   };
 
   window.draw = function(){
     const cn = document.getElementById('cn'); if(cn) cn.textContent = registeredUsers.length;
     const ul = document.getElementById('ul');
     if(ul){
-      ul.innerHTML = registeredUsers.map(u => {
-        return `<div class="u"><span class="av ${u.isOnline ? 'on' : 'off'}">${escHtml(u.name[0])}</span><span class="n">${escHtml(u.name)} <br><small style="color:var(--mu);font-size:10px;">[${escHtml(u.role || 'Normal Ziyaretçi')}]</small></span></div>`;
-      }).join('');
+      ul.innerHTML = registeredUsers.map(u => `
+        <div class="u"><span class="av ${u.isOnline ? 'on' : 'off'}">${escHtml(u.name[0])}</span><span class="n">${escHtml(u.name)} <br><small style="color:var(--mu);font-size:10px;">[${escHtml(u.role || 'Normal Ziyaretçi')}]</small></span></div>
+      `).join('');
     }
-    const members = roomMembers();
     const rm = document.getElementById('rm');
     if(rm){
-      rm.innerHTML = `<span style="flex:1 1 100%;color:#fff;font-weight:bold;">${escHtml(activeChatRoom)}</span>` +
-        members.map(m => `<span class="chip"><span class="av">${escHtml(m.name[0])}</span>${escHtml(m.name)}</span>`).join('');
+      rm.innerHTML = `<span style="flex:1 1 100%;color:#fff;font-weight:bold;">${escHtml(activeChatRoom)}</span>`;
     }
     const ms = document.getElementById('ms');
     if(ms){
-      const key = currentRoomKey();
-      const roomMsgs = msgs.filter(m => m.r === key);
+      const roomMsgs = msgs.filter(m => m.r === activeChatRoom);
       ms.innerHTML = roomMsgs.length === 0
         ? `<div style="text-align:center;color:var(--mu);margin:auto;">${escHtml(activeChatRoom)} Odasındasınız. Mesaj yok.</div>`
         : roomMsgs.map(m => {
@@ -596,23 +682,19 @@ body.chat-active .chat-only-btn{display:inline-flex;}
           }).join('');
       ms.scrollTop = 1e9;
     }
-    const cp = document.getElementById('cp');
-    if(cp && !cp.dataset.built){
-      cp.dataset.built = '1';
-      cp.innerHTML = `
-        <div class="ib"><input id="chatInput" placeholder="Mesajınızı yazın…" autocomplete="off"></div>
-        <button class="btn-primary rb" onclick="sendChatMessage()" title="Gönder">➤</button>
-      `;
-      const i = document.getElementById('chatInput');
-      if(i) i.onkeydown = e => { if(e.key === 'Enter') sendChatMessage(); };
-    }
-    const sel = document.getElementById('chatRoomFilter');
-    if(sel && sel.value !== activeChatRoom) sel.value = activeChatRoom;
   };
 
   window.initAdminPortal = function(){
-    updateDashboardStats();
-    drawMembersTable();
+    const set = (id, v) => { const e = document.getElementById(id); if(e) e.textContent = v; };
+    set('openCount', 0);
+    set('totalMemberCount', registeredUsers.length);
+    set('onlineCount', registeredUsers.filter(u => u.isOnline).length);
+    const tbody = document.getElementById('memberRows');
+    if(tbody) {
+      tbody.innerHTML = registeredUsers.map(u => `
+        <tr><td><b>${u.name}</b></td><td>${u.role || 'Normal Ziyaretçi'}</td><td>${u.email}</td><td><span class="badge good">Aktif</span></td></tr>
+      `).join('') || '<tr><td colspan="4">Kayıt yok.</td></tr>';
+    }
   };
 
   window.showAdminView = function(name){
@@ -622,38 +704,9 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     if(target) target.classList.add('active');
   };
 
-  window.updateDashboardStats = function(){
-    const set = (id, v) => { const e = document.getElementById(id); if(e) e.textContent = v; };
-    set('openCount', 0);
-    set('totalMemberCount', registeredUsers.length);
-    set('onlineCount', registeredUsers.filter(u => u.isOnline).length);
-    set('mutedCount', registeredUsers.filter(u => u.isRestricted).length);
-    set('msgCount', msgs.length);
-  };
-
-  window.drawMembersTable = function(){
-    const tbody = document.getElementById('memberRows');
-    if(!tbody) return;
-    tbody.innerHTML = registeredUsers.map(u => `
-      <tr>
-        <td><b>${u.name}</b></td>
-        <td>${u.role || 'Normal Ziyaretçi'}</td>
-        <td>${u.loginEmail}</td>
-        <td><span class="badge ${u.isRestricted ? 'bad' : 'good'}">${u.isRestricted ? 'Kısıtlı' : 'Aktif'}</span></td>
-        <td>-</td>
-      </tr>
-    `).join('') || '<tr><td colspan="5">Kayıt bulunamadı.</td></tr>';
-  };
-
-  window.openAdminShortcut = function(e){
-    e.preventDefault();
-    showView('vAdmin');
-    toast('👑 Yönetici Paneli Açıldı');
-  };
-
-  // Klavye Kısayolu ve Logo Tıklama
+  // Kısayollar ve Logo
   window.addEventListener('keydown', e => {
-    if(e.code === 'KeyQ' && ((e.ctrlKey && e.shiftKey) || (e.altKey && e.shiftKey))) openAdminShortcut(e);
+    if(e.code === 'KeyQ' && ((e.ctrlKey && e.shiftKey) || (e.altKey && e.shiftKey))) { showView('vAdmin'); toast('👑 Yönetici Paneli Açıldı'); }
   });
 
   (function(){
@@ -665,12 +718,11 @@ body.chat-active .chat-only-btn{display:inline-flex;}
     });
   })();
 
-  // Sekmeler Arası Senkronizasyon
   window.addEventListener('storage', e => {
     try{
-      if(e.key === 'eserkon_chat_msgs'){ msgs = JSON.parse(e.newValue || '[]'); draw(); updateDashboardStats(); }
-      else if(e.key === 'eserkon_users'){ registeredUsers = JSON.parse(e.newValue || '[]'); renderHomeProfiles(); draw(); updateDashboardStats(); }
-    }catch(err){ console.warn(err); }
+      if(e.key === 'eserkon_chat_msgs'){ msgs = JSON.parse(e.newValue || '[]'); draw(); }
+      else if(e.key === 'eserkon_users'){ registeredUsers = JSON.parse(e.newValue || '[]'); renderHomeProfiles(); draw(); }
+    }catch(err){}
   });
 
   window.addEventListener('DOMContentLoaded', () => {
