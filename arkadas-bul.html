@@ -131,6 +131,13 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 #md .bx{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:16px;width:min(480px,100%);max-height:90vh;overflow:auto;position:relative;z-index:100000;}
 #ts{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--gd);color:#2a1a02;padding:8px 16px;border-radius:20px;display:none;z-index:100000;font-weight:bold;}
 
+/* ODA BEKLEME SALONU */
+#roomWaitOverlay{display:none;position:fixed;inset:0;z-index:99998;background:rgba(0,5,12,.94);align-items:center;justify-content:center;padding:18px}
+#roomWaitOverlay.show{display:flex}
+#roomWaitCard{width:min(520px,100%);background:linear-gradient(180deg,#0b2038,#061323);border:1px solid var(--gd);border-radius:16px;padding:24px;text-align:center;box-shadow:0 18px 55px #000b}
+#roomWaitCard h2{color:var(--gd);margin:0 0 10px}
+#roomWaitCard p{color:#e6edf5;line-height:1.6}
+#roomWaitStatus{margin:16px 0;padding:12px;border:1px solid var(--ln);border-radius:10px;background:#020b15;color:var(--mu)}
 /* GİZLİ DAVET / ÖZEL MESAJ MODALI (20 SANİYE ZAMAN AŞIMLI) */
 #inviteModal{position:fixed;top:20px;right:20px;background:var(--pn);border:2px solid var(--gd);border-radius:12px;padding:16px;z-index:999999;display:none;width:300px;box-shadow:0 10px 30px rgba(0,0,0,0.6);}
 
@@ -295,15 +302,8 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 
 <!-- GÖRÜNÜM 5: SOHBET ODASI (ÜST BANNER VE SOHBET ALANINDA AYNI MP4 VİDEOLARI, 2 DAKİKADA BİR DEĞİŞİR) -->
 <div id="vChat" class="app-view">
-    <!-- ÜST BANNER: GÖRSELLER + VİDEO AKIŞI -->
+    <!-- ÜST BANNER: SADECE ŞÖMİNE VİDEOSU; KÜÇÜK KÖŞE GÖRSELLERİ KALDIRILDI -->
     <section class="bn" id="bn">
-        <div style="position:absolute; inset:0; display:flex; z-index:2; pointer-events:none; justify-content:space-between; align-items:center; padding:0 15px;">
-            <img src="/images/somine100.png" alt="Logo Görseli" style="width:50px; height:50px; border-radius:50%; border:2px solid var(--gd); object-fit:cover; background:#000;" data-file="somine100.png" onerror="imgNext(this)">
-            <div style="display:flex; gap:10px;">
-                <img src="/images/park2.png" alt="Ek Görsel 1" style="width:40px; height:40px; border-radius:8px; border:1px solid var(--gd); object-fit:cover;" data-file="park2.png" onerror="imgNext(this)">
-                <img src="/images/cafe-bg2.png" alt="Ek Görsel 2" style="width:40px; height:40px; border-radius:8px; border:1px solid var(--gd); object-fit:cover;" data-file="cafe-bg2.png" onerror="imgNext(this)">
-            </div>
-        </div>
         <video class="fireplace-video on" muted loop playsinline preload="metadata" data-file="somine1.mp4"></video>
         <video class="fireplace-video" muted loop playsinline preload="metadata" data-file="somine2.mp4"></video>
         <video class="fireplace-video" muted loop playsinline preload="metadata" data-file="somine3.mp4"></video>
@@ -339,7 +339,16 @@ body.chat-active .chat-only-btn{display:inline-flex;}
             <div class="room" id="rm"></div>
             <div id="invBannerContainer"></div>
             <div class="msgs" id="ms"></div>
-            <div class="cmp" id="cp"></div>
+            <div class="cmp" id="cp" aria-label="Sohbet mesajı yazma alanı">
+                <button class="rb btn-secondary" type="button" onclick="togglePop('m')" title="Fotoğraf veya dosya ekle">＋</button>
+                <div class="ib"><input id="chatInput" type="text" placeholder="Mesajınızı yazın…" autocomplete="off" aria-label="Mesajınızı yazın" onkeydown="if(event.key==='Enter'){event.preventDefault();sendChatMessage();}"></div>
+                <button class="rb btn-secondary" type="button" onclick="togglePop('e')" title="Emoji">☺</button>
+                <button class="btn-primary rb" type="button" onclick="sendChatMessage()" title="Mesajı gönder" aria-label="Mesajı gönder">➤</button>
+                <div class="tl">
+                    <button type="button" onclick="openMusicMenu()" title="Müzik arşivini aç">🎵 Müzik Dinle</button>
+                    <button type="button" onclick="togglePop('g')" title="GIF ve çıkartmalar">GIF</button>
+                </div>
+            </div>
             <div class="pop" id="pp"></div>
         </section>
 
@@ -582,6 +591,19 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 </div>
 
 <!-- GİZLİ DAVET / ÖZEL MESAJ PENCERESİ (20 SANİYE ZAMAN AŞIMLI) -->
+<div id="roomWaitOverlay" role="dialog" aria-modal="true" aria-labelledby="roomWaitTitle">
+  <div id="roomWaitCard">
+    <div style="font-size:38px;margin-bottom:8px;">☕</div>
+    <h2 id="roomWaitTitle">Bekleme Salonu</h2>
+    <p id="roomWaitText">Seçtiğiniz oda şu anda dolu. Boş yer oluştuğunda yalnızca bu odanın bekleme salonundaki kişilere haber verilecek.</p>
+    <div id="roomWaitStatus">Oda kapasitesi kontrol ediliyor…</div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      <button id="roomWaitJoinBtn" class="btn-primary" style="display:none;" onclick="eserkonAcceptAvailableSeat()">Boş Yere Kendim Katıl</button>
+      <button class="btn-secondary" onclick="eserkonCancelWaiting()">Beklemekten Vazgeç</button>
+    </div>
+  </div>
+</div>
+
 <div id="inviteModal">
     <h3 style="margin:0 0 8px 0;color:var(--gd);" id="invTitle">Gizli Özel Davet</h3>
     <p style="font-size:12px;color:#fff;margin:0 0 12px 0;" id="invText">Biri sizinle özel sohbet etmek istiyor.</p>
@@ -615,6 +637,8 @@ const db = firebase.database();
 
 // ===== ORTAK AYARLAR: DOSYA YOLLARI (otomatik yedek yol denemesi) =====
 const MEDIA_BASES = ['../images/', 'images/', '/images/', 'https://www.eserkon.com.tr/images/'];
+// MP3 dosyaları ESERKON deposundaki music/ klasöründedir. Görsel yollarından bağımsız tutulur.
+const MUSIC_BASES = ['/music/', 'music/', 'https://www.eserkon.com.tr/music/'];
 const VIDEO_BASES = ['../sohbet/', 'sohbet/', '/sohbet/', 'https://www.eserkon.com.tr/sohbet/'];
 const CHAT_ROOMS = ['Genel Salon', 'Öğretmenler Odası', 'Öğrenciler Odası', 'Ziyaretçiler Odası', 'Özel Sohbet Odası'];
 let customMedia = { top: [], chat: [], music: [] };
@@ -998,6 +1022,11 @@ function unblockUserModal(targetName){
 
 function showView(vId){
     expireRestrictions();
+    if(vId !== 'vChat'){
+        eserkonStopWaitingListener();
+        if(document.getElementById('roomWaitOverlay')) document.getElementById('roomWaitOverlay').classList.remove('show');
+        eserkonReleaseCurrentSeat();
+    }
     if((vId === 'vPanel' || vId === 'vChat') && !currentUser){
         modal(`
             <div style="text-align:center;padding:15px;">
@@ -1037,8 +1066,13 @@ function showView(vId){
         document.getElementById('btnNavChat')?.classList.add('active-btn');
         document.body.classList.add('chat-active');
         if(!activeRoomMembers.some(m => m.name === currentUser.name)) activeRoomMembers.push(currentUser);
-        listenChatRoom(currentRoomKey());
-        draw();
+        if(!eserkonActivePresence && activeChatRoom !== 'Özel Sohbet Odası'){
+            eserkonTryEnterRoom(activeChatRoom).then(ok => {
+                if(ok){ listenChatRoom(currentRoomKey()); draw(); }
+            });
+        } else {
+            listenChatRoom(currentRoomKey()); draw();
+        }
         // Sohbet odası açılınca aktif videoların oynadığından emin ol
         document.querySelectorAll('#bn .fireplace-video.on, #cwVideos .fireplace-video.on').forEach(v => safePlay(v));
     } else { document.body.classList.remove('chat-active'); }
@@ -1455,6 +1489,8 @@ function forgotStepSave(){
 }
 
 function logoutUser(){
+    eserkonStopWaitingListener();
+    eserkonReleaseCurrentSeat();
     if(currentUser && currentUser.uid){
         db.ref('users/' + currentUser.uid).update({ isOnline: false }).catch(()=>{});
     }
@@ -1742,7 +1778,150 @@ function clearAuditLogs(){
     toast("İşlem kayıtları temizlendi.");
 }
 
-function switchChatRoom(roomName){
+// ===== ESERKON ODA KAPASİTESİ + BEKLEME SALONU =====
+// Mevcut arayüzde gösterilen 4 kişilik sınır korunmuştur.
+// Bu sınırlar oda başına uygulama limitidir; Firebase proje kotası değildir.
+const ESERKON_ROOM_LIMITS = {
+    'Genel Salon': 4,
+    'Öğretmenler Odası': 4,
+    'Öğrenciler Odası': 4,
+    'Ziyaretçiler Odası': 4,
+    'Özel Sohbet Odası': 4
+};
+const ESERKON_ROOM_KEYS = {
+    'Genel Salon': 'general',
+    'Öğretmenler Odası': 'teachers',
+    'Öğrenciler Odası': 'students',
+    'Ziyaretçiler Odası': 'visitors',
+    'Özel Sohbet Odası': 'private'
+};
+let eserkonActivePresence = null;
+let eserkonPendingRoom = null;
+let eserkonWaitListener = null;
+let eserkonWaitRoomRef = null;
+let eserkonSeatAvailable = false;
+let eserkonJoiningRoom = false;
+
+function eserkonPresenceRef(roomName){
+    return db.ref('room_slots/' + ESERKON_ROOM_KEYS[roomName]);
+}
+function eserkonPresenceCount(data){
+    if(!data || typeof data !== 'object') return 0;
+    return Object.values(data).filter(slot => slot && slot.uid).length;
+}
+function eserkonStopWaitingListener(){
+    if(eserkonWaitRoomRef && eserkonWaitListener) eserkonWaitRoomRef.off('value', eserkonWaitListener);
+    eserkonWaitRoomRef = null; eserkonWaitListener = null;
+}
+async function eserkonReleaseCurrentSeat(){
+    const active = eserkonActivePresence;
+    eserkonActivePresence = null;
+    if(!active) return;
+    try{
+        await active.ref.remove();
+        await active.ref.onDisconnect().cancel();
+    }catch(err){ console.warn('Oda bağlantısı kapatılırken:', err); }
+}
+function eserkonShowWaitScreen(roomName, occupied, limit){
+    eserkonPendingRoom = roomName;
+    eserkonSeatAvailable = occupied < limit;
+    const overlay = document.getElementById('roomWaitOverlay');
+    const title = document.getElementById('roomWaitTitle');
+    const status = document.getElementById('roomWaitStatus');
+    const join = document.getElementById('roomWaitJoinBtn');
+    title.textContent = roomName + ' · Bekleme Salonu';
+    status.textContent = eserkonSeatAvailable
+        ? '🔔 ' + roomName + ' odasında boş yer oluştu. İsterseniz kendiniz giriş yapabilirsiniz.'
+        : 'Oda dolu: ' + occupied + '/' + limit + ' kişi. Boş yer oluştuğunda yalnızca bekleme salonunda size haber verilecek.';
+    join.style.display = eserkonSeatAvailable ? 'inline-block' : 'none';
+    overlay.classList.add('show');
+}
+function eserkonBeginWaiting(roomName){
+    eserkonStopWaitingListener();
+    const limit = ESERKON_ROOM_LIMITS[roomName];
+    const ref = eserkonPresenceRef(roomName);
+    eserkonWaitRoomRef = ref;
+    eserkonWaitListener = snap => {
+        const occupied = eserkonPresenceCount(snap.val());
+        const wasAvailable = eserkonSeatAvailable;
+        eserkonSeatAvailable = occupied < limit;
+        const status = document.getElementById('roomWaitStatus');
+        const join = document.getElementById('roomWaitJoinBtn');
+        if(status) status.textContent = eserkonSeatAvailable
+            ? '🔔 ' + roomName + ' odasında ' + (limit - occupied) + ' kişilik boş yer oluştu. Katılmak isterseniz butona basın.'
+            : 'Oda dolu: ' + occupied + '/' + limit + ' kişi. Beklemeye devam edebilirsiniz.';
+        if(join) join.style.display = eserkonSeatAvailable ? 'inline-block' : 'none';
+        // Bu dinleyici yalnızca bekleme ekranı açıkken çalışır; oda içindeki sohbetçilere bildirim gönderilmez.
+        if(eserkonSeatAvailable && !wasAvailable) toast(roomName + ' odasında boş yer oluştu.');
+    };
+    ref.on('value', eserkonWaitListener, err => {
+        console.warn('Bekleme salonu dinleme hatası:', err);
+        const status = document.getElementById('roomWaitStatus');
+        if(status) status.textContent = 'Bağlantı kontrol edilemedi. Lütfen tekrar deneyin.';
+    });
+}
+async function eserkonTryEnterRoom(roomName){
+    if(eserkonJoiningRoom) return false;
+    const user = auth.currentUser;
+    if(!user){ showView('vLogin'); return false; }
+    const limit = ESERKON_ROOM_LIMITS[roomName];
+    if(!limit || roomName === 'Özel Sohbet Odası'){
+        // Özel oda davet kontrolü mevcut uygulamada kalır; bu kapasite taslağında bekleme kuyruğuna alınmaz.
+        return true;
+    }
+    eserkonJoiningRoom = true;
+    const roomRef = eserkonPresenceRef(roomName);
+    const myName = (liveUser() && liveUser().name) || user.email || 'Katılımcı';
+    try{
+        // Her oda için sabit sayıda slot vardır. Her slot ayrı transaction ile alınır.
+        // Böylece iki kişi aynı boş koltuğu aynı anda alamaz.
+        for(let slotNo = 1; slotNo <= limit; slotNo++){
+            const slotRef = roomRef.child(String(slotNo));
+            await slotRef.onDisconnect().remove();
+            const result = await slotRef.transaction(current => {
+                if(current && current.uid) return;
+                return { uid: user.uid, name: myName, joinedAt: firebase.database.ServerValue.TIMESTAMP };
+            }, undefined, false);
+            if(result.committed){
+                eserkonStopWaitingListener();
+                document.getElementById('roomWaitOverlay').classList.remove('show');
+                eserkonPendingRoom = null;
+                eserkonActivePresence = { roomName, ref: slotRef };
+                return true;
+            }
+            await slotRef.onDisconnect().cancel();
+        }
+        const snap = await roomRef.once('value');
+        eserkonShowWaitScreen(roomName, eserkonPresenceCount(snap.val()), limit);
+        eserkonBeginWaiting(roomName);
+        return false;
+    }catch(err){
+        console.error('Odaya giriş hatası:', err);
+        toast('Odaya giriş yapılamadı. Firebase bağlantı ve izinlerini kontrol edin.');
+        return false;
+    }finally{ eserkonJoiningRoom = false; }
+}
+async function eserkonAcceptAvailableSeat(){
+    if(!eserkonPendingRoom) return;
+    const roomName = eserkonPendingRoom;
+    const entered = await eserkonTryEnterRoom(roomName);
+    if(!entered) return;
+    activeChatRoom = roomName;
+    const sel = document.getElementById('chatRoomFilter'); if(sel) sel.value = roomName;
+    document.getElementById('roomWaitOverlay').classList.remove('show');
+    listenChatRoom(currentRoomKey()); draw();
+    toast(roomName + ' odasına giriş yapıldı.');
+}
+function eserkonCancelWaiting(){
+    eserkonStopWaitingListener();
+    eserkonPendingRoom = null; eserkonSeatAvailable = false;
+    document.getElementById('roomWaitOverlay').classList.remove('show');
+    // Beklemeden vazgeçen kişi sohbet ekranına koltuksuz dönmesin.
+    showView('vHome');
+    toast('Bekleme salonundan çıkıldı.');
+}
+
+async function switchChatRoom(roomName){
     const sel = document.getElementById('chatRoomFilter');
     const u = liveUser(); const role = u ? (u.role || 'Normal Ziyaretçi') : 'Normal Ziyaretçi';
     const deny = msg => { alert(msg); if(sel) sel.value = activeChatRoom; };
@@ -1751,13 +1930,18 @@ function switchChatRoom(roomName){
         if(roomName === 'Öğrenciler Odası' && role === 'Normal Ziyaretçi') return deny("⚠️ Normal ziyaretçiler Öğrenciler Odasına giremez.");
         if(roomName === 'Özel Sohbet Odası' && !privatePartners(u.name).length) return deny("⚠️ Özel odaya yalnızca davetle girilir.");
     }
+    if(roomName === activeChatRoom && eserkonActivePresence) return;
+    await eserkonReleaseCurrentSeat();
+    if(roomName !== 'Özel Sohbet Odası'){
+        const entered = await eserkonTryEnterRoom(roomName);
+        if(!entered){ if(sel) sel.value = activeChatRoom; return; }
+    }
     activeChatRoom = roomName;
     if(sel) sel.value = roomName;
     toast(`Oda değiştirildi: ${roomName}`);
     listenChatRoom(currentRoomKey());
     draw();
 }
-
 function sendChatMessage(text, isHtml){
     if(!currentUser) return;
     const u = liveUser();
@@ -1850,7 +2034,7 @@ function getPlaylist(){
 function trackCandidates(t){
     if(t.blob) return [{ url: t.blob, base: null }];
     const names = [t.file].concat(t.alts || []); const out = [];
-    MEDIA_BASES.forEach(b => names.forEach(n => out.push({ url: b + n, base: b })));
+    MUSIC_BASES.forEach(b => names.forEach(n => out.push({ url: b + n, base: b })));
     return out;
 }
 function stopAudioOnly(){
@@ -1873,7 +2057,7 @@ function playTrackAt(idx){
         const p = a.play();
         if(p && p.then) p.then(() => {
             if(audioPlayer !== a) return;
-            if(c.base){ const k = MEDIA_BASES.indexOf(c.base); if(k > 0){ MEDIA_BASES.splice(k, 1); MEDIA_BASES.unshift(c.base); } }
+            if(c.base){ const k = MUSIC_BASES.indexOf(c.base); if(k > 0){ MUSIC_BASES.splice(k, 1); MUSIC_BASES.unshift(c.base); } }
             toast('🎶 Oynatılıyor: ' + t.name); closeM();
         }).catch(err => {
             if(audioPlayer !== a) return;
@@ -1899,12 +2083,13 @@ function stopMusic(){
 }
 
 function draw(){
-    const cn = document.getElementById('cn'); if(cn) cn.textContent = registeredUsers.length;
+    const onlineUsers = registeredUsers.filter(u => u.isOnline === true);
+    const cn = document.getElementById('cn'); if(cn) cn.textContent = onlineUsers.length;
     const myName = currentUser ? currentUser.name : '';
     const myBlocked = blockedUsersMap[myName] || [];
     const ul = document.getElementById('ul');
     if(ul){
-        ul.innerHTML = registeredUsers.map(u => {
+        ul.innerHTML = onlineUsers.map(u => {
             const isMe = currentUser && u.name === currentUser.name;
             const isBlockedByMe = myBlocked.includes(u.name);
             return `<div class="u"><span class="av ${u.isOnline ? 'on' : 'off'}">${escHtml(u.name[0])}</span><span class="n">${escHtml(u.name)} <br><small style="color:var(--mu);font-size:10px;">[${escHtml(u.role || 'Normal Ziyaretçi')}]</small></span>${!isMe ? `<button class="btn-secondary" data-uname="${escHtml(u.name)}" style="padding:3px 6px;font-size:10px;background:${isBlockedByMe ? 'var(--rd)' : 'var(--pn)'}">${isBlockedByMe ? 'Engelli' : 'İşlem'}</button>` : ''}</div>`;
@@ -1914,7 +2099,7 @@ function draw(){
     const members = roomMembers();
     const rm = document.getElementById('rm');
     if(rm){
-        rm.innerHTML = `<span style="flex:1 1 100%;color:#fff;font-weight:bold;">${escHtml(activeChatRoom)} <small style="color:var(--mu)">· ${members.length}/4 kişi</small></span>` +
+        rm.innerHTML = `<span style="flex:1 1 100%;color:#fff;font-weight:bold;">${escHtml(activeChatRoom)} <small style="color:var(--mu)">· ${members.length}/4 kişi (yerel görünüm)</small></span>` +
             members.map(m => `<span class="chip"><span class="av">${escHtml(m.name[0])}</span>${escHtml(m.name)}</span>`).join('');
     }
     const ms = document.getElementById('ms');
@@ -1930,21 +2115,7 @@ function draw(){
             }).join('');
         ms.scrollTop = 1e9;
     }
-    const cp = document.getElementById('cp');
-    if(cp && !cp.dataset.built){
-        cp.dataset.built = '1';
-        cp.innerHTML = `
-            <button class="rb btn-secondary" onclick="togglePop('m')" title="Ekle">＋</button>
-            <div class="ib"><input id="chatInput" placeholder="Mesajınızı yazın…" autocomplete="off"></div>
-            <button class="rb btn-secondary" onclick="togglePop('e')" title="Emoji">☺</button>
-            <button class="btn-primary rb" onclick="sendChatMessage()" title="Gönder">➤</button>
-            <div class="tl">
-                <button onclick="openMusicMenu()" title="Müzik">🎵 Müzik</button>
-                <button onclick="togglePop('g')" title="GIF">GIF</button>
-            </div>`;
-        const i = document.getElementById('chatInput');
-        if(i) i.onkeydown = e => { if(e.key === 'Enter') sendChatMessage(); };
-    }
+    // Mesaj yazma çubuğu HTML içinde kalıcıdır; oda çizimi onu yeniden oluşturmaz.
     const sel = document.getElementById('chatRoomFilter');
     if(sel && sel.value !== activeChatRoom) sel.value = activeChatRoom;
 }
