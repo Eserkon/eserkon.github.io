@@ -822,17 +822,29 @@ function prepareLoginForm(){
     const nameInput = document.getElementById('loginName');
     const passInput = document.getElementById('loginPass');
     if(!knownBox || !nameGroup || !nameInput) return;
-    if(remembered && remembered.name){
+
+    // Bu cihazda daha önce giriş/kayıt olmuşsa SADECE şifre
+    if(remembered && (remembered.email || remembered.name)){
         knownBox.style.display = 'block';
-        document.getElementById('loginKnownName').textContent = remembered.name + (remembered.email ? ' · ' + remembered.email : '');
+        const label = remembered.name || remembered.email;
+        document.getElementById('loginKnownName').textContent = label + (remembered.email && remembered.name ? ' · ' + remembered.email : '');
         nameGroup.style.display = 'none';
         nameInput.value = remembered.email || remembered.name || '';
+        if(passInput){
+            passInput.value = '';
+            passInput.placeholder = 'Şifrenizi girin';
+            setTimeout(() => passInput.focus(), 100);
+        }
     } else {
+        // İlk kez / başka hesap: e-posta + şifre
         knownBox.style.display = 'none';
         nameGroup.style.display = 'block';
         nameInput.value = '';
+        if(passInput){
+            passInput.value = '';
+            passInput.placeholder = '******';
+        }
     }
-    if(passInput){ passInput.value = ''; passInput.focus(); }
 }
 
 let blockedUsersMap = JSON.parse(localStorage.getItem('eserkon_blocked_map')) || {};
@@ -1294,6 +1306,12 @@ function registerUser(){
             const user = auth.currentUser;
             if(user && !user.emailVerified){
                 return user.sendEmailVerification().then(() => {
+                    // Doğrulama sonrası sadece şifre sorulsun diye e-postayı hatırla
+                    localStorage.setItem('eserkon_last_user', JSON.stringify({
+                        id: profile.uid || profile.id,
+                        name: profile.name,
+                        email: profile.email
+                    }));
                     auth.signOut();
                     setActiveUser(null);
                     modal(`
