@@ -126,9 +126,24 @@ iframe.oz{width:100%;height:calc(100vh - 120px);border:1px solid var(--line);bor
     </div>
   </section>
 
-  <!-- ERİŞİM & KOD -->
+  <!-- ERİŞİM & KOD: KPT 2 işlevleri KOT 1 içine alındı -->
   <section id="s-access" class="section">
-    <div class="card" id="accessFrameBox"></div>
+    <div class="stats">
+      <div class="stat"><b id="acPending">0</b><span>Bekleyen talep</span></div>
+      <div class="stat"><b id="acApproved">0</b><span>Onaylanan talep</span></div>
+      <div class="stat"><b id="acTokens">0</b><span>Kayıtlı erişim kodu</span></div>
+    </div>
+    <div class="card">
+      <h2>Erişim Talepleri</h2>
+      <div class="toolbar" style="margin-bottom:12px">
+        <input id="acSearch" class="input search" placeholder="Ad, e-posta veya telefon ara" oninput="acRenderRequests()">
+        <select id="acFilter" class="select" style="width:170px" onchange="acRenderRequests()"><option value="all">Tüm talepler</option><option value="pending">Bekleyen</option><option value="approved">Onaylanan</option><option value="rejected">Olumsuz</option><option value="blocked">Engellenen</option></select>
+        <button class="btn" onclick="acRefresh()">↻ Yenile</button>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>AD SOYAD</th><th>E-POSTA / TELEFON</th><th>TARİH</th><th>DURUM</th><th>İŞLEMLER</th></tr></thead><tbody id="acRequestRows"><tr><td colspan="5"><div class="empty">Veriler yükleniyor...</div></td></tr></tbody></table></div>
+    </div>
+    <div class="card"><h2>Erişim Kodları</h2><div class="table-wrap"><table><thead><tr><th>KOD</th><th>KİŞİ</th><th>E-POSTA</th><th>DURUM</th><th>SON KULLANIM</th></tr></thead><tbody id="acTokenRows"><tr><td colspan="5"><div class="empty">Veriler yükleniyor...</div></td></tr></tbody></table></div></div>
+    <div class="card"><h2>Kurumsal E-posta Önizlemesi</h2><div class="hint">Onaylanan ziyaretçiye 6 haneli kod, ESERKON başlıklı ve özel kod kutulu e-posta olarak mevcut Vercel → Brevo altyapısıyla gönderilir.</div><div id="acMailPreview" style="margin-top:12px"></div></div>
   </section>
 
   <!-- ARKADAŞ BUL -->
@@ -190,6 +205,7 @@ iframe.oz{width:100%;height:calc(100vh - 120px);border:1px solid var(--line);bor
 
   <!-- SERVİSLER -->
   <section id="s-services" class="section">
+    <div class="card"><h2>Bağlantıların Korunması</h2><div class="hint">Bu sürüm mevcut Firebase uygulamalarını ve Vercel /api/sekreter-mail → Brevo gönderim hattını kullanır. Brevo gizli API anahtarı tarayıcıya taşınmaz. Supabase ve Cloudflare ayarları mevcut KOT 1 dosyasında tanımlı olmadığı için bu sürümde değiştirilmemiştir.</div></div>
     <div class="card"><h2>Ses Ayarı</h2><div class="toolbar"><select id="soundOn" class="select" style="width:220px" onchange="saveSound()"><option value="1">Sesli bildirim AÇIK</option><option value="0">Sesli bildirim KAPALI</option></select><button class="btn primary" onclick="ding(true)">🔔 Test Et</button></div></div>
     <div class="card"><h2>Erişim &amp; Kod dairesi (mevcut özgeçmiş paneli)</h2>
       <div class="form-group"><label>MEVCUT PANEL DOSYASININ ADRESİ</label><input id="cfgOzUrl" class="input" placeholder="/sekreter-yonetim-paneli.html?canli=1"></div>
@@ -277,7 +293,7 @@ function showSection(id){
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active')); $('s-' + id).classList.add('active');
   document.querySelectorAll('.nav button[data-s]').forEach(b => b.classList.toggle('active', b.dataset.s === id));
   $('pageTitle').textContent = TITLES[id][0]; $('pageSub').textContent = TITLES[id][1];
-  if(id === 'access') loadAccessFrame(); if(id === 'ab') abWatchRoomIfOpen(); if(id === 'sp') spRender(); if(id === 'mail') mailInit();
+  if(id === 'access') { acRenderRequests(); acRenderTokens(); acPreviewSample(); } if(id === 'ab') abWatchRoomIfOpen(); if(id === 'sp') spRender(); if(id === 'mail') mailInit();
 }
 document.querySelectorAll('.nav button[data-s]').forEach(b => b.onclick = () => showSection(b.dataset.s));
 function badge(id, n){ const e = $(id); e.textContent = n; e.style.display = n ? 'inline-block' : 'none'; }
@@ -309,18 +325,39 @@ function startApp(){
   abStart(); ozStart(); spStart(); renderConn();
 }
 
-// ---- Erişim & Kod dairesi: mevcut çalışan panel aynen içeride açılır ----
-function loadAccessFrame(){
-  const box = $('accessFrameBox'); const url = cfg().ozUrl || '/sekreter-yonetim-paneli.html?canli=1';
-  if(box.dataset.url === url) return; box.dataset.url = url;
-  box.innerHTML = '<iframe class="oz" src="' + esc(url) + '"></iframe><div class="hint">Bu bölüm, şu an çalışan özgeçmiş/kod panelinizdir; hiçbir şey değiştirilmedi. Açılmıyorsa Servisler bölümünden dosya adresini düzeltin.</div>';
-}
-let ozPending = 0;
+// ---- Erişim & Kod: KPT 2 talep/kod işlevleri, KOT 1 yetkili oturumu içinde ----
+let ozPending = 0, acRequests = {}, acTokens = {};
 function ozStart(){
   const r = ozDb.ref('requests');
-  r.on('value', s => { const v = s.val() || {}; ozPending = Object.values(v).filter(x => x && (x.status || ((x.approved || x.sent) ? 'approved' : 'pending')) === 'pending').length; badge('cntAccess', ozPending); $('stAccess').textContent = ozPending; renderConn(); }, e => { $('stAccess').textContent = '!'; ozErr = e.message; renderConn(); });
-  watchNew(r, (k, v) => alertCard('Yeni özgeçmiş erişim talebi', (v && (v.fullName || v.name)) || 'Ziyaretçi', () => showSection('access')));
+  r.on('value', s => { acRequests=s.val()||{}; const vals=Object.values(acRequests); ozPending=vals.filter(x=>x && (x.status || ((x.approved||x.sent)?'approved':'pending'))==='pending').length; badge('cntAccess',ozPending); $('stAccess').textContent=ozPending; acRenderRequests(); renderConn(); }, e => { $('stAccess').textContent='!'; ozErr=e.message; renderConn(); });
+  ozDb.ref('one_time_tokens').on('value',s=>{acTokens=s.val()||{};acRenderTokens();},e=>{ozErr=e.message;renderConn()});
+  watchNew(r,(k,v)=>alertCard('Yeni erişim talebi',(v&&(v.fullName||v.name))||'Ziyaretçi',()=>showSection('access')));
 }
+function acStatus(r){return r.status || ((r.approved===true||r.sent===true)?'approved':'pending')}
+function acAll(){return Object.entries(acRequests||{}).map(([id,r])=>({...r,_id:id,_status:acStatus(r)})).sort((a,b)=>new Date(b.timestamp||b.createdAt||0)-new Date(a.timestamp||a.createdAt||0))}
+function acRenderRequests(){
+  const tb=$('acRequestRows');if(!tb)return;const q=($('acSearch')?.value||'').toLocaleLowerCase('tr-TR'),f=$('acFilter')?.value||'all';
+  const rows=acAll().filter(r=>(f==='all'||r._status===f)&&[r.fullName,r.name,r.email,r.phone].join(' ').toLocaleLowerCase('tr-TR').includes(q));
+  $('acPending').textContent=acAll().filter(r=>r._status==='pending').length;$('acApproved').textContent=acAll().filter(r=>r._status==='approved').length;
+  tb.innerHTML=rows.map(r=>{const id=JSON.stringify(r._id),status=r._status;const badgeHtml=status==='approved'?'<span class="badge green">ONAYLANDI</span>':status==='rejected'?'<span class="badge red">OLUMSUZ</span>':status==='blocked'?'<span class="badge red">ENGELLENDİ</span>':'<span class="badge gold">BEKLİYOR</span>';let actions="<button class='btn' onclick='acView("+id+")'>Detay</button>";
+    if(status==='pending')actions+="<button class='btn green' onclick='acApprove("+id+",false)'>Onayla ve Kod Gönder</button><button class='btn red' onclick='acReject("+id+")'>Reddet</button>";
+    if(status==='approved')actions+="<button class='btn primary' onclick='acApprove("+id+",true)'>Kodu Tekrar Gönder</button>";
+    return '<tr><td><b>'+esc(r.fullName||r.name||'-')+'</b></td><td>'+esc(r.email||'-')+'<br><small class="muted">'+esc(r.phone||'')+'</small></td><td>'+fmt(r.timestamp||r.createdAt)+'</td><td>'+badgeHtml+'</td><td><div class="toolbar">'+actions+'</div></td></tr>';
+  }).join('')||'<tr><td colspan="5"><div class="empty">Talep bulunamadı.</div></td></tr>';
+}
+function acRenderTokens(){const tb=$('acTokenRows');if(!tb)return;const entries=Object.entries(acTokens||{}).sort((a,b)=>new Date((b[1]||{}).createdAt||0)-new Date((a[1]||{}).createdAt||0));$('acTokens').textContent=entries.length;tb.innerHTML=entries.map(([code,t])=>'<tr><td><b style="letter-spacing:3px">'+esc(code)+'</b></td><td>'+esc(t.fullName||'-')+'</td><td>'+esc(t.email||'-')+'</td><td>'+(t.approved===true&&!t.isUsed?'<span class="badge green">AKTİF</span>':t.isUsed?'<span class="badge blue">KULLANILDI</span>':'<span class="badge red">PASİF</span>')+'</td><td>'+fmt(t.expiresAt)+'</td></tr>').join('')||'<tr><td colspan="5"><div class="empty">Kayıtlı kod yok.</div></td></tr>'}
+function acRefresh(){Promise.all([ozDb.ref('requests').once('value'),ozDb.ref('one_time_tokens').once('value')]).then(([a,b])=>{acRequests=a.val()||{};acTokens=b.val()||{};acRenderRequests();acRenderTokens();toast('Erişim verileri yenilendi.')}).catch(e=>toast('Yenilenemedi: '+e.message))}
+function acView(id){const r=acRequests[id];if(!r)return;modal('Erişim Talebi','<p><b>Ad Soyad:</b> '+esc(r.fullName||r.name)+'</p><p><b>E-posta:</b> '+esc(r.email)+'</p><p><b>Telefon:</b> '+esc(r.phone||'-')+'</p><p><b>Kategori:</b> '+esc(r.category||'-')+'</p><p><b>Talep tarihi:</b> '+fmt(r.timestamp||r.createdAt)+'</p><p><b>Durum:</b> '+esc(acStatus(r))+'</p>')}
+function acCodeBox(code){return '<div style="margin:18px auto;padding:14px 18px;max-width:190px;text-align:center;background:#0a2d5c;border:2px solid #d7b46a;border-radius:9px;color:#fff"><div style="font-size:11px;font-weight:bold;margin-bottom:8px">Erişim Kodunuz:</div><div style="background:#fff;color:#0a2d5c;border-radius:7px;padding:10px 6px;font-size:24px;font-weight:bold;letter-spacing:6px">'+esc(code)+'</div></div>'}
+function acEmailHtml(name,code){return '<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border:1px solid #d7e1ed;color:#17365d"><div style="background:#0a2d5c;text-align:center;padding:20px"><div style="font-size:26px;letter-spacing:4px;font-weight:bold;color:#f3cf78">ESERKON</div><div style="font-size:13px;letter-spacing:3px;color:#fff;margin-top:4px">YAŞAM MERKEZİ</div><div style="font-size:12px;color:#f3cf78;font-style:italic">Dostluğa Köprü Kuruyor</div></div><div style="height:4px;background:#d7b46a"></div><div style="padding:24px;line-height:1.7;font-size:14px"><p>Sayın '+esc(name||'Ziyaretçimiz')+',</p><p>Yapmış olduğunuz erişim talebi değerlendirilmiş ve kabul edilmiştir.</p><p>Sisteme giriş yapmak için giriş panelindeki <b>KULLANICI GİRİŞ</b> bölümüne aşağıdaki erişim kodunu yazınız.</p>'+acCodeBox(code)+'</div><div style="padding:14px 24px;background:#f7fafd;border-top:1px solid #e2ebf5;font-size:11px;line-height:1.7">Gönderen birim: <b>ESERKON</b><br>https://www.eserkon.com.tr<br>eserkon.yasam.merkezi@protonmail.com<br>Eskişehir / Türkiye</div></div>'}
+function acPreviewSample(){const el=$('acMailPreview');if(el)el.innerHTML='<iframe sandbox style="width:100%;height:480px;border:0;background:#eef3f9;border-radius:10px" srcdoc="'+esc(acEmailHtml('Ayşe Demir','247351'))+'"></iframe>'}
+function acNewCode(){let code='';for(let i=0;i<40;i++){const n=crypto.getRandomValues(new Uint32Array(1))[0]%900000+100000;const c=String(n);if(!acTokens[c]){code=c;break}}if(!code)throw new Error('Benzersiz kod üretilemedi.');return code}
+async function acApprove(id,resend){const r=acRequests[id];if(!r||!r.email)return toast('Talep veya e-posta bulunamadı.');if(acStatus(r)!=='pending'&&!resend)return toast('Bu talep daha önce işlenmiş.');let code=resend?String(r.code||''):acNewCode();if(resend&&(!code||!acTokens[code]||acTokens[code].approved!==true||acTokens[code].isUsed===true))return toast('Tekrar gönderilecek aktif kod bulunamadı.');if(!confirm((resend?'Mevcut erişim kodu ':'Yeni 6 haneli erişim kodu ')+r.email+' adresine gönderilsin mi?'))return;
+  try{if(!resend){await ozDb.ref('one_time_tokens/'+code).set({createdAt:new Date().toISOString(),approved:true,status:'approved',isUsed:false,approvedAt:new Date().toISOString(),expiresAt:Date.now()+7*86400000,email:r.email,fullName:r.fullName||r.name||'',phone:r.phone||'',requestId:id});await ozDb.ref('requests/'+id).update({code,approved:true,status:'approved',sent:false,approvedAt:new Date().toISOString()});}
+    const token=await abAuth.currentUser.getIdToken();const body=acEmailHtml(r.fullName||r.name,code);const response=await fetch(MAIL_API,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({to:r.email,toName:r.fullName||r.name||'',subject:'Erişim Talebiniz Onaylandı - ESERKON',html:body,text:'Erişim talebiniz onaylandı. Erişim kodunuz: '+code})});const result=await response.json().catch(()=>({}));if(!response.ok||!result.ok)throw new Error(result.error||('E-posta gönderilemedi ('+response.status+')'));
+    await ozDb.ref('requests/'+id).update({sent:true,sentAt:new Date().toISOString()});await abAudit('Erişim kodu '+(resend?'yeniden ':'')+'gönderildi: '+r.email);toast('6 haneli kod Brevo üzerinden gönderildi.');acRefresh();
+  }catch(e){console.error(e);toast('Gönderim başarısız: '+e.message);}}
+async function acReject(id){const r=acRequests[id];if(!r||!confirm('Bu erişim talebi olumsuz sonuçlandırılsın mı?'))return;try{await ozDb.ref('requests/'+id).update({status:'rejected',approved:false,rejectedAt:new Date().toISOString()});if(r.code)await ozDb.ref('one_time_tokens/'+r.code).update({approved:false,status:'rejected',revokedAt:new Date().toISOString()});await abAudit('Erişim talebi reddedildi: '+(r.email||id));toast('Talep reddedildi.');acRefresh()}catch(e){toast('İşlem başarısız: '+e.message)}}
 let ozErr = '', spErr = '';
 function renderConn(){
   const row = (n, ok, t) => '<div style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="status-dot" style="background:' + (ok ? '#4ade80' : '#f87171') + '"></span><b>' + n + '</b> <span class="muted">' + esc(t) + '</span></div>';
