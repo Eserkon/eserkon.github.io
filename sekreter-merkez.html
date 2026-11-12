@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>ESERKON | Sekreter Merkezi</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#06111e;color:#edf4fb;font:13px/1.5 Inter,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+input,select,textarea{width:100%;background:#071421;border:1px solid #2a4258;color:#eaf2f8;border-radius:8px;padding:9px;margin:4px 0 10px}
+button{cursor:pointer;border:1px solid #2a4258;background:#10263d;color:#dce8f2;border-radius:8px;padding:7px 11px}
+button:hover{border-color:#d7b46a}
+.gold{background:#8a6d2f;border-color:#d7b46a;color:#fff}
+.red{background:#5a2026;border-color:#86343c}
+.green{background:#14562f;border-color:#247a46}
+#login{max-width:380px;margin:12vh auto;background:#0c1d31;border:1px solid #2a4258;border-radius:14px;padding:24px}
+#login h2{margin:0 0 4px;color:#d7b46a}
+#app{display:none;min-height:100vh}
+nav{width:210px;position:fixed;top:0;bottom:0;background:#091a2c;border-right:1px solid #1e3347;padding:16px 10px}
+nav b{display:block;color:#d7b46a;letter-spacing:2px;margin:0 6px 14px}
+nav button{display:block;width:100%;text-align:left;margin-bottom:5px;border-color:transparent;background:none}
+nav button.on{background:#16314d;border-color:#d7b46a;color:#d7b46a}
+main{margin-left:210px;padding:22px}
+.card{background:#0c1d31;border:1px solid #1e3347;border-radius:12px;padding:16px;margin-bottom:14px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 6px;border-bottom:1px solid #1e3347;text-align:left;vertical-align:top;font-size:12px}
+th{color:#7d93aa;font-size:10px}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;border:1px solid #2a4258;font-size:11px}
+.ok{color:#4ade80;border-color:#247a46}.bad{color:#f87171;border-color:#86343c}.warn{color:#fbbf24;border-color:#8c6d18}
+.log{background:#071421;border:1px solid #1e3347;border-radius:8px;padding:10px;max-height:420px;overflow:auto}
+.log div{padding:5px 0;border-bottom:1px solid #15283b}
+#modal{display:none;position:fixed;inset:0;background:#000b;place-items:center;z-index:9}
+#modal.on{display:grid}
+#modal .box{background:#0c1d31;border:1px solid #2a4258;border-radius:12px;padding:18px;width:min(440px,94%)}
+#toast{position:fixed;right:16px;bottom:16px;background:#10263d;border:1px solid #d7b46a;border-radius:10px;padding:10px 14px;display:none;z-index:20;max-width:340px}
+.muted{color:#7d93aa}
+@media(max-width:780px){nav{position:static;width:100%}main{margin:0}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <h2>ESERKON</h2>
+  <div class="muted" style="margin-bottom:14px">Sekreter Merkezi · Yetkili girişi</div>
+  <label>E-posta</label><input id="le" type="email" autocomplete="username">
+  <label>Şifre</label><input id="lp" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')signIn()">
+  <button class="gold" style="width:100%" onclick="signIn()">Giriş</button>
+  <div id="lm" class="muted" style="margin-top:10px"></div>
+</div>
+
+<div id="app">
+<nav>
+  <b>SEKRETER</b>
+  <button data-v="dash" class="on" onclick="go('dash')">Genel Bakış</button>
+  <button data-v="arkadas" onclick="go('arkadas')">Arkadaş Bul</button>
+  <button data-v="sosyal" onclick="go('sosyal')">Sosyal Platform</button>
+  <button data-v="blk" onclick="go('blk')">Engelli Listesi</button>
+  <button data-v="svc" onclick="go('svc')">Servisler</button>
+  <button data-v="aud" onclick="go('aud')">İşlem Kayıtları</button>
+  <button class="red" style="margin-top:20px" onclick="mAuth.signOut()">Çıkış</button>
+</nav>
+<main>
+  <section id="v-dash"></section>
+  <section id="v-arkadas" hidden></section>
+  <section id="v-sosyal" hidden></section>
+  <section id="v-blk" hidden></section>
+  <section id="v-svc" hidden></section>
+  <section id="v-aud" hidden></section>
+</main>
+</div>
+
+<div id="modal"><div class="box">
+  <h3 id="mt" style="margin-top:0;color:#d7b46a">Yaptırım</h3>
+  <div id="mw" class="muted"></div>
+  <label>İşlem</label>
+  <select id="aT">
+    <option value="warn">Özel uyarı mesajı gönder</option>
+    <option value="mute">3 gün kısıtla</option>
+    <option value="unmute">Kısıtlamayı kaldır (erken af)</option>
+    <option value="end">Üyeliği sonlandır</option>
+  </select>
+  <label>Gerekçe / mesaj</label><textarea id="aR" rows="3"></textarea>
+  <div style="text-align:right"><button onclick="closeAct()">Vazgeç</button> <button class="gold" onclick="doAct()">Uygula</button></div>
+</div></div>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+/* ADIM: eserkon-merkez projesinin firebaseConfig değerlerini buraya yapıştırın */
+const MERKEZ={apiKey:"",authDomain:"",databaseURL:"",projectId:"",appId:""};
+
+/* Bilinen siteler (bu değerler sitelerde zaten herkese açıktır) */
+const DEF={
+ arkadas:{apiKey:"AIzaSyCZW6sugk1cSnDm-TPUeUN482EFLMNANpI",authDomain:"eserkon-arkadas-bul.firebaseapp.com",databaseURL:"https://eserkon-arkadas-bul-default-rtdb.europe-west1.firebasedatabase.app",projectId:"eserkon-arkadas-bul",appId:"1:866658840780:web:539b8dc41b7b107c205269"},
+ sosyal:{apiKey:"AIzaSyBoJqAc8pXjItOEt4iZp8prMVPUw7OPns0",authDomain:"eserkon-platform.firebaseapp.com",databaseURL:"https://eserkon-platform-default-rtdb.firebaseio.com/",projectId:"eserkon-platform",appId:"1:150580640630:web:36aaf30ac43fb604159857"}
+};
+const LABEL={arkadas:"Arkadaş Bul",sosyal:"Sosyal Platform"};
+const ROOMS=["Genel Salon","Öğretmenler Odası","Öğrenciler Odası","Ziyaretçiler Odası","ÖZEL (tüm özel odalar)"];
+const MUTE=3*24*60*60*1000;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fd=t=>t?new Date(t).toLocaleString("tr-TR"):"-";
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.k);toast.k=setTimeout(()=>e.style.display="none",4000)}
+
+let mAuth,mdb,cred={},svc={},dbs={},conn={},cur=null,unwatch=null;
+let data={arkadas:{users:{},reports:{}},sosyal:{users:{},reports:{},mod:{}}};
+let blocked={};
+
+/* ---------- Giriş ---------- */
+let initErr="";
+if(location.protocol==="file:")initErr="Dosya çift tıklayarak açılmış. Firebase girişi için dosyayı siteye yükleyip adresinden açın.";
+else if(!MERKEZ.apiKey||!MERKEZ.databaseURL)initErr="MERKEZ ayarı boş: dosyanın başındaki MERKEZ satırına apiKey ve databaseURL dahil tüm değerleri yapıştırın.";
+else{
+  try{firebase.initializeApp(MERKEZ,"merkez");const a=firebase.app("merkez");mdb=a.database();mAuth=a.auth()}
+  catch(e){mAuth=null;initErr="Firebase başlatılamadı: "+(e.code||e.message)}
+}
+$("lm").textContent=initErr;
+async function signIn(){
+  if(!mAuth){$("lm").textContent=initErr||"Giriş başlatılamadı.";return}
+  cred={e:$("le").value.trim(),p:$("lp").value};
+  $("lm").textContent="Giriş yapılıyor...";
+  try{await mAuth.signInWithEmailAndPassword(cred.e,cred.p)}
+  catch(e){$("lm").textContent="Giriş başarısız ("+(e.code||e.message)+")"}
+}
+if(mAuth)mAuth.onAuthStateChanged(async u=>{
+  $("login").style.display=u?"none":"block";
+  $("app").style.display=u?"block":"none";
+  if(!u)return;
+  buildSections();
+  let s={};
+  try{
+    s=(await mdb.ref("servisler").once("value")).val()||{};
+    blocked=(await mdb.ref("blocked_people").once("value")).val()||{};
+  }catch(e){toast("Merkez veritabanı okunamadı: "+(e.code||e.message)+" (Kurallar'daki SEKRETER_UID doğru mu?)")}
+  Object.keys(DEF).forEach(n=>svc[n]=Object.assign({},DEF[n],s[n]||{}));
+  renderAll();
+  for(const n of Object.keys(DEF))await connect(n);
+  renderAll();
+});
+
+/* ---------- Servis bağlantıları ---------- */
+async function connect(n){
+  const c=svc[n];conn[n]="…";
+  try{
+    let a;try{a=firebase.app(n)}catch(e){a=firebase.initializeApp(c,n)}
+    await a.auth().signInWithEmailAndPassword(cred.e,cred.p);
+    dbs[n]=a.database();await load(n);conn[n]="ok";
+  }catch(e){conn[n]="Hata: "+(e.code||e.message)}
+  renderAll();
+}
+async function load(n){
+  const d=dbs[n];if(!d)return;
+  const u=await d.ref(n==="arkadas"?"users":"publicProfiles").once("value");
+  const r=await d.ref("reports").limitToLast(100).once("value");
+  data[n].users=u.val()||{};data[n].reports=r.val()||{};
+  if(n==="sosyal")data[n].mod=(await d.ref("moderation").once("value")).val()||{};
+}
+
+/* ---------- Arayüz ---------- */
+function go(v){
+  document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!=="v-"+v);
+  document.querySelectorAll("nav button[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  renderAll();
+}
+function buildSections(){
+  ["arkadas","sosyal"].forEach(n=>{
+    $("v-"+n).innerHTML=`<h2>${LABEL[n]}</h2>
+    <div class="tabs"><button onclick="tab('${n}','p')">Profiller</button><button onclick="tab('${n}','r')">Şikâyetler</button>${n==="arkadas"?`<button onclick="tab('${n}','o')">Oda İzle (gizli)</button>`:""}<button onclick="refresh('${n}')">Yenile</button></div>
+    <div id="${n}-p" class="card"></div><div id="${n}-r" class="card" hidden></div><div id="${n}-o" class="card" hidden></div>`;
+  });
+}
+function tab(n,t){["p","r","o"].forEach(x=>{const e=$(n+"-"+x);if(e)e.hidden=x!==t});if(t==="o")roomUI()}
+async function refresh(n){await load(n);renderAll();toast("Yenilendi")}
+function status(n,k,u){
+  if(n==="arkadas"){
+    if(u.terminated)return'<span class="pill bad">Sonlandı</span>';
+    if(u.isRestricted)return'<span class="pill warn">Kısıtlı'+(u.muteUntil?" → "+new Date(u.muteUntil).toLocaleDateString("tr-TR"):"")+"</span>";
+    return'<span class="pill ok">Aktif</span>';
+  }
+  const m=data.sosyal.mod[k];
+  if(!m)return'<span class="pill ok">Aktif</span>';
+  const c=m.status==="blocked"?"bad":"warn";
+  return`<span class="pill ${c}">${esc({warned:"Uyarıldı",muted:"Kısıtlı",blocked:"Sonlandı"}[m.status]||m.status)}</span>`;
+}
+function renderAll(){
+  const g=conn;
+  $("v-dash").innerHTML=`<h2>Genel Bakış</h2><div class="card"><b>Bağlantılar</b><br><br>`+
+   Object.keys(DEF).map(n=>`${LABEL[n]}: ${g[n]==="ok"?'<span class="pill ok">bağlı</span>':'<span class="pill bad">'+esc(g[n]||"bağlanmadı")+"</span>"}`).join("<br><br>")+
+   `</div><div class="card">Açık şikâyet — Arkadaş Bul: <b>${openCount("arkadas")}</b> · Sosyal Platform: <b>${openCount("sosyal")}</b><br>Engelli kişi: <b>${Object.keys(blocked).length}</b></div>`;
+  ["arkadas","sosyal"].forEach(n=>{
+    if(!$(n+"-p"))return;
+    $(n+"-p").innerHTML=`<input id="q-${n}" placeholder="İsim, e-posta, telefon veya rol ara..." value="${esc(($("q-"+n)||{}).value||"")}" oninput="renderAll();$('q-${n}').focus()">
+    <table><tr><th>KİŞİ</th><th>ROL</th><th>İLETİŞİM</th><th>DURUM</th><th></th></tr>`+
+    Object.entries(data[n].users).filter(([k,u])=>(`${u.name} ${u.email} ${u.phone} ${u.role}`).toLowerCase().includes((($("q-"+n)||{}).value||"").toLowerCase()))
+    .map(([k,u])=>`<tr><td><b>${esc(u.name)}</b><br><span class="muted">${esc(u.city||"")}</span></td><td>${esc(u.role||"")}</td><td>${esc(u.email||"")}<br>${esc(u.phone||"")}</td><td>${status(n,k,u)}</td><td><button onclick="openAct('${n}','${k}')">Yaptırım</button></td></tr>`).join("")+"</table>"+
+    (Object.keys(data[n].users).length?"":'<div class="muted">Kayıt yok veya bağlantı kurulamadı (Genel Bakış sayfasına bakın).</div>');
+    const reps=Object.entries(data[n].reports).sort((a,b)=>(b[1].ts||b[1].createdAt||0)-(a[1].ts||a[1].createdAt||0));
+    $(n+"-r").innerHTML="<table><tr><th>ZAMAN</th><th>ŞİKÂYET EDEN → EDİLEN</th><th>KONU</th><th>DURUM</th><th></th></tr>"+reps.map(([k,r])=>{
+      const tn=r.target||r.targetName||"?",uid=findUid(n,r),open=(r.status||"Açık")!=="Çözüldü"&&r.status!=="closed";
+      return`<tr><td>${fd(r.ts||r.createdAt)}</td><td>${esc(r.from||r.reporterName||"?")} → <b>${esc(tn)}</b>${r.room?`<br><span class="pill">${esc(r.room)}</span>`:""}</td><td>${esc(r.subject||r.type||"")}<br><span class="muted">${esc(String(r.body||r.detail||"").slice(0,120))}</span></td><td>${open?'<span class="pill bad">Açık</span>':'<span class="pill ok">Çözüldü</span>'}</td><td>${n==="arkadas"&&r.room&&String(r.room).indexOf("Özel:")<0?`<button onclick="tab('arkadas','o');pickRoom('${esc(r.room)}')">Odayı izle</button> `:""}${uid?`<button onclick="openAct('${n}','${uid}')">Yaptırım</button> `:""}${open?`<button onclick="resolve('${n}','${k}')">Çözüldü</button>`:""}</td></tr>`}).join("")+"</table>"+(reps.length?"":'<div class="muted">Şikâyet yok.</div>');
+  });
+  renderBlocked();renderSvc();
+}
+function openCount(n){return Object.values(data[n].reports).filter(r=>(r.status||"Açık")==="Açık"||r.status==="open").length}
+function findUid(n,r){
+  if(r.targetUid&&data[n].users[r.targetUid])return r.targetUid;
+  const nm=r.target||r.targetName;return Object.keys(data[n].users).find(k=>data[n].users[k].name===nm)||null;
+}
+async function resolve(n,k){await dbs[n].ref("reports/"+k).update({status:"Çözüldü"});await audit(`Şikâyet çözüldü (${LABEL[n]})`);await load(n);renderAll()}
+
+/* ---------- Gizli oda izleme (yalnız okur; odaya hiçbir şey yazmaz) ---------- */
+function roomUI(){
+  if($("arkadas-o").dataset.b)return;$("arkadas-o").dataset.b=1;
+  $("arkadas-o").innerHTML=`<div class="muted">Bu görünüm yalnızca okuma yapar. Odadaki kimse sizin izlediğinizi göremez.</div><select id="roomSel" onchange="pickRoom(this.value)">${ROOMS.map(r=>`<option>${r}</option>`).join("")}</select><div id="roomLog" class="log">Oda seçin.</div>`;
+  pickRoom(ROOMS[0]);
+}
+function pickRoom(room){
+  roomUI();const sel=$("roomSel");if(sel)sel.value=room;
+  if(unwatch){unwatch();unwatch=null}
+  const d=dbs.arkadas;if(!d){$("roomLog").textContent="Arkadaş Bul bağlı değil.";return}
+  const priv=room.startsWith("ÖZEL");
+  const q=priv?d.ref("chat_messages").orderByChild("time").limitToLast(100):d.ref("chat_messages").orderByChild("room").equalTo(room).limitToLast(100);
+  const h=q.on("value",s=>{
+    const v=s.val()||{};let l=Object.values(v).sort((a,b)=>(a.time||0)-(b.time||0));
+    if(priv)l=l.filter(m=>String(m.room).startsWith("Özel:"));
+    $("roomLog").innerHTML=l.map(m=>`<div><b style="color:#d7b46a">${esc(m.name||"?")}</b> <span class="muted">${esc(m.h||"")}${priv?" · "+esc(String(m.room).replace("Özel:","")):""}</span><br>${esc(String(m.text||"").replace(/<img[^>]*>/gi,"[görsel]").replace(/<[^>]+>/g,""))}</div>`).join("")||"Bu odada mesaj yok.";
+    $("roomLog").scrollTop=1e9;
+  },e=>{$("roomLog").textContent="Okunamadı: "+e.code+" (Firebase kurallarında sekreter okuma izni gerekir)"});
+  unwatch=()=>q.off("value",h);
+}
+
+/* ---------- Yaptırımlar ---------- */
+function openAct(n,k){
+  cur={n,k};const u=data[n].users[k];if(!u)return;
+  $("mw").innerHTML=`<b>${esc(u.name)}</b> · ${esc(LABEL[n])} · ${esc(u.role||"")}<br>${esc(u.email||"")} ${esc(u.phone||"")}`;
+  $("aR").value="";$("modal").classList.add("on");
+}
+function closeAct(){$("modal").classList.remove("on")}
+async function doAct(){
+  const{n,k}=cur,u=data[n].users[k],t=$("aT").value,why=$("aR").value.trim(),d=dbs[n],now=Date.now();
+  if(t!=="unmute"&&!why){toast("Gerekçe yazın.");return}
+  if(!confirm(`${u.name} için "${$("aT").selectedOptions[0].text}" uygulansın mı?`))return;
+  try{
+    if(n==="arkadas"){
+      if(t==="warn")await d.ref("panel_messages").push({type:"message",recipientUid:k,recipientName:u.name,senderName:"Yönetici",body:"⚠️ Yönetici uyarısı: "+why,ts:now,read:false});
+      if(t==="mute")await d.ref("users/"+k).update({isRestricted:true,muteUntil:now+MUTE});
+      if(t==="unmute")await d.ref("users/"+k).update({isRestricted:false,muteUntil:null});
+      if(t==="end"){await d.ref("blocked_users/"+k).set({email:u.email||"",phone:u.phone||"",at:now});await d.ref("users/"+k).update({isRestricted:true,terminated:true})}
+    }else{
+      const m={warn:{status:"warned",note:why,at:now},mute:{status:"muted",note:why,until:now+MUTE,at:now},unmute:null,end:{status:"blocked",note:why,at:now}}[t];
+      await d.ref("moderation/"+k).set(m);
+    }
+    if(t==="end")await blockContact(n,k,u,why);
+    await audit(`${LABEL[n]}: ${u.name} → ${$("aT").selectedOptions[0].text}${why?" ("+why+")":""}`);
+    closeAct();await load(n);renderAll();toast("Uygulandı.");
+  }catch(e){toast("Başarısız: "+(e.code||e.message))}
+}
+
+/* ---------- Engelli e-posta / telefon listesi (merkezde) ---------- */
+const emailKey=e=>"e_"+btoa(unescape(encodeURIComponent(String(e||"").toLowerCase().trim()))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const phoneKey=p=>{const d=String(p||"").replace(/\D/g,"").slice(-10);return d.length>=10?"p_"+d:null};
+async function blockContact(n,uid,u,why){
+  const keys=[];if(u.email)keys.push(emailKey(u.email));const pk=phoneKey(u.phone);if(pk)keys.push(pk);
+  for(const k of keys)await mdb.ref("blocked_contacts/"+k).set(true);
+  const r=mdb.ref("blocked_people").push();
+  const rec={name:u.name||"",email:u.email||"",phone:u.phone||"",site:LABEL[n],uid,reason:why,at:Date.now(),keys};
+  await r.set(rec);blocked[r.key]=rec;
+}
+function renderBlocked(){
+  $("v-blk").innerHTML=`<h2>Engelli Listesi</h2><div class="card muted">Üyeliği sonlandırılanların e-posta ve telefonu burada tutulur. Sitelerin kayıt formu bu listeyi kontrol ettiğinde aynı bilgilerle yeniden üyelik engellenir ("Bu e-posta/telefon daha önce kaydedilmiş" uyarısı).</div><div class="card"><table><tr><th>KİŞİ</th><th>İLETİŞİM</th><th>SİTE</th><th>GEREKÇE</th><th>TARİH</th><th></th></tr>`+
+   Object.entries(blocked).map(([k,b])=>`<tr><td>${esc(b.name)}</td><td>${esc(b.email)}<br>${esc(b.phone)}</td><td>${esc(b.site)}</td><td>${esc(b.reason)}</td><td>${fd(b.at)}</td><td><button class="red" onclick="unblock('${k}')">Engeli kaldır</button></td></tr>`).join("")+"</table></div>";
+}
+async function unblock(id){
+  const b=blocked[id];if(!b||!confirm("Bu kişinin engeli kaldırılsın mı?"))return;
+  for(const k of b.keys||[])await mdb.ref("blocked_contacts/"+k).remove();
+  await mdb.ref("blocked_people/"+id).remove();delete blocked[id];await audit("Engel kaldırıldı: "+b.name);renderAll();
+}
+
+/* ---------- Servisler ---------- */
+function renderSvc(){
+  const F=["apiKey","authDomain","databaseURL","projectId","appId"];
+  $("v-svc").innerHTML="<h2>Servisler</h2>"+Object.keys(DEF).map(n=>`<div class="card"><b>${LABEL[n]}</b> ${conn[n]==="ok"?'<span class="pill ok">bağlı</span>':'<span class="pill bad">'+esc(conn[n]||"bağlanmadı")+"</span>"}`+
+   F.map(f=>`<label class="muted">${f}</label><input id="s-${n}-${f}" value="${esc((svc[n]||{})[f]||"")}">`).join("")+
+   `<button class="gold" onclick="saveSvc('${n}')">Kaydet ve bağlan</button></div>`).join("")+
+   `<div class="card muted">Brevo API anahtarı gizlidir; bu sayfaya veya veritabanına yazılmaz. Sunucuda (Vercel Environment Variables) tutulur.</div>`;
+}
+async function saveSvc(n){
+  const c={};["apiKey","authDomain","databaseURL","projectId","appId"].forEach(f=>c[f]=$("s-"+n+"-"+f).value.trim());
+  svc[n]=c;await mdb.ref("servisler/"+n).set(c);
+  try{await firebase.app(n).delete()}catch(e){}
+  await connect(n);toast("Kaydedildi.");
+}
+
+/* ---------- İşlem kayıtları ---------- */
+async function audit(t){await mdb.ref("audit").push({t,by:cred.e||"",at:Date.now()})}
+async function showAudit(){
+  const s=(await mdb.ref("audit").limitToLast(150).once("value")).val()||{};
+  $("v-aud").innerHTML='<h2>İşlem Kayıtları</h2><div class="card">'+Object.values(s).sort((a,b)=>b.at-a.at).map(a=>`<div style="padding:6px 0;border-bottom:1px solid #1e3347">${esc(a.t)}<br><span class="muted">${fd(a.at)} · ${esc(a.by)}</span></div>`).join("")+"</div>";
+}
+const _go=go;go=function(v){_go(v);if(v==="aud")showAudit()};
+</script>
+</body>
+</html>
