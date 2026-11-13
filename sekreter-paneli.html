@@ -99,7 +99,7 @@
   </div>
 </section>
 
-<!-- ERİŞİM TALEPLERİ & 6 HANELİ KOD -->
+<!-- ERİŞİM TALEPLERİ & 6 HANELİ KOD (Logoyu Sil / Yeni Logo Ekle Butonları Eklendi) -->
 <section id="access" class="hidden">
   <h1>Erişim Talepleri & 6 Haneli Kod</h1>
   <div class="sub">Başkanın özgeçmişi için erişim talepleri. Üzerine tıklayarak kodu alabilir, önizlemede görebilir ve onaylayabilirsiniz.</div>
@@ -143,9 +143,14 @@
       <label>Telefon</label><input id="detPhone" value="0533 000 00 11" readonly>
       <label>Firebase 6 haneli kod</label>
       <input id="detCode" value="------" style="font-weight:bold;letter-spacing:4px;text-align:center;font-size:18px" oninput="syncCodeToPreview()">
-      <div class="btnrow" style="margin-top:10px">
+      
+      <!-- ONAYLA VE GÖNDER YANINA LOGO SİL VE YENİ EKLE BUTONLARI -->
+      <div class="btnrow" style="margin-top:10px; align-items:center;">
         <button class="btn-blue" onclick="generateFirebaseCode()">🔑 Kod Al</button>
         <button class="btn-green" onclick="approveAccessWithCode()">✅ Onayla & Gönder</button>
+        <input type="file" id="accessLogoInput" accept="image/*" style="display:none" onchange="previewAccessLogo(event)">
+        <button class="btn-purple" onclick="$('accessLogoInput').click()">🖼️ Yeni Ekle</button>
+        <button class="btn-red" onclick="removeAccessLogo()">❌ Logo Sil</button>
       </div>
     </div>
 
@@ -216,58 +221,66 @@
   </div>
 </section>
 
-<!-- MESAJ & DOSYA GÖNDER -->
+<!-- MESAJ & DOSYA GÖNDER (Tüm üyelere, burs, açılış, etkinlik, duyuru ve seçilen kişilere gönderim alanı) -->
 <section id="emailSender" class="hidden">
-  <h1>📨 Mesaj & Dosya Gönder (Kayıtlı Kişilere E-posta)</h1>
-  <div class="sub">Kategoriye göre kişileri seçebilir; resim, video, belge ekleyerek kurumsal imzayla e-posta gönderebilirsiniz.</div>
+  <h1>📨 Kurumsal Duyuru & Toplu E-Posta Gönderim Merkezi</h1>
+  <div class="sub">Arkadaş Bul Sohbet, Sosyal Platform, Burslar, Etkinlik Davetleri, Açılış ve İlanlar için tüm üyelerimize veya seçilen kişilere duyuru gönderebilirsiniz.</div>
   
   <div class="cols">
     <div class="card">
-      <h2>1. Alıcı ve Dosya Seçimi</h2>
+      <h2>1. Alıcı Kriteri ve Duyuru Türü</h2>
       <div class="fieldgrid">
         <div>
-          <label>Kategori</label>
+          <label>Duyuru / Kampanya Türü</label>
+          <select id="announcementType">
+            <option value="genel">Genel Kurumsal Duyuru</option>
+            <option value="burs">Burs Başvuru / Bilgilendirme</option>
+            <option value="etkinlik">Etkinlik & Açılış Daveti</option>
+            <option value="sohbet">Arkadaş Bul Sohbet Güncellemesi</option>
+            <option value="sosyal">Sosyal Platform İlanı</option>
+          </select>
+        </div>
+        <div>
+          <label>Alıcı Grubu Seçimi</label>
           <select id="recipCategoryFilter" onchange="filterRecipients()">
-            <option value="all">Tüm Kişiler</option>
-            <option value="ogrenci">Öğrenciler</option>
-            <option value="ogretmen">Öğretmenler</option>
+            <option value="all">Tüm Kayıtlı Üyeler & Kullanıcılar</option>
+            <option value="ogrenci">Sadece Öğrenciler</option>
+            <option value="ogretmen">Sadece Öğretmenler</option>
             <option value="gonullu">Gönüllü Üyeler</option>
             <option value="ziyaretci">Ziyaretçiler</option>
           </select>
         </div>
-        <div>
-          <label>Toplu İşlem</label>
-          <div class="btnrow" style="margin-top:4px">
-            <button class="btn-blue" style="font-size:11px;padding:6px 8px" onclick="toggleAllRecipients(true)">Seç</button>
-            <button class="btn-gray" style="font-size:11px;padding:6px 8px" onclick="toggleAllRecipients(false)">Temizle</button>
-          </div>
-        </div>
       </div>
 
-      <label>Kişi Listesi</label>
+      <label>Kişi / Üye Listesi (Seç / Kaldır)</label>
       <div class="recip-list" id="recipientListBox">
-        <label class="recip-item" data-cat="ogrenci"><input type="checkbox" class="recip-chk" value="ahmet.y@example.com" checked> <span><b>Ahmet Y.</b> (Öğrenci)</span></label>
-        <label class="recip-item" data-cat="ogretmen"><input type="checkbox" class="recip-chk" value="soner.s@example.com"> <span><b>Soner S.</b> (Öğretmen)</span></label>
-        <label class="recip-item" data-cat="gonullu"><input type="checkbox" class="recip-chk" value="zeynep@example.com"> <span><b>Zeynep Kaya</b> (Gönüllü)</span></label>
+        <label class="recip-item" data-cat="ogrenci"><input type="checkbox" class="recip-chk" value="ahmet.y@example.com" checked> <span><b>Ahmet Y.</b> (Öğrenci - Bursiyer)</span></label>
+        <label class="recip-item" data-cat="ogretmen"><input type="checkbox" class="recip-chk" value="soner.s@example.com" checked> <span><b>Soner S.</b> (Öğretmen - Etüt Lideri)</span></label>
+        <label class="recip-item" data-cat="gonullu"><input type="checkbox" class="recip-chk" value="zeynep@example.com" checked> <span><b>Zeynep Kaya</b> (Gönüllü Üye)</span></label>
       </div>
 
-      <label>Konu</label>
-      <input id="msgSubject" placeholder="Örn: ESERKON Duyuru">
-      
-      <label>Mesaj</label>
-      <textarea id="msgBody" rows="4" placeholder="Mesajınız..." oninput="$('sendPrevBodyText').textContent=this.value||'Mesaj içeriği...'"></textarea>
+      <div class="btnrow" style="margin-bottom:8px">
+        <button class="btn-blue" style="font-size:11px;padding:4px 8px" onclick="toggleAllRecipients(true)">Hepsini Seç</button>
+        <button class="btn-gray" style="font-size:11px;padding:4px 8px" onclick="toggleAllRecipients(false)">Seçimi Temizle</button>
+      </div>
 
-      <label>Dosya Ekle (Resim, Video, PDF)</label>
+      <label>E-posta Konusu</label>
+      <input id="msgSubject" placeholder="Örn: ESERKON Yeni Dönem Burs ve Etkinlik Duyurusu">
+      
+      <label>Duyuru / Mesaj İçeriği</label>
+      <textarea id="msgBody" rows="4" placeholder="Duyuru detaylarını buraya yazın..." oninput="$('sendPrevBodyText').textContent=this.value||'Mesaj içeriği...'"></textarea>
+
+      <label>Dosya / Afiş Ekle (Resim, Video, PDF)</label>
       <input type="file" id="msgAttachments" multiple accept="image/*,video/*,.pdf,.doc,.docx" style="font-size:11px" onchange="handleAttachments(event)">
       <div id="attachmentList" class="muted" style="font-size:11px;margin-bottom:8px">Dosya seçilmedi.</div>
 
       <div class="btnrow">
-        <button class="btn-green" onclick="sendMultiMediaEmail()">📨 Gönder</button>
+        <button class="btn-green" onclick="sendMultiMediaEmail()">📨 E-postayı Tümüne / Seçilenlere Gönder</button>
       </div>
     </div>
 
     <div class="card">
-      <h2>2. Önizleme</h2>
+      <h2>2. Duyuru Önizlemesi</h2>
       <div class="preview">
         <div class="ph">
           <img id="sendPrevLogo" src="" style="max-height:40px;display:none;margin:0 auto 6px">
@@ -352,7 +365,7 @@
   </div>
 </section>
 
-<!-- İMZA & İLETİŞİM -->
+<!-- İMZA & İLETİŞİM (Logo Değiştir, Sil, Ekle seçenekleri tam donanımlı) -->
 <section id="signature" class="hidden">
   <h1>Kurumsal E-posta İmza & İletişim</h1>
   <div class="cols">
@@ -363,8 +376,18 @@
       <div class="fieldgrid"><div><label>Görev</label><input id="sigTitle" value="Koordinatör"></div><div><label>Web</label><input id="sigWeb" value="https://www.eserkon.com.tr"></div></div>
       <div class="fieldgrid"><div><label>Telefon</label><input id="sigPhone" value="0533 000 00 11"></div><div><label>E-posta</label><input id="sigEmail" value="info@eserkon.com.tr"></div></div>
       <div class="fieldgrid"><div><label>WhatsApp</label><input id="sigWa" value="0533 000 00 11"></div><div><label>Telegram</label><input id="sigTg" value="@eserkon"></div></div>
-      <div class="fieldgrid"><div><label>Zangi</label><input id="sigZangi" value="ESERKON"></div><div><label>Logo</label><input type="file" id="sigImageUpload" accept="image/*" style="font-size:10px;padding:4px" onchange="previewSigImage(event)"></div></div>
-      <div class="btnrow" style="margin-top:12px"><button class="btn-green" onclick="saveSignature()">💾 Kaydet</button><button class="btn-red" onclick="deletePreviousSignature()">❌ Sil</button></div>
+      <div class="fieldgrid">
+        <div><label>Zangi</label><input id="sigZangi" value="ESERKON"></div>
+        <div>
+          <label>Logo / Görsel Yönetimi</label>
+          <div class="btnrow" style="margin-top:4px">
+            <input type="file" id="sigImageUpload" accept="image/*" style="display:none" onchange="previewSigImage(event)">
+            <button class="btn-blue" style="font-size:11px;padding:6px 10px" onclick="$('sigImageUpload').click()">🖼️ Yeni Ekle / Değiştir</button>
+            <button class="btn-red" style="font-size:11px;padding:6px 10px" onclick="deletePreviousSignature()">❌ Logo Sil</button>
+          </div>
+        </div>
+      </div>
+      <div class="btnrow" style="margin-top:12px"><button class="btn-green" onclick="saveSignature()">💾 Kaydet</button></div>
     </div>
     <div class="card">
       <h2>Önizleme</h2>
@@ -376,7 +399,7 @@
   </div>
 </section>
 
-<!-- BİLDİRİM & SES AYARLARI (Eksiksiz Geri Getirildi) -->
+<!-- BİLDİRİM & SES AYARLARI -->
 <section id="notifications" class="hidden">
   <h1>Bildirim & Ses Ayarları</h1>
   <div class="card">
@@ -396,12 +419,11 @@
   </div>
 </section>
 
-<!-- SERVİSLER & API (BAŞKAN ŞİFRESİ İLE KORUNAN VE İÇİNDE YEŞİL/KIRMIZI IŞIKLAR OLAN ÖZEL BÖLÜM) -->
+<!-- SERVİSLER & API (BAŞKAN ŞİFRESİ İLE KORUNAN VE YEŞİL/KIRMIZI IŞIKLAR OLAN ÖZEL BÖLÜM) -->
 <section id="services" class="hidden">
   <h1>⚙ Servisler & API Yapılandırması</h1>
   <div class="sub">Bu alandaki servis anahtarları yalnızca Başkan şifresiyle değiştirilebilir. Değerlerin durumu aşağıda anlık olarak gösterilir.</div>
 
-  <!-- Doğrudan Servisler Bölümünün İçinde Yer Alan Canlı Durum Hapları (Yeşil / Kırmızı) -->
   <div class="service-status-badges">
     <div id="badge_firebase" class="s-badge green"><span class="s-dot"></span>Firebase</div>
     <div id="badge_brevo" class="s-badge green"><span class="s-dot"></span>Brevo</div>
@@ -512,7 +534,7 @@ function filterReportTable(){
   document.querySelectorAll('#reportTableBody tr').forEach(r=>{ r.style.display = (f === 'all' || r.dataset.status === f) ? '' : 'none'; });
 }
 
-// 6 HANELİ KOD & ÖNİZLEME
+// 6 HANELİ KOD & ÖNİZLEME & LOGO YÖNETİMİ
 function syncCodeToPreview(){
   let val = $('detCode').value.trim();
   $('prevCodeDisplay').textContent = (!val || val === '------') ? '- - - - - -' : val.split('').join(' ');
@@ -536,6 +558,24 @@ function approveAccessWithCode(){
   $('badgeAccess').textContent = '0';
   toast('Kod gönderildi.');
 }
+function previewAccessLogo(e){
+  let file = e.target.files[0]; if(!file) return;
+  let reader = new FileReader();
+  reader.onload = function(evt){
+    let img = $('previewSignatureLogo');
+    img.src = evt.target.result;
+    img.style.display = 'block';
+    toast('Yeni logo eklendi.');
+  }
+  reader.readAsDataURL(file);
+}
+function removeAccessLogo(){
+  let img = $('previewSignatureLogo');
+  img.src = '';
+  img.style.display = 'none';
+  $('accessLogoInput').value = '';
+  toast('Logo silindi.');
+}
 function updateRowStatus(rowId, statusText, color){
   let row = $(rowId);
   if(row){ let pill = row.querySelector('.status-pill'); if(pill){ pill.textContent = statusText; pill.style.background = color; row.dataset.status = statusText; } toast('Kaydedildi.'); }
@@ -546,7 +586,7 @@ function filterAccessTable(){
   document.querySelectorAll('#accessTableBody tr').forEach(r=>{ r.style.display = (f === 'all' || r.dataset.status === f) ? '' : 'none'; });
 }
 
-// KATEGORİ & DOSYA
+// KATEGORİ & DUYURU GÖNDERİM MERKEZİ
 function filterRecipients(){
   let cat = $('recipCategoryFilter').value;
   document.querySelectorAll('#recipientListBox .recip-item').forEach(item=>{
@@ -563,16 +603,17 @@ function handleAttachments(e){
   if(files.length === 0){ $('attachmentList').textContent = 'Seçilmedi.'; $('sendPrevAttachBox').style.display = 'none'; return; }
   let names = files.map(f => '📎 ' + f.name);
   $('attachmentList').innerHTML = names.join('<br>');
-  $('sendPrevAttachBox').innerHTML = '<b>Ekler:</b><br>' + names.join('<br>');
+  $('sendPrevAttachBox').innerHTML = '<b>Ekler / Afişler:</b><br>' + names.join('<br>');
   $('sendPrevAttachBox').style.display = 'block';
-  toast(files.length + ' dosya eklendi.');
+  toast(files.length + ' dosya/afiş eklendi.');
 }
 function sendMultiMediaEmail(){
   let selected = Array.from(document.querySelectorAll('.recip-chk:checked')).map(c=>c.value);
-  if(selected.length === 0) return toast('Alıcı seçin!');
-  if(!$('msgSubject').value || !$('msgBody').value) return toast('Konu ve mesaj yazın!');
-  toast(selected.length + ' kişiye gönderildi.');
-  $('msgSubject').value=''; $('msgBody').value=''; $('msgAttachments').value=''; $('attachmentList').textContent='Seçilmedi.'; $('sendPrevAttachBox').style.display='none';
+  let annType = $('announcementType').options[$('announcementType').selectedIndex].text;
+  if(selected.length === 0) return toast('Lütfen en az bir alıcı seçin!');
+  if(!$('msgSubject').value || !$('msgBody').value) return toast('Konu ve mesaj içeriği yazın!');
+  toast('✅ [' + annType + '] türündeki duyuru ' + selected.length + ' üyeye başarıyla gönderildi.');
+  $('msgSubject').value=''; $('msgBody.value'??''); $('msgAttachments').value=''; $('attachmentList').textContent='Seçilmedi.'; $('sendPrevAttachBox').style.display='none';
 }
 
 // SOHBET & ETÜT
@@ -591,11 +632,11 @@ function inspectEtutRoom(roomName){
 }
 function etutSanction(act){ toast('İşlem: ' + act); }
 
-// İMZA
+// İMZA & LOGO YÖNETİMİ
 function previewSigImage(e){
   let file = e.target.files[0]; if(!file) return;
   let reader = new FileReader();
-  reader.onload = function(evt){ ['sigDisplayImg','sendPrevLogo'].forEach(id=>{if($(id)){$(id).src=evt.target.result;$(id).style.display='block';}}); toast('Logo yüklendi.'); }
+  reader.onload = function(evt){ ['sigDisplayImg','sendPrevLogo'].forEach(id=>{if($(id)){$(id).src=evt.target.result;$(id).style.display='block';}}); toast('Logo eklendi / değiştirildi.'); }
   reader.readAsDataURL(file);
 }
 function saveSignature(){
@@ -611,14 +652,14 @@ function saveSignature(){
   $('prevInfPhone').textContent=phone; $('prevInfEmail').textContent=email;
   $('sendPrevOrg').textContent=org; $('sendPrevSub').textContent=sub; $('sendPrevSlogan').textContent=slogan;
   $('sendPrevFooterOrg').textContent=org+' '+sub; $('sendPrevWeb').textContent=web; $('sendPrevSender').textContent=person+' · '+title;
-  toast('İmza kaydedildi.');
+  toast('İmza bilgileri kaydedildi.');
 }
 function deletePreviousSignature(){
-  ['sigDisplayImg','sendPrevLogo'].forEach(id=>{if($(id)){$(id).src='';$(id).style.display='none';}});
-  $('sigImageUpload').value=''; toast('İmza silindi.');
+  ['sigDisplayImg','sendPrevLogo','previewSignatureLogo'].forEach(id=>{if($(id)){$(id).src='';$(id).style.display='none';}});
+  $('sigImageUpload').value=''; $('accessLogoInput').value=''; toast('Logo silindi.');
 }
 
-// 🟢🔴 SERVİSLER BÖLÜMÜ İÇİNDEKİ OTOMATİK DURUM KONTROLÜ
+// SERVİSLER BÖLÜMÜ İÇİNDEKİ OTOMATİK DURUM KONTROLÜ
 function checkAllServices(){
   let fbKey = $('cfg_fb_apiKey').value.trim();
   let fbDomain = $('cfg_fb_authDomain').value.trim();
@@ -648,7 +689,6 @@ function setBadgeStatus(serviceId, isOk){
   }
 }
 
-// SERVİS API AYARLARINI KAYDETME
 function saveServicesConfig(){
   let configData = {
     firebase: {
