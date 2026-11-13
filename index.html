@@ -4832,13 +4832,12 @@ document.addEventListener("click", function () {
 </script>
 
 <script type="module">
-  // 1. Firebase Modüllerinin Yüklenmesi
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-  import { getDatabase, ref, set, push, onValue } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js";
-  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+  // --- 1. ARKADAŞ BUL PROJESİ BAĞLANTISI (eserkon-arkadas-bul) ---
+  import { initializeApp as initArkadas } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+  import { getDatabase as getDbArkadas, ref as refArkadas, set as setArkadas, push as pushArkadas, onValue as onValArkadas } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js";
+  import { getAuth as getAuthArkadas, signInWithEmailAndPassword as signIns, createUserWithEmailAndPassword as createUsr, sendPasswordResetEmail as sendRes } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
 
-  // Proje Bağlantı Bilgileriniz
-  const firebaseConfig = {
+  const configArkadas = {
     apiKey: "AIzaSyCZW6sugk1cSnDm-TPUeUN482EFLMNANpI",
     authDomain: "eserkon-arkadas-bul.firebaseapp.com",
     databaseURL: "https://eserkon-arkadas-bul-default-rtdb.europe-west1.firebasedatabase.app",
@@ -4848,15 +4847,40 @@ document.addEventListener("click", function () {
     appId: "1:866658840780:web:539b8dc41b7b107c205269"
   };
 
-  const app = initializeApp(firebaseConfig);
-  const db = getDatabase(app);
-  const auth = getAuth(app);
+  const appArkadas = initArkadas(configArkadas);
+  const dbArkadas = getDbArkadas(appArkadas);
+  const authArkadas = getAuthArkadas(appArkadas);
 
   // Global erişim (HTML butonlarının görmesi için)
-  window.eserkonDB = { db, ref, set, push, onValue };
-  window.eserkonAuth = { auth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut };
+  window.eserkonDB = { db: dbArkadas, ref: refArkadas, set: setArkadas, push: pushArkadas, onValue: onValArkadas };
+  window.eserkonAuth = { auth: authArkadas, signInWithEmailAndPassword: signIns, createUserWithEmailAndPassword: createUsr, sendPasswordResetEmail: sendRes };
 
-  // 2. YENİ ÜYE KAYIT FONKSİYONU (Sadece İsim ve Şifre)
+
+  // --- 2. SOSYAL PLATFORM PROJESİ BAĞLANTISI (eserkon-platform-6c8ef) ---
+  import { initializeApp as initPlatform } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+  import { getDatabase as getDbPlatform, ref as refPlatform, set as setPlatform, push as pushPlatform, onValue as onValPlatform, remove as removePlatform, update as updatePlatform } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js";
+  import { getAuth as getAuthPlatform } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+
+  const configPlatform = {
+    apiKey: "AIzaSyAjHO5uMgXQpjYffgC3Khvz-d_kLFBR_7E",
+    authDomain: "eserkon-platform-6c8ef.firebaseapp.com",
+    databaseURL: "https://eserkon-platform-6c8ef-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "eserkon-platform-6c8ef",
+    storageBucket: "eserkon-platform-6c8ef.firebasestorage.app",
+    messagingSenderId: "914552487192",
+    appId: "1:cdc475397e26df7cec326d" // Güncellenmiş appId formatı
+  };
+
+  const appPlatform = initPlatform(configPlatform, "socialApp");
+  const dbPlatform = getDbPlatform(appPlatform);
+  const authPlatform = getAuthPlatform(appPlatform);
+
+  // Sosyal platform için ayrı global erişim nesnesi
+  window.eserkonPlatformDB = { db: dbPlatform, ref: refPlatform, set: setPlatform, push: pushPlatform, onValue: onValPlatform, remove: removePlatform, update: updatePlatform };
+  window.eserkonPlatformAuth = { auth: authPlatform };
+
+
+  // --- 3. ÜYE KAYIT VE GİRİŞ FONKSİYONLARI (Arkadaş Bul için) ---
   window.registerUser = async function() {
     const nameEl = document.getElementById('regName') || document.getElementById('regFirstName');
     const passEl = document.getElementById('regPassword');
@@ -4869,16 +4893,13 @@ document.addEventListener("click", function () {
       return;
     }
 
-    // Güvenli sistem e-postası arka planda otomatik üretilir (Kullanıcı hiç görmez)
     const generatedEmail = "user_" + Date.now() + "@eserkon-arkadas.com";
 
     try {
-      // Firebase Auth ile hesap oluştur
-      const userCredential = await createUserWithEmailAndPassword(auth, generatedEmail, pass);
+      const userCredential = await createUsr(authArkadas, generatedEmail, pass);
       const uid = userCredential.user.uid;
 
-      // Realtime Database'e kullanıcı bilgilerini kaydet
-      await set(ref(db, 'users/' + uid), {
+      await setArkadas(refArkadas(dbArkadas, 'users/' + uid), {
         uid: uid,
         name: name,
         loginEmail: generatedEmail,
@@ -4886,7 +4907,6 @@ document.addEventListener("click", function () {
         isBlocked: false
       });
 
-      // Otomatik giriş için bilgileri cihazda sakla
       localStorage.setItem('eserkon_auto_email', generatedEmail);
       localStorage.setItem('eserkon_user_name', name);
 
@@ -4898,7 +4918,6 @@ document.addEventListener("click", function () {
     }
   };
 
-  // 3. SADECE ŞİFRE İLE PRATİK GİRİŞ FONKSİYONU
   window.handleLogin = async function() {
     const passEl = document.getElementById('loginPassword');
     const pass = passEl ? passEl.value.trim() : '';
@@ -4916,7 +4935,7 @@ document.addEventListener("click", function () {
     }
 
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, savedEmail, pass);
+      const userCredential = await signIns(authArkadas, savedEmail, pass);
       window.currentAuthUser = userCredential.user;
       
       alert("Giriş başarılı! Tekrar hoş geldiniz.");
@@ -4927,7 +4946,6 @@ document.addEventListener("click", function () {
     }
   };
 
-  // 4. ŞİFREMİ UNUTTUM FONKSİYONU
   window.resetPassword = async function() {
     const savedEmail = localStorage.getItem('eserkon_auto_email');
     if (!savedEmail) {
@@ -4936,7 +4954,7 @@ document.addEventListener("click", function () {
     }
 
     try {
-      await sendPasswordResetEmail(auth, savedEmail);
+      await sendRes(authArkadas, savedEmail);
       alert("Şifre sıfırlama talebiniz alındı. Yönetici ile iletişime geçebilirsiniz.");
     } catch (error) {
       console.error("Hata:", error);
@@ -4944,9 +4962,8 @@ document.addEventListener("click", function () {
     }
   };
 
-  console.log("🔥 Eserkon Güvenli ve Pratik Giriş Altyapısı Aktif!");
+  console.log("🔥 Eserkon Altyapısı: Arkadaş Bul ve Sosyal Platform Veritabanları Ayrıldı ve Aktif!");
 </script>
-
   <!-- =========================================================
 
      AÇILIR KİTAP
