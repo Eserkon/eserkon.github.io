@@ -16,23 +16,23 @@
 @media(max-width:950px){.grid{grid-template-columns:1fr 1fr}.roomgrid{grid-template-columns:1fr 1fr}}@media(max-width:700px){.layout{display:block}aside{width:100%;position:relative;height:auto;display:grid;grid-template-columns:1fr 1fr}aside small{grid-column:1/-1}.profile{grid-column:1/-1}main{width:100%;padding:10px}.fieldgrid{grid-template-columns:1fr}.cols{grid-template-columns:1fr}.topright{gap:4px}.clock{display:none}.brand{font-size:10px}}
 </style></head><body>
 <header>
-  <div class="brand">Ⓔ ESERKON <span class="muted">| sekreter-paneli.html</span></div>
+  <div class="brand">Ⓔ ESERKON <span class="muted">| sekreter-paneli</span></div>
   <div class="topright">
-    <button class="btn-green" onclick="openAuthModal()" style="font-weight:bold;font-size:11px;padding:6px 10px">🔓 Panel Aç</button>
+    <button class="btn-green" onclick="openAuthModal()" style="font-weight:bold;font-size:11px;padding:6px 10px">🔓 Panele Giriş</button>
     <span class="clock" id="clock">--.--.---- --:--:--</span>
-    <button class="bell" onclick="toast('Bildirimler güncel.')" title="Bildirimler">🔔 <span class="bellcount" id="bellcount">3</span></button>
-    <button class="btn-red" onclick="secureExit()" style="font-size:11px;padding:6px 8px">Çıkış</button>
+    <button class="bell" onclick="toast('Bildirimler güncel.')" title="Bildirimler">🔔 <span class="bellcount" id="bellcount"></span></button>
+    <button class="btn-red" onclick="secureExit()" style="font-size:11px;padding:6px 8px">Güvenli Çıkış</button>
   </div>
 </header>
 
 <div class="layout" id="mainLayout" style="display:none">
 <aside id="sidebar">
-<div class="profile"><img class="avatar" id="secretaryAvatar" alt="Sekreter profil fotoğrafı" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Crect width='100%25' height='100%25' fill='%23243b55'/%3E%3Ctext x='50%25' y='58%25' text-anchor='middle' font-size='35' fill='%23d7b46a'%3ER%3C/text%3E%3C/svg%3E"><div><b>SEKRETER PANELİ</b><span class="muted">Rema Al Zahrani</span><label style="margin-top:5px">Fotoğrafı değiştir</label><input type="file" accept="image/*" id="avatarUpload" style="font-size:10px;padding:4px;margin:2px 0" onchange="changeAvatar(event)"></div></div>
+<div class="profile"><img class="avatar" id="secretaryAvatar" alt="Sekreter profil fotoğrafı" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Crect width='100%25' height='100%25' fill='%23243b55'/%3E%3Ctext x='50%25' y='58%25' text-anchor='middle' font-size='35' fill='%23d7b46a'%3ER%3C/text%3E%3C/svg%3E"><div><b>SEKRETER PANELİ</b><span class="muted">Rema Al Zahrani</span><label style="margin-top:5px">Fotoğrafı değiştir</label><input type="file" accept="images/rema3.jpg" id="avatarUpload" style="font-size:10px;padding:4px;margin:2px 0" onchange="changeAvatar(event)"></div></div>
 <small>MERKEZ</small>
 <button class="active" onclick="page('home',this)"><span>▦ Genel Bakış</span></button>
 <button onclick="page('access',this)"><span>🔑 Erişim Talepleri & Kod</span> <span class="badge-red" id="badgeAccess"></span></button>
 <button onclick="page('emailSender',this)"><span>📨 Mesaj & Dosya Gönder</span></button>
-<button onclick="page('webForms',this)"><span>📥 Web Başvuruları & Formlar</span> <span class="badge-red">3</span></button>
+<button onclick="page('webForms',this)"><span>📥 Web Başvuruları & Formlar</span> <span class="badge-red"></span></button>
 <button onclick="page('announcements',this)"><span>✉ Kurumsal Duyuru</span></button>
 
 <small>TALEPLER & İSTEKLER</small>
@@ -272,7 +272,7 @@
 
       <label>Dosya / Afiş Ekle (Resim, Video, PDF)</label>
       <input type="file" id="msgAttachments" multiple accept="image/*,video/*,.pdf,.doc,.docx" style="font-size:11px" onchange="handleAttachments(event)">
-      <div id="attachmentList" class="muted" style="font-size:11px;margin-bottom:8px">Dosya seçilmedi.</div>
+      <div id="attachmentList" class="muted" style="font-size:11px;margin-bottom:8px">Resim seç</div>
 
       <div class="btnrow">
         <button class="btn-green" onclick="sendMultiMediaEmail()">📨 E-postayı Tümüne / Seçilenlere Gönder</button>
@@ -390,10 +390,12 @@
       <div class="btnrow" style="margin-top:12px"><button class="btn-green" onclick="saveSignature()">💾 Kaydet</button></div>
     </div>
     <div class="card">
-      <h2>Önizleme</h2>
+      <h2></h2>
       <div class="preview">
         <div class="ph"><img id="sigDisplayImg" src="" style="max-height:36px;display:none;margin:auto"><h3 id="prevOrgName">ESERKON</h3><div id="prevSubName">YAŞAM MERKEZİ</div><small id="prevSloganText">Dostluğa Köprü Kuruyor</small></div>
-        <div class="pf">Gönderen: <b id="prevPersonName">Rema Al Zahrani</b> · <span id="prevPersonTitle">Koordinatör</span><br>Tel: <span id="prevPhone">0533 000 00 11</span> | E-posta: <span id="prevEmail">info@eserkon.com.tr</span><br>Web: <span id="prevWebSite">https://www.eserkon.com.tr</span></div>
+        <div class="pf">Gönderen: <b id="prevPersonName">Rema Al Zahrani</b> · <span id="prevPersonTitle">Koordinatör</span><br>Tel: <span id="prevPhone">0533 000 00 11</span> | E-posta: <span id="prevEmail">info@
+		
+		.com.tr</span><br>Web: <span id="prevWebSite">https://www.eserkon.com.tr</span></div>
       </div>
     </div>
   </div>
@@ -485,7 +487,7 @@
 
 <div id="presidentModal" class="modalback hidden" style="z-index:1000">
   <div class="card modalbox" style="max-width:380px;text-align:center">
-    <h2>👑 Başkan Doğrulama</h2>
+    <h2>👑 Yetkili kişi Başkan</h2>
     <p class="muted" style="font-size:11px;margin-bottom:8px">Servis ayarlarını değiştirmek için Başkan şifresi gereklidir.</p>
     <label style="text-align:left">Başkan Şifresi</label><input type="password" id="presidentPass">
     <div class="btnrow" style="justify-content:center;margin-top:12px"><button class="btn-green" onclick="verifyPresidentLogin()">Doğrula</button><button class="btn-gray" onclick="closePresidentModal()">İptal</button></div>
