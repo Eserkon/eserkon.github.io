@@ -10,8 +10,11 @@
 .s-badge.green .s-dot{background:#168653;box-shadow:0 0 6px #168653}
 .s-badge.red{border-color:#a93643;color:#c84b5b}
 .s-badge.red .s-dot{background:#a93643;box-shadow:0 0 6px #a93643}
+.s-badge.gray{border-color:#4a5d73;color:#91a5ba}
+.s-badge.gray .s-dot{background:#4a5d73}
 
 .preview{background:#ffffff;color:#102b4b;border-radius:8px;max-width:560px;margin:auto;overflow:hidden;border:1px solid var(--gold);box-shadow:0 4px 15px #0006}.ph{background:#10335e;color:#ffd77e;text-align:center;padding:16px;border-bottom:3px solid var(--gold)}.ph h3{margin:0;font-size:18px;letter-spacing:2px}.ph div{font-size:11px;color:#fff;margin-top:2px}.ph small{font-style:italic;color:#ffd77e;font-size:10px}.pb{padding:18px;min-height:130px;text-align:left;font-size:12px;line-height:1.5}.code{margin:15px auto;background:#10335e;color:white;border:1px solid var(--gold);padding:10px;text-align:center;width:200px;border-radius:4px}.code span{font-size:11px;display:block;margin-bottom:4px}.code b{display:block;background:white;color:#10335e;font-size:20px;letter-spacing:5px;padding:8px;border-radius:2px}.pf{padding:12px 16px;background:#f4f7fb;font-size:10px;color:#334863;border-top:1px solid #dce4ee;text-align:left;line-height:1.4}.foot{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.4}.toast{display:none;position:fixed;bottom:16px;right:16px;background:#172a42;border:1px solid var(--gold);padding:12px;border-radius:8px;z-index:12;max-width:min(400px,90vw);font-size:13px}.modalback{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:12px;z-index:10}.noticeitem{padding:8px;border-bottom:1px solid var(--line)}.noticeitem:last-child{border:0}.marquee-bar{background:#243b55;color:#f3d99d;padding:8px 10px;font-size:11px;border-radius:6px;margin-bottom:12px;overflow:hidden;white-space:nowrap;border:1px solid var(--gold)}.marquee-bar marquee{font-weight:bold}.recip-list{max-height:140px;overflow-y:auto;background:#081321;border:1px solid #30465f;border-radius:7px;padding:8px;margin:4px 0 8px}.recip-item{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #16263a;font-size:12px}.recip-item:last-child{border:0}
+.detail-table td{font-size:12px;word-break:break-word;white-space:pre-wrap}.detail-table td:first-child{color:var(--gold);width:150px;white-space:normal}
 @media(max-width:950px){.grid{grid-template-columns:1fr 1fr}.roomgrid{grid-template-columns:1fr 1fr}}@media(max-width:700px){.layout{display:block}aside{width:100%;position:relative;height:auto;display:grid;grid-template-columns:1fr 1fr}aside small{grid-column:1/-1}.profile{grid-column:1/-1}main{width:100%;padding:10px}.fieldgrid{grid-template-columns:1fr}.cols{grid-template-columns:1fr}.topright{gap:4px}.clock{display:none}.brand{font-size:10px}}
 </style></head><body>
 <header>
@@ -19,7 +22,7 @@
   <div class="topright">
     <button class="btn-green" onclick="openAuthModal()" style="font-weight:bold;font-size:11px;padding:6px 10px">🔓 Panele Giriş yap</button>
     <span class="clock" id="clock">--.--.---- --:--:--</span>
-    <button class="bell" onclick="playCustomNotificationBell()" title="Bildirimler">🔔 <span class="bellcount" id="bellcount">3</span></button>
+    <button class="bell" onclick="playCustomNotificationBell()" title="Bildirimler">🔔 <span class="bellcount" id="bellcount">0</span></button>
     <button class="btn-red" onclick="secureExit()" style="font-size:11px;padding:6px 8px">Güvenli Çıkış</button>
   </div>
 </header>
@@ -31,7 +34,7 @@
 <button class="active" onclick="page('home',this)"><span>▦ Genel Bakış</span></button>
 <button onclick="page('access',this)"><span>🔑 Erişim Talepleri & Kod</span> <span class="badge-red" id="badgeAccess"></span></button>
 <button onclick="page('emailSender',this)"><span>📨 Mesaj & Dosya Gönder</span></button>
-<button onclick="page('webForms',this)"><span>📥 Web Başvuruları & Formlar</span> <span class="badge-red"></span></button>
+<button onclick="page('webForms',this)"><span>📥 Web Başvuruları & Formlar</span> <span class="badge-red" id="badgeWeb" style="display:none"></span></button>
 <button onclick="page('announcements',this)"><span>✉ Kurumsal Duyuru</span></button>
 
 <small>TALEPLER & İSTEKLER</small>
@@ -61,7 +64,7 @@
   <div class="sub">Arkadaş Bul, Sosyal Platform, Mesajlaşma ve ESERKON web başvuruları tek merkezde.</div>
   
   <div class="grid">
-    <div class="card stat"><strong>3</strong>Web Başvurusu</div>
+    <div class="card stat"><strong id="statWeb">0</strong>Web Başvurusu</div>
     <div class="card stat"><strong>2</strong>Şikâyet Odası</div>
     <div class="card stat"><strong>2</strong>Bekleyen Talep</div>
     <div class="card stat"><strong>14</strong>Aktif Oda</div>
@@ -348,18 +351,43 @@
   </div>
 </section>
 
-<!-- WEB BAŞVURULARI -->
+<!-- WEB BAŞVURULARI (CANLI - FIREBASE) -->
 <section id="webForms" class="hidden">
-  <h1>📥 ESERKON Web Başvuruları</h1>
+  <h1>📥 ESERKON Web Başvuruları & Mesajlar</h1>
+  <div class="sub">Bize Ulaşın ve Başvurular sayfalarından gelen tüm formlar canlı olarak burada listelenir.</div>
   <div class="card">
+    <div class="fieldgrid" style="margin-bottom:10px">
+      <div>
+        <label>Form Türü</label>
+        <select id="webTypeFilter" onchange="renderForms()">
+          <option value="all">Tümü</option>
+          <option value="bize_ulasin_mesajlar">Bize Ulaşın</option>
+          <option value="basvurular_ogretmen">Gönüllü Öğretmen</option>
+          <option value="basvurular_ogrenci">Öğrenci</option>
+          <option value="basvurular_uye">Üyelik</option>
+          <option value="basvurular_destek">Destek / Bağış</option>
+        </select>
+      </div>
+      <div>
+        <label>Durum</label>
+        <select id="webStatusFilter" onchange="renderForms()">
+          <option value="all">Tümü</option>
+          <option value="new">Yeni (okunmamış)</option>
+          <option value="read">Okundu</option>
+        </select>
+      </div>
+    </div>
     <div class="tablewrap">
       <table>
-        <thead><tr><th>TÜR</th><th>AD SOYAD</th><th>İLETİŞİM</th><th>MESAJ</th><th>İŞLEM</th></tr></thead>
-        <tbody>
-          <tr id="wf_1"><td><span class="pill" style="background:#204f82;color:white">ÖĞRENCİ</span></td><td><b>Mehmet Akif</b></td><td>mehmet@example.com</td><td>Burs başvurusu.</td><td><button class="btn-green" style="font-size:10px" onclick="page('emailSender')">E-posta</button> <button class="btn-red" style="font-size:10px" onclick="$('wf_1').remove(); toast('Silindi.');">Sil</button></td></tr>
-        </tbody>
+        <thead><tr><th>TÜR</th><th>AD SOYAD</th><th>İLETİŞİM</th><th>ÖZET</th><th>TARİH</th><th>DURUM</th><th>İŞLEMLER</th></tr></thead>
+        <tbody id="webFormsBody"><tr><td colspan="7" class="muted">Yükleniyor...</td></tr></tbody>
       </table>
     </div>
+  </div>
+  <div class="card hidden" id="webDetailCard" style="border:2px solid var(--gold)">
+    <div class="sectionhead"><h2 id="webDetailTitle">Kayıt Detayı</h2><button class="btn-gray" onclick="$('webDetailCard').classList.add('hidden')">Kapat</button></div>
+    <div class="tablewrap"><table class="detail-table" style="min-width:0"><tbody id="webDetailBody"></tbody></table></div>
+    <div class="btnrow" id="webDetailActions"></div>
   </div>
 </section>
 
@@ -397,7 +425,7 @@
   </div>
 </section>
 
-<!-- BİLDİRİM & SES AYARLARI (ÖZEL ZİL / SES DOSYASI YÜKLEME EKLENDİ) -->
+<!-- BİLDİRİM & SES AYARLARI -->
 <section id="notifications" class="hidden">
   <h1>Bildirim & Ses Ayarları</h1>
   <div class="card">
@@ -430,45 +458,32 @@
 
 <!-- SERVİSLER & API -->
 <section id="services" class="hidden">
-  <h1>⚙ Servisler & API Yapılandırması</h1>
-  <div class="sub">Bu alandaki servis anahtarları yalnızca Başkan şifresiyle değiştirilebilir. Değerlerin durumu aşağıda anlık olarak gösterilir.</div>
+  <h1>⚙ Servisler & Bağlantı Durumu</h1>
+  <div class="sub">Gizli anahtarlar (Brevo API anahtarı, Cloudflare token) güvenlik nedeniyle bu sayfada tutulmaz; Cloudflare Worker içinde saklanır. Firebase durumu canlı denetlenir.</div>
 
   <div class="service-status-badges">
-    <div id="badge_firebase" class="s-badge green"><span class="s-dot"></span>Firebase</div>
-    <div id="badge_brevo" class="s-badge green"><span class="s-dot"></span>Brevo</div>
+    <div id="badge_firebase" class="s-badge red"><span class="s-dot"></span>Firebase</div>
+    <div id="badge_brevo" class="s-badge gray" title="Worker içinde; panelden denetlenemez"><span class="s-dot"></span>Brevo (Worker)</div>
     <div id="badge_supabase" class="s-badge green"><span class="s-dot"></span>Supabase</div>
-    <div id="badge_cloudflare" class="s-badge green"><span class="s-dot"></span>Cloudflare</div>
-    <div id="badge_vercel" class="s-badge green"><span class="s-dot"></span>Vercel</div>
+    <div id="badge_cloudflare" class="s-badge gray" title="Panelden denetlenemez"><span class="s-dot"></span>Cloudflare Worker</div>
+    <div id="badge_vercel" class="s-badge gray" title="Panelden denetlenemez"><span class="s-dot"></span>Vercel</div>
   </div>
   
   <div class="card">
-    <h2 style="color: var(--accent); margin-bottom: 12px;">Firebase Proje Ayarları (sekreter-paneli-2026)</h2>
+    <h2>Firebase Proje Ayarları (sekreter-paneli-2026) — tüm site tek projeyi kullanır</h2>
     <div class="fieldgrid">
-      <div><label>apiKey</label><input id="cfg_fb_apiKey" value="AIzaSyBFzZl7h50juGsTZGz3csB9AtulOcsywoQ" oninput="checkAllServices()"></div>
-      <div><label>authDomain</label><input id="cfg_fb_authDomain" value="sekreter-paneli-2026.firebaseapp.com" oninput="checkAllServices()"></div>
-      <div><label>databaseURL</label><input id="cfg_fb_databaseURL" value="https://sekreter-paneli-2026-default-rtdb.europe-west1.firebasedatabase.app" oninput="checkAllServices()"></div>
-      <div><label>storageBucket</label><input id="cfg_fb_storageBucket" value="sekreter-paneli-2026.firebasestorage.app" oninput="checkAllServices()"></div>
-      <div><label>projectId</label><input id="cfg_fb_projectId" value="sekreter-paneli-2026" oninput="checkAllServices()"></div>
-      <div><label>appId</label><input id="cfg_fb_appId" value="1:441822790211:web:a6fbdc1c42045c8f958af6" oninput="checkAllServices()"></div>
+      <div><label>apiKey</label><input id="cfg_fb_apiKey" readonly></div>
+      <div><label>authDomain</label><input id="cfg_fb_authDomain" readonly></div>
+      <div><label>databaseURL</label><input id="cfg_fb_databaseURL" readonly></div>
+      <div><label>storageBucket</label><input id="cfg_fb_storageBucket" readonly></div>
+      <div><label>projectId</label><input id="cfg_fb_projectId" readonly></div>
+      <div><label>appId</label><input id="cfg_fb_appId" readonly></div>
     </div>
 
-    <h2 style="color: var(--accent); margin: 20px 0 12px 0;">Brevo E-Posta Servisi</h2>
+    <h2 style="margin: 20px 0 12px 0;">Supabase Veritabanı</h2>
     <div class="fieldgrid">
-      <div><label>API Key</label><input id="cfg_brevo_apiKey" value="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" oninput="checkAllServices()"></div>
-      <div><label>Gönderen E-Posta</label><input id="cfg_brevo_sender" value="eserkon.yasam.merkezi@protonmail.com" oninput="checkAllServices()"></div>
-    </div>
-
-    <h2 style="color: var(--accent); margin: 20px 0 12px 0;">Supabase Veritabanı</h2>
-    <div class="fieldgrid">
-      <div><label>URL</label><input id="cfg_supa_url" value="https://mubxuouskmgdkyaeslj.supabase.co" oninput="checkAllServices()"></div>
-      <div><label>anon key</label><input id="cfg_supa_anonKey" value="sb_publishable_ngjpJkJVfb_EalJ2uSEjX5g_OyCPBAau" oninput="checkAllServices()"></div>
-    </div>
-
-    <h2 style="color: var(--accent); margin: 20px 0 12px 0;">Cloudflare API / Token</h2>
-    <div><label>Token / Not</label><input id="cfg_cf_token" value="cfut_Xh2DivixKJbsLnAYvw6pHPVxqdsBbLk2R5QNH976c616101" oninput="checkAllServices()"></div>
-
-    <div class="btnrow" style="margin-top:16px">
-      <button class="btn-green" onclick="saveServicesConfig()">💾 Değişiklikleri Kaydet & Test Et</button>
+      <div><label>URL</label><input id="cfg_supa_url" value="https://mubxuouskmgdkyaeslj.supabase.co" readonly></div>
+      <div><label>anon (publishable) key</label><input id="cfg_supa_anonKey" value="sb_publishable_ngjpJkJVfb_EalJ2uSEjX5g_OyCPBAau" readonly></div>
     </div>
   </div>
 </section>
@@ -486,8 +501,8 @@
 <div id="authModal" class="modalback hidden" style="z-index:999">
   <div class="card modalbox" style="max-width:380px;text-align:center">
     <h2>🔒 Sekreter Girişi</h2>
-    <label style="text-align:left">1. Şifre</label><input type="password" id="pass1">
-    <label style="text-align:left">2. Şifre</label><input type="password" id="pass2">
+    <label style="text-align:left">E-posta</label><input type="email" id="loginEmail" autocomplete="username">
+    <label style="text-align:left">Şifre</label><input type="password" id="loginPass" autocomplete="current-password">
     <div class="btnrow" style="justify-content:center;margin-top:12px"><button class="btn-green" onclick="verifyLogin()">Giriş Yap</button><button class="btn-gray" onclick="cancelLogin()">İptal</button></div>
   </div>
 </div>
@@ -495,7 +510,7 @@
 <div id="presidentModal" class="modalback hidden" style="z-index:1000">
   <div class="card modalbox" style="max-width:380px;text-align:center">
     <h2>👑 Yetkili kişi Başkan</h2>
-    <p class="muted" style="font-size:11px;margin-bottom:8px">Servis ayarlarını değiştirmek için Başkan şifresi gereklidir.</p>
+    <p class="muted" style="font-size:11px;margin-bottom:8px">Bu alana girmek için Başkan şifresi gereklidir.</p>
     <label style="text-align:left">Başkan Şifresi</label><input type="password" id="presidentPass">
     <div class="btnrow" style="justify-content:center;margin-top:12px"><button class="btn-green" onclick="verifyPresidentLogin()">Doğrula</button><button class="btn-gray" onclick="closePresidentModal()">İptal</button></div>
   </div>
@@ -505,6 +520,7 @@
 
 <!-- Firebase SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 
 <script>
@@ -513,7 +529,7 @@ let activeRowId = 'row_1';
 let pendingTargetPage = '';
 let customAudioData = null;
 
-// Firebase Bağlantı Başlatma (sekreter-paneli-2026)
+// Firebase Bağlantı Başlatma (TEK PROJE: sekreter-paneli-2026)
 const firebaseConfig = {
   apiKey: "AIzaSyBFzZl7h50juGsTZGz3csB9AtulOcsywoQ",
   authDomain: "sekreter-paneli-2026.firebaseapp.com",
@@ -527,6 +543,9 @@ if (!firebase.apps.length) {
   firebase.initializeApp(firebaseConfig);
 }
 const db = firebase.database();
+const auth = firebase.auth();
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 function page(id, b){
   if(id === 'services'){
@@ -547,6 +566,147 @@ function page(id, b){
 }
 
 function toast(t){let x=$('toast');x.textContent=t;x.style.display='block';clearTimeout(window.tt);window.tt=setTimeout(()=>x.style.display='none',3500)}
+
+// ===== WEB BAŞVURULARI: CANLI FIREBASE OKUMA =====
+const FORM_PATHS = {
+  bize_ulasin_mesajlar: 'Bize Ulaşın',
+  basvurular_ogretmen: 'Gönüllü Öğretmen',
+  basvurular_ogrenci: 'Öğrenci',
+  basvurular_uye: 'Üyelik',
+  basvurular_destek: 'Destek / Bağış'
+};
+const FIELD_LABELS = {
+  name:'Ad Soyad', adsoyad:'Ad Soyad', adSoyad:'Ad Soyad', phone:'Telefon', telefon:'Telefon', email:'E-posta',
+  subject:'Konu', message:'Mesaj', mesaj:'Mesaj', date:'Tarih', status:'Durum', sehir:'Şehir', brans:'Branş',
+  seviye:'Eğitim Seviyesi', tc:'TC Kimlik No', okul:'Okul', bolum:'Bölüm', talep:'Talep Türü', gelir:'Aylık Gelir',
+  burs_neden:'Talep Gerekçesi', dogumYeri:'Doğum Yeri', dogumTarihi:'Doğum Tarihi', meslek:'Meslek', egitim:'Eğitim Durumu',
+  adres:'Adres', destek_turu:'Destek Türü', tutar:'Tutar (₺)', mailSent:'E-posta bildirimi'
+};
+let formData = {};
+let firstLoad = {};
+let liveListeners = [];
+
+function stopListeners(){
+  liveListeners.forEach(([ref,cb])=>{ try{ ref.off('value',cb); }catch(e){} });
+  liveListeners = [];
+}
+
+function startListeners(){
+  stopListeners();
+  Object.keys(FORM_PATHS).forEach(path=>{
+    formData[path] = {};
+    firstLoad[path] = true;
+    const ref = db.ref(path);
+    const cb = ref.on('value', snap=>{
+      const val = snap.val() || {};
+      if(!firstLoad[path]){
+        Object.keys(val).forEach(id=>{
+          if(!(id in formData[path])) notifyNew(path, id, val[id]);
+        });
+      }
+      firstLoad[path] = false;
+      formData[path] = val;
+      renderForms();
+    }, err=>{ toast('Okuma hatası (' + path + '): ' + err.message); });
+    liveListeners.push([ref,cb]);
+  });
+  const connRef = db.ref('.info/connected');
+  const connCb = connRef.on('value', s=>setBadgeStatus('firebase', s.val() === true));
+  liveListeners.push([connRef, connCb]);
+}
+
+function notifyNew(path, id, rec){
+  const n = normalize(path, id, rec || {});
+  toast('📥 Yeni ' + FORM_PATHS[path] + ': ' + n.name);
+  if($('notifAudioChk') && $('notifAudioChk').checked) playCustomNotificationBell();
+}
+
+function tsOf(id){ const n = parseInt(String(id).split('_').pop(), 10); return isNaN(n) ? 0 : n; }
+
+function normalize(path, id, r){
+  const name = r.name || r.adsoyad || r.adSoyad || '-';
+  const contact = [r.email, r.phone || r.telefon].filter(Boolean).join(' · ');
+  let summary = r.message || r.mesaj || r.burs_neden || '';
+  if(path === 'basvurular_uye') summary = 'Üyelik başvurusu' + (r.meslek ? ' · ' + r.meslek : '');
+  if(path === 'basvurular_destek') summary = (r.destek_turu || '') + (r.tutar ? ' · ' + r.tutar + ' ₺' : '');
+  if(path === 'basvurular_ogrenci') summary = (r.talep ? r.talep + ' · ' : '') + summary;
+  if(path === 'bize_ulasin_mesajlar' && r.subject) summary = '[' + r.subject + '] ' + summary;
+  return { path, id, type: FORM_PATHS[path], name, contact, summary, date: r.date || '', status: r.status || 'BEKLİYOR', mailSent: r.mailSent, raw: r };
+}
+
+function renderForms(){
+  const tf = $('webTypeFilter').value, sf = $('webStatusFilter').value;
+  let all = [];
+  Object.keys(FORM_PATHS).forEach(p=>{
+    const d = formData[p] || {};
+    Object.keys(d).forEach(id=>{ if(d[id] && typeof d[id] === 'object') all.push(normalize(p, id, d[id])); });
+  });
+  all.sort((a,b)=>tsOf(b.id) - tsOf(a.id));
+  const unread = all.filter(x=>x.status !== 'OKUNDU').length;
+  $('statWeb').textContent = all.length;
+  $('bellcount').textContent = unread;
+  const bw = $('badgeWeb'); bw.textContent = unread; bw.style.display = unread ? '' : 'none';
+
+  const list = all.filter(x=>(tf === 'all' || x.path === tf) && (sf === 'all' || (sf === 'new' ? x.status !== 'OKUNDU' : x.status === 'OKUNDU')));
+  const body = $('webFormsBody');
+  if(!list.length){ body.innerHTML = '<tr><td colspan="7" class="muted">Kayıt yok.</td></tr>'; return; }
+  body.innerHTML = list.map(x=>{
+    const read = x.status === 'OKUNDU';
+    const mail = x.mailSent === true ? ' <span class="pill" style="color:#279a6b" title="E-posta bildirimi gitti">✉✓</span>' : (x.mailSent === false ? ' <span class="pill" style="color:#c84b5b" title="E-posta bildirimi gitmedi">✉✗</span>' : '');
+    const sum = x.summary.length > 80 ? x.summary.slice(0,80) + '…' : x.summary;
+    const a = 'data-path="' + esc(x.path) + '" data-id="' + esc(x.id) + '"';
+    return '<tr>' +
+      '<td><span class="pill" style="background:#204f82;color:white">' + esc(x.type) + '</span></td>' +
+      '<td><b>' + esc(x.name) + '</b></td>' +
+      '<td>' + esc(x.contact) + '</td>' +
+      '<td>' + esc(sum) + '</td>' +
+      '<td>' + esc(x.date) + '</td>' +
+      '<td><span class="pill" style="background:' + (read ? '#168653' : '#80501d') + ';color:white">' + (read ? 'OKUNDU' : 'YENİ') + '</span>' + mail + '</td>' +
+      '<td><button class="btn-blue" data-act="detail" ' + a + ' style="font-size:10px;padding:3px 6px">Detay</button> ' +
+      (read ? '' : '<button class="btn-green" data-act="read" ' + a + ' style="font-size:10px;padding:3px 6px">Okundu</button> ') +
+      '<button class="btn-red" data-act="del" ' + a + ' style="font-size:10px;padding:3px 6px">Sil</button></td>' +
+      '</tr>';
+  }).join('');
+}
+
+function showDetail(path, id){
+  const r = (formData[path] || {})[id];
+  if(!r) return;
+  $('webDetailTitle').textContent = FORM_PATHS[path] + ' — ' + (r.name || r.adsoyad || r.adSoyad || '');
+  let rows = '';
+  Object.keys(r).forEach(k=>{
+    if(k === 'id') return;
+    let v = r[k];
+    if(k === 'mailSent') v = v ? 'Gitti' : 'Gitmedi';
+    rows += '<tr><td>' + esc(FIELD_LABELS[k] || k) + '</td><td>' + esc(v) + '</td></tr>';
+  });
+  $('webDetailBody').innerHTML = rows;
+  const a = 'data-path="' + esc(path) + '" data-id="' + esc(id) + '"';
+  const mailto = r.email ? '<a href="mailto:' + esc(r.email) + '"><button class="btn-orange">✉ Yanıtla</button></a> ' : '';
+  $('webDetailActions').innerHTML = mailto +
+    (r.status === 'OKUNDU' ? '' : '<button class="btn-green" data-act="read" ' + a + '>Okundu işaretle</button> ') +
+    '<button class="btn-red" data-act="del" ' + a + '>Sil</button>';
+  $('webDetailCard').classList.remove('hidden');
+  $('webDetailCard').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function webAction(e){
+  const b = e.target.closest('button[data-act]');
+  if(!b) return;
+  const act = b.dataset.act, path = b.dataset.path, id = b.dataset.id;
+  if(!FORM_PATHS[path] || !id) return;
+  if(act === 'detail') showDetail(path, id);
+  else if(act === 'read'){
+    db.ref(path + '/' + id + '/status').set('OKUNDU')
+      .then(()=>{ toast('Okundu olarak işaretlendi.'); $('webDetailCard').classList.add('hidden'); })
+      .catch(err=>toast('Hata: ' + err.message));
+  } else if(act === 'del'){
+    if(!confirm('Bu kaydı kalıcı olarak silmek istediğinize emin misiniz?')) return;
+    db.ref(path + '/' + id).remove()
+      .then(()=>{ toast('Kayıt silindi.'); $('webDetailCard').classList.add('hidden'); })
+      .catch(err=>toast('Hata: ' + err.message));
+  }
+}
 
 // ŞİKÂYET YÖNETİMİ
 function updateReportStatus(repId, statusText, color){
@@ -631,8 +791,8 @@ function handleAttachments(e){
   let files = Array.from(e.target.files);
   if(files.length === 0){ $('attachmentList').textContent = 'Seçilmedi.'; $('sendPrevAttachBox').style.display = 'none'; return; }
   let names = files.map(f => '📎 ' + f.name);
-  $('attachmentList').innerHTML = names.join('<br>');
-  $('sendPrevAttachBox').innerHTML = '<b>Ekler / Afişler:</b><br>' + names.join('<br>');
+  $('attachmentList').innerHTML = names.map(esc).join('<br>');
+  $('sendPrevAttachBox').innerHTML = '<b>Ekler / Afişler:</b><br>' + names.map(esc).join('<br>');
   $('sendPrevAttachBox').style.display = 'block';
   toast(files.length + ' dosya/afiş eklendi.');
 }
@@ -695,7 +855,7 @@ function handleCustomBellUpload(e){
   let reader = new FileReader();
   reader.onload = function(evt){
     customAudioData = evt.target.result;
-    localStorage.setItem('eserkon_custom_bell', customAudioData);
+    try{ localStorage.setItem('eserkon_custom_bell', customAudioData); }catch(err){ toast('Ses tarayıcıya kaydedilemedi (dosya büyük olabilir).'); }
     $('optCustomBell').style.display = 'block';
     $('notifSoundSelect').value = 'custom';
     $('customBellInfo').textContent = 'Özel ses yüklendi: ' + file.name;
@@ -719,9 +879,7 @@ function playCustomNotificationBell(){
   if(soundType === 'custom' && customAudioData){
     let audio = new Audio(customAudioData);
     audio.play().catch(e => toast('Ses çalınamadı: ' + e.message));
-    toast('🎵 Özel zil çalınıyor...');
   } else {
-    // Web Audio API ile standart bip / zil sesi üretimi
     try {
       let ctx = new (window.AudioContext || window.webkitAudioContext)();
       let osc = ctx.createOscillator();
@@ -733,10 +891,7 @@ function playCustomNotificationBell(){
       gain.connect(ctx.destination);
       osc.start();
       osc.stop(ctx.currentTime + 0.3);
-      toast('🔔 Bildirim zili çalıyor...');
-    } catch(e) {
-      toast('Zil çalındı.');
-    }
+    } catch(e) {}
   }
 }
 
@@ -746,69 +901,27 @@ function saveNotificationSettings(){
   toast('💾 Bildirim ve ses ayarları kaydedildi.');
 }
 
-// SERVİSLER BÖLÜMÜ OTOMATİK KONTROL
+// SERVİSLER BÖLÜMÜ
 function checkAllServices(){
-  let fbKey = $('cfg_fb_apiKey').value.trim();
-  let fbDomain = $('cfg_fb_authDomain').value.trim();
-  setBadgeStatus('firebase', fbKey.length > 10 && fbDomain.includes('firebaseapp.com'));
-
-  let brevoKey = $('cfg_brevo_apiKey').value.trim();
-  let brevoSender = $('cfg_brevo_sender').value.trim();
-  setBadgeStatus('brevo', brevoKey.startsWith('xkeysib-') && brevoSender.includes('@'));
-
-  let supaUrl = $('cfg_supa_url').value.trim();
-  let supaKey = $('cfg_supa_anonKey').value.trim();
-  setBadgeStatus('supabase', supaUrl.includes('supabase.co') && supaKey.length > 10);
-
-  let cfToken = $('cfg_cf_token').value.trim();
-  setBadgeStatus('cloudflare', cfToken.length > 10);
-
-  setBadgeStatus('vercel', true);
+  setBadgeStatus('supabase', $('cfg_supa_url').value.includes('supabase.co') && $('cfg_supa_anonKey').value.length > 10);
 }
 
 function setBadgeStatus(serviceId, isOk){
   let el = $('badge_' + serviceId);
   if(!el) return;
-  if(isOk){
-    el.className = 's-badge green';
-  } else {
-    el.className = 's-badge red';
-  }
+  el.className = 's-badge ' + (isOk ? 'green' : 'red');
 }
 
-function saveServicesConfig(){
-  let configData = {
-    firebase: {
-      apiKey: $('cfg_fb_apiKey').value,
-      authDomain: $('cfg_fb_authDomain').value,
-      databaseURL: $('cfg_fb_databaseURL').value,
-      storageBucket: $('cfg_fb_storageBucket').value,
-      projectId: $('cfg_fb_projectId').value,
-      appId: $('cfg_fb_appId').value
-    },
-    brevo: {
-      apiKey: $('cfg_brevo_apiKey').value,
-      sender: $('cfg_brevo_sender').value
-    },
-    supabase: {
-      url: $('cfg_supa_url').value,
-      anonKey: $('cfg_supa_anonKey').value
-    },
-    cloudflare: {
-      token: $('cfg_cf_token').value
-    }
-  };
-  localStorage.setItem('eserkon_secretary_services', JSON.stringify(configData));
-  checkAllServices();
-  toast('⚙ Servis ve API ayarları kaydedildi ve test edildi!');
+function fillFirebaseInfo(){
+  $('cfg_fb_apiKey').value = firebaseConfig.apiKey;
+  $('cfg_fb_authDomain').value = firebaseConfig.authDomain;
+  $('cfg_fb_databaseURL').value = firebaseConfig.databaseURL;
+  $('cfg_fb_storageBucket').value = firebaseConfig.storageBucket;
+  $('cfg_fb_projectId').value = firebaseConfig.projectId;
+  $('cfg_fb_appId').value = firebaseConfig.appId;
 }
 
-// SAYFA YENİLEMEDE OTURUM KONTROLÜ VE ÖZEL ZİL YÜKLENMESİ
 window.addEventListener('DOMContentLoaded', () => {
-  if(sessionStorage.getItem('eserkon_logged_in') === 'true'){
-    $('mainLayout').style.display = 'flex';
-  }
-
   let savedBell = localStorage.getItem('eserkon_custom_bell');
   if(savedBell){
     customAudioData = savedBell;
@@ -818,33 +931,12 @@ window.addEventListener('DOMContentLoaded', () => {
   if(savedChoice){
     $('notifSoundSelect').value = savedChoice;
   }
-
-  let saved = localStorage.getItem('eserkon_secretary_services');
-  if(saved){
-    try {
-      let data = JSON.parse(saved);
-      if(data.firebase){
-        $('cfg_fb_apiKey').value = data.firebase.apiKey || '';
-        $('cfg_fb_authDomain').value = data.firebase.authDomain || '';
-        $('cfg_fb_databaseURL').value = data.firebase.databaseURL || '';
-        $('cfg_fb_storageBucket').value = data.firebase.storageBucket || '';
-        $('cfg_fb_projectId').value = data.firebase.projectId || '';
-        $('cfg_fb_appId').value = data.firebase.appId || '';
-      }
-      if(data.brevo){
-        $('cfg_brevo_apiKey').value = data.brevo.apiKey || '';
-        $('cfg_brevo_sender').value = data.brevo.sender || '';
-      }
-      if(data.supabase){
-        $('cfg_supa_url').value = data.supabase.url || '';
-        $('cfg_supa_anonKey').value = data.supabase.anonKey || '';
-      }
-      if(data.cloudflare){
-        $('cfg_cf_token').value = data.cloudflare.token || '';
-      }
-    }catch(e){console.error(e);}
-  }
+  fillFirebaseInfo();
   checkAllServices();
+  $('webFormsBody').addEventListener('click', webAction);
+  $('webDetailCard').addEventListener('click', webAction);
+  $('loginPass').addEventListener('keydown', e=>{ if(e.key === 'Enter') verifyLogin(); });
+  $('loginEmail').addEventListener('keydown', e=>{ if(e.key === 'Enter') $('loginPass').focus(); });
 });
 
 function openPresidentModal(){ $('presidentPass').value=''; $('presidentModal').classList.remove('hidden'); $('presidentPass').focus(); }
@@ -865,18 +957,43 @@ function verifyPresidentLogin(){
   }
 }
 
+// ===== GİRİŞ / ÇIKIŞ (FIREBASE AUTHENTICATION) =====
+auth.onAuthStateChanged(user=>{
+  if(user){
+    $('mainLayout').style.display = 'flex';
+    startListeners();
+  } else {
+    $('mainLayout').style.display = 'none';
+    stopListeners();
+  }
+});
+
+async function verifyLogin(){
+  const email = $('loginEmail').value.trim();
+  const pass = $('loginPass').value;
+  if(!email || !pass) return toast('E-posta ve şifre girin.');
+  try{
+    await auth.signInWithEmailAndPassword(email, pass);
+    $('authModal').classList.add('hidden');
+    $('loginPass').value = '';
+    toast('Panel açıldı.');
+  }catch(e){
+    const bad = ['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-email'];
+    toast(bad.includes(e.code) ? 'E-posta veya şifre hatalı!' : 'Giriş hatası: ' + (e.code || e.message));
+  }
+}
+
 function secureExit(){ 
   if(confirm('Güvenli çıkış yapmak istediğinize emin misiniz?')) {
-    sessionStorage.removeItem('eserkon_logged_in');
-    $('mainLayout').style.display = 'none';
-    toast('Güvenli çıkış yapıldı.');
+    auth.signOut().then(()=>toast('Güvenli çıkış yapıldı.'));
   }
 }
 
 function updateClock(){let d=new Date();$('clock').textContent=d.toLocaleDateString('tr-TR')+' '+d.toLocaleTimeString('tr-TR')};updateClock();setInterval(updateClock,1000);
-function openAuthModal(){ $('authModal').classList.remove('hidden'); $('pass1').focus(); }
+function openAuthModal(){ $('authModal').classList.remove('hidden'); $('loginEmail').focus(); }
+function cancelLogin(){ $('authModal').classList.add('hidden'); }
 
-// ÇİFT TIKLAMA / ÇİFT DOKUNMA İLE PANELİ AÇMA KISAYOLU (HER YERDE AKTİF)
+// ÇİFT TIKLAMA / ÇİFT DOKUNMA İLE GİRİŞ PENCERESİNİ AÇMA KISAYOLU
 let lastTap = 0;
 document.addEventListener('touchend', e => {
   let currentTime = new Date().getTime();
@@ -896,16 +1013,4 @@ document.addEventListener('dblclick', e => {
     e.preventDefault();
   }
 });
-
-function verifyLogin(){
-  if($('pass1').value==='eserkon2026' && $('pass2').value==='rema2026'){
-    sessionStorage.setItem('eserkon_logged_in', 'true');
-    $('authModal').classList.add('hidden'); 
-    $('pass1').value=''; 
-    $('pass2').value=''; 
-    $('mainLayout').style.display='flex'; 
-    toast('Panel açıldı ve oturum sabitlendi.');
-  } else { toast('Hatalı şifre!'); }
-}
-function cancelLogin(){ $('authModal').classList.add('hidden'); }
 </script></body></html>
