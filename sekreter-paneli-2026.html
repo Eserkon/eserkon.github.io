@@ -501,8 +501,8 @@
 <div id="authModal" class="modalback hidden" style="z-index:999">
   <div class="card modalbox" style="max-width:380px;text-align:center">
     <h2>🔒 Sekreter Girişi</h2>
-    <label style="text-align:left">E-posta</label><input type="email" id="loginEmail" autocomplete="username">
-    <label style="text-align:left">Şifre</label><input type="password" id="loginPass" autocomplete="current-password">
+    <label style="text-align:left">1. Şifre</label><input type="password" id="loginPass1" autocomplete="off">
+    <label style="text-align:left">2. Şifre</label><input type="password" id="loginPass2" autocomplete="off">
     <div class="btnrow" style="justify-content:center;margin-top:12px"><button class="btn-green" onclick="verifyLogin()">Giriş Yap</button><button class="btn-gray" onclick="cancelLogin()">İptal</button></div>
   </div>
 </div>
@@ -935,8 +935,8 @@ window.addEventListener('DOMContentLoaded', () => {
   checkAllServices();
   $('webFormsBody').addEventListener('click', webAction);
   $('webDetailCard').addEventListener('click', webAction);
-  $('loginPass').addEventListener('keydown', e=>{ if(e.key === 'Enter') verifyLogin(); });
-  $('loginEmail').addEventListener('keydown', e=>{ if(e.key === 'Enter') $('loginPass').focus(); });
+  $('loginPass2').addEventListener('keydown', e=>{ if(e.key === 'Enter') verifyLogin(); });
+  $('loginPass1').addEventListener('keydown', e=>{ if(e.key === 'Enter') $('loginPass2').focus(); });
 });
 
 function openPresidentModal(){ $('presidentPass').value=''; $('presidentModal').classList.remove('hidden'); $('presidentPass').focus(); }
@@ -965,21 +965,31 @@ auth.onAuthStateChanged(user=>{
   } else {
     $('mainLayout').style.display = 'none';
     stopListeners();
+    // Ana siteden kısa yolla gelindiyse (sekreter-paneli.html#giris) giriş penceresini aç
+    if(location.hash === '#giris'){
+      history.replaceState(null, '', location.pathname);
+      openAuthModal();
+    }
   }
 });
 
+// Firebase hesabının e-postası sabittir (gerçek bir posta kutusu olması gerekmez, gizli değildir).
+// Asıl koruma iki şifredir: Firebase'deki şifre = 1. Şifre + "|" + 2. Şifre
+const PANEL_EMAIL = "sekreter-paneli@eserkon.com.tr";
+
 async function verifyLogin(){
-  const email = $('loginEmail').value.trim();
-  const pass = $('loginPass').value;
-  if(!email || !pass) return toast('E-posta ve şifre girin.');
+  const p1 = $('loginPass1').value;
+  const p2 = $('loginPass2').value;
+  if(!p1 || !p2) return toast('İki şifreyi de girin.');
   try{
-    await auth.signInWithEmailAndPassword(email, pass);
+    await auth.signInWithEmailAndPassword(PANEL_EMAIL, p1 + '|' + p2);
     $('authModal').classList.add('hidden');
-    $('loginPass').value = '';
+    $('loginPass1').value = '';
+    $('loginPass2').value = '';
     toast('Panel açıldı.');
   }catch(e){
     const bad = ['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-email'];
-    toast(bad.includes(e.code) ? 'E-posta veya şifre hatalı!' : 'Giriş hatası: ' + (e.code || e.message));
+    toast(bad.includes(e.code) ? 'Şifreler hatalı!' : 'Giriş hatası: ' + (e.code || e.message));
   }
 }
 
@@ -990,7 +1000,7 @@ function secureExit(){
 }
 
 function updateClock(){let d=new Date();$('clock').textContent=d.toLocaleDateString('tr-TR')+' '+d.toLocaleTimeString('tr-TR')};updateClock();setInterval(updateClock,1000);
-function openAuthModal(){ $('authModal').classList.remove('hidden'); $('loginEmail').focus(); }
+function openAuthModal(){ $('authModal').classList.remove('hidden'); $('loginPass1').focus(); }
 function cancelLogin(){ $('authModal').classList.add('hidden'); }
 
 // ÇİFT TIKLAMA / ÇİFT DOKUNMA İLE GİRİŞ PENCERESİNİ AÇMA KISAYOLU
