@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Başvuru ve Destek Sistemi | ESERKON</title>
   <meta name="description" content="Gönüllü öğretmen, öğrenci, üyelik ve destek başvuruları için modern ve mobil uyumlu form sistemi." />
-  
+
   <!-- Font ve İkon Bağlantıları -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,7 +14,6 @@
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       background: radial-gradient(circle at 50% -20%, #1a233d 0%, #0a0e17 80%);
@@ -23,8 +22,6 @@
       line-height: 1.6;
       padding-bottom: 40px;
     }
-
-    /* ÜST HEADER */
     .topbar {
       width: 100%;
       background: rgba(15, 23, 42, 0.8);
@@ -35,494 +32,86 @@
       top: 0;
       z-index: 100;
     }
-
-    .topbar-inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .brand-logo {
-      display: flex;
-      align-items: center;
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 26px;
-      font-weight: 900;
-      letter-spacing: 1px;
-    }
-
-    .brand-logo .e1 { color: #ef4444; }
-    .brand-logo .s  { color: #ffffff; text-shadow: 0 0 2px rgba(255,255,255,0.2); }
-    .brand-logo .e2 { color: #3b82f6; }
-    .brand-logo .r  { color: #ffffff; }
-    .brand-logo .k  { color: #22c55e; }
-    .brand-logo .o  { color: #22c55e; }
-    .brand-logo .n  { color: #ffffff; }
-
-    .home-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: #4f46e5;
-      color: #ffffff;
-      text-decoration: none;
-      padding: 10px 22px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 700;
-      transition: all .2s ease;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
-    }
-
-    .home-button:hover { background: #4338ca; transform: translateY(-1px); }
-
+    .topbar-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .brand-logo { display: flex; align-items: center; font-family: Arial, sans-serif; font-size: 26px; font-weight: 900; letter-spacing: 1px; }
+    .brand-logo .e1 { color: #ef4444; } .brand-logo .s { color: #ffffff; } .brand-logo .e2 { color: #3b82f6; } .brand-logo .r { color: #ffffff; } .brand-logo .k { color: #22c55e; } .brand-logo .o { color: #22c55e; } .brand-logo .n { color: #ffffff; }
+    .home-button { display: inline-flex; align-items: center; justify-content: center; background: #4f46e5; color: #ffffff; text-decoration: none; padding: 10px 22px; border-radius: 20px; font-size: 13px; font-weight: 700; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3); }
+    .home-button:hover { background: #4338ca; }
     .page-shell { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
-
-    .hero-card {
-      background: rgba(15, 23, 42, 0.75);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 35px;
-      border-radius: 24px;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-      margin-bottom: 30px;
-    }
-
-    .eyebrow {
-      display: inline-block;
-      color: #38bdf8;
-      font-size: 13px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-bottom: 8px;
-    }
-
-    .hero-copy h1 { font-size: 32px; font-weight: 800; color: #ffffff; margin-bottom: 16px; line-height: 1.25; }
+    .hero-card, .forms-card { background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); padding: 35px; border-radius: 24px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); margin-bottom: 30px; }
+    .eyebrow { display: inline-block; color: #38bdf8; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+    .hero-copy h1 { font-size: 32px; font-weight: 800; color: #ffffff; margin-bottom: 16px; }
     .hero-copy p { color: #94a3b8; font-size: 15px; line-height: 1.7; margin-bottom: 25px; }
-
-    .hero-badges {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 15px;
-      margin-top: 25px;
-      padding-top: 25px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .badge-card {
-      background: rgba(30, 41, 59, 0.5);
-      padding: 16px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-    }
-
+    .hero-badges { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-top: 25px; padding-top: 25px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+    .badge-card { background: rgba(30, 41, 59, 0.5); padding: 16px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.05); }
     .badge-card strong { display: block; color: #ffffff; font-size: 14px; margin-bottom: 6px; }
-    .badge-card span { font-size: 12.5px; color: #cbd5e1; line-height: 1.4; display: block; }
-
-    .forms-card {
-      background: rgba(15, 23, 42, 0.75);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 24px;
-      padding: 35px;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-    }
-
-    .tab-toolbar {
-      display: flex;
-      gap: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      padding-bottom: 20px;
-      margin-bottom: 30px;
-      flex-wrap: wrap;
-    }
-
-    .tab-btn {
-      background: rgba(30, 41, 59, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      padding: 12px 22px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 700;
-      color: #94a3b8;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .tab-btn:hover { background: rgba(255, 255, 255, 0.1); color: #ffffff; }
-    .tab-btn.active { background: #4f46e5; color: #ffffff; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3); }
-
-    .tab-panel { display: none !important; }
-    .tab-panel.active { display: block !important; }
-
-    .panel-head { margin-bottom: 25px; }
-    .panel-head h2 { font-size: 24px; font-weight: 800; color: #ffffff; }
-    .panel-head p { color: #94a3b8; font-size: 14px; margin-top: 4px; }
-
-    .grid { display: grid; gap: 20px; }
-    .two-col { grid-template-columns: repeat(2, 1fr); }
-
-    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
-    .field label { font-size: 12px; font-weight: 600; color: #cbd5e1; }
-
-    .input-wrapper { position: relative; }
-    .input-wrapper i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 14px; }
-
-    .input-wrapper input, 
-    .input-wrapper select, 
-    .input-wrapper textarea {
-      width: 100%;
-      padding: 12px 16px 12px 44px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 10px;
-      font-size: 13.5px;
-      color: #ffffff;
-      background-color: rgba(15, 23, 42, 0.6);
-      outline: none;
-      transition: all 0.3s ease;
-      font-family: inherit;
-    }
-
+    .badge-card span { font-size: 12.5px; color: #cbd5e1; }
+    .tab-toolbar { display: flex; gap: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 20px; margin-bottom: 30px; flex-wrap: wrap; }
+    .tab-btn { background: rgba(30, 41, 59, 0.6); border: 1px solid rgba(255, 255, 255, 0.05); padding: 12px 22px; border-radius: 12px; font-size: 14px; font-weight: 700; color: #94a3b8; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+    .tab-btn:hover { color: #ffffff; } .tab-btn.active { background: #4f46e5; color: #ffffff; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3); }
+    .tab-panel { display: none !important; } .tab-panel.active { display: block !important; }
+    .panel-head { margin-bottom: 25px; } .panel-head h2 { font-size: 24px; font-weight: 800; color: #ffffff; } .panel-head p { color: #94a3b8; font-size: 14px; }
+    .grid { display: grid; gap: 20px; } .two-col { grid-template-columns: repeat(2, 1fr); }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; } .field label { font-size: 12px; font-weight: 600; color: #cbd5e1; }
+    .input-wrapper { position: relative; } .input-wrapper i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 14px; }
+    .input-wrapper input, .input-wrapper select, .input-wrapper textarea { width: 100%; padding: 12px 16px 12px 44px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; font-size: 13.5px; color: #ffffff; background-color: rgba(15, 23, 42, 0.6); outline: none; font-family: inherit; }
     .input-wrapper select option { background: #0f172a; color: #fff; }
-
-    .input-wrapper input:focus, 
-    .input-wrapper select:focus, 
-    .input-wrapper textarea:focus {
-      border-color: #6366f1;
-      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
-    }
-
-    /* TUTAR SEÇİM VE ÖDEME ALANLARI */
-    .amount-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
-      gap: 10px;
-      margin: 10px 0;
-    }
-
-    .amount-btn {
-      background: rgba(30, 41, 59, 0.8);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #38bdf8;
-      padding: 12px;
-      border-radius: 10px;
-      font-weight: bold;
-      font-size: 14px;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .amount-btn:hover, .amount-btn.selected {
-      background: #4f46e5;
-      color: #fff;
-      border-color: #6366f1;
-    }
-
-    .payment-method-box {
-      background: rgba(30, 41, 59, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      padding: 20px;
-      margin-top: 15px;
-    }
-
-    /* BİLGİLENDİRME BANNERI */
-    .notice-banner {
-      background: rgba(245, 158, 11, 0.15);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      border-left: 4px solid #f59e0b;
-      border-radius: 10px;
-      padding: 12px 16px;
-      margin-bottom: 16px;
-      font-size: 13px;
-      color: #fef08a;
-      line-height: 1.5;
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .notice-banner i {
-      color: #f59e0b;
-      font-size: 16px;
-      margin-top: 2px;
-    }
-
-    .payment-type-selector {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 10px;
-      margin-bottom: 15px;
-    }
-
-    .pay-tab {
-      padding: 12px;
-      background: rgba(15, 23, 42, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #94a3b8;
-      border-radius: 10px;
-      text-align: center;
-      cursor: pointer;
-      font-size: 12.5px;
-      font-weight: 600;
-      transition: 0.2s;
-    }
-
-    .pay-tab.active {
-      background: #22c55e;
-      color: #ffffff;
-      border-color: #22c55e;
-    }
-
-    .iban-display {
-      font-family: monospace;
-      background: rgba(15, 23, 42, 0.8);
-      border: 1px dashed #6366f1;
-      padding: 12px;
-      border-radius: 8px;
-      color: #38bdf8;
-      font-weight: bold;
-      letter-spacing: 1px;
-      text-align: center;
-      margin: 10px 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .copy-btn {
-      background: #6366f1;
-      color: #fff;
-      border: none;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 11px;
-      cursor: pointer;
-    }
-
-    .intl-box {
-      background: rgba(15, 23, 42, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-      font-size: 13px;
-      color: #cbd5e1;
-    }
-
-    .intl-title {
-      font-weight: 700;
-      color: #38bdf8;
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 14px;
-    }
-
-    .recipient-info {
-      background: rgba(30, 41, 59, 0.6);
-      border-left: 3px solid #38bdf8;
-      padding: 10px 14px;
-      border-radius: 6px;
-      margin-bottom: 14px;
-      font-size: 12.5px;
-      color: #e2e8f0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .security-badge {
-      font-size: 11.5px;
-      color: #22c55e;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 10px;
-    }
-
-    .file-box {
-      border: 1px dashed rgba(255, 255, 255, 0.2);
-      border-radius: 10px;
-      padding: 10px 14px;
-      background: rgba(15, 23, 42, 0.4);
-    }
-
-    .file-box input[type="file"] { width: 100%; color: #cbd5e1; font-size: 12px; cursor: pointer; }
-
-    .check-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      font-size: 12.5px;
-      color: #cbd5e1;
-      margin: 20px 0;
-      cursor: pointer;
-    }
-
+    .amount-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 10px; margin: 10px 0; }
+    .amount-btn { background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(255, 255, 255, 0.1); color: #38bdf8; padding: 12px; border-radius: 10px; font-weight: bold; font-size: 14px; cursor: pointer; }
+    .amount-btn:hover, .amount-btn.selected { background: #4f46e5; color: #fff; }
+    .payment-method-box { background: rgba(30, 41, 59, 0.4); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 20px; margin-top: 15px; }
+    .notice-banner { background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); border-left: 4px solid #f59e0b; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px; color: #fef08a; display: flex; gap: 10px; }
+    .payment-type-selector { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 15px; }
+    .pay-tab { padding: 12px; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); color: #94a3b8; border-radius: 10px; text-align: center; cursor: pointer; font-size: 12.5px; font-weight: 600; }
+    .pay-tab.active { background: #22c55e; color: #ffffff; }
+    .iban-display { font-family: monospace; background: rgba(15, 23, 42, 0.8); border: 1px dashed #6366f1; padding: 12px; border-radius: 8px; color: #38bdf8; font-weight: bold; text-align: center; margin: 10px 0; display: flex; justify-content: space-between; align-items: center; }
+    .copy-btn { background: #6366f1; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 11px; cursor: pointer; }
+    .intl-box { background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 16px; margin-bottom: 16px; font-size: 13px; color: #cbd5e1; }
+    .intl-title { font-weight: 700; color: #38bdf8; margin-bottom: 8px; display: flex; gap: 8px; font-size: 14px; }
+    .file-box { border: 1px dashed rgba(255, 255, 255, 0.2); border-radius: 10px; padding: 10px 14px; background: rgba(15, 23, 42, 0.4); }
+    .file-box input[type="file"] { width: 100%; color: #cbd5e1; font-size: 12px; }
+    .check-row { display: flex; align-items: flex-start; gap: 10px; font-size: 12.5px; color: #cbd5e1; margin: 20px 0; cursor: pointer; }
     .check-row input[type="checkbox"] { margin-top: 3px; width: 16px; height: 16px; accent-color: #6366f1; }
-
-    .action-btn {
-      border: none;
-      background: #22c55e;
-      color: #ffffff;
-      padding: 16px 28px;
-      border-radius: 12px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      width: 100%;
-      transition: all 0.3s ease;
-      box-shadow: 0 4px 16px rgba(34, 197, 94, 0.3);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-    }
-
-    .action-btn:hover { background: #16a34a; box-shadow: 0 8px 24px rgba(34, 197, 94, 0.4); }
-
-    /* ÜYELİK ÖZEL KART TASARIMI */
-    .uyelik-card-embed {
-      background: rgba(30, 41, 59, 0.4);
-      border-radius: 16px;
-      padding: 25px;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-    }
-
-    .formBaslik-embed {
-      margin-top: 15px;
-      margin-bottom: 15px;
-      padding: 10px 14px;
-      background: rgba(79, 70, 229, 0.2);
-      color: #38bdf8;
-      font-size: 13px;
-      font-weight: 700;
-      border-left: 4px solid #6366f1;
-      border-radius: 6px;
-    }
-
+    .action-btn { border: none; background: #22c55e; color: #ffffff; padding: 16px 28px; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .action-btn:hover { background: #16a34a; }
+    .uyelik-card-embed { background: rgba(30, 41, 59, 0.4); border-radius: 16px; padding: 25px; border: 1px solid rgba(255, 255, 255, 0.05); }
+    .formBaslik-embed { margin: 15px 0; padding: 10px 14px; background: rgba(79, 70, 229, 0.2); color: #38bdf8; font-size: 13px; font-weight: 700; border-left: 4px solid #6366f1; border-radius: 6px; }
     .grid2-embed { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
-
-    .input-group-embed { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
-    .input-group-embed label { font-size: 12px; font-weight: 600; color: #cbd5e1; }
-
-    .input-group-embed input,
-    .input-group-embed select,
-    .input-group-embed textarea {
-      width: 100%;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 13.5px;
-      color: #ffffff;
-      background: rgba(15, 23, 42, 0.6);
-    }
-
-    .input-group-embed select option { background: #0f172a; color: #fff; }
-
-    .uyelikBeyan-embed, .kvkk-embed {
-      background: rgba(15, 23, 42, 0.5);
-      padding: 15px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      line-height: 1.6;
-      margin-top: 15px;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      color: #cbd5e1;
-    }
-
-    .btnBasvur-embed {
-      border: none;
-      background: #4f46e5;
-      color: #ffffff;
-      padding: 14px 30px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: 0.3s;
-      margin-top: 20px;
-      width: 100%;
-    }
-
-    .btnBasvur-embed:hover { background: #4338ca; box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4); }
-
-    @media(max-width: 768px) {
-      .two-col, .grid2-embed { grid-template-columns: 1fr; }
-      .tab-toolbar { flex-direction: column; }
-      .brand-logo { font-size: 20px; }
-      .hero-copy h1 { font-size: 24px; }
-      .page-shell { padding: 0 12px; margin: 15px auto; }
-      .hero-card, .forms-card { padding: 20px; }
-    }
+    .input-group-embed { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; } .input-group-embed label { font-size: 12px; font-weight: 600; color: #cbd5e1; }
+    .input-group-embed input, .input-group-embed select, .input-group-embed textarea { width: 100%; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; color: #ffffff; background: rgba(15, 23, 42, 0.6); }
+    .uyelikBeyan-embed, .kvkk-embed { background: rgba(15, 23, 42, 0.5); padding: 15px; border-radius: 10px; font-size: 12.5px; margin-top: 15px; border: 1px solid rgba(255, 255, 255, 0.05); color: #cbd5e1; }
+    .btnBasvur-embed { border: none; background: #4f46e5; color: #ffffff; padding: 14px 30px; border-radius: 10px; font-size: 14px; font-weight: 800; cursor: pointer; margin-top: 20px; width: 100%; }
+    .btnBasvur-embed:hover { background: #4338ca; }
+    @media(max-width: 768px) { .two-col, .grid2-embed { grid-template-columns: 1fr; } .tab-toolbar { flex-direction: column; } }
   </style>
 </head>
 
 <body>
-
-  <!-- HEADER -->
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-logo">
-          <span class="e1">E</span><span class="s">S</span><span class="e2">E</span><span class="r">R</span><span class="k">K</span><span class="o">O</span><span class="n">N</span>
-        </div>
+      <div class="brand-logo">
+        <span class="e1">E</span><span class="s">S</span><span class="e2">E</span><span class="r">R</span><span class="k">K</span><span class="o">O</span><span class="n">N</span>
       </div>
-      <a href="index.html" class="home-button">
-        <i class="fa-solid fa-house" style="margin-right: 6px;"></i> Ana Sayfa
-      </a>
+      <a href="index.html" class="home-button"><i class="fa-solid fa-house" style="margin-right: 6px;"></i> Ana Sayfa</a>
     </div>
   </header>
 
   <div class="page-shell">
-    
-    <!-- BANNER / HERO SECTION -->
     <section class="hero-card">
       <div class="hero-copy">
         <span class="eyebrow">Başvurular • Üyelik • Destek</span>
         <h1>Bir Başvuru, Binlerce Umuda Açılan Kapı</h1>
-        <p>
-          ESERKON, gençlerin eğitim yolculuğunda yalnız olmadığını hissettirmek için kuruldu. 
-          Bizim için eğitim, sadece diploma almak değil; bir gencimizin hayallerini gerçekleştirmesi, 
-          ailesinin omuzlarını hafifletmesi ve topluma faydalı bireyler olarak yetiştirilmesidir.
-          Bugün yüzlerce öğrenciye burs, konaklama, ulaşım ve eğitim materyalleri desteği sağlıyoruz.
-        </p>
+        <p>ESERKON, gençlerin eğitim yolculuğunda yalnız olmadığını hissettirmek için kuruldu. Eğitim, sosyal destek ve burs başvurularınızı bu merkezden güvenle gerçekleştirebilirsiniz.</p>
       </div>
-      
       <div class="hero-badges">
-        <div class="badge-card">
-          <strong>Gönüllü Öğretmen Başvurusu</strong>
-          <span>Bilgi ve deneyimlerinizi öğrencilerimizle paylaşarak rehberlik edebilirsiniz.</span>
-        </div>
-        <div class="badge-card">
-          <strong>Öğrenci Başvuru Formu</strong>
-          <span>Burs, etüt ve sosyal projelerimizden yararlanmak için başvurabilirsiniz.</span>
-        </div>
-        <div class="badge-card">
-          <strong>Üye Başvuru Formu</strong>
-          <span>ESERKON ailesine katılarak çalışmalarımızda aktif görev alabilirsiniz.</span>
-        </div>
-        <div class="badge-card">
-          <strong>Destek Ol & Bağış Yap</strong>
-          <span>Burs, eğitim materyali ve sosyal yardım çalışmalarımıza güvenle katkıda bulunabilirsiniz.</span>
-        </div>
+        <div class="badge-card"><strong>Gönüllü Öğretmen</strong><span>Bilgi ve deneyimlerinizi paylaşın.</span></div>
+        <div class="badge-card"><strong>Öğrenci Başvurusu</strong><span>Burs ve etüt projelerinden yararlanın.</span></div>
+        <div class="badge-card"><strong>Üye Başvuru Formu</strong><span>ESERKON ailesine katılın.</span></div>
+        <div class="badge-card"><strong>Destek Ol & Bağış Yap</strong><span>Eğitim çalışmalarımıza katkı sunun.</span></div>
       </div>
     </section>
 
-    <!-- FORM ALANI VE SEKMELER -->
     <main class="forms-card">
-      
-      <!-- TAB BUTONLARI -->
       <div class="tab-toolbar" role="tablist">
         <button type="button" class="tab-btn active" data-tab="ogretmen">👨‍🏫 Gönüllü Öğretmen</button>
         <button type="button" class="tab-btn" data-tab="ogrenci">🎓 Öğrenci</button>
@@ -530,68 +119,27 @@
         <button type="button" class="tab-btn" data-tab="destek">💖 Destek Ol & Bağış Yap</button>
       </div>
 
-      <!-- 1. GÖNÜLLÜ ÖĞRETMEN FORM -->
+      <!-- 1. GÖNÜLLÜ ÖĞRETMEN -->
       <section id="ogretmen" class="tab-panel active">
-        <div class="panel-head">
-          <h2>Gönüllü Öğretmen Başvuru Formu</h2>
-          <p>Uzmanlık alanınızı ve uygunluk durumunuzu paylaşın.</p>
-        </div>
+        <div class="panel-head"><h2>Gönüllü Öğretmen Başvuru Formu</h2><p>Uzmanlık alanınızı ve uygunluk durumunuzu paylaşın.</p></div>
         <form id="formOgretmen" onsubmit="submitForm(event, 'ogretmen')">
           <div class="grid two-col">
-            <div class="field">
-              <label>Ad Soyad</label>
-              <div class="input-wrapper"><i class="fa-regular fa-user"></i><input name="adsoyad" type="text" required placeholder="Ad Soyad" /></div>
-            </div>
-            <div class="field">
-              <label>Telefon</label>
-              <div class="input-wrapper"><i class="fa-solid fa-phone"></i><input name="telefon" type="tel" required placeholder="05xx xxx xx xx" /></div>
-            </div>
-            <div class="field">
-              <label>E-posta</label>
-              <div class="input-wrapper"><i class="fa-regular fa-envelope"></i><input name="email" type="email" required placeholder="ornek@mail.com" /></div>
-            </div>
-            <div class="field">
-              <label>Şehir</label>
-              <div class="input-wrapper"><i class="fa-solid fa-location-dot"></i><input name="sehir" type="text" required placeholder="İstanbul" /></div>
-            </div>
-            <div class="field">
-              <label>Branş</label>
-              <div class="input-wrapper"><i class="fa-solid fa-book-open"></i>
-                <select name="brans" required>
-                  <option value="">Seçiniz</option>
-                  <option>Matematik</option><option>Türkçe</option><option>İngilizce</option>
-                  <option>Fen Bilimleri</option><option>Sosyal Bilgiler</option><option>Rehberlik</option><option>Diğer</option>
-                </select>
-              </div>
-            </div>
-            <div class="field">
-              <label>Eğitim Seviyesi</label>
-              <div class="input-wrapper"><i class="fa-solid fa-graduation-cap"></i>
-                <select name="seviye" required>
-                  <option value="">Seçiniz</option>
-                  <option>İlkokul</option><option>Ortaokul</option><option>Lise</option><option>Üniversite</option>
-                </select>
-              </div>
-            </div>
+            <div class="field"><label>Ad Soyad</label><div class="input-wrapper"><i class="fa-regular fa-user"></i><input name="adsoyad" type="text" required placeholder="Ad Soyad" /></div></div>
+            <div class="field"><label>Telefon</label><div class="input-wrapper"><i class="fa-solid fa-phone"></i><input name="telefon" type="tel" required placeholder="05xx xxx xx xx" /></div></div>
+            <div class="field"><label>E-posta</label><div class="input-wrapper"><i class="fa-regular fa-envelope"></i><input name="email" type="email" required placeholder="ornek@mail.com" /></div></div>
+            <div class="field"><label>Şehir</label><div class="input-wrapper"><i class="fa-solid fa-location-dot"></i><input name="sehir" type="text" required placeholder="İstanbul" /></div></div>
+            <div class="field"><label>Branş</label><div class="input-wrapper"><i class="fa-solid fa-book-open"></i><select name="brans" required><option value="">Seçiniz</option><option>Matematik</option><option>Türkçe</option><option>İngilizce</option><option>Fen Bilimleri</option><option>Sosyal Bilgiler</option><option>Rehberlik</option><option>Diğer</option></select></div></div>
+            <div class="field"><label>Eğitim Seviyesi</label><div class="input-wrapper"><i class="fa-solid fa-graduation-cap"></i><select name="seviye" required><option value="">Seçiniz</option><option>İlkokul</option><option>Ortaokul</option><option>Lise</option><option>Üniversite</option></select></div></div>
           </div>
-          <div class="field">
-            <label>Kendinizi Tanıtın</label>
-            <div class="input-wrapper"><i class="fa-solid fa-pen" style="top:20px;"></i><textarea name="mesaj" rows="4" required placeholder="Eğitim geçmişiniz ve katkı sunmak istediğiniz alanlar..."></textarea></div>
-          </div>
-          <label class="check-row">
-            <input type="checkbox" name="kvkk" required />
-            <span>Kişisel verilerimin başvuru amacıyla işlenmesini kabul ediyorum.</span>
-          </label>
+          <div class="field"><label>Kendinizi Tanıtın</label><div class="input-wrapper"><i class="fa-solid fa-pen" style="top:20px;"></i><textarea name="mesaj" rows="4" required placeholder="Eğitim geçmişiniz..."></textarea></div></div>
+          <label class="check-row"><input type="checkbox" name="kvkk" required /><span>Kişisel verilerimin başvuru amacıyla işlenmesini kabul ediyorum.</span></label>
           <button type="submit" class="action-btn" style="background:#4f46e5;">Başvuruyu Gönder</button>
         </form>
       </section>
 
-      <!-- 2. ÖĞRENCİ FORM -->
+      <!-- 2. ÖĞRENCİ -->
       <section id="ogrenci" class="tab-panel">
-        <div class="panel-head">
-          <h2>Öğrenci Başvuru Formu</h2>
-          <p>İhtiyaçlarınızı değerlendirebilmemiz için bilgilerinizi doldurun.</p>
-        </div>
+        <div class="panel-head"><h2>Öğrenci Başvuru Formu</h2><p>İhtiyaçlarınızı değerlendirebilmemiz için bilgilerinizi doldurun.</p></div>
         <form id="formOgrenci" onsubmit="submitForm(event, 'ogrenci')">
           <div class="grid two-col">
             <div class="field"><label>Ad Soyad</label><div class="input-wrapper"><i class="fa-regular fa-user"></i><input name="adsoyad" type="text" required placeholder="Ad Soyad" /></div></div>
@@ -600,40 +148,18 @@
             <div class="field"><label>TC Kimlik No</label><div class="input-wrapper"><i class="fa-solid fa-id-card"></i><input name="tc" type="text" maxlength="11" placeholder="İsteğe bağlı" /></div></div>
             <div class="field"><label>Okul</label><div class="input-wrapper"><i class="fa-solid fa-school"></i><input name="okul" type="text" required placeholder="Okul / Üniversite adı" /></div></div>
             <div class="field"><label>Bölüm</label><div class="input-wrapper"><i class="fa-solid fa-book-bookmark"></i><input name="bolum" type="text" required placeholder="Bölümünüz" /></div></div>
-            <div class="field">
-              <label>Talep Türü</label>
-              <div class="input-wrapper"><i class="fa-solid fa-list-check"></i>
-                <select name="talep" required>
-                  <option value="">Seçiniz</option>
-                  <option>Burs</option><option>Etüt</option><option>Barınma</option><option>Yemek</option><option>Kırtasiye</option>
-                </select>
-              </div>
-            </div>
-            <div class="field">
-              <label>Aylık Gelir Durumu</label>
-              <div class="input-wrapper"><i class="fa-solid fa-wallet"></i>
-                <select name="gelir" required>
-                  <option value="">Seçiniz</option>
-                  <option>0 - 5.000 TL</option><option>5.000 - 10.000 TL</option><option>10.000 - 20.000 TL</option><option>20.000 TL ve üzeri</option>
-                </select>
-              </div>
-            </div>
+            <div class="field"><label>Talep Türü</label><div class="input-wrapper"><i class="fa-solid fa-list-check"></i><select name="talep" required><option value="">Seçiniz</option><option>Burs</option><option>Etüt</option><option>Barınma</option><option>Yemek</option><option>Kırtasiye</option></select></div></div>
+            <div class="field"><label>Aylık Gelir Durumu</label><div class="input-wrapper"><i class="fa-solid fa-wallet"></i><select name="gelir" required><option value="">Seçiniz</option><option>0 - 5.000 TL</option><option>5.000 - 10.000 TL</option><option>10.000 - 20.000 TL</option><option>20.000 TL ve üzeri</option></select></div></div>
           </div>
           <div class="field"><label>Talep Gerekçesi</label><div class="input-wrapper"><i class="fa-solid fa-message" style="top:20px;"></i><textarea name="burs_neden" rows="4" required placeholder="İhtiyaç durumunuzu detaylı yazınız..."></textarea></div></div>
-          <label class="check-row">
-            <input type="checkbox" name="dogruluk" required />
-            <span>Paylaştığım bilgilerin doğru olduğunu beyan ediyorum.</span>
-          </label>
+          <label class="check-row"><input type="checkbox" name="dogruluk" required /><span>Paylaştığım bilgilerin doğru olduğunu beyan ediyorum.</span></label>
           <button type="submit" class="action-btn" style="background:#4f46e5;">Başvuruyu Gönder</button>
         </form>
       </section>
 
-      <!-- 3. ONLINE ÜYELİK BAŞVURU FORMU -->
+      <!-- 3. ÜYELİK -->
       <section id="uye" class="tab-panel">
-        <div class="panel-head">
-          <h2>Online Üyelik Başvuru Formu</h2>
-          <p>ESERKON Yaşam Merkezi resmi üyelik başvurusu.</p>
-        </div>
+        <div class="panel-head"><h2>Online Üyelik Başvuru Formu</h2><p>ESERKON Yaşam Merkezi resmi üyelik başvurusu.</p></div>
         <div class="uyelik-card-embed">
           <form id="formUye" onsubmit="submitForm(event, 'uye')">
             <div class="formBaslik-embed">KİŞİSEL BİLGİLER</div>
@@ -643,274 +169,64 @@
               <div class="input-group-embed"><label>Doğum Yeri *</label><input type="text" name="dogumYeri" required></div>
               <div class="input-group-embed"><label>Doğum Tarihi *</label><input type="date" name="dogumTarihi" required></div>
               <div class="input-group-embed"><label>Mesleğiniz *</label><input type="text" name="meslek" required></div>
-              <div class="input-group-embed">
-                <label>Eğitim Durumu *</label>
-                <select name="egitim" required>
-                  <option value="">Seçiniz</option>
-                  <option>İlkokul</option><option>Ortaokul</option><option>Lise</option><option>Ön Lisans</option><option>Lisans</option><option>Lisansüstü</option>
-                </select>
-              </div>
+              <div class="input-group-embed"><label>Eğitim Durumu *</label><select name="egitim" required><option value="">Seçiniz</option><option>İlkokul</option><option>Ortaokul</option><option>Lise</option><option>Ön Lisans</option><option>Lisans</option><option>Lisansüstü</option></select></div>
             </div>
-
             <div class="formBaslik-embed">İLETİŞİM BİLGİLERİ</div>
             <div class="grid2-embed">
               <div class="input-group-embed"><label>Cep Telefonu *</label><input type="tel" name="telefon" required></div>
               <div class="input-group-embed"><label>E-Posta Adresi *</label><input type="email" name="email" required></div>
             </div>
-            <div class="input-group-embed" style="margin-top: 10px;">
-              <label>İkamet Adresi *</label>
-              <textarea name="adres" rows="3" required></textarea>
-            </div>
-
-            <div class="uyelikBeyan-embed">
-              ESERKON Yaşam Derneği Ana Tüzüğünü ve İç Yönergesini okuduğumu, derneğin amaçlarını benimsediğimi kabul ederim.
-            </div>
-
-            <div class="kvkk-embed">
-              <label style="display:flex; gap:8px; cursor:pointer;">
-                <input type="checkbox" name="kvkk" required>
-                <span>KVKK Aydınlatma Metnini okudum, verilerimin işlenmesini onaylıyorum.</span>
-              </label>
-            </div>
-
-            <button type="submit" class="btnBasvur-embed">
-              <i class="fa-solid fa-user-plus"></i> ÜYELİK BAŞVURUSUNU GÖNDER
-            </button>
+            <div class="input-group-embed" style="margin-top: 10px;"><label>İkamet Adresi *</label><textarea name="adres" rows="3" required></textarea></div>
+            <div class="uyelikBeyan-embed">ESERKON Yaşam Derneği Ana Tüzüğünü ve İç Yönergesini okuduğumu, derneğin amaçlarını benimsediğimi kabul ederim.</div>
+            <div class="kvkk-embed"><label style="display:flex; gap:8px; cursor:pointer;"><input type="checkbox" name="kvkk" required><span>KVKK Aydınlatma Metnini okudum, verilerimin işlenmesini onaylıyorum.</span></label></div>
+            <button type="submit" class="btnBasvur-embed"><i class="fa-solid fa-user-plus"></i> ÜYELİK BAŞVURUSUNU GÖNDER</button>
           </form>
         </div>
       </section>
 
-      <!-- 4. GÜNCELLENMİŞ ULUSLARARASI ÖDEME & DESTEK FORMU -->
+      <!-- 4. DESTEK & BAĞIŞ -->
       <section id="destek" class="tab-panel">
-        <div class="panel-head">
-          <h2>Destek Ol & Bağış Yap Formu</h2>
-          <p>Öğrencilerimizin eğitim ve yaşam şartlarına katkıda bulunun.</p>
-        </div>
-
+        <div class="panel-head"><h2>Destek Ol & Bağış Yap Formu</h2><p>Öğrencilerimizin eğitim ve yaşam şartlarına katkıda bulunun.</p></div>
         <form id="formDestek" onsubmit="submitForm(event, 'destek')">
           <div class="grid two-col">
-            <div class="field">
-              <label>Gönderen Ad Soyad / Kurum Adı</label>
-              <div class="input-wrapper"><i class="fa-regular fa-user"></i><input name="adsoyad" type="text" required placeholder="Kendi adınız ve soyadınız" /></div>
-            </div>
-            <div class="field">
-              <label>E-posta Adresiniz</label>
-              <div class="input-wrapper"><i class="fa-regular fa-envelope"></i><input name="email" type="email" required placeholder="ornek@mail.com" /></div>
-            </div>
-            <div class="field">
-              <label>Telefon Numaranız</label>
-              <div class="input-wrapper"><i class="fa-solid fa-phone"></i><input name="telefon" type="tel" required placeholder="05xx xxx xx xx" /></div>
-            </div>
-            <div class="field">
-              <label>Destek / Bağış Türü</label>
-              <div class="input-wrapper"><i class="fa-solid fa-hand-holding-heart"></i>
-                <select name="destek_turu" id="destekTuruSelect" onchange="togglePaymentOptions(this.value)" required>
-                  <option value="">Seçiniz</option>
-                  <option value="Nakdi Bağış">Nakdi Bağış</option>
-                  <option value="Burs Desteği">Burs Desteği</option>
-                  <option value="Yemek Desteği">Yemek / Kahvaltı Desteği</option>
-                  <option value="Ayni Yardım">Ayni Yardım / Malzeme</option>
-                  <option value="Sponsorluk">Kurumsal Sponsorluk</option>
-                </select>
-              </div>
-            </div>
+            <div class="field"><label>Gönderen Ad Soyad / Kurum Adı</label><div class="input-wrapper"><i class="fa-regular fa-user"></i><input name="adsoyad" type="text" required placeholder="Adınız Soyadınız" /></div></div>
+            <div class="field"><label>E-posta Adresiniz</label><div class="input-wrapper"><i class="fa-regular fa-envelope"></i><input name="email" type="email" required placeholder="ornek@mail.com" /></div></div>
+            <div class="field"><label>Telefon Numaranız</label><div class="input-wrapper"><i class="fa-solid fa-phone"></i><input name="telefon" type="tel" required placeholder="05xx xxx xx xx" /></div></div>
+            <div class="field"><label>Destek / Bağış Türü</label><div class="input-wrapper"><i class="fa-solid fa-hand-holding-heart"></i><select name="destek_turu" id="destekTuruSelect" onchange="togglePaymentOptions(this.value)" required><option value="">Seçiniz</option><option value="Nakdi Bağış">Nakdi Bağış</option><option value="Burs Desteği">Burs Desteği</option><option value="Yemek Desteği">Yemek Desteği</option><option value="Ayni Yardım">Ayni Yardım</option><option value="Sponsorluk">Sponsorluk</option></select></div></div>
           </div>
-
-          <!-- DİNAMİK TUTAR SEÇİMİ -->
           <div id="amountArea">
             <div class="field">
-              <label>Destek / Bağış Tutarı (₺ / $ / €)</label>
+              <label>Destek / Bağış Tutarı (₺)</label>
               <div class="amount-grid">
                 <button type="button" class="amount-btn" onclick="selectAmount(250)">250 ₺</button>
                 <button type="button" class="amount-btn" onclick="selectAmount(500)">500 ₺</button>
                 <button type="button" class="amount-btn" onclick="selectAmount(1000)">1.000 ₺</button>
                 <button type="button" class="amount-btn" onclick="selectAmount(2500)">2.500 ₺</button>
-                <button type="button" class="amount-btn" onclick="selectAmount(5000)">5.000 ₺</button>
               </div>
-              <div class="input-wrapper" style="margin-top:8px;">
-                <i class="fa-solid fa-turkish-lira-sign"></i>
-                <input type="number" name="tutar" id="tutarInput" placeholder="Özel Tutar Giriniz (ör: 750)" />
-              </div>
-            </div>
-
-            <!-- GELİŞMİŞ ÖDEME YÖNTEMLERİ -->
-            <div class="payment-method-box">
-              
-              <!-- TAM ÜSTE EKLENEN ÖN BİLGİLENDİRME BANNERI -->
-              <div class="notice-banner">
-                <i class="fa-solid fa-circle-info"></i>
-                <div>
-                  <strong>Bilgilendirme:</strong> Sanal POS altyapımız kurulana kadar kartlı bağış talepleriniz sekretere ulaşarak yapılmaktadır. PTT ve banka EFT üzerinden gönderebilirsiniz.
-                </div>
-              </div>
-
-              <div class="payment-type-selector">
-                <div class="pay-tab active" id="tabCard" onclick="switchPayMethod('card')"><i class="fa-solid fa-credit-card"></i> Kredi / Banka Kartı</div>
-                <div class="pay-tab" id="tabIban" onclick="switchPayMethod('iban')"><i class="fa-solid fa-building-columns"></i> Havale / EFT (IBAN)</div>
-                <div class="pay-tab" id="tabIntl" onclick="switchPayMethod('intl')"><i class="fa-solid fa-globe"></i> Yurt Dışı / Global Transfer</div>
-              </div>
-
-              <!-- 1. KREDİ KARTI FORMU (Sanal POS Yapısı) -->
-              <div id="cardSection">
-                <div class="grid two-col">
-                  <div class="field" style="grid-column: 1 / -1;">
-                    <label>Kart Üzerindeki Ad Soyad</label>
-                    <div class="input-wrapper"><i class="fa-regular fa-id-card"></i><input name="card_name" type="text" placeholder="Ad Soyad" /></div>
-                  </div>
-                  <div class="field" style="grid-column: 1 / -1;">
-                    <label>Kart Numarası</label>
-                    <div class="input-wrapper"><i class="fa-solid fa-credit-card"></i><input name="card_number" type="text" maxlength="19" placeholder="0000 0000 0000 0000" /></div>
-                  </div>
-                  <div class="field">
-                    <label>Son Kullanma Tarihi</label>
-                    <div class="input-wrapper"><i class="fa-solid fa-calendar"></i><input name="card_exp" type="text" placeholder="AA/YY" maxlength="5" /></div>
-                  </div>
-                  <div class="field">
-                    <label>CVC / Güvenlik Kodu</label>
-                    <div class="input-wrapper"><i class="fa-solid fa-lock"></i><input name="card_cvc" type="text" placeholder="123" maxlength="3" /></div>
-                  </div>
-                </div>
-
-                <div class="security-badge">
-                  <i class="fa-solid fa-shield-halved"></i> 256-Bit SSL Şifreleme ve 3D Secure ile kartınız koruma altındadır.
-                </div>
-              </div>
-
-              <!-- 2. IBAN + DEKONT ALANI -->
-              <div id="ibanSection" style="display:none;">
-                <div class="iban-display">
-                  <span>[IBAN NUMARASI BURAYA EKLENECEK]</span>
-                  <button type="button" class="copy-btn" onclick="copyIban('[IBAN NUMARASI BURAYA EKLENECEK]')">Kopyala</button>
-                </div>
-                <div class="field" style="margin-top:10px;">
-                  <label>Banka / PTT Dekontu veya Görseli Yükle (Opsiyonel)</label>
-                  <div class="file-box">
-                    <input name="dekont" type="file" accept=".jpg,.jpeg,.png,.pdf">
-                  </div>
-                </div>
-              </div>
-
-              <!-- 3. ULUSLARARASI TRANSFER SİSTEMLERİ -->
-              <div id="intlSection" style="display:none;">
-                
-                <!-- WESTERN UNION & MONEYGRAM -->
-                <div class="intl-box">
-                  <div class="intl-title"><i class="fa-solid fa-money-bill-transfer"></i> Western Union / MoneyGram</div>
-                  <div class="grid two-col">
-                    <div class="field">
-                      <label>MTCN / Transfer Kodu (10 Haneli)</label>
-                      <div class="input-wrapper"><i class="fa-solid fa-barcode"></i><input name="wu_mtcn" type="text" placeholder="ör: 123-456-7890" /></div>
-                    </div>
-                    <div class="field">
-                      <label>Gönderilen Ülke</label>
-                      <div class="input-wrapper"><i class="fa-solid fa-earth-americas"></i><input name="wu_country" type="text" placeholder="ör: Almanya, ABD, İngiltere" /></div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- RIA FINANCIAL & REMITLY -->
-                <div class="intl-box">
-                  <div class="intl-title"><i class="fa-solid fa-paper-plane"></i> Ria Financial / Remitly</div>
-                  <div class="grid two-col">
-                    <div class="field">
-                      <label>Ria PIN veya Remitly Referans No</label>
-                      <div class="input-wrapper"><i class="fa-solid fa-hashtag"></i><input name="ria_remitly_code" type="text" placeholder="ör: R123456789" /></div>
-                    </div>
-                    <div class="field">
-                      <label>Gönderici Ad Soyad</label>
-                      <div class="input-wrapper"><i class="fa-regular fa-user"></i><input name="ria_sender" type="text" placeholder="Gönderen kişinin adı" /></div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- WISE & TRANSFERGO -->
-                <div class="intl-box">
-                  <div class="intl-title"><i class="fa-solid fa-arrows-rotate"></i> Wise (TransferWise) / TransferGo</div>
-                  <div class="field">
-                    <label>Wise / TransferGo İşlem Referans Kodu</label>
-                    <div class="input-wrapper"><i class="fa-solid fa-receipt"></i><input name="wise_ref" type="text" placeholder="ör: P12345678 veya TG-98765" /></div>
-                  </div>
-                </div>
-
-                <!-- UPT (ULUSLARARASI PARA TRANSFERİ) -->
-                <div class="intl-box">
-                  <div class="intl-title"><i class="fa-solid fa-building-columns"></i> UPT (Uluslararası Para Transferi)</div>
-                  <div class="field">
-                    <label>UPT Referans / İşlem Numarası</label>
-                    <div class="input-wrapper"><i class="fa-solid fa-barcode"></i><input name="upt_ref" type="text" placeholder="ör: UPT-12345678" /></div>
-                  </div>
-                </div>
-
-                <!-- ZELLE & CASH APP -->
-                <div class="intl-box">
-                  <div class="intl-title"><i class="fa-solid fa-bolt"></i> Zelle / Cash App (ABD)</div>
-                  <div class="grid two-col">
-                    <div class="field">
-                      <label>Gönderici Zelle Ad Soyad / E-posta</label>
-                      <div class="input-wrapper"><i class="fa-regular fa-user"></i><input name="zelle_sender" type="text" placeholder="Gönderen zelle bilgisi" /></div>
-                    </div>
-                    <div class="field">
-                      <label>İşlem ID / Onay Kodu</label>
-                      <div class="input-wrapper"><i class="fa-solid fa-hashtag"></i><input name="zelle_txid" type="text" placeholder="ör: Ref #123456" /></div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- PAYONEER & BANKA SWIFT -->
-                <div class="intl-box">
-                  <div class="intl-title"><i class="fa-solid fa-globe"></i> Payoneer / SWIFT (Uluslararası Banka)</div>
-                  <div class="field">
-                    <label>Transfer / UETR / Takip Referans Numarası</label>
-                    <div class="input-wrapper"><i class="fa-solid fa-receipt"></i><input name="swift_ref" type="text" placeholder="ör: SWIFT/Wise UETR kodu" /></div>
-                  </div>
-                </div>
-
-                <div class="field" style="margin-top:12px;">
-                  <label>Transfer / Makbuz Belgesi Yükle (Dekont / Ekran Görüntüsü)</label>
-                  <div class="file-box">
-                    <input name="dekont_intl" type="file" accept=".jpg,.jpeg,.png,.pdf">
-                  </div>
-                </div>
-
-              </div>
-
+              <div class="input-wrapper" style="margin-top:8px;"><i class="fa-solid fa-turkish-lira-sign"></i><input type="number" name="tutar" id="tutarInput" placeholder="Özel Tutar Giriniz" /></div>
             </div>
           </div>
-
-          <div class="field" style="margin-top:15px;">
-            <label>Açıklama / Mesajınız (Opsiyonel)</label>
-            <div class="input-wrapper"><i class="fa-solid fa-comment-dots" style="top:20px;"></i><textarea name="mesaj" rows="3" placeholder="Bağışınızla ilgili eklemek istediğiniz not..."></textarea></div>
-          </div>
-
-          <label class="check-row">
-            <input type="checkbox" name="destek_onay" required />
-            <span>Destek ve ödeme işlemini onaylıyorum.</span>
-          </label>
-
-          <button type="submit" class="action-btn">
-            <i class="fa-solid fa-shield-heart"></i> Ödemeyi / Bağışı Tamamla ve Gönder
-          </button>
+          <label class="check-row"><input type="checkbox" name="destek_onay" required /><span>Destek ve ödeme işlemini onaylıyorum.</span></label>
+          <button type="submit" class="action-btn"><i class="fa-solid fa-shield-heart"></i> Bağışı Tamamla ve Gönder</button>
         </form>
       </section>
-
     </main>
   </div>
 
-  <!-- Firebase SDK -->
+  <!-- Firebase SDK (Sekreter Paneli ile Ortak Proje: eserkon-platform-6c8ef) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 
   <script>
-    const BREVO_API_KEY = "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";
+    const BREVO_API_KEY = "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";
 
     const firebaseConfig = {
-        apiKey: "AIzaSyBulqksGKcpWIOPa3nfv6Cw8F72K8Dmdjg",
-        authDomain: "eserkon-karakter-merkezi.firebaseapp.com",
-        databaseURL: "https://eserkon-karakter-merkezi-default-rtdb.firebaseio.com",
-        projectId: "eserkon-karakter-merkezi",
-        storageBucket: "eserkon-karakter-merkezi.firebasestorage.app",
-        messagingSenderId: "416718756965",
-        appId: "1:416718756965:web:a9ac357f4db06a950aba8c"
+        apiKey: "AIzaSyAjHO5uMgXQpjYffgC3Khvz-d_kLFBR_7E",
+        authDomain: "eserkon-platform-6c8ef.firebaseapp.com",
+        databaseURL: "https://eserkon-platform-6c8ef-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "eserkon-platform-6c8ef",
+        storageBucket: "eserkon-platform-6c8ef.firebasestorage.app",
+        appId: "1:914552487192:web:cdc475397e26df7cec326d"
     };
 
     if (!firebase.apps.length) {
@@ -921,7 +237,6 @@
     document.addEventListener("DOMContentLoaded", () => {
       const tabBtns = document.querySelectorAll(".tab-btn");
       const tabPanels = document.querySelectorAll(".tab-panel");
-
       tabBtns.forEach(btn => {
         btn.addEventListener("click", () => {
           const target = btn.getAttribute("data-tab");
@@ -937,66 +252,29 @@
     function selectAmount(val) {
       document.getElementById('tutarInput').value = val;
       document.querySelectorAll('.amount-btn').forEach(btn => btn.classList.remove('selected'));
-      event.target.classList.add('selected');
-    }
-
-    function switchPayMethod(type) {
-      document.getElementById('cardSection').style.display = 'none';
-      document.getElementById('ibanSection').style.display = 'none';
-      document.getElementById('intlSection').style.display = 'none';
-      
-      document.getElementById('tabCard').classList.remove('active');
-      document.getElementById('tabIban').classList.remove('active');
-      document.getElementById('tabIntl').classList.remove('active');
-
-      if(type === 'card') {
-        document.getElementById('cardSection').style.display = 'block';
-        document.getElementById('tabCard').classList.add('active');
-      } else if(type === 'iban') {
-        document.getElementById('ibanSection').style.display = 'block';
-        document.getElementById('tabIban').classList.add('active');
-      } else if(type === 'intl') {
-        document.getElementById('intlSection').style.display = 'block';
-        document.getElementById('tabIntl').classList.add('active');
-      }
     }
 
     function togglePaymentOptions(val) {
       const amountArea = document.getElementById('amountArea');
-      if(val === 'Ayni Yardım' || val === 'Sponsorluk') {
-        amountArea.style.display = 'none';
-      } else {
-        amountArea.style.display = 'block';
-      }
-    }
-
-    function copyIban(text) {
-      navigator.clipboard.writeText(text);
-      alert("IBAN numarası panoya kopyalandı!");
+      amountArea.style.display = (val === 'Ayni Yardım' || val === 'Sponsorluk') ? 'none' : 'block';
     }
 
     async function submitForm(event, formType) {
       event.preventDefault();
       const form = event.target;
       const btn = form.querySelector('button[type="submit"]');
-      
       const origText = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> İşleniyor...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Gönderiliyor...';
 
       const formData = new FormData(form);
       const dataObj = {};
-      formData.forEach((value, key) => { 
-        if(key !== 'card_number' && key !== 'card_cvc') {
-          dataObj[key] = value; 
-        }
-      });
+      formData.forEach((value, key) => { dataObj[key] = value; });
 
       const uniqueId = formType + "_" + Date.now();
-      const nowStr = new Date().toLocaleString("tr-TR");
       dataObj.id = uniqueId;
-      dataObj.date = nowStr;
-      dataObj.status = "BEKLEMEDE";
+      dataObj.date = new Date().toLocaleString("tr-TR");
+      dataObj.status = "BEKLİYOR";
 
       let dbPath = "";
       let formTitle = "";
@@ -1007,21 +285,20 @@
       else if(formType === 'destek') { dbPath = "basvurular_destek/"; formTitle = "Destek & Bağış İşlemi"; }
 
       try {
+        // Firebase veritabanına kayıt
         await db.ref(dbPath + uniqueId).set(dataObj);
 
+        // Brevo E-posta Tetikleyicisi
         let htmlDetails = "";
         for (const [key, val] of Object.entries(dataObj)) {
             htmlDetails += `<strong>${key}:</strong> ${val}<br>`;
         }
 
         const payload = {
-            templateId: 1,
+            sender: { name: "ESERKON Sistem", email: "eserkon.yasam.merkezi@protonmail.com" },
             to: [{ email: "eserkon.yasam.merkezi@protonmail.com", name: "ESERKON Sekreteryası" }],
-            params: {
-                subject: "Yeni İşlem: " + formTitle,
-                preview_text: "Sistem üzerinden yeni bir başvuru/bağış alındı.",
-                message: `Yeni bir <strong>${formTitle}</strong> alındı.<br><br>${htmlDetails}`
-            }
+            subject: "Yeni Başvuru / İşlem: " + formTitle,
+            htmlContent: `Yeni bir <strong>${formTitle}</strong> alındı.<br><br>${htmlDetails}`
         };
 
         await fetch("https://api.brevo.com/v3/smtp/email", {
@@ -1034,18 +311,16 @@
             body: JSON.stringify(payload)
         });
 
-        alert("İşleminiz başarıyla tamamlanmış ve ESERKON yönetimine ulaştırılmıştır. Teşekkür ederiz!");
+        alert("Başvurunuz başarıyla kaydedilmiş ve ESERKON yönetimine iletilmiştir!");
         form.reset();
-
       } catch (error) {
         console.error("Gönderim hatası:", error);
-        alert("İşlem sırasında bir sorun oluştu. Lütfen bağlantınızı kontrol edip tekrar deneyiniz.");
+        alert("Başvuru gönderilirken bir hata oluştu. Lütfen bağlantınızı kontrol edin.");
       } finally {
         btn.disabled = false;
         btn.innerHTML = origText;
       }
     }
   </script>
-
 </body>
 </html>
