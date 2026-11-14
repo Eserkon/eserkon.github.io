@@ -455,20 +455,23 @@
         images[currentImgIndex].classList.add('active');
     }, 4000);
 
+    // TEK FIREBASE PROJESİ: sekreter-paneli-2026
     const firebaseConfig = {
-        apiKey: "AIzaSyBulqksGKcpWIOPa3nfv6Cw8F72K8Dmdjg",
-        authDomain: "eserkon-karakter-merkezi.firebaseapp.com",
-        databaseURL: "https://eserkon-karakter-merkezi-default-rtdb.firebaseio.com",
-        projectId: "eserkon-karakter-merkezi",
-        storageBucket: "eserkon-karakter-merkezi.firebasestorage.app",
-        messagingSenderId: "416718756965",
-        appId: "1:416718756965:web:a9ac357f4db06a950aba8c"
+        apiKey: "AIzaSyBFzZl7h50juGsTZGz3csB9AtulOcsywoQ",
+        authDomain: "sekreter-paneli-2026.firebaseapp.com",
+        databaseURL: "https://sekreter-paneli-2026-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "sekreter-paneli-2026",
+        storageBucket: "sekreter-paneli-2026.firebasestorage.app",
+        messagingSenderId: "441822790211",
+        appId: "1:441822790211:web:a6fbdc1c42045c8f958af6"
     };
 
     if (!firebase.apps.length) {
         firebase.initializeApp(firebaseConfig);
     }
     const db = firebase.database();
+
+    const workerUrl = "https://tiny-meadow-871e.eserkon-yasam-merkezi.workers.dev";
 
     // DOSYA BOYUT KONTROLÜ (10MB)
     const attachment = document.getElementById("attachment");
@@ -506,23 +509,12 @@
           const msgId = "iletisim_" + Date.now();
           const nowStr = new Date().toLocaleString("tr-TR");
 
+          // 1. E-posta bildirimi (Cloudflare Worker -> Brevo). Başarısız olursa kayıt yine alınır.
+          let mailSent = false;
           try {
-            // 1. Firebase Veritabanına Kayıt
-            await db.ref("bize_ulasin_mesajlar/" + msgId).set({
-                id: msgId,
-                name: name,
-                phone: phone,
-                email: email,
-                subject: subject,
-                message: message,
-                date: nowStr,
-                status: "OKUNMADI"
-            });
-
-            // 2. Doğrudan Brevo yerine Cloudflare Worker köprüsüne istek atıyoruz (401 hatası biter)
-            const workerUrl = "https://tiny-meadow-871e.eserkon-yasam-merkezi.workers.dev";
-
-            await fetch(workerUrl, {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 8000);
+            const res = await fetch(workerUrl, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -534,7 +526,28 @@
                     phone: phone,
                     subject: subject,
                     message: message
-                })
+                }),
+                signal: ctrl.signal
+            });
+            clearTimeout(timer);
+            mailSent = res.ok;
+            if (!res.ok) console.warn("E-posta servisi hata döndürdü:", res.status);
+          } catch (mailErr) {
+            console.warn("E-posta servisine ulaşılamadı:", mailErr);
+          }
+
+          // 2. Firebase Veritabanına Kayıt (sekreter panelinde görünür)
+          try {
+            await db.ref("bize_ulasin_mesajlar/" + msgId).set({
+                id: msgId,
+                name: name,
+                phone: phone,
+                email: email,
+                subject: subject,
+                message: message,
+                date: nowStr,
+                status: "OKUNMADI",
+                mailSent: mailSent
             });
 
             form.style.display = "none";
