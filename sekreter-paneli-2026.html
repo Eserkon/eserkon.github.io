@@ -1325,16 +1325,6 @@ window.addEventListener('DOMContentLoaded', () => {
     messagingSenderId: "150580640630",
     appId: "1:150580640630:web:36aaf30ac43fb604159857"
   };
-  const ACCESS_CONFIG = {
-    apiKey: "AIzaSyDYWDjR8NCBd03BeuitXxoD8lKQEpp-1Vg",
-    authDomain: "eserkon-d383d.firebaseapp.com",
-    databaseURL: "https://eserkon-d383d-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "eserkon-d383d",
-    storageBucket: "eserkon-d383d.firebasestorage.app",
-    messagingSenderId: "385331009090",
-    appId: "1:385331009090:web:5226a6863ee1b031dc3fdb",
-    measurementId: "G-LMT1YD1WVL"
-  };
 
   let friendApp, socialApp, friendDb, socialDb;
   let activeRoom = "";
@@ -1421,13 +1411,12 @@ window.addEventListener('DOMContentLoaded', () => {
     const email = (window.FIREBASE_LOGIN_EMAIL || "eserkon.yasam.merkezi@protonmail.com");
     friendDb = await connectSecondary(friendApp,FRIEND_CONFIG,email,password,"Arkadaş Bul","friendFirebaseStatus");
     socialDb = await connectSecondary(socialApp,SOCIAL_CONFIG,email,password,"Sosyal Platform","socialFirebaseStatus");
-    const accessDatabase = await connectSecondary(null,ACCESS_CONFIG,email,password,"Erişim Sistemi","accessFirebaseStatus");
-    if (accessDatabase) startAccessRequestsListener(accessDatabase);
-    else {
-      accessDb = null;
-      const accessStatus = $id("accessFirebaseStatus");
-      if (accessStatus) accessStatus.textContent = "Erişim sistemi kimlik doğrulaması başarısız. eserkon-d383d projesinde aynı sekreter e-posta/şifresinin kayıtlı olduğunu kontrol edin.";
-    }
+    // Erişim talepleri ve tek kullanımlık kodlar ana sekreter veritabanında tutulur.
+    // Böylece Bize Ulaşın ve Başvurular ile aynı Firebase projesi kullanılır.
+    accessDb = db;
+    startAccessRequestsListener(db);
+    const accessStatus = $id("accessFirebaseStatus");
+    if (accessStatus) accessStatus.textContent = "Erişim sistemi sekreter-paneli-2026 projesine bağlı.";
 
     if(friendDb){
       const chatRef=friendDb.ref("chat_messages").limitToLast(150);
