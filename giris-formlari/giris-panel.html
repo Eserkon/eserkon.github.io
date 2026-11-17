@@ -145,6 +145,7 @@
             </div>
 
             <button class="submit-btn" id="loginBtn" onclick="verifyCodeAndLogin()">Giriş Yap ve Özgeçmişi Gör <i class="fa-solid fa-unlock"></i></button>
+            <div id="requestStatusNote" class="alert-box" style="display:none;text-align:left"></div>
         </div>
 
         <div id="alertBox" class="alert-box"></div>
@@ -259,6 +260,8 @@ function sendAccessRequest() {
         category: "ziyaretci"
     }).then(() => {
         hideAlert();
+        localStorage.setItem('eserkon_pending_req', reqId);
+        watchRequestStatus();
         ['reqName', 'reqEmail', 'reqPhone'].forEach(id => document.getElementById(id).value = '');
         showThanks(name);
     }).catch(err => {
@@ -267,6 +270,35 @@ function sendAccessRequest() {
         btn.disabled = false;
     });
 }
+
+// TALEP DURUMU CANLI İZLEME (sekreter onaylayınca kod gönderildi bilgisi)
+function watchRequestStatus() {
+    const reqId = localStorage.getItem('eserkon_pending_req');
+    const box = document.getElementById('requestStatusNote');
+    if (!reqId || !box) return;
+    db.ref("requests/" + reqId).on("value", snap => {
+        const r = snap.val();
+        if (!r) { localStorage.removeItem('eserkon_pending_req'); box.style.display = 'none'; return; }
+        box.style.display = 'block';
+        if (r.status === 'approved' || r.sent === true) {
+            box.className = 'alert-box alert-success';
+            box.style.textAlign = 'left';
+            box.innerText = '✅ Talebiniz onaylandı! 6 haneli kodunuz e-posta adresinize gönderildi. Lütfen gelen kutunuzu kontrol edin.';
+        } else if (r.status === 'rejected') {
+            box.className = 'alert-box alert-error';
+            box.style.textAlign = 'left';
+            box.innerText = '❌ Talebiniz değerlendirildi ancak bu aşamada onaylanmadı. Daha fazla bilgi için eserkon.yasam.merkezi@protonmail.com adresine yazabilirsiniz.';
+        } else {
+            box.className = 'alert-box';
+            box.style.textAlign = 'left';
+            box.style.background = 'rgba(99,102,241,.12)';
+            box.style.border = '1px solid #6366f1';
+            box.style.color = '#a5b4fc';
+            box.innerText = '⏳ Talebiniz Sekreterlik (Rema Al Zahrani) tarafından inceleniyor. Onaylandığında kodunuz e-posta ile gönderilecek.';
+        }
+    });
+}
+watchRequestStatus();
 
 // KOD DOĞRULAMA VE YÖNLENDİRME
 function verifyCodeAndLogin() {
@@ -285,6 +317,7 @@ function verifyCodeAndLogin() {
         if (tokenData && tokenData.approved === true && tokenData.isUsed !== true) {
             showAlert("Kod doğrulandı! Özgeçmişe yönlendiriliyorsunuz...", true, false);
             localStorage.setItem("eserkon_access_granted", "true");
+            localStorage.removeItem("eserkon_pending_req");
             const go = () => { window.location.href = "../ozgecmis.html"; }; // giris-formlari klasöründen bir üst klasöre
             db.ref("one_time_tokens/" + code).update({ isUsed: true }).then(go).catch(go);
         } else {
