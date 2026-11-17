@@ -122,26 +122,19 @@
       <table>
         <thead><tr><th>AD SOYAD</th><th>E-POSTA</th><th>TELEFON</th><th>TARİH</th><th>DURUM</th><th>İŞLEMLER</th></tr></thead>
         <tbody id="accessTableBody">
-          <tr data-status="BEKLİYOR" id="row_1" style="cursor:pointer">
-            <td><b>Hasan Polat</b></td><td>hasan.polat@example.com</td><td>0533 000 00 11</td><td>12.11.2026 15:57</td>
-            <td><span class="pill status-pill" style="background:#80501d;color:white">BEKLİYOR</span></td>
-            <td>
-              <button class="btn-blue" style="font-size:10px;padding:3px 6px">Detay</button>
-              <button class="btn-green" style="font-size:10px;padding:3px 6px" id="saveRow1Btn">Kaydet</button>
-              <button class="btn-red" style="font-size:10px;padding:3px 6px" id="delRow1Btn">Sil</button>
-            </td>
-          </tr>
+          <tr><td colspan="6" style="text-align:center;color:#9aa9b8;padding:18px">Erişim talepleri yükleniyor...</td></tr>
         </tbody>
       </table>
     </div>
+    <div id="accessFirebaseStatus" style="font-size:12px;color:#9aa9b8;margin-top:8px">Erişim sistemi bağlantısı bekleniyor...</div>
   </div>
 
   <div class="cols">
     <div class="card">
       <h2>Talep detayı ve kod işlemi</h2>
-      <label>Ziyaretçi adı</label><input id="detName" value="Hasan Polat" readonly>
-      <label>E-posta adresi</label><input id="detEmail" value="hasan.polat@example.com">
-      <label>Telefon</label><input id="detPhone" value="0533 000 00 11" readonly>
+      <label>Ziyaretçi adı</label><input id="detName" value="" readonly placeholder="Listeden talep seçin">
+      <label>E-posta adresi</label><input id="detEmail" value="" placeholder="Talep seçildiğinde doldurulur">
+      <label>Telefon</label><input id="detPhone" value="" readonly placeholder="Talep seçildiğinde doldurulur">
       <label>Firebase 6 haneli kod</label>
       <input id="detCode" value="------" style="font-weight:bold;letter-spacing:4px;text-align:center;font-size:18px">
       
@@ -164,7 +157,7 @@
           <small id="emailPrevSlogan">Dostluğa Köprü Kuruyor</small>
         </div>
         <div class="pb">
-          <p>Sayın <b id="prevName">Hasan Polat</b>,</p>
+          <p>Sayın <b id="prevName">-</b>,</p>
           <p style="color:#168653;font-weight:bold;text-align:center">✓ Erişim Talebiniz Onaylandı</p>
           <p>Yapmış olduğunuz erişim talebi değerlendirilmiştir.</p>
           <p>Sistemimize giriş için aşağıdaki erişim kodunu kullanınız.</p>
@@ -589,6 +582,11 @@
 <script>
 const $ = id => document.getElementById(id);
 let activeRowId = 'row_1';
+let activeAccessRequestId = '';
+let accessRequestsData = {};
+let accessDb = null;
+let accessRequestsListenerRef = null;
+let accessRequestsListenerCb = null;
 let pendingTargetPage = '';
 let customAudioData = null;
 
@@ -799,61 +797,174 @@ function syncCodeToPreview() {
 }
 
 function generateFirebaseCode() {
+  if (!activeAccessRequestId || !accessRequestsData[activeAccessRequestId]) {
+    return toast('Önce listeden bir erişim talebi seçin.');
+  }
   let code = Math.floor(100000 + Math.random() * 900000).toString();
   $('detCode').value = code;
   syncCodeToPreview();
-  toast('6 haneli kod üretildi.');
+  toast('6 haneli kod üretildi. Onayla ve e-posta gönder düğmesine bastığınızda güvenli biçimde kaydedilecek.');
 }
 
 async function approveAccessWithCode() {
-  let code = $('detCode').value;
-  let email = $('detEmail').value;
-  let name = $('detName').value;
-  if (!code || code === '------') return toast('Önce kod üretin!');
+  const code = $('detCode').value.trim();
+  const email = $('detEmail').value.trim();
+  const name = $('detName').value.trim();
+  const requestId = activeAccessRequestId;
+  if (!requestId || !accessRequestsData[requestId]) return toast('Önce listeden gerçek bir erişim talebi seçin.');
+  if (!/^\d{6}$/.test(code)) return toast('Önce geçerli 6 haneli kod üretin!');
   if (!email) return toast('Geçerli bir e-posta adresi girin!');
-  
-  toast('Erişim kodu e-postası gönderiliyor...');
+  if (!accessDb) return toast('Erişim Firebase bağlantısı hazır değil. Panel girişini yenileyip tekrar deneyin.');
+
+  const sendBtn = $('approveAccessBtn');
+  sendBtn.disabled = true;
+  toast('Kod güvenli biçimde kaydediliyor...');
+  const tokenRef = accessDb.ref('one_time_tokens/' + code);
+  let tokenSaved = false;
   try {
+    const existing = await tokenRef.once('value');
+    if (existing.exists() && existing.val() && existing.val().isUsed !== true) {
+      throw new Error('Bu kod zaten kullanımda. Yeni kod üretip tekrar deneyin.');
+    }
+
+    // Kullanıcı giriş ekranının kontrol ettiği aynı projeye ve aynı düğüme yazılır.
+    await tokenRef.set({
+      approved: true,
+      isUsed: false,
+      email: email,
+      fullName: name,
+      requestId: requestId,
+      createdAt: new Date().toISOString()
+    });
+    tokenSaved = true;
+
     const htmlContent = `
       <div style="font-family:Arial,sans-serif;padding:20px;background:#f4f7fb;color:#102b4b;">
         <div style="max-width:500px;margin:auto;background:white;padding:20px;border-radius:8px;border:1px solid #d7b46a;">
           <h2 style="color:#10335e;text-align:center;">ESERKON YAŞAM MERKEZİ</h2>
-          <p>Sayın <b>${name}</b>,</p>
+          <p>Sayın <b>${esc(name)}</b>,</p>
           <p style="color:#168653;font-weight:bold;">✓ Erişim Talebiniz Onaylandı</p>
           <p>Sisteme giriş yapabilmeniz için gereken 6 haneli erişim kodunuz aşağıdadır:</p>
           <div style="text-align:center;margin:20px 0;">
-            <b style="background:#10335e;color:white;font-size:24px;padding:10px 20px;letter-spacing:5px;border-radius:4px;">${code}</b>
+            <b style="background:#10335e;color:white;font-size:24px;padding:10px 20px;letter-spacing:5px;border-radius:4px;">${esc(code)}</b>
           </div>
           <p style="font-size:11px;color:#666;border-top:1px solid #eee;padding-top:10px;">Rema Al Zahrani · Sekreter ve Dış İlişkiler<br>https://www.eserkon.com.tr</p>
         </div>
-      </div>
-    `;
-    
+      </div>`;
+
     const workerUrl = (localStorage.getItem('eserkon_worker_url') || 'https://tiny-meadow-871e.eserkon-yasam-merkezi.workers.dev/').trim();
     if (!workerUrl) throw new Error('Cloudflare Worker URL ayarlanmamış.');
     const res = await fetch(workerUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         toEmail: email,
-        subject: "ESERKON Erişim Kodunuz: " + code,
+        subject: 'ESERKON Erişim Kodunuz: ' + code,
         htmlContent: htmlContent
       })
     });
-    
-    if (res.ok) {
-      if (activeRowId && $(activeRowId)) {
-        let pill = $(activeRowId).querySelector('.status-pill');
-        if (pill) { pill.textContent = 'KOD GÖNDERİLDİ'; pill.style.background = '#168653'; $(activeRowId).dataset.status = 'KOD GÖNDERİLDİ'; }
-      }
-      $('badgeAccess').textContent = '0';
-      toast('✅ Kod başarıyla e-posta ile gönderildi.');
-    } else {
-      toast('❌ E-posta gönderilemedi.');
+    if (!res.ok) {
+      let detail = '';
+      try { detail = await res.text(); } catch (_) {}
+      throw new Error('E-posta gönderilemedi. ' + (detail || 'E-posta servisi HTTP ' + res.status + ' yanıtı verdi.'));
     }
-  } catch(err) {
-    toast('Hata: ' + err.message);
+
+    // Talep, yalnızca kod kaydı ve e-posta gönderimi tamamlandıktan sonra onaylanır.
+    await accessDb.ref('requests/' + requestId).update({
+      status: 'approved',
+      approved: true,
+      sent: true,
+      codeSentAt: new Date().toISOString()
+    });
+    if (accessRequestsData[requestId]) {
+      Object.assign(accessRequestsData[requestId], { status: 'approved', approved: true, sent: true });
+    }
+    renderAccessRequests();
+    toast('✅ Kod kaydedildi ve e-posta başarıyla gönderildi.');
+  } catch (err) {
+    // E-posta başarısızsa doğrulanabilir durumda kalmış kod bırakma.
+    if (tokenSaved) {
+      try { await tokenRef.remove(); } catch (cleanupErr) { console.error('Kod temizleme hatası:', cleanupErr); }
+    }
+    console.error('Erişim kodu işlemi:', err);
+    toast('❌ Erişim kodu işlemi tamamlanamadı: ' + err.message);
+  } finally {
+    sendBtn.disabled = false;
   }
+}
+
+function accessStatusLabel(r) {
+  if (r && (r.sent === true || r.status === 'approved')) return 'KOD GÖNDERİLDİ';
+  if (r && r.status === 'rejected') return 'OLUMSUZ';
+  return 'BEKLİYOR';
+}
+
+function renderAccessRequests() {
+  const body = $('accessTableBody');
+  if (!body) return;
+  const filter = $('accessFilterSelect') ? $('accessFilterSelect').value : 'all';
+  const rows = Object.keys(accessRequestsData || {}).map(id => ({ id, ...(accessRequestsData[id] || {}) }))
+    .sort((a,b) => String(b.timestamp || '').localeCompare(String(a.timestamp || '')));
+  const filtered = rows.filter(r => filter === 'all' || accessStatusLabel(r) === filter);
+  if (!filtered.length) {
+    body.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#9aa9b8;padding:18px">' +
+      (rows.length ? 'Bu filtrede talep bulunamadı.' : 'Henüz erişim talebi bulunmuyor.') + '</td></tr>';
+    return;
+  }
+  body.innerHTML = filtered.map(r => {
+    const dateValue = r.timestamp || r.createdAt || '';
+    const date = dateValue ? (isNaN(Date.parse(dateValue)) ? dateValue : new Date(dateValue).toLocaleString('tr-TR')) : '-';
+    const status = accessStatusLabel(r);
+    const color = status === 'KOD GÖNDERİLDİ' ? '#168653' : status === 'OLUMSUZ' ? '#9b3030' : '#80501d';
+    return `<tr id="access_${esc(r.id)}" data-status="${status}" style="cursor:pointer" data-access-id="${esc(r.id)}">
+      <td><b>${esc(r.fullName || r.name || '-')}</b></td>
+      <td>${esc(r.email || '-')}</td><td>${esc(r.phone || '-')}</td><td>${esc(date)}</td>
+      <td><span class="pill status-pill" style="background:${color};color:white">${status}</span></td>
+      <td><button class="btn-blue" type="button" data-access-action="select" data-id="${esc(r.id)}" style="font-size:10px;padding:3px 6px">Detay</button>
+      <button class="btn-red" type="button" data-access-action="delete" data-id="${esc(r.id)}" style="font-size:10px;padding:3px 6px">Sil</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function selectAccessRequest(requestId) {
+  const r = accessRequestsData[requestId];
+  if (!r) return;
+  activeAccessRequestId = requestId;
+  activeRowId = 'access_' + requestId;
+  $('detName').value = r.fullName || r.name || '';
+  $('detEmail').value = r.email || '';
+  $('detPhone').value = r.phone || '';
+  $('detCode').value = '------';
+  $('prevName').textContent = r.fullName || r.name || '-';
+  syncCodeToPreview();
+  document.querySelectorAll('#accessTableBody tr[data-access-id]').forEach(row => {
+    row.style.outline = row.dataset.accessId === requestId ? '1px solid #6366f1' : '';
+  });
+}
+
+function startAccessRequestsListener(database) {
+  if (!database) return;
+  accessDb = database;
+  const status = $('accessFirebaseStatus');
+  if (accessRequestsListenerRef && accessRequestsListenerCb) {
+    try { accessRequestsListenerRef.off('value', accessRequestsListenerCb); } catch (_) {}
+  }
+  const ref = accessDb.ref('requests').limitToLast(200);
+  const cb = snap => {
+    accessRequestsData = snap.val() || {};
+    renderAccessRequests();
+    if (status) status.textContent = 'Erişim sistemi bağlı · ' + Object.keys(accessRequestsData).length + ' talep';
+    const waiting = Object.keys(accessRequestsData).filter(id => accessStatusLabel(accessRequestsData[id]) === 'BEKLİYOR').length;
+    if ($('badgeAccess')) $('badgeAccess').textContent = waiting ? String(waiting) : '';
+    if (activeAccessRequestId && accessRequestsData[activeAccessRequestId]) selectAccessRequest(activeAccessRequestId);
+  };
+  accessRequestsListenerRef = ref;
+  accessRequestsListenerCb = cb;
+  ref.on('value', cb, err => {
+    if (status) status.textContent = 'Erişim talepleri okunamadı: ' + err.message;
+    console.error('Erişim talepleri okuma hatası:', err);
+  });
+  liveListeners.push([ref, cb]);
 }
 
 function handleSigImage(e) {
@@ -1131,6 +1242,20 @@ window.addEventListener('DOMContentLoaded', () => {
   $('showBrevoInstructionsBtn').addEventListener('click', () => $('brevoInstructions').classList.toggle('hidden'));
   $('genFirebaseCodeBtn').addEventListener('click', generateFirebaseCode);
   $('approveAccessBtn').addEventListener('click', approveAccessWithCode);
+  $('accessFilterSelect').addEventListener('change', renderAccessRequests);
+  $('accessTableBody').addEventListener('click', async event => {
+    const actionButton = event.target.closest('button[data-access-action]');
+    const row = event.target.closest('tr[data-access-id]');
+    const id = actionButton ? actionButton.dataset.id : (row ? row.dataset.accessId : '');
+    if (!id) return;
+    if (actionButton && actionButton.dataset.accessAction === 'delete') {
+      if (!confirm('Bu erişim talebini silmek istediğinize emin misiniz?')) return;
+      try { await accessDb.ref('requests/' + id).remove(); toast('Erişim talebi silindi.'); }
+      catch (err) { toast('Talep silinemedi: ' + err.message); }
+      return;
+    }
+    selectAccessRequest(id);
+  });
   
   $('addAccessLogoBtn').addEventListener('click', () => $('accessLogoInput').click());
   $('accessLogoInput').addEventListener('change', handleAccessLogo);
@@ -1199,6 +1324,16 @@ window.addEventListener('DOMContentLoaded', () => {
     storageBucket: "eserkon-platform.firebasestorage.app",
     messagingSenderId: "150580640630",
     appId: "1:150580640630:web:36aaf30ac43fb604159857"
+  };
+  const ACCESS_CONFIG = {
+    apiKey: "AIzaSyDYWDjR8NCBd03BeuitXxoD8lKQEpp-1Vg",
+    authDomain: "eserkon-d383d.firebaseapp.com",
+    databaseURL: "https://eserkon-d383d-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "eserkon-d383d",
+    storageBucket: "eserkon-d383d.firebasestorage.app",
+    messagingSenderId: "385331009090",
+    appId: "1:385331009090:web:5226a6863ee1b031dc3fdb",
+    measurementId: "G-LMT1YD1WVL"
   };
 
   let friendApp, socialApp, friendDb, socialDb;
@@ -1286,6 +1421,13 @@ window.addEventListener('DOMContentLoaded', () => {
     const email = (window.FIREBASE_LOGIN_EMAIL || "eserkon.yasam.merkezi@protonmail.com");
     friendDb = await connectSecondary(friendApp,FRIEND_CONFIG,email,password,"Arkadaş Bul","friendFirebaseStatus");
     socialDb = await connectSecondary(socialApp,SOCIAL_CONFIG,email,password,"Sosyal Platform","socialFirebaseStatus");
+    const accessDatabase = await connectSecondary(null,ACCESS_CONFIG,email,password,"Erişim Sistemi","accessFirebaseStatus");
+    if (accessDatabase) startAccessRequestsListener(accessDatabase);
+    else {
+      accessDb = null;
+      const accessStatus = $id("accessFirebaseStatus");
+      if (accessStatus) accessStatus.textContent = "Erişim sistemi kimlik doğrulaması başarısız. eserkon-d383d projesinde aynı sekreter e-posta/şifresinin kayıtlı olduğunu kontrol edin.";
+    }
 
     if(friendDb){
       const chatRef=friendDb.ref("chat_messages").limitToLast(150);
