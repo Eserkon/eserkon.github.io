@@ -23,6 +23,7 @@
     <button class="btn-green" id="openAuthBtn" style="font-weight:bold;font-size:11px;padding:6px 10px">🔓 Panele Giriş yap</button>
     <span class="clock" id="clock">--.--.---- --:--:--</span>
     <button class="bell" id="bellBtn" title="Bildirimler">🔔 <span class="bellcount" id="bellcount">0</span></button>
+    <span id="netStatus" class="pill" style="display:none;background:#a93643;color:white;border-color:#c84b5b">⚠ Çevrimdışı</span>
     <button class="btn-red" id="secureExitBtn" style="font-size:11px;padding:6px 8px">Güvenli Çıkış</button>
   </div>
 </header>
@@ -652,6 +653,83 @@ const FIELD_LABELS = {
 let formData = {};
 let firstLoad = {};
 let liveListeners = [];
+let lastErrToast = {};
+let firebaseOnline = true;
+let reloginBusy = false;
+let sessionPass1 = null;
+
+// Aynı hatayı 15 sn icinde birden fazla toast olarak gosterme
+function listenerError(path, err) {
+  const now = Date.now();
+  if (lastErrToast[path] && now - lastErrToast[path] < 15000) return;
+  lastErrToast[path] = now;
+  const code = (err && (err.code || err.message)) || 'bilinmeyen hata';
+  toast('⚠️ ' + FORM_PATHS[path] + ' okunamadı (' + code + '). Son kayıtlar gösteriliyor.');
+}
+
+// Form verilerini tarayıcıya önbellekle - internet kesilince bile son kayıtlar görünür
+function saveFormCache() {
+  try { localStorage.setItem('eserkon_form_cache', JSON.stringify(formData)); } catch (e) {}
+}
+function loadFormCache() {
+  try {
+    const c = localStorage.getItem('eserkon_form_cache');
+    if (c) { const p = JSON.parse(c); if (p && typeof p === 'object') formData = p; }
+  } catch (e) { formData = {}; }
+}
+
+function updateNetBanner(online) {
+  const el = $('netStatus');
+  if (!el) return;
+  if (online) { el.style.display = 'none'; }
+  else { el.style.display = ''; el.textContent = '⚠ Çevrimdışı — son kayıtlar gösteriliyor'; }
+}
+
+// Baglanti izleyici: Firebase'e erisilemiyorsa rozet kirmizi + internet geri gelince oturumu sessizce yeniden kur
+function monitorConnection() {
+  db.ref('.info/connected').on('value', s => {
+    firebaseOnline = s.val() === true;
+    setBadgeStatus('firebase', firebaseOnline);
+    updateNetBanner(firebaseOnline);
+    if (firebaseOnline && !auth.currentUser && localStorage.getItem('eserkon_logged_in') === 'true') {
+      silentRelogin();
+    }
+  });
+  window.addEventListener('offline', () => updateNetBanner(false));
+}
+
+// Oturum dustuyse (or. ag degisimi, uyku modu) ayni sekme icinde otomatik yeniden giris
+async function silentRelogin() {
+  if (!sessionPass1 || reloginBusy) return;
+  reloginBusy = true;
+  try {
+    await attemptSignIn(FIREBASE_LOGIN_EMAIL, sessionPass1, 2);
+    toast('🔁 Bağlantı yeniden kuruldu, oturum geri yüklendi.');
+  } catch (e) {
+    console.warn('Otomatik yeniden giriş başarısız:', (e && (e.code || e.message)) || e);
+  } finally {
+    setTimeout(() => { reloginBusy = false; }, 10000);
+  }
+}
+
+// Ag hatasinda ust uste 3 deneme (beklemeli); diger hatalarda aninda birak
+async function attemptSignIn(email, pass, attempts) {
+  attempts = attempts || 3;
+  let lastErr = null;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return await auth.signInWithEmailAndPassword(email, pass);
+    } catch (e) {
+      lastErr = e;
+      if (e && e.code === 'auth/network-request-failed') {
+        await new Promise(r => setTimeout(r, 1200 * (i + 1)));
+        continue;
+      }
+      throw e;
+    }
+  }
+  throw lastErr;
+}
 
 function stopListeners() {
   liveListeners.forEach(([ref, cb]) => { try { ref.off('value', cb); } catch (e) {} });
@@ -661,7 +739,7 @@ function stopListeners() {
 function startListeners() {
   stopListeners();
   Object.keys(FORM_PATHS).forEach(path => {
-    formData[path] = {};
+    formData[path] = formData[path] || {}; // onbellek varsa ezme, ilk snapshot gelene kadar onu kullan
     firstLoad[path] = true;
     const ref = db.ref(path);
     const cb = ref.on('value', snap => {
@@ -967,7 +1045,7 @@ function loadServiceSettings() {
 }
 function refreshServiceBadges() {
   const cfg = getServiceSettings();
-  setBadgeStatus('firebase', !!(firebase.apps && firebase.apps.length));
+  setBadgeStatus('firebase', firebaseOnline);
   // Worker ve Supabase rozetleri yalnızca yapılandırma durumunu gösterir; canlı sağlık kontrolü değildir.
   setBadgeStatus('cloudflare', null);
   setBadgeStatus('brevo', null);
@@ -1060,7 +1138,8 @@ async function verifyLogin() {
 
   try {
     await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-    await auth.signInWithEmailAndPassword(FIREBASE_LOGIN_EMAIL, p1);
+    await attemptSignIn(FIREBASE_LOGIN_EMAIL, p1);
+    sessionPass1 = p1;
     localStorage.setItem('eserkon_logged_in', 'true');
     $('authModal').classList.add('hidden');
     $('loginPass1').value = ''; $('loginPass2').value = '';
@@ -1073,9 +1152,17 @@ async function verifyLogin() {
     toast('🔓 Firebase doğrulaması ve sekreter paneli girişi başarılı.');
   } catch (err) {
     console.error('Firebase giriş hatası:', err);
-    let message = 'Firebase giriş başarısız. E-posta veya 1. şifreyi kontrol edin.';
-    if (err && err.code === 'auth/too-many-requests') message = 'Çok fazla deneme yapıldı. Bir süre sonra tekrar deneyin.';
-    else if (err && err.code === 'auth/network-request-failed') message = 'İnternet bağlantısı kontrol edilemedi.';
+    const code = (err && err.code) || '';
+    let message = 'Firebase giriş başarısız (' + code + ').';
+    if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found')
+      message = 'E-posta veya 1. şifre hatalı.';
+    else if (code === 'auth/too-many-requests')
+      message = 'Çok fazla deneme yapıldı. 1-2 dakika bekleyip tekrar deneyin.';
+    else if (code === 'auth/network-request-failed')
+      message = 'Firebase sunucusuna ulaşılamadı (ağ hatası). 3 kez otomatik denendi. İnternet/DNS/firewall kontrol edin; açık kalan bir VPN veya reklam engelleyici bu hataya yol açabilir.';
+    else if (code.indexOf('api-key') !== -1)
+      message = 'Firebase API anahtarı geçersiz. Servisler sayfasındaki proje ayarlarını kontrol edin.';
+    else if (err && err.message) message += ' ' + err.message;
     toast('❌ ' + message);
   }
 }
@@ -1083,6 +1170,7 @@ async function verifyLogin() {
 function secureExit() { 
   if (confirm('Güvenli çıkış yapmak istediğinize emin misiniz?')) {
     localStorage.removeItem('eserkon_logged_in');
+    sessionPass1 = null;
     auth.signOut().catch(err => console.error('Firebase çıkış hatası:', err));
     $('mainLayout').style.display = 'none';
     $('openAuthBtn').style.display = '';
@@ -1162,6 +1250,9 @@ window.addEventListener('DOMContentLoaded', () => {
 
   $('mainLayout').style.display = 'none';
   $('openAuthBtn').style.display = '';
+  loadFormCache();
+  renderForms();
+  monitorConnection();
   auth.onAuthStateChanged(user => {
     const secondFactorOk = localStorage.getItem('eserkon_logged_in') === 'true';
     if (user && user.email === FIREBASE_LOGIN_EMAIL && secondFactorOk) {
