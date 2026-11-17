@@ -121,17 +121,7 @@
     <div class="tablewrap">
       <table>
         <thead><tr><th>AD SOYAD</th><th>E-POSTA</th><th>TELEFON</th><th>TARİH</th><th>DURUM</th><th>İŞLEMLER</th></tr></thead>
-        <tbody id="accessTableBody">
-          <tr data-status="BEKLİYOR" id="row_1" style="cursor:pointer">
-            <td><b>Hasan Polat</b></td><td>hasan.polat@example.com</td><td>0533 000 00 11</td><td>12.11.2026 15:57</td>
-            <td><span class="pill status-pill" style="background:#80501d;color:white">BEKLİYOR</span></td>
-            <td>
-              <button class="btn-blue" style="font-size:10px;padding:3px 6px">Detay</button>
-              <button class="btn-green" style="font-size:10px;padding:3px 6px" id="saveRow1Btn">Kaydet</button>
-              <button class="btn-red" style="font-size:10px;padding:3px 6px" id="delRow1Btn">Sil</button>
-            </td>
-          </tr>
-        </tbody>
+        <tbody id="accessTableBody"><tr><td colspan="6" class="muted">Ana site bağlantısı bekleniyor...</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -588,7 +578,7 @@
 
 <script>
 const $ = id => document.getElementById(id);
-let activeRowId = 'row_1';
+let activeRequestId = null;
 let pendingTargetPage = '';
 let customAudioData = null;
 
@@ -802,7 +792,20 @@ function generateFirebaseCode() {
   let code = Math.floor(100000 + Math.random() * 900000).toString();
   $('detCode').value = code;
   syncCodeToPreview();
-  toast('6 haneli kod üretildi.');
+  const mainDb = window.eserkonMainDb;
+  if (!mainDb) return toast('⚠️ Ana site (eserkon-d383d) bağlantısı yok! Kod ekranda üretildi ama doğrulama havuzuna yazılamadı.');
+  mainDb.ref('one_time_tokens/' + code).set({
+    code: code,
+    approved: true,
+    isUsed: false,
+    email: $('detEmail').value.trim(),
+    fullName: $('detName').value.trim(),
+    phone: $('detPhone').value.trim(),
+    requestId: activeRequestId || null,
+    createdAt: new Date().toISOString(),
+    createdBy: 'sekreter-paneli'
+  }).then(() => toast('6 haneli kod üretildi ve doğrulama havuzuna (one_time_tokens) yazıldı.'))
+    .catch(err => toast('Kod yazılamadı: ' + err.message));
 }
 
 async function approveAccessWithCode() {
@@ -842,12 +845,13 @@ async function approveAccessWithCode() {
     });
     
     if (res.ok) {
-      if (activeRowId && $(activeRowId)) {
-        let pill = $(activeRowId).querySelector('.status-pill');
-        if (pill) { pill.textContent = 'KOD GÖNDERİLDİ'; pill.style.background = '#168653'; $(activeRowId).dataset.status = 'KOD GÖNDERİLDİ'; }
+      if (activeRequestId && window.eserkonMainDb) {
+        window.eserkonMainDb.ref('requests/' + activeRequestId).update({
+          status: 'approved', approved: true, sent: true, code: code,
+          approvedAt: new Date().toISOString()
+        }).catch(e => console.warn('Talep güncelleme:', e));
       }
-      $('badgeAccess').textContent = '0';
-      toast('✅ Kod başarıyla e-posta ile gönderildi.');
+      toast('✅ Kod başarıyla e-posta ile gönderildi ve talep onaylandı.');
     } else {
       toast('❌ E-posta gönderilemedi.');
     }
@@ -1281,11 +1285,143 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  /* ===== ANA SITE (eserkon-d383d) - ziyaretci erisim talepleri + one_time_tokens ===== */
+  const MAIN_SITE_CONFIG = {
+    apiKey: "AIzaSyDYWDjR8NCBd03BeuitXxoD8lKQEpp-1Vg",
+    authDomain: "eserkon-d383d.firebaseapp.com",
+    databaseURL: "https://eserkon-d383d-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "eserkon-d383d",
+    storageBucket: "eserkon-d383d.firebasestorage.app",
+    messagingSenderId: "385331009090",
+    appId: "1:385331009090:web:5226a6863ee1b031dc3fdb"
+  };
+  let mainDb = null;
+  let accessRequests = {};
+  const STATUS_MAP = { pending:'BEKLİYOR', approved:'KOD GÖNDERİLDİ', rejected:'OLUMSUZ', saved:'KAYDEDİLDİ' };
+  const STATUS_COLORS = { 'BEKLİYOR':'#80501d', 'KOD GÖNDERİLDİ':'#168653', 'OLUMSUZ':'#a93643', 'KAYDEDİLDİ':'#245f9e' };
+
+  async function connectMainSite(email, password){
+    try{
+      const existing = firebase.apps.find(a => a.name === 'Eserkon Ana Site');
+      const app = existing || firebase.initializeApp(MAIN_SITE_CONFIG, 'Eserkon Ana Site');
+      const a = app.auth();
+      if(!a.currentUser){
+        try { await a.signInWithEmailAndPassword(email, password); }
+        catch(e1){
+          try { await a.signInAnonymously(); }
+          catch(e2){ throw new Error('Kimlik doğrulama yok: ' + e2.message); }
+        }
+      }
+      mainDb = app.database();
+      window.eserkonMainDb = mainDb;
+      return mainDb;
+    }catch(e){
+      const tb = document.getElementById('accessTableBody');
+      if(tb) tb.innerHTML = '<tr><td colspan="6" style="color:#ff9a9a">Ana site bağlantı hatası: ' + safe(e.message) + ' (Firebase Authentication ve Rules kontrol edin.)</td></tr>';
+      return null;
+    }
+  }
+
+  function renderAccessRequests(){
+    const tb = document.getElementById('accessTableBody');
+    if(!tb) return;
+    const f = (document.getElementById('accessFilterSelect')||{}).value || 'all';
+    const rows = Object.keys(accessRequests).map(id => Object.assign({id}, accessRequests[id]||{}));
+    rows.sort((a,b) => String(b.timestamp||'').localeCompare(String(a.timestamp||'')));
+    const pending = rows.filter(r => (r.status||'pending') === 'pending').length;
+    const badge = document.getElementById('badgeAccess');
+    if(badge) badge.textContent = pending;
+    const list = rows.filter(r => f === 'all' || (STATUS_MAP[r.status||'pending']||'BEKLİYOR') === f);
+    if(!list.length){ tb.innerHTML = '<tr><td colspan="6" class="muted">Bu filtreye uygun kayıt yok.</td></tr>'; return; }
+    tb.innerHTML = list.map(r => {
+      const st = STATUS_MAP[r.status||'pending'] || 'BEKLİYOR';
+      const date = r.timestamp ? new Date(r.timestamp).toLocaleString('tr-TR') : '';
+      const sel = r.id === window.eserkonActiveRequestId ? 'background:#16263a;' : '';
+      const codeTag = r.code ? ' <span class="pill" style="color:#279a6b" title="Gönderilen kod">✉ ' + safe(r.code) + '</span>' : '';
+      return '<tr data-req="' + safe(r.id) + '" style="cursor:pointer;' + sel + '">' +
+        '<td><b>' + safe(r.fullName||'-') + '</b></td>' +
+        '<td>' + safe(r.email||'') + '</td>' +
+        '<td>' + safe(r.phone||'') + '</td>' +
+        '<td>' + safe(date) + '</td>' +
+        '<td><span class="pill" style="background:' + (STATUS_COLORS[st]||'#80501d') + ';color:white">' + st + '</span>' + codeTag + '</td>' +
+        '<td><button class="btn-blue" data-reqact="detail" data-req="' + safe(r.id) + '" style="font-size:10px;padding:3px 6px">Detay</button> ' +
+        '<button class="btn-green" data-reqact="save" data-req="' + safe(r.id) + '" style="font-size:10px;padding:3px 6px">Kaydet</button> ' +
+        '<button class="btn-red" data-reqact="del" data-req="' + safe(r.id) + '" style="font-size:10px;padding:3px 6px">Sil</button></td></tr>';
+    }).join('');
+  }
+
+  function selectAccessRequest(id){
+    const r = accessRequests[id];
+    if(!r) return;
+    window.eserkonActiveRequestId = id;
+    activeRequestId = id;
+    document.getElementById('detName').value = r.fullName || '';
+    document.getElementById('detEmail').value = r.email || '';
+    document.getElementById('detPhone').value = r.phone || '';
+    document.getElementById('detCode').value = '------';
+    if(window.syncCodeToPreview) window.syncCodeToPreview();
+    renderAccessRequests();
+  }
+
+  function updateAccessStatus(id, status, label){
+    if(!mainDb) return toast('Ana site bağlantısı yok.');
+    mainDb.ref('requests/' + id).update({ status: status, updatedAt: new Date().toISOString() })
+      .then(() => toast('Talep durumu güncellendi: ' + label))
+      .catch(e => toast('Hata: ' + e.message));
+  }
+  function deleteAccessRequest(id){
+    if(!mainDb) return toast('Ana site bağlantısı yok.');
+    if(!confirm('Bu erişim talebi kalıcı olarak silinsin mi?')) return;
+    mainDb.ref('requests/' + id).remove()
+      .then(() => { if(window.eserkonActiveRequestId === id) window.eserkonActiveRequestId = null; toast('Talep silindi.'); })
+      .catch(e => toast('Hata: ' + e.message));
+  }
+
+  function listenMainSiteRequests(){
+    const ref = mainDb.ref('requests').limitToLast(200);
+    const cb = ref.on('value', snap => {
+      accessRequests = snap.val() || {};
+      renderAccessRequests();
+    }, err => {
+      const tb = document.getElementById('accessTableBody');
+      if(tb) tb.innerHTML = '<tr><td colspan="6" style="color:#ff9a9a">requests okunamadı (Rules izni gerekli): ' + safe(err.message) + '</td></tr>';
+    });
+    secondaryListeners.push([ref, cb]);
+    // Tablo ve filtre olaylari
+    const tb = document.getElementById('accessTableBody');
+    if(tb && !tb.dataset.wired){
+      tb.dataset.wired = '1';
+      tb.addEventListener('click', e => {
+        const btn = e.target.closest('button[data-reqact]');
+        const tr = e.target.closest('tr[data-req]');
+        const id = btn ? btn.dataset.req : (tr ? tr.dataset.req : null);
+        if(!id || !accessRequests[id]) return;
+        const act = btn ? btn.dataset.reqact : 'detail';
+        if(act === 'del'){ deleteAccessRequest(id); return; }
+        if(act === 'save'){ updateAccessStatus(id, 'saved', 'Kaydedildi'); return; }
+        selectAccessRequest(id);
+      });
+    }
+    const fs = document.getElementById('accessFilterSelect');
+    if(fs && !fs.dataset.wired){ fs.dataset.wired = '1'; fs.addEventListener('change', renderAccessRequests); }
+    const rj = document.getElementById('rejectAccessBtn');
+    if(rj && !rj.dataset.wired){
+      rj.dataset.wired = '1';
+      rj.addEventListener('click', () => {
+        if(!window.eserkonActiveRequestId) return toast('Önce listeden bir talep seçin.');
+        updateAccessStatus(window.eserkonActiveRequestId, 'rejected', 'Olumsuz');
+      });
+    }
+    const sv = document.getElementById('saveRow1Btn'); // eski statik buton kalmissa gizle
+  }
+
   async function startCrossProjectIntegration(password){
     stopSecondary();
     const email = (window.FIREBASE_LOGIN_EMAIL || "eserkon.yasam.merkezi@protonmail.com");
     friendDb = await connectSecondary(friendApp,FRIEND_CONFIG,email,password,"Arkadaş Bul","friendFirebaseStatus");
     socialDb = await connectSecondary(socialApp,SOCIAL_CONFIG,email,password,"Sosyal Platform","socialFirebaseStatus");
+    const mainDbConn = await connectMainSite(email, password);
+    if (mainDbConn) listenMainSiteRequests();
 
     if(friendDb){
       const chatRef=friendDb.ref("chat_messages").limitToLast(150);
