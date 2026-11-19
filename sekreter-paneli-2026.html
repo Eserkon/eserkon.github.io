@@ -1216,11 +1216,17 @@ async function verifyLogin() {
     $('openAuthBtn').style.display = 'none';
     startListeners();
     startAccessRequestsListener(db);
+    // İkincil platform bağlantıları ana sekreter girişini ASLA bloke etmez.
+    // Ana Firebase girişi başarılı olduktan sonra arka planda başlatılır.
     if (window.eserkonStartCrossProjectIntegration) {
-      await window.eserkonStartCrossProjectIntegration(p1);
+      window.eserkonStartCrossProjectIntegration(p1).catch(err => {
+        console.error('İkincil platform bağlantı teşhisi:', err);
+        const msg = (err && err.message) ? err.message : 'İkincil platform bağlantısı kurulamadı.';
+        if (typeof toast === 'function') toast('⚠️ Sekreter girişi başarılı; platform bağlantı kontrolünde hata: ' + msg);
+      });
     }
     window.__eserkonManualLoginInProgress = false;
-    toast('🔓 Firebase doğrulaması ve sekreter paneli girişi başarılı.');
+    toast('🔓 Sekreter paneli girişi başarılı. Platform bağlantıları arka planda kontrol ediliyor.');
   } catch (err) {
     window.__eserkonManualLoginInProgress = false;
     console.error('Firebase giriş hatası:', err);
