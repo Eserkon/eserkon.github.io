@@ -17,7 +17,6 @@
 .detail-table td{font-size:12px;word-break:break-word;white-space:pre-wrap}.detail-table td:first-child{color:var(--gold);width:150px;white-space:normal}
 @media(max-width:950px){.grid{grid-template-columns:1fr 1fr}.roomgrid{grid-template-columns:1fr 1fr}}@media(max-width:700px){.layout{display:block}aside{width:100%;position:relative;height:auto;display:grid;grid-template-columns:1fr 1fr}aside small{grid-column:1/-1}.profile{grid-column:1/-1}main{width:100%;padding:10px}.fieldgrid{grid-template-columns:1fr}.cols{grid-template-columns:1fr}.topright{gap:4px}.clock{display:none}.brand{font-size:10px}}
 </style><base target="_blank">
-<base target="_blank">
 </head><body>
 <header>
   <div class="brand">Ⓔ ESERKON <span class="muted">| sekreter-paneli.html</span></div>
@@ -42,7 +41,7 @@
 <small>TALEPLER & İSTEKLER</small>
 <button data-page="studentReqs"><span>📚 Öğrenci Talepleri</span> <span class="badge-red" id="badgeStudent"></span></button>
 <button data-page="teacherReqs"><span>👨‍🏫 Öğretmen İstekleri</span> <span class="badge-red" id="badgeTeacher"></span></button>
-<button data-page="reports"><span>⚑ Şikâyetler & Odalar</span> <span class="badge-red" id="badge2" style="display:none"></span></button>
+<button data-page="reports"><span>⚑ Şikâyetler & Odalar</span> <span class="badge-red" id="badge2"></span></button>
 
 <small>GİZLİ İZLEME & ODALAR</small>
 <button data-page="arkadasBulChat"><span>💬 Arkadaş Bul Sohbet Odaları</span></button>
@@ -66,27 +65,16 @@
   
   <div class="grid">
     <div class="card stat"><strong id="statWeb">0</strong>Web Başvurusu</div>
-    <div class="card stat"><strong id="statOpenReports">0</strong>Açık Şikâyet</div>
-    <div class="card stat"><strong id="statPendingReq">0</strong>Bekleyen Talep</div>
-    <div class="card stat"><strong id="statActiveRooms">0</strong>Aktif Oda</div>
-  </div>
-
-  <div class="card" style="border:2px solid #d7b46a">
-    <h2>🔌 Platform Bağlantı Durumu (canlı teşhis)</h2>
-    <div class="sub" style="margin-bottom:8px">Her platform için kimlik doğrulama ve veritabanı okuma testi. Kırmızıysa altındaki mesaj ne yapılacağını söyler.</div>
-    <div class="service-status-badges" style="margin:0">
-      <div id="diagArkadas" class="s-badge gray"><span class="s-dot"></span>💬 Arkadaş Bul: bağlantı bekleniyor…</div>
-      <div id="diagSosyal" class="s-badge gray"><span class="s-dot"></span>🌐 Sosyal Platform: bağlantı bekleniyor…</div>
-    </div>
-    <div id="diagDetail" class="muted" style="font-size:12px;line-height:1.6">Sekreter girişi yapıldığında bağlantılar otomatik kurulur.</div>
+    <div class="card stat"><strong>2</strong>Şikâyet Odası</div>
+    <div class="card stat"><strong>2</strong>Bekleyen Talep</div>
+    <div class="card stat"><strong>14</strong>Aktif Oda</div>
   </div>
 
   <div class="cols">
     <div class="card">
       <h2>Gelen Şikâyetler & Doğrudan Gizli İzleme</h2>
-      <div id="homeReportsPreview">
-        <div class="noticeitem muted">Platform bağlantısı kurulunca canlı şikâyetler burada görünür.</div>
-      </div>
+      <div class="noticeitem" style="cursor:pointer" onclick="page('arkadasBulChat'); inspectRoomChat('Öğrenci Odası 1');">🚨 <b>Öğrenci Odası 1</b> · Hakaret/Taciz <span class="pill" style="background:#b83242;color:white">Gizli İzle</span></div>
+      <div class="noticeitem" style="cursor:pointer" onclick="page('etutOdalari'); inspectEtutRoom('Fizik 1');">🚨 <b>Fizik 1 Etüt</b> · Uygunsuz Mesaj <span class="pill" style="background:#b83242;color:white">Gizli İzle</span></div>
       <div class="btnrow"><button class="btn-blue" onclick="page('reports')">Tüm Şikayetler</button></div>
     </div>
 
@@ -323,10 +311,6 @@
   <div class="card" id="chatInspectCard" style="border:2px solid var(--gold)">
     <h2 id="chatInspectTitle">👁️ Gizli İzleme: Oda Seçilmedi</h2>
     <div id="chatInspectBox" class="muted" style="background:#050a12;padding:10px;border-radius:6px;min-height:70px;margin-bottom:10px">Oda seçilmedi.</div>
-    <div id="chatReplyRow" style="display:none;gap:8px;align-items:center;margin-bottom:10px">
-      <input id="chatInspectMsgInput" placeholder="Odaya gönderilecek resmi mesajı yazın..." style="flex:1;margin:0">
-      <button type="button" class="btn-gold btn-green" onclick="sendInspectRoomMessage()">📢 Odaya Gönder</button>
-    </div>
     <div class="hidden" id="chatActionRow">
       <input id="sanctionReasonInput" placeholder="Gerekçe...">
       <div class="btnrow" style="margin-top:8px">
@@ -721,9 +705,7 @@ function renderForms() {
   all.sort((a, b) => tsOf(b.id) - tsOf(a.id));
   const unread = all.filter(x => x.status !== 'OKUNDU').length;
   $('statWeb').textContent = all.length;
-  const reportPending = (typeof window.eserkonGetPendingReportCount === 'function')
-    ? window.eserkonGetPendingReportCount() : 0;
-  $('bellcount').textContent = String(unread + reportPending);
+  $('bellcount').textContent = unread;
   const bw = $('badgeWeb');
   bw.textContent = unread;
   bw.style.display = unread ? '' : 'none';
@@ -1412,7 +1394,6 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   window.inspectRoomChat = function(room){
     activeRoom=String(room||"");
-    const rr=$id("chatReplyRow");if(rr)rr.style.display="flex";
     const title=$id("chatInspectTitle");
     if(title)title.textContent="Sohbet odası: "+activeRoom;
     const target=$id("chatInspectBox");
@@ -1430,310 +1411,101 @@ window.addEventListener('DOMContentLoaded', () => {
     if(row)row.classList.remove("hidden");
   };
 
-  function setDiag(id, ok, text){
-    const el=$id(id);if(!el)return;
-    el.className="s-badge "+(ok===true?"green":ok===false?"red":"gray");
-    el.innerHTML='<span class="s-dot"></span>'+text;
-  }
-  function diagLog(msg){
-    const d=$id("diagDetail");if(d)d.innerHTML=msg+"<br>"+d.innerHTML;
-  }
-  // Gercek okuma testi: kurallar izin veriyor mu gosterir
-  async function testReadAccess(dbInst, label, diagId){
-    if(!dbInst){setDiag(diagId,false,label+": bağlantı yok");return false;}
-    try{
-      await dbInst.ref("reports").limitToFirst(1).once("value");
-      setDiag(diagId,true,label+": bağlı, veri okunabiliyor ✓");
-      return true;
-    }catch(e){
-      setDiag(diagId,false,label+": kimlik OK ama veri OKUNAMIYOR ✗");
-      diagLog("⚠️ <b>"+label+"</b> veri okuma reddedildi: <i>"+safe(e.message)+"</i> → Firebase Console'da bu projenin Realtime Database <b>Rules</b> bölümüne yeni rules dosyasını yapıştırıp <b>Publish</b> edin ve sekreter e-postasının doğrulanmış olduğundan emin olun.");
-      return false;
-    }
-  }
   async function connectSecondary(app, config, email, password, label, statusId){
-    const diagId = label==="Arkadaş Bul" ? "diagArkadas" : "diagSosyal";
-    setDiag(diagId,null,label+": bağlanılıyor…");
     try{
-      const existing = firebase.apps.find(a => a.name === label);
-      const a = existing || firebase.initializeApp(config, label);
-      const authInst = a.auth();
-      // Kalıcı oturum varsa şifreye gerek yok
-      if (!authInst.currentUser) {
-        if (!password) {
-          // Auth state'in IndexedDB'den yüklenmesini bekle (max ~2.5 sn)
-          await new Promise((resolve) => {
-            let done = false;
-            const unsub = authInst.onAuthStateChanged(u => {
-              if (done) return;
-              if (u) { done = true; unsub(); resolve(); }
-            });
-            setTimeout(() => { if (!done) { done = true; try { unsub(); } catch(_){} resolve(); } }, 2500);
-          });
-        }
-        if (!authInst.currentUser) {
-          if (!password) {
-            status(statusId, label + " oturumu yok. Panele yeniden giriş yapın (1. şifre ile) ki platform bağlantısı kurulabilsin.", true);
-            return null;
-          }
-          await authInst.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-          try {
-            await authInst.signInWithEmailAndPassword(email, password);
-          } catch (signErr) {
-            // Bu projede sekreter hesabi hic olusturulmamis: ayni e-posta+sifre ile otomatik ac.
-            const c = signErr && signErr.code;
-            if (c === 'auth/user-not-found' || c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/invalid-login-credentials') {
-              try {
-                const cred = await authInst.createUserWithEmailAndPassword(email, password);
-                const me = cred.user;
-                await (me.updateProfile ? me.updateProfile({ displayName: 'ESERKON Sekreterlik' }) : Promise.resolve());
-                status(statusId, label + ' projesinde sekreter hesabi ilk kez olusturuldu.', false);
-              } catch (createErr) {
-                if (createErr && createErr.code === 'auth/email-already-in-use') {
-                  await authInst.signInWithEmailAndPassword(email, password);
-                } else { throw createErr; }
-              }
-            } else { throw signErr; }
-          }
-        }
+      const existing=firebase.apps.find(a=>a.name===label);
+      const a=existing || firebase.initializeApp(config,label);
+      const auth=a.auth();
+      if(!auth.currentUser){
+        await auth.signInWithEmailAndPassword(email,password);
       }
-      status(statusId, label + " kimlik doğrulaması başarılı; veritabanı izinleri kontrol ediliyor.", false);
-      const dbInst=a.database();
-      // E-posta dogrulanmamissa uyar (rules, auth.token.email karsilastirmasi icin dogrulama sart)
-      try{
-        if(!authInst.currentUser.emailVerified){
-          await authInst.currentUser.sendEmailVerification();
-          diagLog("📧 <b>"+label+"</b>: sekreter e-postası doğrulanmamış. Gelen kutunuzdaki doğrulama linkine tıklayın; alternatif olarak Firebase Console → Authentication → kullanıcıyı doğrulanmış işaretleyin.");
-        }
-      }catch(_e){}
-      await testReadAccess(dbInst, label, diagId);
-      return dbInst;
-    } catch (e) {
-      status(statusId, label + " kimlik doğrulaması başarısız: " + e.message +
-        " (Bu projede aynı sekreter e-postası ve şifresi tanımlı olmalı; Realtime Database Rules okuma izni vermeli.)", true);
-      setDiag(diagId,false,label+": giriş başarısız ✗");
-      diagLog("❌ <b>"+label+"</b> giriş hatası: <i>"+safe(e.message)+"</i> → Sekreter paneline girerken kullandığınız <b>1. şifre</b> bu projede geçerli olmalı; panelde oturumu kapatıp tekrar girin.");
+      status(statusId,label+" kimlik doğrulaması başarılı; veritabanı izinleri kontrol ediliyor.",false);
+      return a.database();
+    }catch(e){
+      status(statusId,label+" kimlik doğrulaması başarısız: "+e.message+
+        " (Bu projede aynı sekreter hesabı yoksa ayrı yetki tanımlanmalıdır.)",true);
       return null;
     }
   }
 
   async function startCrossProjectIntegration(password){
     stopSecondary();
-    reportsFirstLoad = { "Arkadaş Bul": true, "Sosyal Platform": true };
     const email = (window.FIREBASE_LOGIN_EMAIL || "eserkon.yasam.merkezi@protonmail.com");
-    friendDb = await connectSecondary(friendApp, FRIEND_CONFIG, email, password, "Arkadaş Bul", "friendFirebaseStatus");
-    socialDb = await connectSecondary(socialApp, SOCIAL_CONFIG, email, password, "Sosyal Platform", "socialFirebaseStatus");
-    // Erişim talepleri ana sekreter veritabanında
+    friendDb = await connectSecondary(friendApp,FRIEND_CONFIG,email,password,"Arkadaş Bul","friendFirebaseStatus");
+    socialDb = await connectSecondary(socialApp,SOCIAL_CONFIG,email,password,"Sosyal Platform","socialFirebaseStatus");
+    // Erişim talepleri ve tek kullanımlık kodlar ana sekreter veritabanında tutulur.
+    // Böylece Bize Ulaşın ve Başvurular ile aynı Firebase projesi kullanılır.
     accessDb = db;
     startAccessRequestsListener(db);
     const accessStatus = $id("accessFirebaseStatus");
     if (accessStatus) accessStatus.textContent = "Erişim sistemi sekreter-paneli-2026 projesine bağlı.";
 
-    if (friendDb) {
-      const chatRef = friendDb.ref("chat_messages").limitToLast(150);
-      addListener(chatRef, snap => {
-        const v = snap.val() || {};
-        currentFriendMessages = Object.keys(v).map(k => Object.assign({ id: k }, v[k] || {}));
-        status("friendFirebaseStatus", "Arkadaş Bul: sohbet canlı (" + currentFriendMessages.length + " kayıt).", false);
+    if(friendDb){
+      const chatRef=friendDb.ref("chat_messages").limitToLast(150);
+      addListener(chatRef,snap=>{
+        const v=snap.val()||{};
+        currentFriendMessages=Object.keys(v).map(k=>Object.assign({id:k},v[k]||{}));
+        status("friendFirebaseStatus","Arkadaş Bul: sohbet verisi canlı olarak alınıyor ("+currentFriendMessages.length+" kayıt).",false);
         renderFriendMessages();
         renderFriendRoomChoices(currentFriendMessages);
         bindModerationButtons();
-      }, null, "friendFirebaseStatus", "Arkadaş Bul");
-
-      // Şikayetler – birden fazla olası yol dene
-      const friendReportPaths = ["reports", "sikayetler", "complaints", "moderation/reports"];
-      friendReportPaths.forEach(path => {
-        const reportRef = friendDb.ref(path).limitToLast(100);
-        addListener(reportRef, snap => {
-          const v = snap.val() || {};
-          const keys = Object.keys(v);
-          if (!keys.length && path !== "reports") return; // boş alternatif yolları yoksay
-          status("friendFirebaseStatus", "Arkadaş Bul şikâyetleri okunuyor (" + path + ": " + keys.length + ").", false);
-          renderReports(keys.map(k => Object.assign({ id: k }, v[k] || {})), "Arkadaş Bul");
-        }, null, "friendFirebaseStatus", "Arkadaş Bul şikâyetleri (" + path + ")");
-      });
-
-      const usersRef = friendDb.ref("users");
-      addListener(usersRef, snap => {
-        const n = Object.keys(snap.val() || {}).length;
-        status("friendFirebaseStatus", "Arkadaş Bul bağlantısı açık · " + n + " üye · sohbet/şikâyet dinleniyor.", false);
-      }, null, "friendFirebaseStatus", "Arkadaş Bul üyeleri");
-    } else {
-      status("friendFirebaseStatus", "Arkadaş Bul bağlantısı kurulamadı. Sekreter hesabının bu projede tanımlı olduğundan emin olun.", true);
+      },null,"friendFirebaseStatus","Arkadaş Bul");
+      const reportRef=friendDb.ref("reports").limitToLast(100);
+      addListener(reportRef,snap=>{
+        const v=snap.val()||{};
+        const rows=Object.keys(v).map(k=>Object.assign({id:k},v[k]||{}));
+        renderReports(rows,"Arkadaş Bul");
+        status("friendFirebaseStatus","Arkadaş Bul reports canlı bağlantısı açık · "+rows.length+" kayıt.",false);
+      },err=>{
+        status("friendFirebaseStatus","Arkadaş Bul reports okunamadı: "+(err&&err.message||"erişim reddedildi"),true);
+      },"friendFirebaseStatus","Arkadaş Bul şikâyetleri");
+      const usersRef=friendDb.ref("users");
+      addListener(usersRef,snap=>{
+        const n=Object.keys(snap.val()||{}).length;
+        status("friendFirebaseStatus","Arkadaş Bul bağlantısı açık · "+n+" üye kaydı · sohbet/şikâyet dinleniyor.",false);
+      },null,"friendFirebaseStatus","Arkadaş Bul üyeleri");
     }
-
-    if (socialDb) {
-      const paths = ["contactRequests", "requests", "etutRequests", "moderation", "participantCodes"];
-      paths.forEach(path => {
-        const ref = socialDb.ref(path).limitToLast(100);
-        addListener(ref, snap => {
-          renderSocialData(path, snap.val() || {});
-          status("socialFirebaseStatus", "Sosyal Platform: " + path + " verisi güncellendi.", false);
-        }, null, "socialFirebaseStatus", "Sosyal Platform " + path);
+    if(socialDb){
+      const paths=["contactRequests","requests","etutRequests","moderation","participantCodes"];
+      paths.forEach(path=>{
+        const ref=socialDb.ref(path).limitToLast(100);
+        addListener(ref,snap=>{
+          renderSocialData(path,snap.val()||{});
+          status("socialFirebaseStatus","Sosyal Platform: "+path+" verisi güncellendi.",false);
+        },null,"socialFirebaseStatus","Sosyal Platform "+path);
       });
-      // Sosyal şikayetler – alternatif yollar
-      const socialReportPaths = ["reports", "sikayetler", "complaints", "moderation/reports"];
-      socialReportPaths.forEach(path => {
-        const reportsRef = socialDb.ref(path).limitToLast(100);
-        addListener(reportsRef, snap => {
-          const v = snap.val() || {};
-          const keys = Object.keys(v);
-          if (!keys.length && path !== "reports") return;
-          status("socialFirebaseStatus", "Sosyal Platform şikâyetleri okunuyor (" + path + ": " + keys.length + ").", false);
-          renderReports(keys.map(k => Object.assign({ id: k }, v[k] || {})), "Sosyal Platform");
-        }, null, "socialFirebaseStatus", "Sosyal Platform şikâyetleri (" + path + ")");
-      });
-    } else {
-      status("socialFirebaseStatus", "Sosyal Platform bağlantısı kurulamadı. Sekreter hesabının bu projede tanımlı olduğundan emin olun.", true);
+      const reportsRef=socialDb.ref("reports").limitToLast(100);
+      addListener(reportsRef,snap=>{
+        renderReports(Object.keys(snap.val()||{}).map(k=>Object.assign({id:k},(snap.val()||{})[k]||{})),"Sosyal Platform");
+      },null,"socialFirebaseStatus","Sosyal Platform şikâyetleri");
     }
   }
   const reportRecords = new Map();
-  const knownReportIds = new Set(); // önceki bilinen şikayet id'leri (yeni bildirim için)
-  let reportsFirstLoad = { "Arkadaş Bul": true, "Sosyal Platform": true };
-
   function reportStatusGroup(value){
     const v=String(value||"").toLocaleUpperCase("tr-TR");
     if(/SONUÇ|COZ|ÇÖZ|RESOLV|CLOSED|DONE/.test(v))return "SONUÇLANDI";
     if(/OLUMSUZ|OLUMSUZ|REJECT|RED/.test(v))return "OLUMSUZ";
     return "BEKLİYOR";
   }
-
-  function updateReportBadges(){
-    const all = Array.from(reportRecords.values());
-    const pending = all.filter(x => reportStatusGroup(x.status) === "BEKLİYOR").length;
-    const badge = $id("badge2");
-    if (badge) {
-      badge.textContent = pending ? String(pending) : "";
-      badge.style.display = pending ? "" : "none";
-    }
-    // Genel Bakis istatistik kartlari (canli)
-    try {
-      const openEl=$id("statOpenReports");if(openEl)openEl.textContent=String(pending);
-      let pendingReq=0;
-      if(typeof socialSnapshots!=="undefined"){
-        ["etutRequests","contactRequests","requests"].forEach(p=>{
-          const snap=socialSnapshots[p]||{};
-          Object.keys(snap).forEach(uid=>{
-            const u=snap[uid]||{};
-            Object.keys(u).forEach(k=>{
-              const rec=u[k]||{};
-              const st=String(rec.status||"BEKLİYOR").toLocaleUpperCase("tr-TR");
-              if(st==="BEKLİYOR"||st==="PENDING"||st==="NEW")pendingReq++;
-            });
-          });
-        });
-      }
-      const prEl=$id("statPendingReq");if(prEl)prEl.textContent=String(pendingReq);
-      const rooms=new Set(currentFriendMessages.map(m=>String(m.room||"").trim()).filter(Boolean));
-      const roomEl=$id("statActiveRooms");if(roomEl)roomEl.textContent=String(rooms.size);
-    } catch(_e){}
-    // Global zil sayacı: web formları + bekleyen şikayetler
-    try {
-      const webUnread = parseInt(($("bellcount") && $("bellcount").textContent) || "0", 10) || 0;
-      // webForms renderForms zaten bellcount'u ayarlıyor; burada sadece şikayetleri eklemek için
-      // daha sağlıklı: toplamı yeniden hesapla
-      let webCount = 0;
-      if (typeof formData !== "undefined") {
-        Object.keys(formData || {}).forEach(p => {
-          const d = formData[p] || {};
-          Object.keys(d).forEach(id => {
-            if (d[id] && typeof d[id] === "object" && (d[id].status || "") !== "OKUNDU") webCount++;
-          });
-        });
-      }
-      const total = webCount + pending;
-      if ($("bellcount")) $("bellcount").textContent = String(total);
-    } catch (e) {}
-  }
-
-  function notifyNewReport(item, source){
-    const reporter = item.reporterName || item.from || item.name || item.fullName || "Üye";
-    const room = item.room || item.contextId || item.source || "";
-    const subject = item.type || item.subject || item.category || "Şikâyet";
-    const originLabel = source === "Arkadaş Bul" ? "Arkadaş Bul Sohbet" : "Sosyal Platform";
-    const msg = "🚨 Yeni şikâyet (" + originLabel + "): " + reporter + (room ? " · " + room : "") + " – " + subject;
-    if (typeof toast === "function") toast(msg);
-    if ($("notifAudioChk") && $("notifAudioChk").checked && typeof playCustomNotificationBell === "function") {
-      playCustomNotificationBell();
-    }
-    if ($("notifDesktopChk") && $("notifDesktopChk").checked && "Notification" in window && Notification.permission === "granted") {
-      new Notification("ESERKON – Yeni Şikâyet", { body: originLabel + ": " + reporter + " · " + subject });
-    }
-  }
-
-  function renderReports(items, source){
-    const box = $id("crossProjectReports");
-    const existing = box && box.dataset.items ? JSON.parse(box.dataset.items) : [];
-    const mapped = (items || []).map(x => Object.assign({}, x, { platform: source }));
-    const merged = existing.filter(x => x.platform !== source).concat(mapped);
-    if (box) box.dataset.items = JSON.stringify(merged);
-
-    // Yeni şikayet algılama (ilk yüklemede bildirim yok)
-    const isFirst = reportsFirstLoad[source] !== false;
-    if (!isFirst) {
-      mapped.forEach(x => {
-        const key = source + "/" + x.id;
-        if (!knownReportIds.has(key)) {
-          knownReportIds.add(key);
-          // Sadece bekleyen / yeni olanları bildir
-          if (reportStatusGroup(x.status) === "BEKLİYOR") {
-            notifyNewReport(x, source);
-          }
-        }
-      });
-    } else {
-      mapped.forEach(x => knownReportIds.add(source + "/" + x.id));
-      reportsFirstLoad[source] = false;
-    }
-
-    for (const key of Array.from(reportRecords.keys())) {
-      if (key.startsWith(source + "/")) reportRecords.delete(key);
-    }
-    merged.forEach(x => reportRecords.set(source + "/" + x.id, x));
-
-    const ordered = merged.slice().sort((a,b) => Number(b.ts||b.timestamp||b.createdAt||0) - Number(a.ts||a.timestamp||a.createdAt||0));
-    if (box) {
-      box.innerHTML = ordered.length ? ordered.map(x => {
-        const origin = x.platform === "Arkadaş Bul" ? "Arkadaş Bul – Sohbet’ten şikâyet" : "Sosyal Platform’dan şikâyet";
-        const detail = x.detail||x.body||x.text||x.message||x.reason||x.msg||x.description||"Açıklama yok";
-        const reporter = x.reporterName||x.from||x.name||x.fullName||"Üye bildirimi";
-        const target = x.targetName||x.target||x.targetUid||"Belirtilmemiş";
-        const subtype = x.platform === "Sosyal Platform" ? (x.source||"Sosyal Platform") : (x.room||"Sohbet");
-        const group = reportStatusGroup(x.status);
-        const borderColor = group === "BEKLİYOR" ? "#c58d45" : (group === "SONUÇLANDI" ? "#276749" : "#7f1d1d");
-        return `<div style="border:1px solid #34475d;border-left:4px solid ${borderColor};border-radius:8px;padding:10px;margin:7px 0;background:#0a1726">
-          <b style="color:#f0d38d">${safe(origin)}</b>
-          <span class="pill" style="background:${group==="BEKLİYOR"?"#80501d":group==="SONUÇLANDI"?"#276749":"#7f1d1d"};color:white;margin-left:6px">${group}</span>
-          <div><b>Bildiren:</b> ${safe(reporter)} · <b>Hedef:</b> ${safe(target)}</div>
-          <div><b>Konu:</b> ${safe(x.type||x.subject||x.category||subtype)} · <b>Kaynak:</b> ${safe(x.room||x.source||subtype)}</div>
-          <div style="white-space:pre-wrap;margin:5px 0">${safe(detail)}</div>
-          <small>${safe(x.status||"Yeni")} · ${safe(stamp(x.ts||x.time||x.timestamp||x.createdAt))} · Kayıt: ${safe(x.id||"")}</small>
-        </div>`;
-      }).join("") : "Henüz görüntülenebilir şikâyet kaydı yok.";
+  function renderReports(items,source){
+    const box=$id("crossProjectReports");
+    const existing=box&&box.dataset.items?JSON.parse(box.dataset.items):[];
+    const merged=existing.filter(x=>x.platform!==source).concat(items.map(x=>Object.assign({},x,{platform:source})));
+    if(box)box.dataset.items=JSON.stringify(merged);
+    for(const key of Array.from(reportRecords.keys())) if(key.startsWith(source+"/")) reportRecords.delete(key);
+    merged.forEach(x=>reportRecords.set(source+"/"+x.id,x));
+    const ordered=merged.slice().sort((a,b)=>Number(b.ts||b.timestamp||b.createdAt||0)-Number(a.ts||a.timestamp||a.createdAt||0));
+    if(box){
+      box.innerHTML=ordered.length?ordered.map(x=>{
+        const origin=x.platform==="Arkadaş Bul"?"Arkadaş Bul – Sohbet’ten yeni şikâyet":"Sosyal Platform’dan yeni şikâyet";
+        const detail=x.detail||x.body||x.text||x.message||x.reason||x.msg||x.description||"Açıklama yok";
+        const reporter=x.reporterName||x.from||x.name||x.fullName||"Üye bildirimi";
+        const target=x.targetName||x.target||x.targetUid||"Belirtilmemiş";
+        const subtype=x.platform==="Sosyal Platform"?(x.source||"Sosyal Platform"):(x.room||"Sohbet");
+        return `<div style="border:1px solid #34475d;border-left:4px solid #c58d45;border-radius:8px;padding:10px;margin:7px 0;background:#0a1726"><b style="color:#f0d38d">${safe(origin)}</b><div><b>Bildiren:</b> ${safe(reporter)} · <b>Hedef:</b> ${safe(target)}</div><div><b>Konu:</b> ${safe(x.type||x.subject||x.category||subtype)} · <b>Kaynak:</b> ${safe(x.room||x.source||subtype)}</div><div style="white-space:pre-wrap;margin:5px 0">${safe(detail)}</div><small>${safe(x.status||"Yeni")} · ${safe(stamp(x.ts||x.time||x.timestamp||x.createdAt))} · Kayıt: ${safe(x.id||"")}</small></div>`;
+      }).join(""):"Henüz görüntülenebilir şikâyet kaydı yok.";
     }
     renderReportTable(merged);
-    updateReportBadges();
-    // Ana sayfa önizlemesi
-    const homeBox = $id("homeReportsPreview");
-    if (homeBox) {
-      const pending = ordered.filter(x => reportStatusGroup(x.status) === "BEKLİYOR").slice(0, 5);
-      if (!pending.length) {
-        homeBox.innerHTML = ordered.length
-          ? '<div class="noticeitem muted">Bekleyen şikâyet yok. Toplam kayıt: ' + ordered.length + '</div>'
-          : '<div class="noticeitem muted">Platform bağlantısı kurulunca canlı şikâyetler burada görünür.</div>';
-      } else {
-        homeBox.innerHTML = pending.map(x => {
-          const origin = x.platform === "Arkadaş Bul" ? "Arkadaş Bul" : "Sosyal Platform";
-          const room = x.room || x.contextId || x.source || "";
-          const subject = x.type || x.subject || x.category || "Şikâyet";
-          const who = x.reporterName || x.from || x.name || x.fullName || "Üye";
-          const go = x.platform === "Arkadaş Bul" && room
-            ? `page('arkadasBulChat');inspectRoomChat('${safe(room).replace(/'/g,"&#39;")}');`
-            : `page('reports');`;
-          return `<div class="noticeitem" style="cursor:pointer" onclick="${go}">🚨 <b>${safe(origin)}</b>${room ? " · " + safe(room) : ""} · ${safe(subject)} <span class="pill" style="background:#b83242;color:white">${safe(who)}</span></div>`;
-        }).join("");
-      }
-    }
   }
   function renderReportTable(items){
     const tbody=$id("reportTableBody");if(!tbody)return;
@@ -1748,7 +1520,7 @@ window.addEventListener('DOMContentLoaded', () => {
       const detail=x.detail||x.body||x.text||x.message||x.reason||"";
       const group=reportStatusGroup(x.status);
       const color=group==="SONUÇLANDI"?"#276749":group==="OLUMSUZ"?"#7f1d1d":"#80501d";
-      return `<tr data-report-key="${safe(key)}"><td><b>${safe(who)}</b><br><small>${safe(x.platform)}</small></td><td>${safe(room)}</td><td><b>${safe(subject)}</b><br><small>${safe(detail)}</small></td><td><span class="pill" style="background:${color};color:white">${group}</span></td><td><button type="button" class="btn-orange" data-report-action="reply">✉ Cevapla</button> <button type="button" class="btn-blue" data-report-action="connect">Bağlan</button> <button type="button" class="btn-green" data-report-action="resolve">Sonuçlandır</button> <button type="button" class="btn-orange" data-report-action="hold">Beklet</button> <button type="button" class="btn-red" data-report-action="delete">Sil</button></td></tr>`;
+      return `<tr data-report-key="${safe(key)}"><td><b>${safe(who)}</b><br><small>${safe(x.platform)}</small></td><td>${safe(room)}</td><td><b>${safe(subject)}</b><br><small>${safe(detail)}</small></td><td><span class="pill" style="background:${color};color:white">${group}</span></td><td><button type="button" class="btn-blue" data-report-action="connect">Bağlan</button> <button type="button" class="btn-green" data-report-action="resolve">Sonuçlandır</button> <button type="button" class="btn-orange" data-report-action="hold">Beklet</button> <button type="button" class="btn-red" data-report-action="delete">Sil</button></td></tr>`;
     }).join(""):`<tr><td colspan="5" class="muted">${items.length?"Bu filtrede şikâyet yok.":"Henüz Firebase üzerinden şikâyet kaydı alınmadı."}</td></tr>`;
   }
   async function actOnReport(key,action){
@@ -1765,22 +1537,6 @@ window.addEventListener('DOMContentLoaded', () => {
         await ref.update({status:source==="Arkadaş Bul"?"Çözüldü":"resolved",resolvedAt:firebase.database.ServerValue.TIMESTAMP,resolvedBy:"sekreterlik"});
       }else if(action==="hold"){
         await ref.update({status:source==="Arkadaş Bul"?"Beklemede":"pending",heldAt:firebase.database.ServerValue.TIMESTAMP,heldBy:"sekreterlik"});
-      }else if(action==="reply"){
-        const msg=prompt("Şikâyet sahibine gönderilecek cevabı yazın:","Talebiniz alınmıştır, inceleniyor.");
-        if(!msg||!msg.trim())return;
-        await ref.update({status:source==="Arkadaş Bul"?"Çözüldü":"resolved",reply:{by:"ESERKON Sekreterlik",text:msg.trim(),at:new Date().toISOString()}});
-        // Kullaniciya bildirim: Arkadas Bul -> panel_messages, Sosyal Platform -> users/{uid}/notifications
-        try{
-          if(source==="Arkadaş Bul"){
-            const repName=rec.reporterName||rec.from||rec.name||"";const repUid=rec.reporterUid||"";
-            const inbox=friendDb.ref("panel_messages").push();
-            await inbox.set({type:"message",recipientName:repName,recipientUid:repUid,senderName:"ESERKON Sekreterlik",body:"Şikâyetiniz yanıtlandı: "+msg.trim(),ts:Date.now(),read:false,replyTo:rec.id||""});
-          }else{
-            const tUid=rec.reporterUid||rec.targetUid||"";
-            if(tUid){await socialDb.ref("users/"+tUid+"/notifications").push({title:"Şikâyetiniz yanıtlandı",body:msg.trim(),from:"ESERKON Sekreterlik",at:firebase.database.ServerValue.TIMESTAMP,read:false});}
-          }
-          if(typeof toast==="function")toast("✉ Cevap gönderildi ve kullanıcıya bildirim düştü.");
-        }catch(nErr){console.warn("Bildirim gönderilemedi:",nErr);if(typeof toast==="function")toast("⚠️ Cevap kaydedildi ancak kullanıcı bildirimi gönderilemedi.");}
       }else if(action==="connect"){
         const room=rec.room||rec.contextId||"";
         if(source==="Arkadaş Bul"&&room){page("arkadasBulChat");window.inspectRoomChat(room);}
@@ -1807,21 +1563,18 @@ window.addEventListener('DOMContentLoaded', () => {
   if(reportFilter&&!reportFilter.dataset.bound){reportFilter.dataset.bound="1";reportFilter.addEventListener("change",()=>renderReportTable(Array.from(reportRecords.values())));}
   function flattenRecords(value){
     const out=[];
-    function walk(v,path,depth){
+    function walk(v,path){
       if(!v||typeof v!=="object"){out.push({path,value:v});return;}
       const keys=Object.keys(v);
       if(!keys.length){out.push({path,value:""});return;}
       keys.forEach(k=>{
         const child=v[k];
-        if(child&&typeof child==="object"){
-          if(depth>=1){out.push({path:path?path+"/"+k:k,value:child});}
-          else walk(child,path?path+"/"+k:k,depth+1);
-        }
+        if(child&&typeof child==="object")out.push({path:path?path+"/"+k:k,value:child});
         else out.push({path:path?path+"/"+k:k,value:child});
       });
     }
-    walk(value,"",0);
-    return out.slice(0,150);
+    walk(value,"");
+    return out.slice(0,100);
   }
   const socialSnapshots={};
   function renderSocialData(path,value){
@@ -1833,36 +1586,9 @@ window.addEventListener('DOMContentLoaded', () => {
       const rows=flattenRecords(socialSnapshots[p]);
       const items=rows.filter(r=>r.value&&typeof r.value==="object");
       return `<section style="margin-bottom:12px"><h3 style="color:#f0d38d">${safe(p)} <small>(${items.length})</small></h3>`+
-        (items.length?items.map(r=>{const o=r.value;
-          const st=o.status||"BEKLİYOR";
-          const stColor=st==="BEKLİYOR"?"#c58d45":(st==="approved"||st==="resolved"||st==="Çözüldü")?"#276749":"#7f1d1d";
-          return `<div style="border-bottom:1px solid #293747;padding:7px"><b>${safe(r.path)}</b><div>${safe(o.fullName||o.name||o.email||o.teacher||o.subject||o.detail||"Kayıt")}</div>
-          <div><span class="pill" style="background:${stColor};color:white">${safe(st)}</span> <small>${safe(stamp(o.createdAt||o.timestamp))}</small>
-          <button type="button" class="btn-blue" style="font-size:10px;padding:2px 6px" data-social-root="${safe(p)}" data-social-path="${safe(r.path)}">✉ Durum / Cevap</button></div></div>`}).join(""):
+        (items.length?items.map(r=>{const o=r.value;return `<div style="border-bottom:1px solid #293747;padding:7px"><b>${safe(r.path)}</b><div>${safe(o.fullName||o.name||o.email||o.teacher||o.subject||o.detail||o.status||"Kayıt")}</div><small>${safe(o.status||"")} · ${safe(stamp(o.createdAt||o.timestamp))}</small></div>`}).join(""):
         `<div class="muted">${p==="etutRequests"?"Etüt talepleri var; gerçek etüt odası/mesaj kayıt sistemi bu uygulama sürümünde bulunmuyor.":"Kayıt yok."}</div>`)+`</section>`;
     }).join("");
-  }
-  async function actOnSocialRecord(root, subPath, btn){
-    if(!socialDb)return alert("Sosyal Platform bağlantısı açık değil.");
-    const msg=prompt("Bu kayıt için durum / cevap metni yazın:","Talebiniz alınmıştır, en kısa sürede size dönüş yapılacaktır.");
-    if(!msg||!msg.trim())return;
-    try{
-      await socialDb.ref(root+"/"+subPath).update({status:"answered",reply:msg.trim(),answeredAt:new Date().toISOString(),answeredBy:"ESERKON Sekreterlik"});
-      // Talep sahibine bildirim dus
-      const uidPart=String(subPath).split("/")[0]||"";
-      if(uidPart&&root!=="publicProfiles"){
-        await socialDb.ref("users/"+uidPart+"/notifications").push({title:"Talebiniz yanıtlandı",body:msg.trim(),from:"ESERKON Sekreterlik",at:firebase.database.ServerValue.TIMESTAMP,read:false});
-      }
-      if(typeof toast==="function")toast("✉ Kayıt güncellendi ve kullanıcıya bildirim gönderildi.");
-    }catch(e){console.error(e);alert("İşlem başarısız: "+(e.message||e)+". Rules yazma iznini kontrol edin.");}
-  }
-  const socialListBox=$id("socialLiveList");
-  if(socialListBox&&!socialListBox.dataset.bound){
-    socialListBox.dataset.bound="1";
-    socialListBox.addEventListener("click",e=>{
-      const b=e.target.closest("button[data-social-root]");if(!b)return;
-      actOnSocialRecord(b.dataset.socialRoot,b.dataset.socialPath,b);
-    });
   }
   function renderFriendRoomChoices(messages){
     const names=[...new Set(messages.map(m=>String(m.room||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"tr"));
@@ -1870,15 +1596,6 @@ window.addEventListener('DOMContentLoaded', () => {
     groups.forEach(([el,list])=>{if(!el||!list.length)return;el.innerHTML=list.map(n=>`<div class="room" role="button" tabindex="0" onclick="inspectRoomChat('${safe(n).replace(/'/g,"&#39;")}')"><b>${safe(n)}</b></div>`).join("")});
     if(!names.length){const el=$id("friendFirebaseStatus");if(el)el.textContent="Bağlantı açık; henüz chat_messages içinde oda adı bulunan mesaj yok.";}
   }
-  window.sendInspectRoomMessage = async function(){
-    const inp=$id("chatInspectMsgInput");const txt=(inp&&inp.value||"").trim();
-    if(!txt)return alert("Lütfen bir mesaj yazın.");
-    if(!friendDb||!activeRoom)return alert("Önce bir sohbet odası seçin.");
-    try{
-      await friendDb.ref("chat_messages").push({uid:"admin",name:"ESERKON Yönetimi",text:txt,room:activeRoom,time:Date.now(),h:new Date().toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}),sys:true});
-      inp.value="";if(typeof toast==="function")toast("📢 Mesaj "+activeRoom+" odasına iletildi.");
-    }catch(e){console.error(e);alert("Mesaj gönderilemedi: "+(e.message||e));}
-  };
   async function applyFriendModeration(action){
     if(!friendDb||!activeRoom){alert("Önce bir sohbet odası seçin.");return;}
     const latest=currentFriendMessages.filter(m=>m.room===activeRoom).slice(-1)[0];
@@ -1901,13 +1618,6 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // Ana sekreter Firebase oturumu başarıyla açılınca diğer projelere aynı kimlikle bağlanmayı dener.
   window.eserkonStartCrossProjectIntegration = startCrossProjectIntegration;
-  window.eserkonGetPendingReportCount = function() {
-    let n = 0;
-    reportRecords.forEach(x => {
-      if (reportStatusGroup(x.status) === "BEKLİYOR") n++;
-    });
-    return n;
-  };
 })();
 </script>
 
