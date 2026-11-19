@@ -812,6 +812,7 @@ function setActiveUser(user){
     }
     checkAdminAccess();
     updatePanelBadge();
+    listenPanelMessagesFromFirebase();
 }
 
 function getRememberedUser(){
@@ -863,6 +864,24 @@ function saveAuditLogs(){ localStorage.setItem('eserkon_audit_logs', JSON.string
 function addAuditLog(text){ adminAuditLogs.unshift({ time: new Date().toLocaleString('tr-TR'), text: text }); saveAuditLogs(); renderAuditList(); }
 
 let panelMessages = JSON.parse(localStorage.getItem('eserkon_panel_msgs')) || [];
+// Firebase panel_messages canli senkron (sekreterlik cevaplari dahil)
+function listenPanelMessagesFromFirebase(){
+    if(!currentUser) return;
+    const myUid = currentUser.uid || currentUser.id;
+    if(!myUid) return;
+    if(window.__pmListenerBound === myUid) return;
+    window.__pmListenerBound = myUid;
+    db.ref('panel_messages').orderByChild('recipientUid').equalTo(myUid).limitToLast(50).on('value', snap => {
+        const val = snap.val() || {};
+        const list = Object.keys(val).map(k => {
+            const m = val[k];
+            return { id: k, type: m.type || 'message', recipientName: m.recipientName || currentUser.name, senderName: m.senderName || 'ESERKON', body: m.body || '', date: m.ts ? new Date(m.ts).toLocaleString('tr-TR') : (m.date || ''), ts: m.ts || 0, read: !!m.read };
+        }).filter(m => m.body);
+        let changed = false;
+        list.forEach(m => { if(!panelMessages.some(x => x.id === m.id)){ panelMessages.unshift(m); changed = true; } });
+        if(changed){ savePanelMsgs(); updatePanelBadge(); if(document.getElementById('vPanel').classList.contains('active-view')) renderPanelInbox(); }
+    }, err => console.warn('panel_messages dinleme hatası', err));
+}
 panelMessages.forEach(m => { if(!m.id) m.id = uid(); if(!m.type) m.type = 'message'; if(m.read === undefined) m.read = true; });
 let invites = JSON.parse(localStorage.getItem('eserkon_invites') || '[]');
 let reports = JSON.parse(localStorage.getItem('eserkon_reports') || '[]');
