@@ -174,6 +174,7 @@ body.eserkon-auth-locked .app{display:none!important}
 </style>
 
 
+<base target="_blank">
 </head>
 <body class="eserkon-auth-locked">
 
@@ -1337,6 +1338,46 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 else eserkonBindAuthForms();
 /* ========== /ESERKON AUTH ========== */
 
+/* Eksik baslatma fonksiyonlari: onAuthStateChanged bunlari cagiriyordu,
+   tanimlanmadiklari icin giris sonrasi Firebase baslatmasi yarida kesiliyordu. */
+window.loadSocialFirebase=async function(){
+  if(!euid())return;
+  const snap=await eserkonDB.ref('socialPosts').once('value');
+  const val=snap.val()||{};
+  socialPosts=Object.values(val).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  nativeSetItem('eserkon_social_posts_v8',JSON.stringify(socialPosts));
+  renderSocial();
+};
+window.loadFriendsFirebase=async function(){
+  if(!euid())return;
+  loadFriendState();
+  renderFriendArea();
+};
+window.renderPersonalFirebaseData=async function(){
+  if(!euid())return;
+  const box=document.getElementById('dashboardActivity');
+  if(box){
+    const list=(events||[]).slice(-6).reverse();
+    box.innerHTML=list.length?list.map(ev=>{
+      const ti=(typeof typeInfo==='function')?typeInfo(ev.type):['PROGRAM','📅',''];
+      return '<div class="feed-item"><span class="tag">'+ti[0]+'</span><h4>'+escapeHtml(ev.title||'')+'</h4><p>'+escapeHtml(ev.date||'')+' • '+escapeHtml(ev.time||'')+'</p></div>';
+    }).join(''):'<div class="empty">Henüz AJANDAM kaydı yok.</div>';
+  }
+  const inbox=document.getElementById('personalInbox');
+  if(inbox&&inbox.querySelector('.empty'))inbox.innerHTML='<div class="empty">Kişisel içerikler Firebase üzerinden hazırlandığında burada görünür.</div>';
+};
+window.updateFirebaseDashboard=async function(){
+  if(!euid())return;
+  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=String(v);};
+  set('statFriends',(friendState.accepted||[]).length);
+  set('statWeekEvents',(typeof events!=='undefined'?events.filter(e=>e.date>=todayKey()).slice(0,7).length:0));
+  set('statFiles',socialPosts.length);
+  const nCount=document.getElementById('newMessageCount');
+  if(nCount)set('statMessages',nCount.textContent||'0');
+  const dfc=document.getElementById('dashboardFriendCount');
+  if(dfc)dfc.textContent=(friendState.accepted||[]).length+' üye';
+};
+
 eserkonAuth.onAuthStateChanged(async user=>{
   eserkonCurrentUser=user;
   const gate=document.getElementById('eserkonAuthGate');
@@ -1361,6 +1402,14 @@ eserkonAuth.onAuthStateChanged(async user=>{
     await renderPersonalFirebaseData();
     await updateFirebaseDashboard();
     await renderProfilePhoto();
+    // Sekreterlik / yonetim bildirimleri (users/{uid}/notifications)
+    try{
+      eserkonDB.ref('users/'+user.uid+'/notifications').orderByChild('at').startAt(Date.now()-604800000).on('child_added',snap=>{
+        const n=snap.val();if(!n||n.__seen)return;
+        eserkonDB.ref('users/'+user.uid+'/notifications/'+snap.key+'/__seen').set(true);
+        showToast((n.title||'ESERKON Bildirimi')+' • '+(n.body||''));
+      });
+    }catch(_e){}
   }catch(err){
     console.error('ESERKON Firebase baslatma hatasi',err);
     showToast('Firebase baglantisi kurulamadi.');
