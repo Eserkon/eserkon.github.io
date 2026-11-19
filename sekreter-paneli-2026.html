@@ -17,6 +17,7 @@
 .detail-table td{font-size:12px;word-break:break-word;white-space:pre-wrap}.detail-table td:first-child{color:var(--gold);width:150px;white-space:normal}
 @media(max-width:950px){.grid{grid-template-columns:1fr 1fr}.roomgrid{grid-template-columns:1fr 1fr}}@media(max-width:700px){.layout{display:block}aside{width:100%;position:relative;height:auto;display:grid;grid-template-columns:1fr 1fr}aside small{grid-column:1/-1}.profile{grid-column:1/-1}main{width:100%;padding:10px}.fieldgrid{grid-template-columns:1fr}.cols{grid-template-columns:1fr}.topright{gap:4px}.clock{display:none}.brand{font-size:10px}}
 </style><base target="_blank">
+<base target="_blank">
 </head><body>
 <header>
   <div class="brand">Ⓔ ESERKON <span class="muted">| sekreter-paneli.html</span></div>
@@ -65,9 +66,19 @@
   
   <div class="grid">
     <div class="card stat"><strong id="statWeb">0</strong>Web Başvurusu</div>
-    <div class="card stat"><strong>2</strong>Şikâyet Odası</div>
-    <div class="card stat"><strong>2</strong>Bekleyen Talep</div>
-    <div class="card stat"><strong>14</strong>Aktif Oda</div>
+    <div class="card stat"><strong id="statOpenReports">0</strong>Açık Şikâyet</div>
+    <div class="card stat"><strong id="statPendingReq">0</strong>Bekleyen Talep</div>
+    <div class="card stat"><strong id="statActiveRooms">0</strong>Aktif Oda</div>
+  </div>
+
+  <div class="card" style="border:2px solid #d7b46a">
+    <h2>🔌 Platform Bağlantı Durumu (canlı teşhis)</h2>
+    <div class="sub" style="margin-bottom:8px">Her platform için kimlik doğrulama ve veritabanı okuma testi. Kırmızıysa altındaki mesaj ne yapılacağını söyler.</div>
+    <div class="service-status-badges" style="margin:0">
+      <div id="diagArkadas" class="s-badge gray"><span class="s-dot"></span>💬 Arkadaş Bul: bağlantı bekleniyor…</div>
+      <div id="diagSosyal" class="s-badge gray"><span class="s-dot"></span>🌐 Sosyal Platform: bağlantı bekleniyor…</div>
+    </div>
+    <div id="diagDetail" class="muted" style="font-size:12px;line-height:1.6">Sekreter girişi yapıldığında bağlantılar otomatik kurulur.</div>
   </div>
 
   <div class="cols">
@@ -1419,7 +1430,30 @@ window.addEventListener('DOMContentLoaded', () => {
     if(row)row.classList.remove("hidden");
   };
 
+  function setDiag(id, ok, text){
+    const el=$id(id);if(!el)return;
+    el.className="s-badge "+(ok===true?"green":ok===false?"red":"gray");
+    el.innerHTML='<span class="s-dot"></span>'+text;
+  }
+  function diagLog(msg){
+    const d=$id("diagDetail");if(d)d.innerHTML=msg+"<br>"+d.innerHTML;
+  }
+  // Gercek okuma testi: kurallar izin veriyor mu gosterir
+  async function testReadAccess(dbInst, label, diagId){
+    if(!dbInst){setDiag(diagId,false,label+": bağlantı yok");return false;}
+    try{
+      await dbInst.ref("reports").limitToFirst(1).once("value");
+      setDiag(diagId,true,label+": bağlı, veri okunabiliyor ✓");
+      return true;
+    }catch(e){
+      setDiag(diagId,false,label+": kimlik OK ama veri OKUNAMIYOR ✗");
+      diagLog("⚠️ <b>"+label+"</b> veri okuma reddedildi: <i>"+safe(e.message)+"</i> → Firebase Console'da bu projenin Realtime Database <b>Rules</b> bölümüne yeni rules dosyasını yapıştırıp <b>Publish</b> edin ve sekreter e-postasının doğrulanmış olduğundan emin olun.");
+      return false;
+    }
+  }
   async function connectSecondary(app, config, email, password, label, statusId){
+    const diagId = label==="Arkadaş Bul" ? "diagArkadas" : "diagSosyal";
+    setDiag(diagId,null,label+": bağlanılıyor…");
     try{
       const existing = firebase.apps.find(a => a.name === label);
       const a = existing || firebase.initializeApp(config, label);
@@ -1464,10 +1498,21 @@ window.addEventListener('DOMContentLoaded', () => {
         }
       }
       status(statusId, label + " kimlik doğrulaması başarılı; veritabanı izinleri kontrol ediliyor.", false);
-      return a.database();
+      const dbInst=a.database();
+      // E-posta dogrulanmamissa uyar (rules, auth.token.email karsilastirmasi icin dogrulama sart)
+      try{
+        if(!authInst.currentUser.emailVerified){
+          await authInst.currentUser.sendEmailVerification();
+          diagLog("📧 <b>"+label+"</b>: sekreter e-postası doğrulanmamış. Gelen kutunuzdaki doğrulama linkine tıklayın; alternatif olarak Firebase Console → Authentication → kullanıcıyı doğrulanmış işaretleyin.");
+        }
+      }catch(_e){}
+      await testReadAccess(dbInst, label, diagId);
+      return dbInst;
     } catch (e) {
       status(statusId, label + " kimlik doğrulaması başarısız: " + e.message +
         " (Bu projede aynı sekreter e-postası ve şifresi tanımlı olmalı; Realtime Database Rules okuma izni vermeli.)", true);
+      setDiag(diagId,false,label+": giriş başarısız ✗");
+      diagLog("❌ <b>"+label+"</b> giriş hatası: <i>"+safe(e.message)+"</i> → Sekreter paneline girerken kullandığınız <b>1. şifre</b> bu projede geçerli olmalı; panelde oturumu kapatıp tekrar girin.");
       return null;
     }
   }
@@ -1561,6 +1606,27 @@ window.addEventListener('DOMContentLoaded', () => {
       badge.textContent = pending ? String(pending) : "";
       badge.style.display = pending ? "" : "none";
     }
+    // Genel Bakis istatistik kartlari (canli)
+    try {
+      const openEl=$id("statOpenReports");if(openEl)openEl.textContent=String(pending);
+      let pendingReq=0;
+      if(typeof socialSnapshots!=="undefined"){
+        ["etutRequests","contactRequests","requests"].forEach(p=>{
+          const snap=socialSnapshots[p]||{};
+          Object.keys(snap).forEach(uid=>{
+            const u=snap[uid]||{};
+            Object.keys(u).forEach(k=>{
+              const rec=u[k]||{};
+              const st=String(rec.status||"BEKLİYOR").toLocaleUpperCase("tr-TR");
+              if(st==="BEKLİYOR"||st==="PENDING"||st==="NEW")pendingReq++;
+            });
+          });
+        });
+      }
+      const prEl=$id("statPendingReq");if(prEl)prEl.textContent=String(pendingReq);
+      const rooms=new Set(currentFriendMessages.map(m=>String(m.room||"").trim()).filter(Boolean));
+      const roomEl=$id("statActiveRooms");if(roomEl)roomEl.textContent=String(rooms.size);
+    } catch(_e){}
     // Global zil sayacı: web formları + bekleyen şikayetler
     try {
       const webUnread = parseInt(($("bellcount") && $("bellcount").textContent) || "0", 10) || 0;
