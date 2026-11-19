@@ -16,6 +16,19 @@
 .preview{background:#ffffff;color:#102b4b;border-radius:8px;max-width:560px;margin:auto;overflow:hidden;border:1px solid var(--gold);box-shadow:0 4px 15px #0006}.ph{background:#10335e;color:#ffd77e;text-align:center;padding:16px;border-bottom:3px solid var(--gold)}.ph h3{margin:0;font-size:18px;letter-spacing:2px}.ph div{font-size:11px;color:#fff;margin-top:2px}.ph small{font-style:italic;color:#ffd77e;font-size:10px}.pb{padding:18px;min-height:130px;text-align:left;font-size:12px;line-height:1.5}.code{margin:15px auto;background:#10335e;color:white;border:1px solid var(--gold);padding:10px;text-align:center;width:200px;border-radius:4px}.code span{font-size:11px;display:block;margin-bottom:4px}.code b{display:block;background:white;color:#10335e;font-size:20px;letter-spacing:5px;padding:8px;border-radius:2px}.pf{padding:12px 16px;background:#f4f7fb;font-size:10px;color:#334863;border-top:1px solid #dce4ee;text-align:left;line-height:1.4}.foot{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.4}.toast{display:none;position:fixed;bottom:16px;right:16px;background:#172a42;border:1px solid var(--gold);padding:12px;border-radius:8px;z-index:12;max-width:min(400px,90vw);font-size:13px}.modalback{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:12px;z-index:10}.noticeitem{padding:8px;border-bottom:1px solid var(--line)}.noticeitem:last-child{border:0}.marquee-bar{background:#243b55;color:#f3d99d;padding:8px 10px;font-size:11px;border-radius:6px;margin-bottom:12px;overflow:hidden;white-space:nowrap;border:1px solid var(--gold)}.marquee-bar marquee{font-weight:bold}.recip-list{max-height:140px;overflow-y:auto;background:#081321;border:1px solid #30465f;border-radius:7px;padding:8px;margin:4px 0 8px}.recip-item{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #16263a;font-size:12px}.recip-item:last-child{border:0}
 .detail-table td{font-size:12px;word-break:break-word;white-space:pre-wrap}.detail-table td:first-child{color:var(--gold);width:150px;white-space:normal}
 @media(max-width:950px){.grid{grid-template-columns:1fr 1fr}.roomgrid{grid-template-columns:1fr 1fr}}@media(max-width:700px){.layout{display:block}aside{width:100%;position:relative;height:auto;display:grid;grid-template-columns:1fr 1fr}aside small{grid-column:1/-1}.profile{grid-column:1/-1}main{width:100%;padding:10px}.fieldgrid{grid-template-columns:1fr}.cols{grid-template-columns:1fr}.topright{gap:4px}.clock{display:none}.brand{font-size:10px}}
+
+.platform-diagnostic{border:1px solid var(--gold);background:#111f32;border-radius:11px;padding:14px;margin:0 0 12px}
+.platform-diagnostic h2{margin:0 0 7px;color:var(--gold)}
+.platform-diagnostic .pd-note{color:var(--muted);font-size:12px;line-height:1.45}
+.platform-diagnostic .pd-row{display:flex;flex-wrap:wrap;gap:8px;margin:9px 0}
+.pd-pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:18px;padding:5px 10px;background:#0b1625;font-size:11px;font-weight:bold}
+.pd-dot{width:8px;height:8px;border-radius:50%;background:#64748b}
+.pd-pill.green{border-color:#168653;color:#7ee0ad}.pd-pill.green .pd-dot{background:#168653;box-shadow:0 0 7px #168653}
+.pd-pill.red{border-color:#a93643;color:#ff9ca6}.pd-pill.red .pd-dot{background:#a93643;box-shadow:0 0 7px #a93643}
+.pd-pill.gray{border-color:#4a5d73;color:#b0bfd0}.pd-pill.gray .pd-dot{background:#64748b}
+.pd-detail{font-size:12px;line-height:1.45;margin-top:5px;color:#b8c8d9;white-space:pre-wrap}
+.pd-detail.error{color:#ffaaaa}
+
 </style><base target="_blank">
 </head><body>
 <header>
@@ -62,6 +75,17 @@
 <section id="home">
   <h1>Genel Bakış</h1>
   <div class="sub">Arkadaş Bul, Sosyal Platform, Mesajlaşma ve ESERKON web başvuruları tek merkezde.</div>
+
+  <div class="platform-diagnostic" id="platformDiagnosticCard">
+    <h2>🔌 Platform Bağlantı Durumu (canlı teşhis)</h2>
+    <div class="pd-note">Her platform için kimlik doğrulama ve veritabanından gerçek okuma testi yapılır. Yeşil yalnızca iki test de başarılı olduğunda yanar.</div>
+    <div class="pd-row">
+      <span class="pd-pill gray" id="friendPlatformBadge"><i class="pd-dot"></i>Arkadaş Bul: kontrol bekliyor</span>
+      <span class="pd-pill gray" id="socialPlatformBadge"><i class="pd-dot"></i>Sosyal Platform: kontrol bekliyor</span>
+    </div>
+    <div class="pd-detail" id="friendPlatformDetail">Sekreter girişi yapıldığında Arkadaş Bul bağlantısı kontrol edilecek.</div>
+    <div class="pd-detail" id="socialPlatformDetail">Sekreter girişi yapıldığında Sosyal Platform bağlantısı kontrol edilecek.</div>
+  </div>
   
   <div class="grid">
     <div class="card stat"><strong id="statWeb">0</strong>Web Başvurusu</div>
@@ -1090,7 +1114,7 @@ function loadServiceSettings() {
 }
 function refreshServiceBadges() {
   const cfg = getServiceSettings();
-  setBadgeStatus('firebase', !!(firebase.apps && firebase.apps.length));
+  setBadgeStatus('firebase', null);
   // Worker ve Supabase rozetleri yalnızca yapılandırma durumunu gösterir; canlı sağlık kontrolü değildir.
   setBadgeStatus('cloudflare', null);
   setBadgeStatus('brevo', null);
@@ -1211,6 +1235,11 @@ function secureExit() {
   if (confirm('Güvenli çıkış yapmak istediğinize emin misiniz?')) {
     localStorage.removeItem('eserkon_logged_in');
     auth.signOut().catch(err => console.error('Firebase çıkış hatası:', err));
+    ['Arkadaş Bul','Sosyal Platform'].forEach(name => {
+      const app = firebase.apps.find(a => a.name === name);
+      if (app) app.auth().signOut().catch(err => console.warn(name+' çıkış hatası:',err));
+    });
+    if (window.eserkonStopCrossProjectIntegration) window.eserkonStopCrossProjectIntegration();
     $('mainLayout').style.display = 'none';
     $('openAuthBtn').style.display = '';
     stopListeners();
@@ -1369,6 +1398,8 @@ window.addEventListener('DOMContentLoaded', () => {
   function addListener(ref, cb, onError, statusId, label){
     ref.on("value", cb, err => {
       status(statusId, label + " erişim reddedildi / hata: " + err.message, true);
+      const platform = statusId === "friendFirebaseStatus" ? "friend" : "social";
+      setPlatformState(platform, false, label + " okuma izni reddedildi: " + explainDbError(err));
       if(onError) onError(err);
     });
     secondaryListeners.push([ref, cb]);
@@ -1411,28 +1442,106 @@ window.addEventListener('DOMContentLoaded', () => {
     if(row)row.classList.remove("hidden");
   };
 
-  async function connectSecondary(app, config, email, password, label, statusId){
+  function setPlatformState(which, ok, message){
+    const isFriend = which === "friend";
+    const badge = $id(isFriend ? "friendPlatformBadge" : "socialPlatformBadge");
+    const detail = $id(isFriend ? "friendPlatformDetail" : "socialPlatformDetail");
+    const label = isFriend ? "Arkadaş Bul" : "Sosyal Platform";
+    if(badge){
+      badge.className = "pd-pill " + (ok === true ? "green" : ok === false ? "red" : "gray");
+      badge.innerHTML = '<i class="pd-dot"></i>' + label + ": " +
+        (ok === true ? "bağlantı başarılı" : ok === false ? "bağlantı başarısız" : "kontrol ediliyor");
+    }
+    if(detail){
+      detail.textContent = message || "";
+      detail.classList.toggle("error", ok === false);
+    }
+  }
+  function explainAuthError(e){
+    const code = (e && e.code) || "";
+    const map = {
+      "auth/invalid-credential":"Firebase Authentication giriş bilgileri hatalı veya bu projede bu kullanıcı tanımlı değil.",
+      "auth/wrong-password":"Firebase Authentication şifresi hatalı.",
+      "auth/user-not-found":"Bu Firebase projesinde sekreter e-posta hesabı bulunamadı.",
+      "auth/invalid-email":"Sekreter e-posta adresi geçersiz.",
+      "auth/user-disabled":"Sekreter hesabı bu Firebase projesinde devre dışı bırakılmış.",
+      "auth/too-many-requests":"Çok fazla giriş denemesi yapıldı; geçici güvenlik engeli var.",
+      "auth/network-request-failed":"Firebase Authentication sunucusuna ağ bağlantısı kurulamadı.",
+      "auth/operation-not-allowed":"Bu Firebase projesinde E-posta/Şifre ile giriş yöntemi etkin değil."
+    };
+    return map[code] || ("Kimlik doğrulama hatası" + (code ? " ("+code+")" : "") + ": " + ((e && e.message) || "Bilinmeyen hata"));
+  }
+  function explainDbError(e){
+    const code=(e&&e.code)||"";
+    if(code==="PERMISSION_DENIED" || /permission_denied/i.test((e&&e.message)||""))
+      return "Firebase Realtime Database Rules bu sekreter hesabına ilgili yolu okumak için izin vermiyor. İlgili projede .read kuralı ve auth.email yetkisi kontrol edilmeli.";
+    if(code==="NETWORK_ERROR" || /network/i.test((e&&e.message)||""))
+      return "Veritabanına ağ bağlantısı kurulamadı. İnternet, databaseURL ve Firebase servis durumu kontrol edilmeli.";
+    return (e&&e.message) || code || "Bilinmeyen veritabanı hatası";
+  }
+  async function connectSecondary(config, email, password, label, statusId, which){
     try{
       const existing=firebase.apps.find(a=>a.name===label);
       const a=existing || firebase.initializeApp(config,label);
       const auth=a.auth();
+      if(auth.currentUser && auth.currentUser.email !== email){
+        await auth.signOut();
+      }
       if(!auth.currentUser){
+        if(!password){
+          throw {code:"auth/relogin-required",message:"Bu platformun oturumu kapalı. Sekreter giriş ekranından Firebase şifresiyle yeniden giriş yapın."};
+        }
+        await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
         await auth.signInWithEmailAndPassword(email,password);
       }
-      status(statusId,label+" kimlik doğrulaması başarılı; veritabanı izinleri kontrol ediliyor.",false);
-      return a.database();
+      if(!auth.currentUser || auth.currentUser.email !== email){
+        throw {code:"auth/invalid-credential",message:"Doğrulanan hesap beklenen sekreter hesabıyla eşleşmiyor."};
+      }
+      status(statusId,label+" kimlik doğrulandı; veritabanı okuma testi yapılıyor.",false);
+      return {db:a.database(),authUser:auth.currentUser};
     }catch(e){
-      status(statusId,label+" kimlik doğrulaması başarısız: "+e.message+
-        " (Bu projede aynı sekreter hesabı yoksa ayrı yetki tanımlanmalıdır.)",true);
+      const detail = e && e.code==="auth/relogin-required" ? e.message : explainAuthError(e);
+      setPlatformState(which,false,detail);
+      status(statusId,label+" bağlantı kurulamadı: "+detail,true);
       return null;
+    }
+  }
+  async function testPlatformReads(which, database, paths){
+    const label=which==="friend"?"Arkadaş Bul":"Sosyal Platform";
+    setPlatformState(which,null,label+" kimlik doğrulandı. Gerçek veritabanı okuma testi sürüyor...");
+    try{
+      const results=[];
+      for(const path of paths){
+        await database.ref(path).limitToLast(1).once("value");
+        results.push(path+": okuma başarılı");
+      }
+      setPlatformState(which,true,"Kimlik doğrulama başarılı. Veritabanı okuma testi başarılı: "+results.join(" · ")+".");
+      return true;
+    }catch(e){
+      setPlatformState(which,false,"Kimlik doğrulama başarılı; ancak "+explainDbError(e)+" Test edilen yollar: "+paths.join(", ")+".");
+      status(which==="friend"?"friendFirebaseStatus":"socialFirebaseStatus",
+        label+" veritabanı okuma testi başarısız: "+explainDbError(e),true);
+      return false;
     }
   }
 
   async function startCrossProjectIntegration(password){
     stopSecondary();
+    setPlatformState("friend",null,"Arkadaş Bul kimlik doğrulaması başlatılıyor...");
+    setPlatformState("social",null,"Sosyal Platform kimlik doğrulaması başlatılıyor...");
     const email = (window.FIREBASE_LOGIN_EMAIL || "eserkon.yasam.merkezi@protonmail.com");
-    friendDb = await connectSecondary(friendApp,FRIEND_CONFIG,email,password,"Arkadaş Bul","friendFirebaseStatus");
-    socialDb = await connectSecondary(socialApp,SOCIAL_CONFIG,email,password,"Sosyal Platform","socialFirebaseStatus");
+    const friendConnection = await connectSecondary(FRIEND_CONFIG,email,password,"Arkadaş Bul","friendFirebaseStatus","friend");
+    const socialConnection = await connectSecondary(SOCIAL_CONFIG,email,password,"Sosyal Platform","socialFirebaseStatus","social");
+    friendDb = friendConnection ? friendConnection.db : null;
+    socialDb = socialConnection ? socialConnection.db : null;
+
+    if(friendDb){
+      await testPlatformReads("friend",friendDb,["reports","chat_messages"]);
+    }
+    if(socialDb){
+      await testPlatformReads("social",socialDb,["reports","etutRequests"]);
+    }
+
     // Erişim talepleri ve tek kullanımlık kodlar ana sekreter veritabanında tutulur.
     // Böylece Bize Ulaşın ve Başvurular ile aynı Firebase projesi kullanılır.
     accessDb = db;
@@ -1445,20 +1554,16 @@ window.addEventListener('DOMContentLoaded', () => {
       addListener(chatRef,snap=>{
         const v=snap.val()||{};
         currentFriendMessages=Object.keys(v).map(k=>Object.assign({id:k},v[k]||{}));
-        status("friendFirebaseStatus","Arkadaş Bul: sohbet verisi canlı olarak alınıyor ("+currentFriendMessages.length+" kayıt).",false);
         renderFriendMessages();
         renderFriendRoomChoices(currentFriendMessages);
         bindModerationButtons();
-      },null,"friendFirebaseStatus","Arkadaş Bul");
+      },null,"friendFirebaseStatus","Arkadaş Bul sohbetleri");
       const reportRef=friendDb.ref("reports").limitToLast(100);
       addListener(reportRef,snap=>{
         const v=snap.val()||{};
         const rows=Object.keys(v).map(k=>Object.assign({id:k},v[k]||{}));
         renderReports(rows,"Arkadaş Bul");
-        status("friendFirebaseStatus","Arkadaş Bul reports canlı bağlantısı açık · "+rows.length+" kayıt.",false);
-      },err=>{
-        status("friendFirebaseStatus","Arkadaş Bul reports okunamadı: "+(err&&err.message||"erişim reddedildi"),true);
-      },"friendFirebaseStatus","Arkadaş Bul şikâyetleri");
+      },null,"friendFirebaseStatus","Arkadaş Bul şikâyetleri");
       const usersRef=friendDb.ref("users");
       addListener(usersRef,snap=>{
         const n=Object.keys(snap.val()||{}).length;
@@ -1471,12 +1576,12 @@ window.addEventListener('DOMContentLoaded', () => {
         const ref=socialDb.ref(path).limitToLast(100);
         addListener(ref,snap=>{
           renderSocialData(path,snap.val()||{});
-          status("socialFirebaseStatus","Sosyal Platform: "+path+" verisi güncellendi.",false);
         },null,"socialFirebaseStatus","Sosyal Platform "+path);
       });
       const reportsRef=socialDb.ref("reports").limitToLast(100);
       addListener(reportsRef,snap=>{
-        renderReports(Object.keys(snap.val()||{}).map(k=>Object.assign({id:k},(snap.val()||{})[k]||{})),"Sosyal Platform");
+        const val=snap.val()||{};
+        renderReports(Object.keys(val).map(k=>Object.assign({id:k},val[k]||{})),"Sosyal Platform");
       },null,"socialFirebaseStatus","Sosyal Platform şikâyetleri");
     }
   }
@@ -1618,6 +1723,12 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // Ana sekreter Firebase oturumu başarıyla açılınca diğer projelere aynı kimlikle bağlanmayı dener.
   window.eserkonStartCrossProjectIntegration = startCrossProjectIntegration;
+  window.eserkonStopCrossProjectIntegration = function(){
+    stopSecondary();
+    friendDb = null; socialDb = null; currentFriendMessages = [];
+    setPlatformState("friend",null,"Sekreter oturumu kapatıldı; bağlantı bekleniyor.");
+    setPlatformState("social",null,"Sekreter oturumu kapatıldı; bağlantı bekleniyor.");
+  };
 })();
 </script>
 
