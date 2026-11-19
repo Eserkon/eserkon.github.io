@@ -199,16 +199,7 @@
       <table>
         <thead><tr><th>ŞİKAYET EDEN</th><th>ODA / BİRİM</th><th>İDDİA / KONU</th><th>DURUM</th><th>İŞLEMLER</th></tr></thead>
         <tbody id="reportTableBody">
-          <tr data-status="BEKLİYOR" id="rep_1">
-            <td><b>Arzu K.</b></td><td><b>Öğrenci Odası 1</b></td><td>Hakaret şikayeti.</td>
-            <td><span class="pill rep-status-pill" style="background:#80501d;color:white">BEKLİYOR</span></td>
-            <td>
-              <button class="btn-blue" style="font-size:10px;padding:3px 6px" onclick="page('arkadasBulChat'); inspectRoomChat('Öğrenci Odası 1');">Bağlan</button>
-              <button class="btn-green" style="font-size:10px;padding:3px 6px" id="rep1SonucBtn">Sonuçlandır</button>
-              <button class="btn-orange" style="font-size:10px;padding:3px 6px" id="rep1BekletBtn">Beklet</button>
-              <button class="btn-red" style="font-size:10px;padding:3px 6px" id="rep1SilBtn">Sil</button>
-            </td>
-          </tr>
+          <tr><td colspan="5" class="muted">Arkadaş Bul ve Sosyal Platform bağlantısı bekleniyor…</td></tr>
         </tbody>
       </table>
     </div>
@@ -1485,27 +1476,87 @@ window.addEventListener('DOMContentLoaded', () => {
       },null,"socialFirebaseStatus","Sosyal Platform şikâyetleri");
     }
   }
+  const reportRecords = new Map();
+  function reportStatusGroup(value){
+    const v=String(value||"").toLocaleUpperCase("tr-TR");
+    if(/SONUÇ|COZ|ÇÖZ|RESOLV|CLOSED|DONE/.test(v))return "SONUÇLANDI";
+    if(/OLUMSUZ|OLUMSUZ|REJECT|RED/.test(v))return "OLUMSUZ";
+    return "BEKLİYOR";
+  }
   function renderReports(items,source){
     const box=$id("crossProjectReports");
-    if(!box)return;
-    const existing=box.dataset.items?JSON.parse(box.dataset.items):[];
-    const merged=existing.filter(x=>x.source!==source).concat(items.map(x=>Object.assign({},x,{source})));
-    box.dataset.items=JSON.stringify(merged);
+    const existing=box&&box.dataset.items?JSON.parse(box.dataset.items):[];
+    const merged=existing.filter(x=>x.platform!==source).concat(items.map(x=>Object.assign({},x,{platform:source})));
+    if(box)box.dataset.items=JSON.stringify(merged);
+    for(const key of Array.from(reportRecords.keys())) if(key.startsWith(source+"/")) reportRecords.delete(key);
+    merged.forEach(x=>reportRecords.set(source+"/"+x.id,x));
     const ordered=merged.slice().sort((a,b)=>Number(b.ts||b.timestamp||b.createdAt||0)-Number(a.ts||a.timestamp||a.createdAt||0));
-    box.innerHTML=ordered.length?ordered.map(x=>{
-      const origin=x.source==="Arkadaş Bul"?"Arkadaş Bul – Sohbet’ten yeni şikâyet":"Sosyal Platform’dan yeni şikâyet";
-      const detail=x.detail||x.body||x.text||x.message||x.reason||x.msg||x.description||"Açıklama yok";
-      const reporter=x.reporterName||x.from||x.name||x.fullName||"Üye bildirimi";
-      const target=x.targetName||x.target||x.targetUid||"Belirtilmemiş";
-      const subtype=x.source==="Sosyal Platform"?(x.sourceType||x.source||"Sosyal Platform"):(x.room||"Sohbet");
-      return `<div style="border:1px solid #34475d;border-left:4px solid #c58d45;border-radius:8px;padding:10px;margin:7px 0;background:#0a1726">
-        <b style="color:#f0d38d">${safe(origin)}</b><div><b>Bildiren:</b> ${safe(reporter)} · <b>Hedef:</b> ${safe(target)}</div>
-        <div><b>Konu:</b> ${safe(x.type||x.subject||x.category||subtype)} · <b>Kaynak ayrıntısı:</b> ${safe(x.room||x.source||subtype)}</div>
-        <div style="white-space:pre-wrap;margin:5px 0">${safe(detail)}</div>
-        <small>${safe(x.status||"Yeni")} · ${safe(stamp(x.ts||x.time||x.timestamp||x.createdAt))} · Kayıt: ${safe(x.id||"")}</small>
-      </div>`;
-    }).join(""):"Henüz görüntülenebilir şikâyet kaydı yok.";
+    if(box){
+      box.innerHTML=ordered.length?ordered.map(x=>{
+        const origin=x.platform==="Arkadaş Bul"?"Arkadaş Bul – Sohbet’ten yeni şikâyet":"Sosyal Platform’dan yeni şikâyet";
+        const detail=x.detail||x.body||x.text||x.message||x.reason||x.msg||x.description||"Açıklama yok";
+        const reporter=x.reporterName||x.from||x.name||x.fullName||"Üye bildirimi";
+        const target=x.targetName||x.target||x.targetUid||"Belirtilmemiş";
+        const subtype=x.platform==="Sosyal Platform"?(x.source||"Sosyal Platform"):(x.room||"Sohbet");
+        return `<div style="border:1px solid #34475d;border-left:4px solid #c58d45;border-radius:8px;padding:10px;margin:7px 0;background:#0a1726"><b style="color:#f0d38d">${safe(origin)}</b><div><b>Bildiren:</b> ${safe(reporter)} · <b>Hedef:</b> ${safe(target)}</div><div><b>Konu:</b> ${safe(x.type||x.subject||x.category||subtype)} · <b>Kaynak:</b> ${safe(x.room||x.source||subtype)}</div><div style="white-space:pre-wrap;margin:5px 0">${safe(detail)}</div><small>${safe(x.status||"Yeni")} · ${safe(stamp(x.ts||x.time||x.timestamp||x.createdAt))} · Kayıt: ${safe(x.id||"")}</small></div>`;
+      }).join(""):"Henüz görüntülenebilir şikâyet kaydı yok.";
+    }
+    renderReportTable(merged);
   }
+  function renderReportTable(items){
+    const tbody=$id("reportTableBody");if(!tbody)return;
+    const filter=($id("reportFilterSelect")||{}).value||"all";
+    const rows=items.slice().sort((a,b)=>Number(b.ts||b.timestamp||b.createdAt||0)-Number(a.ts||a.timestamp||a.createdAt||0))
+      .filter(x=>filter==="all"||reportStatusGroup(x.status)===filter);
+    tbody.innerHTML=rows.length?rows.map(x=>{
+      const key=x.platform+"/"+x.id;
+      const who=x.reporterName||x.from||x.name||x.fullName||"Üye bildirimi";
+      const room=x.room||x.contextId||x.source||"Platform bildirimi";
+      const subject=x.type||x.subject||x.category||"Şikâyet";
+      const detail=x.detail||x.body||x.text||x.message||x.reason||"";
+      const group=reportStatusGroup(x.status);
+      const color=group==="SONUÇLANDI"?"#276749":group==="OLUMSUZ"?"#7f1d1d":"#80501d";
+      return `<tr data-report-key="${safe(key)}"><td><b>${safe(who)}</b><br><small>${safe(x.platform)}</small></td><td>${safe(room)}</td><td><b>${safe(subject)}</b><br><small>${safe(detail)}</small></td><td><span class="pill" style="background:${color};color:white">${group}</span></td><td><button type="button" class="btn-blue" data-report-action="connect">Bağlan</button> <button type="button" class="btn-green" data-report-action="resolve">Sonuçlandır</button> <button type="button" class="btn-orange" data-report-action="hold">Beklet</button> <button type="button" class="btn-red" data-report-action="delete">Sil</button></td></tr>`;
+    }).join(""):`<tr><td colspan="5" class="muted">${items.length?"Bu filtrede şikâyet yok.":"Henüz Firebase üzerinden şikâyet kaydı alınmadı."}</td></tr>`;
+  }
+  async function actOnReport(key,action){
+    const rec=reportRecords.get(key);if(!rec){alert("Şikâyet kaydı bulunamadı. Listeyi yenileyin.");return;}
+    const source=rec.platform;
+    const targetDb=source==="Arkadaş Bul"?friendDb:socialDb;
+    if(!targetDb){alert(source+" Firebase bağlantısı açık değil. İşlem yapılamadı.");return;}
+    const ref=targetDb.ref("reports/"+rec.id);
+    try{
+      if(action==="delete"){
+        if(!confirm("Bu şikâyet kaydı Firebase veritabanından kalıcı olarak silinsin mi?"))return;
+        await ref.remove();
+      }else if(action==="resolve"){
+        await ref.update({status:source==="Arkadaş Bul"?"Çözüldü":"resolved",resolvedAt:firebase.database.ServerValue.TIMESTAMP,resolvedBy:"sekreterlik"});
+      }else if(action==="hold"){
+        await ref.update({status:source==="Arkadaş Bul"?"Beklemede":"pending",heldAt:firebase.database.ServerValue.TIMESTAMP,heldBy:"sekreterlik"});
+      }else if(action==="connect"){
+        const room=rec.room||rec.contextId||"";
+        if(source==="Arkadaş Bul"&&room){page("arkadasBulChat");window.inspectRoomChat(room);}
+        else if(source==="Sosyal Platform"){
+          page("social");
+          const note=$id("socialFirebaseStatus");if(note)note.textContent="İlgili şikâyet: "+(rec.source||"Sosyal Platform")+" · Bağlam: "+(room||"Belirtilmemiş");
+        }else alert("Bu şikâyet kaydında doğrudan oda bilgisi bulunmuyor.");
+      }
+    }catch(e){
+      console.error("Şikâyet işlemi başarısız",e);
+      alert("İşlem Firebase tarafından reddedildi: "+(e.message||e)+". İlgili projenin Realtime Database Rules yazma iznini kontrol edin.");
+    }
+  }
+  const reportTable=$id("reportTableBody");
+  if(reportTable&&!reportTable.dataset.bound){
+    reportTable.dataset.bound="1";
+    reportTable.addEventListener("click",e=>{
+      const btn=e.target.closest("button[data-report-action]");if(!btn)return;
+      const tr=btn.closest("tr[data-report-key]");if(!tr)return;
+      actOnReport(tr.dataset.reportKey,btn.dataset.reportAction);
+    });
+  }
+  const reportFilter=$id("reportFilterSelect");
+  if(reportFilter&&!reportFilter.dataset.bound){reportFilter.dataset.bound="1";reportFilter.addEventListener("change",()=>renderReportTable(Array.from(reportRecords.values())));}
   function flattenRecords(value){
     const out=[];
     function walk(v,path){
