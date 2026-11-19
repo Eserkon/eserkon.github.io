@@ -608,6 +608,19 @@ const db = firebase.database();
 
 // ===== ORTAK AYARLAR: DOSYA YOLLARI (otomatik yedek yol denemesi) =====
 const MEDIA_BASES = ['../images/', 'images/', '/images/', 'https://www.eserkon.com.tr/images/'];
+// MP3 dosyaları için ayrı arama yolları
+const MUSIC_BASES = [
+  '../muzik/', 'muzik/', '/muzik/',
+  '../music/', 'music/', '/music/',
+  '../mp3/', 'mp3/', '/mp3/',
+  '../sohbet/', 'sohbet/', '/sohbet/',
+  '../images/', 'images/', '/images/',
+  'https://www.eserkon.com.tr/muzik/',
+  'https://www.eserkon.com.tr/music/',
+  'https://www.eserkon.com.tr/mp3/',
+  'https://www.eserkon.com.tr/sohbet/',
+  'https://www.eserkon.com.tr/images/'
+];
 const VIDEO_BASES = ['../sohbet/', 'sohbet/', '/sohbet/', 'https://www.eserkon.com.tr/sohbet/'];
 const CHAT_ROOMS = ['Genel Salon', 'Öğretmenler Odası', 'Öğrenciler Odası', 'Ziyaretçiler Odası', 'Özel Sohbet Odası'];
 let customMedia = { top: [], chat: [], music: [] };
@@ -900,11 +913,24 @@ const musicPlaylist = [
     { name: 'Nurettin Rençber - Ben Seni Uzaklarda Sevdim', file: 'nurettin-rencber - ben-seni-uzaklarda-sevdim.mp3', alts: ['nurettin-rençber - ben-seni-uzaklarda-sevdim.mp3'] },
     { name: 'Seyfi Doğanay - Delidir Seni Sevmeyen', file: 'seyfi-doganay - delidir-seni-sevmeyen.mp3' },
     { name: 'Seyfi Doğanay - Nerdesin', file: 'seyfi-doganay - nerdesin.mp3' },
-    { name: 'Akustik Romantik - Bir Tek Sen', file: 'muzik1_2.mp3' },
-    { name: 'Akustik Melodi - Yanımda Kal', file: 'muzik2_2.mp3' },
-    { name: 'Gitar Akustik - Bu Nasıl Aşk', file: 'mp3.mp3' },
-    { name: 'Neşeli Melodi - Seni Seviyorum', file: 'mp4.mp3' },
-    { name: 'Dinlendirici Enstrümantal Ney & Gitar', file: 'yalniz-coban_2.mp3' }
+    { name: 'Cavit Karabey - Veremli Kız', file: 'cavit-karabey - veremli-kiz.mp3' },
+    { name: 'Coşkun Sabah - Aşığım Sana', file: 'coskun-sabah - asigim-sana.mp3' },
+    { name: 'Esengül - Taht Kurmuşsun Kalbime', file: 'esengul - taht-kurmussun-kalbime.mp3' },
+    { name: 'Fatih Kısaparmak - Seni Seviyorum', file: 'fatih-kisaparmak - feat-sebnem-kisaparmak-seni-seviyorum.mp3' },
+    { name: 'Fatih & Şebnem Kısaparmak - Canım Benim', file: 'fatih-kisaparmak-ebnem-kisaparmak - canim-benim.mp3' },
+    { name: 'Hüner Coşkuner - Beni Sevmeni İstiyorum', file: 'huner-coskuner - beni-sevmeni-istiyorum.mp3' },
+    { name: 'İskender Ulus - Komşu Kızı', file: 'iskender-ulus - komsu-kizi-komsu-oglu.mp3' },
+    { name: 'İskender Ulus - Sevdiğime Dokunmayın', file: 'iskender-ulus - sevdigime-dokunmayin.mp3' },
+    { name: 'Mine Koşan - Yağmurun Sesine Bak', file: 'mine-kosan - yagmurun-sesine-bak-dert-bende.mp3' },
+    { name: 'Murat Göğebakan - Ay Yüzlüm', file: 'murat-gogebakan - ay-yuzlum.mp3' },
+    { name: 'Naside Göktürk - Sakın Ha', file: 'naside-gokturk - sakin-ha.mp3' },
+    { name: 'Şebnem Kısaparmak - İkimiz Bir Fidanın', file: 'sebnem-kisaparmak - ikimiz-bir-fidanin.mp3' },
+    { name: 'Şebnem Kısaparmak - Sen Gelince Aklıma', file: 'sebnem-kisaparmak - sen-gelince-aklima.mp3' },
+    { name: 'Yıldırım Caner - Hatırası Var', file: 'yildirim-caner - hatirasi-var.mp3' },
+    { name: 'Yıldırım Caner - Senin İçin Burdayım', file: 'yildirim-caner - senin-icin-burdayim.mp3' },
+    { name: 'Yıldırım Caner - Seviyorum Ama Kimi', file: 'yildirim-caner - seviyorum-ama-kimi.mp3' },
+    { name: 'Yıldırım Caner - Yerdeki Yapraklar', file: 'yildirim-caner - yerdeki-yapraklar.mp3' },
+    { name: 'Yusuf Hayaloğlu - Beni Düşün Unutma', file: 'yusuf-hayaloglu - beni-dusun-unutma.mp3' }
 ];
 
 function toast(t){const e=document.getElementById('ts');e.textContent=t;e.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>e.style.display='none',2600)}
@@ -979,8 +1005,9 @@ function showUserActionsModal(targetName){
 
 function reportUser(targetName){
     closeM();
-    createReport(currentUser ? currentUser.name : 'Ziyaretçi', targetName, 'Sohbet odası şikâyeti', activeChatRoom);
-    toast('⚠️ ' + targetName + ' şikâyet edildi. Yönetici paneline iletildi.');
+    const room = activeChatRoom || currentRoomKey() || '';
+    const detail = 'Kullanıcı şikâyeti · Oda: ' + room + ' · Hedef: ' + targetName;
+    createReport(currentUser ? currentUser.name : 'Ziyaretçi', targetName, 'Sohbet odası şikâyeti', detail);
 }
 
 function blockUserModal(targetName){
@@ -1980,8 +2007,10 @@ function getPlaylist(){
 }
 function trackCandidates(t){
     if(t.blob) return [{ url: t.blob, base: null }];
+    if(t.url) return [{ url: t.url, base: null }];
     const names = [t.file].concat(t.alts || []); const out = [];
-    MEDIA_BASES.forEach(b => names.forEach(n => out.push({ url: b + n, base: b })));
+    const bases = (typeof MUSIC_BASES !== 'undefined' && MUSIC_BASES.length) ? MUSIC_BASES : MEDIA_BASES;
+    bases.forEach(b => names.forEach(n => out.push({ url: b + n, base: b })));
     return out;
 }
 function stopAudioOnly(){
@@ -2004,7 +2033,11 @@ function playTrackAt(idx){
         const p = a.play();
         if(p && p.then) p.then(() => {
             if(audioPlayer !== a) return;
-            if(c.base){ const k = MEDIA_BASES.indexOf(c.base); if(k > 0){ MEDIA_BASES.splice(k, 1); MEDIA_BASES.unshift(c.base); } }
+            if(c.base){
+                const bases = (typeof MUSIC_BASES !== 'undefined') ? MUSIC_BASES : MEDIA_BASES;
+                const k = bases.indexOf(c.base);
+                if(k > 0){ bases.splice(k, 1); bases.unshift(c.base); }
+            }
             toast('🎶 Oynatılıyor: ' + t.name); closeM();
         }).catch(err => {
             if(audioPlayer !== a) return;
@@ -2169,15 +2202,67 @@ function checkIncomingInvites(){
     if(!inv && shownInviteId){ document.getElementById('inviteModal').style.display = 'none'; clearInterval(invInterval); shownInviteId = null; currentInviteId = null; }
 }
 function createReport(from, target, subject, body){
-    const rec = { id: uid(), from, target, subject, body: body || '', time: new Date().toLocaleString('tr-TR'), status: 'Açık', ts: Date.now(), room: activeChatRoom || '' };
+    const room = activeChatRoom || currentRoomKey() || '';
+    const ts = Date.now();
+    const timeStr = new Date().toLocaleString('tr-TR');
+    const me = currentUser || {};
+    const targetUser = userByName(target) || {};
+    const rec = {
+        id: uid(),
+        from: from || me.name || 'Ziyaretçi',
+        target: target || '',
+        subject: subject || 'Sohbet odası şikâyeti',
+        body: body || '',
+        time: timeStr,
+        status: 'Açık',
+        ts: ts,
+        room: room
+    };
     reports.unshift(rec);
     saveReports();
-    db.ref('reports').push({
-        from, target, subject, body: body || '', time: rec.time, status: 'Açık', ts: rec.ts, room: rec.room
-    }).catch(e => console.warn('report fb', e));
-    addAuditLog(`Şikâyet: ${from}, ${target} kişisini şikâyet etti (${subject}).`);
-    updateDashboardStats(); renderReports();
-    toast('Şikâyet yöneticiye iletildi.');
+    updateDashboardStats();
+    renderReports();
+    addAuditLog('Şikâyet: ' + rec.from + ', ' + rec.target + ' kişisini şikâyet etti (' + rec.subject + ').');
+
+    // Sekreter paneli ve yönetici paneli için ortak şema
+    const payload = {
+        from: rec.from,
+        reporterName: rec.from,
+        reporterUid: me.uid || me.id || (auth.currentUser && auth.currentUser.uid) || '',
+        target: rec.target,
+        targetName: rec.target,
+        targetUid: targetUser.uid || targetUser.id || '',
+        subject: rec.subject,
+        type: 'kullanici_sikayet',
+        category: 'Sohbet',
+        detail: rec.body || ('Oda: ' + room),
+        body: rec.body || '',
+        message: rec.body || '',
+        reason: rec.body || subject || '',
+        room: room,
+        source: 'Arkadaş Bul',
+        status: 'BEKLİYOR',
+        time: timeStr,
+        ts: ts,
+        createdAt: new Date(ts).toISOString(),
+        platform: 'Arkadaş Bul'
+    };
+
+    if (!auth.currentUser) {
+        toast('⚠️ Giriş oturumu yok. Şikâyet yalnızca bu cihazda kaydedildi; Firebase’e yazılamadı.');
+        console.warn('createReport: auth.currentUser yok');
+        return;
+    }
+
+    db.ref('reports').push(payload)
+        .then(() => {
+            toast('✅ Şikâyet yöneticiye ve sekreter paneline iletildi.');
+        })
+        .catch(e => {
+            console.error('report fb', e);
+            toast('❌ Şikâyet Firebase’e yazılamadı: ' + (e && e.message ? e.message : e) +
+                ' (Realtime Database Rules yazma iznini kontrol edin.)');
+        });
 }
 function renderReports(){
     const tb = document.getElementById('reportRows'); if(!tb) return;
