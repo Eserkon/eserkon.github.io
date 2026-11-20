@@ -913,6 +913,7 @@ function expireRestrictions(){
 let targetUser = null;
 let activeRoomMembers = currentUser ? [currentUser] : []; 
 let activeChatRoom = 'Ziyaretçiler Odası';
+let activePrivatePartner = '';
 let msgs = JSON.parse(localStorage.getItem('eserkon_chat_msgs') || '[]');
 function saveMsgs(){
     try{ if(msgs.length > 300) msgs = msgs.slice(-300); localStorage.setItem('eserkon_chat_msgs', JSON.stringify(msgs)); }
@@ -1924,17 +1925,21 @@ function clearAuditLogs(){
 function switchChatRoom(roomName){
     const sel = document.getElementById('chatRoomFilter');
     const u = liveUser();
-    const deny = msg => { alert(msg); if(sel) sel.value = activeChatRoom; };
+    const deny = msg => { alert(msg); if(sel) sel.value = roomOptionValue(); };
+    let room = roomName, partner = '';
+    if(String(roomName).startsWith('priv:')){ room = 'Özel Sohbet Odası'; partner = String(roomName).slice(5); }
     if(u && !isAdmin()){
-        if(roomName === 'Özel Sohbet Odası'){
-            if(!privatePartners(u.name).length) return deny("⚠️ Özel odaya yalnızca kabul edilmiş davetle girilir.");
-        } else if(roomName !== myRoleRoom()){
-            return deny("⚠️ Yalnızca kendi kategorinizin odasına girebilirsiniz.");
+        if(room === 'Özel Sohbet Odası'){
+            const ps = privatePartners(u.name);
+            if(!ps.length) return deny("⚠️ Özel odaya yalnızca kabul edilmiş davetle girilir.");
+            if(partner && !ps.includes(partner)) return deny("⚠️ Bu özel odaya erişiminiz yok.");
+        } else if(room !== myRoleRoom()){
+            return deny("⚠️ Bu oda yalnızca ilgili kategorideki üyelere açıktır.");
         }
     }
-    activeChatRoom = roomName;
-    if(sel) sel.value = roomName;
-    toast(`Oda değiştirildi: ${roomName}`);
+    activeChatRoom = room;
+    if(room === 'Özel Sohbet Odası' && partner) activePrivatePartner = partner;
+    toast('Oda değiştirildi: ' + (room === 'Özel Sohbet Odası' ? 'Özel oda' + (currentPartner() ? ' · ' + currentPartner() : '') : room));
     listenChatRoom(currentRoomKey());
     draw();
 }
@@ -2146,7 +2151,7 @@ function draw(){
         if(i) i.onkeydown = e => { if(e.key === 'Enter') sendChatMessage(); };
     }
     const sel = document.getElementById('chatRoomFilter');
-    if(sel && sel.value !== activeChatRoom) sel.value = activeChatRoom;
+    if(sel && sel.value !== roomOptionValue()) sel.value = roomOptionValue();
 }
 
 // ===== ROL KURALLARI: öğretmen↔öğretmen, öğrenci↔öğrenci, ziyaretçi↔ziyaretçi =====
@@ -2156,15 +2161,27 @@ function myRoleRoom(){ return ROOM_BY_ROLE[myRoleName()] || 'Ziyaretçiler Odas�
 function sameRoleUser(u){ return !!u && !u.banned && (isAdmin() || (u.role || 'Normal Ziyaretçi') === myRoleName()); }
 function canInteractWith(name){ if(isAdmin()) return true; return sameRoleUser(userByName(name)); }
 function amRestricted(){ const r = window.__myRestriction; return !!(r && r.until && r.until > Date.now()); }
+const ROOM_LABELS = { 'Öğretmenler Odası': '👨‍🏫 Öğretmenler Odası', 'Öğrenciler Odası': '🎓 Öğrenciler Odası', 'Ziyaretçiler Odası': '⭐ Normal Ziyaretçiler Odası' };
+const ROOM_ONLY = { 'Öğretmenler Odası': 'yalnızca öğretmenler', 'Öğrenciler Odası': 'yalnızca öğrenciler', 'Ziyaretçiler Odası': 'yalnızca normal ziyaretçiler' };
+function currentPartner(){
+    const me = currentUser ? currentUser.name : ''; const p = privatePartners(me);
+    if(activePrivatePartner && p.includes(activePrivatePartner)) return activePrivatePartner;
+    return p.length ? p[p.length - 1] : '';
+}
+function roomOptionValue(){ return activeChatRoom === 'Özel Sohbet Odası' ? 'priv:' + currentPartner() : activeChatRoom; }
 function buildRoomOptions(){
     const sel = document.getElementById('chatRoomFilter'); if(!sel) return;
-    const opts = isAdmin() ? CHAT_ROOMS.slice() : [myRoleRoom(), 'Özel Sohbet Odası'];
-    const sig = opts.join('|');
-    if(sel.dataset.sig !== sig){
-        sel.innerHTML = opts.map(r => '<option value="' + r + '">' + (r === 'Özel Sohbet Odası' ? '🔒 ' + r + ' (Sadece Davetle)' : '💬 ' + r) + '</option>').join('');
-        sel.dataset.sig = sig;
-    }
-    sel.value = activeChatRoom;
+    const admin = isAdmin(); const mine = myRoleRoom();
+    const me = currentUser ? currentUser.name : '';
+    const partners = admin ? [] : privatePartners(me).filter((n, i, arr) => arr.indexOf(n) === i);
+    const html = ['Öğretmenler Odası', 'Öğrenciler Odası', 'Ziyaretçiler Odası'].map(r => {
+        const ok = admin || r === mine;
+        return '<option value="' + r + '"' + (ok ? '' : ' disabled') + '>' + (ok ? ROOM_LABELS[r] : '🚫 ' + r.replace(' Odası', '') + ' (' + ROOM_ONLY[r] + ')') + '</option>';
+    }).join('') + (partners.length
+        ? partners.map(n => '<option value="priv:' + escHtml(n) + '">🔒 Özel oda: ' + escHtml(n) + '</option>').join('')
+        : '<option value="priv:" disabled>🔒 Özel odalar (davet kabul edilince açılır)</option>');
+    if(sel.dataset.sig !== html){ sel.innerHTML = html; sel.dataset.sig = html; }
+    sel.value = roomOptionValue();
 }
 
 // Sekreterin verdiği kısıtlama / üyelikten çıkarma anında uygulanır
@@ -2214,7 +2231,7 @@ function listenInvitesFromFirebase(){
         invites = list; saveInvites();
         if(acceptedNow){
             toast('✅ ' + acceptedNow + ' davetinizi kabul etti.');
-            if(document.getElementById('vChat').classList.contains('active-view')) switchChatRoom('Özel Sohbet Odası');
+            if(document.getElementById('vChat').classList.contains('active-view')) switchChatRoom('priv:' + acceptedNow);
         }
         checkIncomingInvites();
         if(document.getElementById('vPanel').classList.contains('active-view')) renderPanelInbox();
@@ -2313,7 +2330,7 @@ function respondInvite(id, accept){
     inv.status = accept ? 'accepted' : 'declined'; saveInvites();
     db.ref('invites/' + id + '/status').set(inv.status).catch(e => toast('⚠️ Yanıt gönderilemedi: ' + e.message));
     addPanelItem('message', inv.from, accept ? '✅ ' + currentUser.name + ' davetinizi kabul etti. Özel Sohbet Odasında sizi bekliyor.' : '❌ ' + currentUser.name + ' şu an müsait değil.');
-    if(accept){ showView('vChat'); switchChatRoom('Özel Sohbet Odası'); }
+    if(accept){ activePrivatePartner = inv.from; showView('vChat'); switchChatRoom('priv:' + inv.from); }
     else { toast('Davet reddedildi (Müsait değilim).'); if(document.getElementById('vPanel').classList.contains('active-view')) renderPanelInbox(); }
 }
 function checkIncomingInvites(){
@@ -2410,15 +2427,15 @@ function pairKey(a, b){ return 'Özel:' + [a, b].sort().join('|'); }
 function privatePartners(name){ return invites.filter(i => i.status === 'accepted' && (i.from === name || i.to === name)).sort((a, b) => (a.time || 0) - (b.time || 0)).map(i => i.from === name ? i.to : i.from); }
 function currentRoomKey(){
     if(activeChatRoom !== 'Özel Sohbet Odası') return activeChatRoom;
-    const me = currentUser ? currentUser.name : ''; const p = privatePartners(me);
-    return p.length ? pairKey(me, p[p.length - 1]) : 'Özel:' + me;
+    const me = currentUser ? currentUser.name : ''; const p = currentPartner();
+    return p ? pairKey(me, p) : 'Özel:' + me;
 }
 function roomMembers(){
     const me = liveUser(); if(!me) return [];
     // Yönetici odada görünmez
     if(isAdmin()) return [];
     if(activeChatRoom === 'Özel Sohbet Odası'){
-        const names = [...new Set([me.name].concat(privatePartners(me.name)))].slice(0, 4);
+        const cp = currentPartner(); const names = cp ? [me.name, cp] : [me.name];
         return names.map(n => userByName(n) || { name: n }).filter(u => u && (u.email || '') !== 'admin@eserkon.org');
     }
     return [me];
