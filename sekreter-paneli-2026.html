@@ -67,15 +67,6 @@
   <h1>Genel Bakış</h1>
   <div class="sub">Arkadaş Bul, Sosyal Platform, Mesajlaşma ve ESERKON web başvuruları tek merkezde.</div>
   
-  <div class="card" id="platformConnectionCard" style="border:1px solid var(--gold);margin-bottom:12px">
-    <h2>🔌 Platform Bağlantı Durumu (canlı teşhis)</h2>
-    <div class="sub" style="margin-bottom:8px">Yeşil: kimlik doğrulandı ve gerçek veritabanı okuması başarılı. Kırmızı: hata ve yapılacak işlem aşağıda gösterilir.</div>
-    <div class="fieldgrid">
-      <div><div id="badge_friend_platform" class="s-badge gray"><span class="s-dot"></span>Arkadaş Bul: kontrol bekleniyor</div><p id="friendFirebaseStatus" class="muted" style="font-size:11px;margin:6px 0">Sekreter girişi yapıldığında kontrol edilecek.</p></div>
-      <div><div id="badge_social_platform" class="s-badge gray"><span class="s-dot"></span>Sosyal Platform: kontrol bekleniyor</div><p id="socialFirebaseStatus" class="muted" style="font-size:11px;margin:6px 0">Sekreter girişi yapıldığında kontrol edilecek.</p></div>
-    </div>
-  </div>
-
   <div class="grid">
     <div class="card stat"><strong id="statWeb">0</strong>Web Başvurusu</div>
     <div class="card stat"><strong>2</strong>Şikâyet Odası</div>
@@ -322,6 +313,7 @@
   </div>
   <div class="card">
     <h2>Canlı sohbet kayıtları</h2>
+    <p class="muted" id="friendFirebaseStatus">Arkadaş Bul bağlantısı henüz başlatılmadı.</p>
     <div id="friendChatLiveList" class="muted" style="max-height:360px;overflow:auto;background:#050a12;padding:10px;border-radius:6px">Giriş yapıldığında yetki durumuna göre kayıtlar yüklenecek.</div>
   </div>
   <div class="card" id="chatInspectCard" style="border:2px solid var(--gold)">
@@ -354,6 +346,7 @@
   </div>
   <div class="card">
     <h2>Sosyal Platform – canlı talepler ve moderasyon durumu</h2>
+    <p class="muted" id="socialFirebaseStatus">Sosyal Platform bağlantısı henüz başlatılmadı.</p>
     <div id="socialLiveList" class="muted" style="max-height:360px;overflow:auto;background:#050a12;padding:10px;border-radius:6px">Giriş yapıldığında yetki durumuna göre kayıtlar yüklenecek.</div>
   </div>
   <div class="card" id="etutInspectCard" style="border:2px solid var(--gold)">
@@ -556,7 +549,7 @@
 
 <!-- DİĞER MODÜLLER -->
 <section id="audit" class="hidden"><h1>⚖ Başkan Denetim Kayıtları</h1><div class="card"><p class="muted">Kayıtlar güvende.</p></div></section>
-<section id="studentReqs" class="hidden"><h1>Öğrenci Talepleri</h1><div class="card"><h2>📚 Etüt Talepleri (Sosyal Platform)</h2><p class="muted">Öğrencilerin öğretmen ve ders seçerek gönderdiği canlı talepler.</p><div id="socialStudentRequests" class="muted">Sosyal Platform bağlantısı bekleniyor.</div></div><div class="card"><h2>✉️ ESERKON'a İletilen Mesajlar</h2><div id="socialContactRequests" class="muted">Sosyal Platform bağlantısı bekleniyor.</div></div></section>
+<section id="studentReqs" class="hidden"><h1>Öğrenci Talepleri</h1><div class="card"><p class="muted">Bekleyen öğrenci talepleri.</p></div></section>
 <section id="teacherReqs" class="hidden"><h1>Öğretmen İstekleri</h1><div class="card"><p class="muted">Bekleyen öğretmen istekleri.</p></div></section>
 <section id="members" class="hidden"><h1>Üyeler & Profiller</h1><div class="card"><p class="muted">Kayıtlı üyeler.</p></div></section>
 <section id="social" class="hidden"><h1>Paylaşımlar</h1><div class="card"><p class="muted">Paylaşımlar.</p></div></section>
@@ -1280,10 +1273,7 @@ async function verifyLogin() {
     startListeners();
     startAccessRequestsListener(db);
     if (window.eserkonStartCrossProjectIntegration) {
-      // İkincil platformlar bağlanamasa bile ana sekreter paneli girişi açık kalır.
-      window.eserkonStartCrossProjectIntegration(p1).catch(err => {
-        console.warn('İkincil platform bağlantısı başarısız; ana panel girişi etkilenmedi:', err);
-      });
+      await window.eserkonStartCrossProjectIntegration(p1);
     }
     window.__eserkonManualLoginInProgress = false;
     toast('🔓 Firebase doğrulaması ve sekreter paneli girişi başarılı.');
@@ -1458,17 +1448,7 @@ window.addEventListener('DOMContentLoaded', () => {
   };
   function status(id, msg, isError){
     const el = $id(id);
-    if(el){ el.textContent = msg; el.style.color = isError === true ? "#ff9a9a" : (isError === null ? "#91a5ba" : "#a9d9b7"); }
-    const platform = id === "friendFirebaseStatus" ? "friend" : (id === "socialFirebaseStatus" ? "social" : null);
-    if(platform){
-      const badge = $id("badge_" + platform + "_platform");
-      if(badge){
-        badge.className = "s-badge " + (isError === null ? "gray" : (isError ? "red" : "green"));
-        const label = platform === "friend" ? "Arkadaş Bul" : "Sosyal Platform";
-        const state = isError === null ? ': kontrol ediliyor' : (isError ? ': bağlantı hatası' : ': bağlantı doğrulandı');
-        badge.innerHTML = '<span class="s-dot"></span>' + label + state;
-      }
-    }
+    if(el){ el.textContent = msg; el.style.color = isError ? "#ff9a9a" : "#a9d9b7"; }
   }
   function addListener(ref, cb, onError, statusId, label){
     ref.on("value", cb, err => {
@@ -1562,27 +1542,17 @@ window.addEventListener('DOMContentLoaded', () => {
         if(!password) throw new Error("Oturum yenilenemedi; Güvenli Çıkış yapıp tekrar giriş yapın.");
         await auth.signInWithEmailAndPassword(email,password);
       }
-      const secondaryDb = a.database();
-      // Sadece Auth yeterli değildir: rapor yolundan gerçek bir okuma testi yapılır.
-      await secondaryDb.ref("reports").limitToLast(1).once("value");
-      status(statusId,label+": kimlik doğrulandı ve reports veritabanından gerçek okuma başarılı.",false);
-      return secondaryDb;
+      status(statusId,label+" kimlik doğrulaması başarılı; veritabanı izinleri kontrol ediliyor.",false);
+      return a.database();
     }catch(e){
-      const code = e && e.code ? e.code + " · " : "";
-      let advice = "Firebase Authentication hesabını, e-posta doğrulamasını ve proje Rules okuma iznini kontrol edin.";
-      if(e && (e.code === "auth/invalid-credential" || e.code === "auth/wrong-password")) advice = "Bu Firebase projesinde sekreter hesabının 1. şifresi farklı veya hatalı.";
-      else if(e && e.code === "auth/user-not-found") advice = "Sekreter e-posta hesabı bu Firebase projesinde kayıtlı değil.";
-      else if(e && e.code === "PERMISSION_DENIED") advice = "Kimlik doğrulama tamamlandı; ancak /reports okuma izni yok. Realtime Database Rules kontrol edilmeli.";
-      else if(e && e.code === "auth/network-request-failed") advice = "Ağ bağlantısını ve Firebase proje adresini kontrol edin.";
-      status(statusId,label+" başarısız: "+code+(e.message||"Bilinmeyen hata")+". Yapılacak: "+advice,true);
+      status(statusId,label+" kimlik doğrulaması başarısız: "+e.message+
+        " (Bu projede aynı sekreter hesabı yoksa ayrı yetki tanımlanmalıdır.)",true);
       return null;
     }
   }
 
   async function startCrossProjectIntegration(password){
     stopSecondary();
-    status("friendFirebaseStatus","Arkadaş Bul: kimlik doğrulama ve veritabanı okuma testi yapılıyor…",null);
-    status("socialFirebaseStatus","Sosyal Platform: kimlik doğrulama ve veritabanı okuma testi yapılıyor…",null);
     const email = (window.FIREBASE_LOGIN_EMAIL || "eserkon.yasam.merkezi@protonmail.com");
     friendDb = await connectSecondary(friendApp,FRIEND_CONFIG,email,password,"Arkadaş Bul","friendFirebaseStatus");
     socialDb = await connectSecondary(socialApp,SOCIAL_CONFIG,email,password,"Sosyal Platform","socialFirebaseStatus");
@@ -1737,45 +1707,32 @@ window.addEventListener('DOMContentLoaded', () => {
   if(reportFilter&&!reportFilter.dataset.bound){reportFilter.dataset.bound="1";reportFilter.addEventListener("change",()=>renderReportTable(Array.from(reportRecords.values())));}
   function flattenRecords(value){
     const out=[];
-    const recordKeys=["studentUid","studentName","fullName","name","teacher","subject","msg","message","type","status","createdAt","date","timestamp"];
-    function walk(v,path,depth){
-      if(!v || typeof v!=="object" || depth>5) return;
+    function walk(v,path){
+      if(!v||typeof v!=="object"){out.push({path,value:v});return;}
       const keys=Object.keys(v);
-      const isRecord=recordKeys.some(k=>Object.prototype.hasOwnProperty.call(v,k));
-      if(isRecord){ out.push({path,value:v}); return; }
+      if(!keys.length){out.push({path,value:""});return;}
       keys.forEach(k=>{
         const child=v[k];
-        if(child && typeof child==="object") walk(child,path?path+"/"+k:k,depth+1);
+        if(child&&typeof child==="object")out.push({path:path?path+"/"+k:k,value:child});
+        else out.push({path:path?path+"/"+k:k,value:child});
       });
     }
-    walk(value,"",0);
-    return out.slice(-200);
+    walk(value,"");
+    return out.slice(0,100);
   }
   const socialSnapshots={};
   function renderSocialData(path,value){
     socialSnapshots[path]=value||{};
     const box=$id("socialLiveList");
+    if(!box)return;
     const paths=["etutRequests","contactRequests","requests","moderation","publicProfiles"];
-    const renderRows=(p)=>{
-      const rows=flattenRecords(socialSnapshots[p]||{});
-      if(!rows.length) return '<div class="muted">Henüz kayıt bulunmuyor.</div>';
-      return rows.slice().reverse().map(r=>{
-        const o=r.value||{};
-        const who=o.studentName||o.fullName||o.name||o.email||o.studentUid||r.path||"Öğrenci";
-        const detail=[o.teacher?"Öğretmen: "+o.teacher:"",o.subject?"Ders: "+o.subject:"",o.type?"Tür: "+o.type:"",o.msg||o.message||o.detail||""].filter(Boolean).join(" · ");
-        const date=o.createdAt||o.date||o.timestamp||o.ts;
-        return `<div style="border:1px solid #293747;border-radius:7px;padding:9px;margin:7px 0"><b>${safe(who)}</b><div>${safe(detail||"Talep kaydı")}</div><small>${safe(o.status||"Yeni")} · ${safe(stamp(date))} · ${safe(r.path)}</small></div>`;
-      }).join("");
-    };
-    if(box){
-      box.innerHTML=paths.filter(p=>socialSnapshots[p]!==undefined).map(p=>`<section style="margin-bottom:12px"><h3 style="color:#f0d38d">${safe(p)} <small>(${flattenRecords(socialSnapshots[p]||{}).length})</small></h3>${renderRows(p)}</section>`).join("");
-    }
-    const etut=$id("socialStudentRequests");
-    if(etut && socialSnapshots.etutRequests!==undefined) etut.innerHTML=renderRows("etutRequests");
-    const contact=$id("socialContactRequests");
-    if(contact && socialSnapshots.contactRequests!==undefined) contact.innerHTML=renderRows("contactRequests");
-    const count=flattenRecords(socialSnapshots.etutRequests||{}).length+flattenRecords(socialSnapshots.contactRequests||{}).length;
-    const badge=$id("badgeStudent"); if(badge) badge.textContent=count?String(count):"";
+    box.innerHTML=paths.filter(p=>socialSnapshots[p]!==undefined).map(p=>{
+      const rows=flattenRecords(socialSnapshots[p]);
+      const items=rows.filter(r=>r.value&&typeof r.value==="object");
+      return `<section style="margin-bottom:12px"><h3 style="color:#f0d38d">${safe(p)} <small>(${items.length})</small></h3>`+
+        (items.length?items.map(r=>{const o=r.value;return `<div style="border-bottom:1px solid #293747;padding:7px"><b>${safe(r.path)}</b><div>${safe(o.fullName||o.name||o.email||o.teacher||o.subject||o.detail||o.status||"Kayıt")}</div><small>${safe(o.status||"")} · ${safe(stamp(o.createdAt||o.timestamp))}</small></div>`}).join(""):
+        `<div class="muted">${p==="etutRequests"?"Etüt talepleri var; gerçek etüt odası/mesaj kayıt sistemi bu uygulama sürümünde bulunmuyor.":"Kayıt yok."}</div>`)+`</section>`;
+    }).join("");
   }
   function renderFriendRoomChoices(messages){
     const names=[...new Set(messages.map(m=>String(m.room||"").trim()).filter(Boolean))];
