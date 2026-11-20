@@ -44,7 +44,11 @@
 <button data-page="reports"><span>⚑ Şikâyetler & Odalar</span> <span class="badge-red" id="badge2"></span></button>
 
 <small>GİZLİ İZLEME & ODALAR</small>
-<button data-page="arkadasBulChat"><span>💬 Arkadaş Bul Sohbet Odaları</span></button>
+<button data-page="arkadasBulChat" data-room-nav="__all__"><span>💬 Arkadaş Bul Sohbet Odaları</span></button>
+<button data-page="arkadasBulChat" data-room-nav="Öğretmenler Odası" style="padding-left:22px"><span>👨‍🏫 Öğretmenler Odası</span></button>
+<button data-page="arkadasBulChat" data-room-nav="Öğrenciler Odası" style="padding-left:22px"><span>🎓 Öğrenciler Odası</span></button>
+<button data-page="arkadasBulChat" data-room-nav="Ziyaretçiler Odası" style="padding-left:22px"><span>⭐ Normal Ziyaretçiler Odası</span></button>
+<button data-page="arkadasBulChat" data-room-nav="__private__" style="padding-left:22px"><span>🔒 Özel Odalar</span></button>
 <button data-page="etutOdalari"><span>📖 Etüt Odaları (Gizli İzleme)</span></button>
 
 <small>SOSYAL & ÜYELER</small>
@@ -63,6 +67,15 @@
   <h1>Genel Bakış</h1>
   <div class="sub">Arkadaş Bul, Sosyal Platform, Mesajlaşma ve ESERKON web başvuruları tek merkezde.</div>
   
+  <div class="card" id="platformConnectionCard" style="border:1px solid var(--gold);margin-bottom:12px">
+    <h2>🔌 Platform Bağlantı Durumu (canlı teşhis)</h2>
+    <div class="sub" style="margin-bottom:8px">Yeşil: kimlik doğrulandı ve gerçek veritabanı okuması başarılı. Kırmızı: hata ve yapılacak işlem aşağıda gösterilir.</div>
+    <div class="fieldgrid">
+      <div><div id="badge_friend_platform" class="s-badge gray"><span class="s-dot"></span>Arkadaş Bul: kontrol bekleniyor</div><p id="friendFirebaseStatus" class="muted" style="font-size:11px;margin:6px 0">Sekreter girişi yapıldığında kontrol edilecek.</p></div>
+      <div><div id="badge_social_platform" class="s-badge gray"><span class="s-dot"></span>Sosyal Platform: kontrol bekleniyor</div><p id="socialFirebaseStatus" class="muted" style="font-size:11px;margin:6px 0">Sekreter girişi yapıldığında kontrol edilecek.</p></div>
+    </div>
+  </div>
+
   <div class="grid">
     <div class="card stat"><strong id="statWeb">0</strong>Web Başvurusu</div>
     <div class="card stat"><strong>2</strong>Şikâyet Odası</div>
@@ -123,7 +136,7 @@
       <table>
         <thead><tr><th>AD SOYAD</th><th>E-POSTA</th><th>TELEFON</th><th>TARİH</th><th>KOD</th><th>DURUM</th><th>İŞLEMLER</th></tr></thead>
         <tbody id="accessTableBody">
-          <tr><td colspan="7" style="text-align:center;color:#9aa9b8;padding:18px">Erişim talepleri yükleniyor...</td></tr>
+          <tr><td colspan="8" style="text-align:center;color:#9aa9b8;padding:18px">Erişim talepleri yükleniyor...</td></tr>
         </tbody>
       </table>
     </div>
@@ -199,7 +212,7 @@
       <table>
         <thead><tr><th>ŞİKAYET EDEN</th><th>ODA / BİRİM</th><th>İDDİA / KONU</th><th>DURUM</th><th>İŞLEMLER</th></tr></thead>
         <tbody id="reportTableBody">
-          <tr><td colspan="5" class="muted">Arkadaş Bul ve Sosyal Platform bağlantısı bekleniyor…</td></tr>
+          <tr><td colspan="6" class="muted">Arkadaş Bul ve Sosyal Platform bağlantısı bekleniyor…</td></tr>
         </tbody>
       </table>
     </div>
@@ -309,7 +322,6 @@
   </div>
   <div class="card">
     <h2>Canlı sohbet kayıtları</h2>
-    <p class="muted" id="friendFirebaseStatus">Arkadaş Bul bağlantısı henüz başlatılmadı.</p>
     <div id="friendChatLiveList" class="muted" style="max-height:360px;overflow:auto;background:#050a12;padding:10px;border-radius:6px">Giriş yapıldığında yetki durumuna göre kayıtlar yüklenecek.</div>
   </div>
   <div class="card" id="chatInspectCard" style="border:2px solid var(--gold)">
@@ -342,7 +354,6 @@
   </div>
   <div class="card">
     <h2>Sosyal Platform – canlı talepler ve moderasyon durumu</h2>
-    <p class="muted" id="socialFirebaseStatus">Sosyal Platform bağlantısı henüz başlatılmadı.</p>
     <div id="socialLiveList" class="muted" style="max-height:360px;overflow:auto;background:#050a12;padding:10px;border-radius:6px">Giriş yapıldığında yetki durumuna göre kayıtlar yüklenecek.</div>
   </div>
   <div class="card" id="etutInspectCard" style="border:2px solid var(--gold)">
@@ -381,7 +392,7 @@
     <div class="tablewrap">
       <table>
         <thead><tr><th>TÜR</th><th>AD SOYAD</th><th>İLETİŞİM</th><th>ÖZET</th><th>TARİH</th><th>DURUM</th><th>İŞLEMLER</th></tr></thead>
-        <tbody id="webFormsBody"><tr><td colspan="7" class="muted">Yükleniyor...</td></tr></tbody>
+        <tbody id="webFormsBody"><tr><td colspan="8" class="muted">Yükleniyor...</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -545,7 +556,7 @@
 
 <!-- DİĞER MODÜLLER -->
 <section id="audit" class="hidden"><h1>⚖ Başkan Denetim Kayıtları</h1><div class="card"><p class="muted">Kayıtlar güvende.</p></div></section>
-<section id="studentReqs" class="hidden"><h1>Öğrenci Talepleri</h1><div class="card"><p class="muted">Bekleyen öğrenci talepleri.</p></div></section>
+<section id="studentReqs" class="hidden"><h1>Öğrenci Talepleri</h1><div class="card"><h2>📚 Etüt Talepleri (Sosyal Platform)</h2><p class="muted">Öğrencilerin öğretmen ve ders seçerek gönderdiği canlı talepler.</p><div id="socialStudentRequests" class="muted">Sosyal Platform bağlantısı bekleniyor.</div></div><div class="card"><h2>✉️ ESERKON'a İletilen Mesajlar</h2><div id="socialContactRequests" class="muted">Sosyal Platform bağlantısı bekleniyor.</div></div></section>
 <section id="teacherReqs" class="hidden"><h1>Öğretmen İstekleri</h1><div class="card"><p class="muted">Bekleyen öğretmen istekleri.</p></div></section>
 <section id="members" class="hidden"><h1>Üyeler & Profiller</h1><div class="card"><p class="muted">Kayıtlı üyeler.</p></div></section>
 <section id="social" class="hidden"><h1>Paylaşımlar</h1><div class="card"><p class="muted">Paylaşımlar.</p></div></section>
@@ -605,6 +616,71 @@ if (!firebase.apps.length) {
 const auth = firebase.auth();
 const db = firebase.database();
 const FIREBASE_LOGIN_EMAIL = 'eserkon.yasam.merkezi@protonmail.com';
+
+/* ===== TOPLU SEÇ / TOPLU SİL ===== */
+const bulk = {
+  access: { sel: new Set(), vis: [], noun: 'erişim talebi' },
+  web:    { sel: new Set(), vis: [], noun: 'web başvurusu / mesaj' },
+  rep:    { sel: new Set(), vis: [], noun: 'şikâyet' }
+};
+function ensureBulkBar(grp, tbodyId){
+  const tbody = $(tbodyId); if(!tbody) return;
+  const table = tbody.closest('table');
+  if(!$('bulkbar_' + grp)){
+    const bar = document.createElement('div');
+    bar.id = 'bulkbar_' + grp; bar.className = 'btnrow'; bar.style.cssText = 'align-items:center;margin:0 0 8px';
+    bar.innerHTML = '<span class="muted" id="bulkcount_' + grp + '">0 seçili</span>' +
+      '<button type="button" class="btn-blue" data-bulk="' + grp + ':selvis" style="font-size:11px;padding:5px 9px">☑ Görünenlerin Tümünü Seç</button>' +
+      '<button type="button" class="btn-gray" data-bulk="' + grp + ':clear" style="font-size:11px;padding:5px 9px">Seçimi Temizle</button>' +
+      '<button type="button" class="btn-red" data-bulk="' + grp + ':delsel" style="font-size:11px;padding:5px 9px">🗑 Seçilenleri Sil</button>' +
+      '<button type="button" class="btn-red" data-bulk="' + grp + ':delvis" style="font-size:11px;padding:5px 9px">🗑 Görünenlerin Tümünü Sil</button>';
+    table.parentElement.insertBefore(bar, table);
+    const hr = table.querySelector('thead tr');
+    if(hr){ const th = document.createElement('th'); th.innerHTML = '<input type="checkbox" data-bulk-head="' + grp + '" title="Görünenlerin tümünü seç / bırak">'; hr.insertBefore(th, hr.firstChild); }
+  }
+  const b = bulk[grp];
+  Array.from(b.sel).forEach(k => { if(!b.vis.includes(k)) b.sel.delete(k); });
+  setTimeout(() => updateBulkUI(grp), 0);
+}
+function updateBulkUI(grp){
+  const b = bulk[grp]; if(!b) return;
+  const c = $('bulkcount_' + grp); if(c) c.textContent = b.sel.size + ' seçili';
+  document.querySelectorAll('.bulk-chk[data-grp="' + grp + '"]').forEach(x => { x.checked = b.sel.has(x.dataset.k); });
+  const h = document.querySelector('[data-bulk-head="' + grp + '"]');
+  if(h) h.checked = b.vis.length > 0 && b.vis.every(k => b.sel.has(k));
+}
+bulk.access.del = async keys => {
+  if(!accessDb) throw new Error('Erişim bağlantısı hazır değil.');
+  const o = {}; keys.forEach(k => { o[k] = null; });
+  await accessDb.ref('requests').update(o);
+  if(keys.includes(activeAccessRequestId)) activeAccessRequestId = '';
+};
+bulk.web.del = async keys => {
+  const by = {};
+  keys.forEach(k => { const i = k.indexOf('|'); const p = k.slice(0, i), id = k.slice(i + 1); if(FORM_PATHS[p]) (by[p] = by[p] || {})[id] = null; });
+  for(const p of Object.keys(by)) await db.ref(p).update(by[p]);
+  $('webDetailCard').classList.add('hidden');
+};
+document.addEventListener('click', async e => {
+  const btn = e.target.closest('[data-bulk]'); if(!btn) return;
+  const parts = btn.dataset.bulk.split(':'); const grp = parts[0], act = parts[1];
+  const b = bulk[grp]; if(!b) return;
+  if(act === 'selvis'){ b.vis.forEach(k => b.sel.add(k)); updateBulkUI(grp); return; }
+  if(act === 'clear'){ b.sel.clear(); updateBulkUI(grp); return; }
+  const keys = act === 'delsel' ? Array.from(b.sel) : b.vis.slice();
+  if(!keys.length){ toast('Silinecek kayıt yok / seçim yapılmadı.'); return; }
+  if(!confirm(keys.length + ' ' + b.noun + ' kalıcı olarak silinecek. Emin misiniz?')) return;
+  btn.disabled = true;
+  try{ await b.del(keys); keys.forEach(k => b.sel.delete(k)); toast('🗑 ' + keys.length + ' kayıt silindi.'); }
+  catch(err){ toast('Toplu silme başarısız: ' + err.message); }
+  finally{ btn.disabled = false; updateBulkUI(grp); }
+});
+document.addEventListener('change', e => {
+  const c = e.target.closest('.bulk-chk');
+  if(c){ const b = bulk[c.dataset.grp]; if(!b) return; if(c.checked) b.sel.add(c.dataset.k); else b.sel.delete(c.dataset.k); updateBulkUI(c.dataset.grp); return; }
+  const h = e.target.closest('[data-bulk-head]');
+  if(h){ const grp = h.dataset.bulkHead, b = bulk[grp]; if(h.checked) b.vis.forEach(k => b.sel.add(k)); else b.sel.clear(); updateBulkUI(grp); }
+});
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
@@ -718,9 +794,11 @@ function renderForms() {
   bw.style.display = unread ? '' : 'none';
 
   const list = all.filter(x => (tf === 'all' || x.path === tf) && (sf === 'all' || (sf === 'new' ? x.status !== 'OKUNDU' : x.status === 'OKUNDU')));
+  bulk.web.vis = list.map(x => x.path + '|' + x.id);
+  ensureBulkBar('web', 'webFormsBody');
   const body = $('webFormsBody');
   if (!list.length) {
-    body.innerHTML = '<tr><td colspan="7" class="muted">Kayıt yok.</td></tr>';
+    body.innerHTML = '<tr><td colspan="8" class="muted">Kayıt yok.</td></tr>';
     return;
   }
   body.innerHTML = list.map(x => {
@@ -728,7 +806,7 @@ function renderForms() {
     const mail = x.mailSent === true ? ' <span class="pill" style="color:#279a6b" title="E-posta bildirimi gitti">✉✓</span>' : (x.mailSent === false ? ' <span class="pill" style="color:#c84b5b" title="E-posta bildirimi gitmedi">✉✗</span>' : '');
     const sum = x.summary.length > 80 ? x.summary.slice(0, 80) + '…' : x.summary;
     const a = 'data-path="' + esc(x.path) + '" data-id="' + esc(x.id) + '"';
-    return '<tr>' +
+    return '<tr><td><input type="checkbox" class="bulk-chk" data-grp="web" data-k="' + esc(x.path + '|' + x.id) + '"' + (bulk.web.sel.has(x.path + '|' + x.id) ? ' checked' : '') + '></td>' +
       '<td><span class="pill" style="background:#204f82;color:white">' + esc(x.type) + '</span></td>' +
       '<td><b>' + esc(x.name) + '</b></td>' +
       '<td>' + esc(x.contact) + '</td>' +
@@ -914,8 +992,10 @@ function renderAccessRequests() {
   const rows = Object.keys(accessRequestsData || {}).map(id => ({ id, ...(accessRequestsData[id] || {}) }))
     .sort((a,b) => String(b.timestamp || '').localeCompare(String(a.timestamp || '')));
   const filtered = rows.filter(r => filter === 'all' || accessStatusLabel(r) === filter);
+  bulk.access.vis = filtered.map(r => r.id);
+  ensureBulkBar('access', 'accessTableBody');
   if (!filtered.length) {
-    body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#9aa9b8;padding:18px">' +
+    body.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#9aa9b8;padding:18px">' +
       (rows.length ? 'Bu filtrede talep bulunamadı.' : 'Henüz erişim talebi bulunmuyor.') + '</td></tr>';
     return;
   }
@@ -924,7 +1004,7 @@ function renderAccessRequests() {
     const date = dateValue ? (isNaN(Date.parse(dateValue)) ? dateValue : new Date(dateValue).toLocaleString('tr-TR')) : '-';
     const status = accessStatusLabel(r);
     const color = status === 'KOD GÖNDERİLDİ' ? '#168653' : status === 'OLUMSUZ' ? '#9b3030' : '#80501d';
-    return `<tr id="access_${esc(r.id)}" data-status="${status}" style="cursor:pointer" data-access-id="${esc(r.id)}">
+    return `<tr id="access_${esc(r.id)}" data-status="${status}" style="cursor:pointer" data-access-id="${esc(r.id)}"><td><input type="checkbox" class="bulk-chk" data-grp="access" data-k="${esc(r.id)}" ${bulk.access.sel.has(r.id) ? 'checked' : ''}></td>
       <td><b>${esc(r.fullName || r.name || '-')}</b></td>
       <td>${esc(r.email || '-')}</td><td>${esc(r.phone || '-')}</td><td>${esc(date)}</td>
       <td style="font-weight:bold;letter-spacing:2px;color:#f3d99d">${esc(r.code || '—')}</td>
@@ -1200,7 +1280,10 @@ async function verifyLogin() {
     startListeners();
     startAccessRequestsListener(db);
     if (window.eserkonStartCrossProjectIntegration) {
-      await window.eserkonStartCrossProjectIntegration(p1);
+      // İkincil platformlar bağlanamasa bile ana sekreter paneli girişi açık kalır.
+      window.eserkonStartCrossProjectIntegration(p1).catch(err => {
+        console.warn('İkincil platform bağlantısı başarısız; ana panel girişi etkilenmedi:', err);
+      });
     }
     window.__eserkonManualLoginInProgress = false;
     toast('🔓 Firebase doğrulaması ve sekreter paneli girişi başarılı.');
@@ -1267,6 +1350,7 @@ window.addEventListener('DOMContentLoaded', () => {
   $('approveAccessBtn').addEventListener('click', approveAccessWithCode);
   $('accessFilterSelect').addEventListener('change', renderAccessRequests);
   $('accessTableBody').addEventListener('click', async event => {
+    if (event.target.closest('.bulk-chk')) return;
     const actionButton = event.target.closest('button[data-access-action]');
     const row = event.target.closest('tr[data-access-id]');
     const id = actionButton ? actionButton.dataset.id : (row ? row.dataset.accessId : '');
@@ -1374,7 +1458,17 @@ window.addEventListener('DOMContentLoaded', () => {
   };
   function status(id, msg, isError){
     const el = $id(id);
-    if(el){ el.textContent = msg; el.style.color = isError ? "#ff9a9a" : "#a9d9b7"; }
+    if(el){ el.textContent = msg; el.style.color = isError === true ? "#ff9a9a" : (isError === null ? "#91a5ba" : "#a9d9b7"); }
+    const platform = id === "friendFirebaseStatus" ? "friend" : (id === "socialFirebaseStatus" ? "social" : null);
+    if(platform){
+      const badge = $id("badge_" + platform + "_platform");
+      if(badge){
+        badge.className = "s-badge " + (isError === null ? "gray" : (isError ? "red" : "green"));
+        const label = platform === "friend" ? "Arkadaş Bul" : "Sosyal Platform";
+        const state = isError === null ? ': kontrol ediliyor' : (isError ? ': bağlantı hatası' : ': bağlantı doğrulandı');
+        badge.innerHTML = '<span class="s-dot"></span>' + label + state;
+      }
+    }
   }
   function addListener(ref, cb, onError, statusId, label){
     ref.on("value", cb, err => {
@@ -1439,6 +1533,16 @@ window.addEventListener('DOMContentLoaded', () => {
       },err=>status("friendFirebaseStatus","Oda kayıtları okunamadı: "+err.message,true));
     } else renderFriendMessages();
   };
+  document.addEventListener("click",e=>{
+    const n=e.target.closest("[data-room-nav]"); if(!n)return;
+    const r=n.dataset.roomNav;
+    if(r==="__private__"){ setTimeout(()=>{const g=$id("otherRoomsGrid"); if(g)g.scrollIntoView({behavior:"smooth",block:"center"});},50); }
+    else if(r==="__all__"){
+      activeRoom=""; if(roomRef){try{roomRef.off("value");}catch(x){} roomRef=null;}
+      currentFriendMessages=allFriendMessages; renderFriendMessages();
+      const t=$id("chatInspectTitle"); if(t)t.textContent="👁️ Gizli İzleme: Oda Seçilmedi";
+    } else window.inspectRoomChat(r);
+  });
   window.inspectEtutRoom = function(room){
     const title=$id("etutInspectTitle");
     if(title)title.textContent="Etüt odası: "+String(room||"");
@@ -1458,17 +1562,27 @@ window.addEventListener('DOMContentLoaded', () => {
         if(!password) throw new Error("Oturum yenilenemedi; Güvenli Çıkış yapıp tekrar giriş yapın.");
         await auth.signInWithEmailAndPassword(email,password);
       }
-      status(statusId,label+" kimlik doğrulaması başarılı; veritabanı izinleri kontrol ediliyor.",false);
-      return a.database();
+      const secondaryDb = a.database();
+      // Sadece Auth yeterli değildir: rapor yolundan gerçek bir okuma testi yapılır.
+      await secondaryDb.ref("reports").limitToLast(1).once("value");
+      status(statusId,label+": kimlik doğrulandı ve reports veritabanından gerçek okuma başarılı.",false);
+      return secondaryDb;
     }catch(e){
-      status(statusId,label+" kimlik doğrulaması başarısız: "+e.message+
-        " (Bu projede aynı sekreter hesabı yoksa ayrı yetki tanımlanmalıdır.)",true);
+      const code = e && e.code ? e.code + " · " : "";
+      let advice = "Firebase Authentication hesabını, e-posta doğrulamasını ve proje Rules okuma iznini kontrol edin.";
+      if(e && (e.code === "auth/invalid-credential" || e.code === "auth/wrong-password")) advice = "Bu Firebase projesinde sekreter hesabının 1. şifresi farklı veya hatalı.";
+      else if(e && e.code === "auth/user-not-found") advice = "Sekreter e-posta hesabı bu Firebase projesinde kayıtlı değil.";
+      else if(e && e.code === "PERMISSION_DENIED") advice = "Kimlik doğrulama tamamlandı; ancak /reports okuma izni yok. Realtime Database Rules kontrol edilmeli.";
+      else if(e && e.code === "auth/network-request-failed") advice = "Ağ bağlantısını ve Firebase proje adresini kontrol edin.";
+      status(statusId,label+" başarısız: "+code+(e.message||"Bilinmeyen hata")+". Yapılacak: "+advice,true);
       return null;
     }
   }
 
   async function startCrossProjectIntegration(password){
     stopSecondary();
+    status("friendFirebaseStatus","Arkadaş Bul: kimlik doğrulama ve veritabanı okuma testi yapılıyor…",null);
+    status("socialFirebaseStatus","Sosyal Platform: kimlik doğrulama ve veritabanı okuma testi yapılıyor…",null);
     const email = (window.FIREBASE_LOGIN_EMAIL || "eserkon.yasam.merkezi@protonmail.com");
     friendDb = await connectSecondary(friendApp,FRIEND_CONFIG,email,password,"Arkadaş Bul","friendFirebaseStatus");
     socialDb = await connectSecondary(socialApp,SOCIAL_CONFIG,email,password,"Sosyal Platform","socialFirebaseStatus");
@@ -1520,6 +1634,15 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   }
   const reportRecords = new Map();
+  bulk.rep.del = async keys => {
+    const by = {};
+    keys.forEach(k => { const i = k.indexOf("/"); const src = k.slice(0, i), id = k.slice(i + 1); (by[src] = by[src] || {})[id] = null; });
+    for(const src of Object.keys(by)){
+      const d = src === "Arkadaş Bul" ? friendDb : socialDb;
+      if(!d) throw new Error(src + " bağlantısı açık değil.");
+      await d.ref("reports").update(by[src]);
+    }
+  };
   function reportStatusGroup(value){
     const v=String(value||"").toLocaleUpperCase("tr-TR");
     if(/SONUÇ|COZ|ÇÖZ|RESOLV|CLOSED|DONE/.test(v))return "SONUÇLANDI";
@@ -1561,6 +1684,8 @@ window.addEventListener('DOMContentLoaded', () => {
     const filter=($id("reportFilterSelect")||{}).value||"all";
     const rows=items.slice().sort((a,b)=>Number(b.ts||b.timestamp||b.createdAt||0)-Number(a.ts||a.timestamp||a.createdAt||0))
       .filter(x=>filter==="all"||reportStatusGroup(x.status)===filter);
+    bulk.rep.vis=rows.map(x=>x.platform+"/"+x.id);
+    ensureBulkBar("rep","reportTableBody");
     tbody.innerHTML=rows.length?rows.map(x=>{
       const key=x.platform+"/"+x.id;
       const who=x.reporterName||x.from||x.name||x.fullName||"Üye bildirimi";
@@ -1569,8 +1694,8 @@ window.addEventListener('DOMContentLoaded', () => {
       const detail=x.detail||x.body||x.text||x.message||x.reason||"";
       const group=reportStatusGroup(x.status);
       const color=group==="SONUÇLANDI"?"#276749":group==="OLUMSUZ"?"#7f1d1d":"#80501d";
-      return `<tr data-report-key="${safe(key)}"><td><b>${safe(who)}</b><br><small>${safe(x.platform)}</small></td><td>${safe(room)}</td><td><b>${safe(subject)}</b><br><small>${safe(detail)}</small></td><td><span class="pill" style="background:${color};color:white">${group}</span></td><td><button type="button" class="btn-blue" data-report-action="connect">Bağlan</button> <button type="button" class="btn-green" data-report-action="resolve">Sonuçlandır</button> <button type="button" class="btn-orange" data-report-action="hold">Beklet</button> <button type="button" class="btn-red" data-report-action="delete">Sil</button></td></tr>`;
-    }).join(""):`<tr><td colspan="5" class="muted">${items.length?"Bu filtrede şikâyet yok.":"Henüz Firebase üzerinden şikâyet kaydı alınmadı."}</td></tr>`;
+      return `<tr data-report-key="${safe(key)}"><td><input type="checkbox" class="bulk-chk" data-grp="rep" data-k="${safe(key)}" ${bulk.rep.sel.has(key)?"checked":""}></td><td><b>${safe(who)}</b><br><small>${safe(x.platform)}</small></td><td>${safe(room)}</td><td><b>${safe(subject)}</b><br><small>${safe(detail)}</small></td><td><span class="pill" style="background:${color};color:white">${group}</span></td><td><button type="button" class="btn-blue" data-report-action="connect">Bağlan</button> <button type="button" class="btn-green" data-report-action="resolve">Sonuçlandır</button> <button type="button" class="btn-orange" data-report-action="hold">Beklet</button> <button type="button" class="btn-red" data-report-action="delete">Sil</button></td></tr>`;
+    }).join(""):`<tr><td colspan="6" class="muted">${items.length?"Bu filtrede şikâyet yok.":"Henüz Firebase üzerinden şikâyet kaydı alınmadı."}</td></tr>`;
   }
   async function actOnReport(key,action){
     const rec=reportRecords.get(key);if(!rec){alert("Şikâyet kaydı bulunamadı. Listeyi yenileyin.");return;}
@@ -1612,32 +1737,45 @@ window.addEventListener('DOMContentLoaded', () => {
   if(reportFilter&&!reportFilter.dataset.bound){reportFilter.dataset.bound="1";reportFilter.addEventListener("change",()=>renderReportTable(Array.from(reportRecords.values())));}
   function flattenRecords(value){
     const out=[];
-    function walk(v,path){
-      if(!v||typeof v!=="object"){out.push({path,value:v});return;}
+    const recordKeys=["studentUid","studentName","fullName","name","teacher","subject","msg","message","type","status","createdAt","date","timestamp"];
+    function walk(v,path,depth){
+      if(!v || typeof v!=="object" || depth>5) return;
       const keys=Object.keys(v);
-      if(!keys.length){out.push({path,value:""});return;}
+      const isRecord=recordKeys.some(k=>Object.prototype.hasOwnProperty.call(v,k));
+      if(isRecord){ out.push({path,value:v}); return; }
       keys.forEach(k=>{
         const child=v[k];
-        if(child&&typeof child==="object")out.push({path:path?path+"/"+k:k,value:child});
-        else out.push({path:path?path+"/"+k:k,value:child});
+        if(child && typeof child==="object") walk(child,path?path+"/"+k:k,depth+1);
       });
     }
-    walk(value,"");
-    return out.slice(0,100);
+    walk(value,"",0);
+    return out.slice(-200);
   }
   const socialSnapshots={};
   function renderSocialData(path,value){
     socialSnapshots[path]=value||{};
     const box=$id("socialLiveList");
-    if(!box)return;
     const paths=["etutRequests","contactRequests","requests","moderation","publicProfiles"];
-    box.innerHTML=paths.filter(p=>socialSnapshots[p]!==undefined).map(p=>{
-      const rows=flattenRecords(socialSnapshots[p]);
-      const items=rows.filter(r=>r.value&&typeof r.value==="object");
-      return `<section style="margin-bottom:12px"><h3 style="color:#f0d38d">${safe(p)} <small>(${items.length})</small></h3>`+
-        (items.length?items.map(r=>{const o=r.value;return `<div style="border-bottom:1px solid #293747;padding:7px"><b>${safe(r.path)}</b><div>${safe(o.fullName||o.name||o.email||o.teacher||o.subject||o.detail||o.status||"Kayıt")}</div><small>${safe(o.status||"")} · ${safe(stamp(o.createdAt||o.timestamp))}</small></div>`}).join(""):
-        `<div class="muted">${p==="etutRequests"?"Etüt talepleri var; gerçek etüt odası/mesaj kayıt sistemi bu uygulama sürümünde bulunmuyor.":"Kayıt yok."}</div>`)+`</section>`;
-    }).join("");
+    const renderRows=(p)=>{
+      const rows=flattenRecords(socialSnapshots[p]||{});
+      if(!rows.length) return '<div class="muted">Henüz kayıt bulunmuyor.</div>';
+      return rows.slice().reverse().map(r=>{
+        const o=r.value||{};
+        const who=o.studentName||o.fullName||o.name||o.email||o.studentUid||r.path||"Öğrenci";
+        const detail=[o.teacher?"Öğretmen: "+o.teacher:"",o.subject?"Ders: "+o.subject:"",o.type?"Tür: "+o.type:"",o.msg||o.message||o.detail||""].filter(Boolean).join(" · ");
+        const date=o.createdAt||o.date||o.timestamp||o.ts;
+        return `<div style="border:1px solid #293747;border-radius:7px;padding:9px;margin:7px 0"><b>${safe(who)}</b><div>${safe(detail||"Talep kaydı")}</div><small>${safe(o.status||"Yeni")} · ${safe(stamp(date))} · ${safe(r.path)}</small></div>`;
+      }).join("");
+    };
+    if(box){
+      box.innerHTML=paths.filter(p=>socialSnapshots[p]!==undefined).map(p=>`<section style="margin-bottom:12px"><h3 style="color:#f0d38d">${safe(p)} <small>(${flattenRecords(socialSnapshots[p]||{}).length})</small></h3>${renderRows(p)}</section>`).join("");
+    }
+    const etut=$id("socialStudentRequests");
+    if(etut && socialSnapshots.etutRequests!==undefined) etut.innerHTML=renderRows("etutRequests");
+    const contact=$id("socialContactRequests");
+    if(contact && socialSnapshots.contactRequests!==undefined) contact.innerHTML=renderRows("contactRequests");
+    const count=flattenRecords(socialSnapshots.etutRequests||{}).length+flattenRecords(socialSnapshots.contactRequests||{}).length;
+    const badge=$id("badgeStudent"); if(badge) badge.textContent=count?String(count):"";
   }
   function renderFriendRoomChoices(messages){
     const names=[...new Set(messages.map(m=>String(m.room||"").trim()).filter(Boolean))];
