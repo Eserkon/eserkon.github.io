@@ -304,6 +304,10 @@
     </div>
   </div>
   <div class="card">
+    <div class="sectionhead"><h2>Ziyaretçi & Özel Odalar</h2></div>
+    <div class="roomgrid" id="otherRoomsGrid"><div class="muted">Oda yok.</div></div>
+  </div>
+  <div class="card">
     <h2>Canlı sohbet kayıtları</h2>
     <p class="muted" id="friendFirebaseStatus">Arkadaş Bul bağlantısı henüz başlatılmadı.</p>
     <div id="friendChatLiveList" class="muted" style="max-height:360px;overflow:auto;background:#050a12;padding:10px;border-radius:6px">Giriş yapıldığında yetki durumuna göre kayıtlar yüklenecek.</div>
@@ -312,10 +316,13 @@
     <h2 id="chatInspectTitle">👁️ Gizli İzleme: Oda Seçilmedi</h2>
     <div id="chatInspectBox" class="muted" style="background:#050a12;padding:10px;border-radius:6px;min-height:70px;margin-bottom:10px">Oda seçilmedi.</div>
     <div class="hidden" id="chatActionRow">
+      <div id="chatTargetInfo" class="muted" style="margin-bottom:8px">Henüz kişi seçilmedi — mesajların yanındaki “Bu kişiyi seç” düğmesini kullanın.</div>
       <input id="sanctionReasonInput" placeholder="Gerekçe...">
       <div class="btnrow" style="margin-top:8px">
-        <button class="btn-orange" id="warnChatBtn">⚠️ Uyar</button>
-        <button class="btn-red" id="banChatBtn">❌ Çıkar</button>
+        <button class="btn-orange" id="warnChatBtn">⚠️ Uyarı Mesajı Gönder</button>
+        <button class="btn-purple" id="muteChatBtn">⏳ 3 Gün Kısıtla</button>
+        <button class="btn-green" id="unmuteChatBtn">✅ Kısıtlamayı Kaldır</button>
+        <button class="btn-red" id="banChatBtn">❌ Üyelikten Çıkar</button>
       </div>
     </div>
   </div>
@@ -1330,7 +1337,7 @@ window.addEventListener('DOMContentLoaded', () => {
    Güvenlik kuralları erişimi reddederse ekranda açıkça hata gösterir; kuralları aşmaz. */
 (function(){
   const FRIEND_CONFIG = {
-    apiKey: "AIzaSyCZW6sugk1cSnDm-TPUeUUN482EFLMNANpI",
+    apiKey: "AIzaSyCZW6sugk1cSnDm-TPUeUN482EFLMNANpI",
     authDomain: "eserkon-arkadas-bul.firebaseapp.com",
     databaseURL: "https://eserkon-arkadas-bul-default-rtdb.europe-west1.firebasedatabase.app",
     projectId: "eserkon-arkadas-bul",
@@ -1351,6 +1358,9 @@ window.addEventListener('DOMContentLoaded', () => {
   let friendApp, socialApp, friendDb, socialDb;
   let activeRoom = "";
   let currentFriendMessages = [];
+  let allFriendMessages = [];
+  let roomRef = null;
+  let selectedTarget = null;
   let secondaryListeners = [];
   const $id = id => document.getElementById(id);
   const safe = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({
@@ -1384,23 +1394,50 @@ window.addEventListener('DOMContentLoaded', () => {
       .filter(m=>!activeRoom || m.room===activeRoom)
       .sort((a,b)=>(Number(a.time)||0)-(Number(b.time)||0))
       .slice(-120);
-    box.innerHTML = rows.length ? rows.map(m =>
-      `<div style="border-bottom:1px solid #253345;padding:7px 2px">
+    box.innerHTML = rows.length ? rows.map(m => {
+      const t=String(m.text||"");
+      const shown=/^<img/i.test(t) ? "[Fotoğraf]" : t.replace(/<[^>]+>/g,"");
+      return `<div style="border-bottom:1px solid #253345;padding:7px 2px">
         <b style="color:#f0d38d">${safe(m.name||"Üye")}</b>
         <small style="color:#9aa9b8"> · ${safe(m.room||"Oda")} · ${safe(stamp(m.time))}</small>
-        <div style="white-space:pre-wrap;word-break:break-word">${safe(m.text||"")}</div>
-      </div>`
-    ).join("") : "Bu oda için görüntülenebilir mesaj bulunamadı.";
+        ${m.uid ? `<button type="button" class="btn-orange" data-pick-uid="${safe(m.uid)}" data-pick-name="${safe(m.name||"Üye")}" style="font-size:10px;padding:2px 6px;float:right">🎯 Bu kişiyi seç</button>` : ""}
+        <div style="white-space:pre-wrap;word-break:break-word">${safe(shown)}</div>
+      </div>`;
+    }).join("") : "Bu oda için görüntülenebilir mesaj bulunamadı.";
   }
+  function setTarget(uid,name){
+    selectedTarget = uid ? {uid:uid,name:name||"Üye"} : null;
+    const el=$id("chatTargetInfo");
+    if(el) el.textContent = selectedTarget ? "Seçili kişi: "+selectedTarget.name : "Henüz kişi seçilmedi — mesajların yanındaki “Bu kişiyi seç” düğmesini kullanın.";
+  }
+  const liveList=$id("friendChatLiveList");
+  if(liveList && !liveList.dataset.bound){
+    liveList.dataset.bound="1";
+    liveList.addEventListener("click",e=>{
+      const b=e.target.closest("button[data-pick-uid]"); if(!b)return;
+      setTarget(b.dataset.pickUid,b.dataset.pickName);
+    });
+  }
+  document.addEventListener("click",e=>{
+    const r=e.target.closest(".room[data-room]"); if(r) window.inspectRoomChat(r.dataset.room);
+  });
   window.inspectRoomChat = function(room){
     activeRoom=String(room||"");
     const title=$id("chatInspectTitle");
-    if(title)title.textContent="Sohbet odası: "+activeRoom;
+    if(title)title.textContent="👁️ Gizli İzleme: "+activeRoom.replace("Özel:","Özel oda · ");
     const target=$id("chatInspectBox");
-    if(target)target.textContent="Canlı kayıtlar aşağıdaki listede gösteriliyor. Şikâyet veya moderasyon incelemesi kapsamındaki içeriklerle sınırlı kullanın.";
+    if(target)target.textContent="Canlı kayıtlar aşağıdaki listede gösteriliyor. Yalnızca şikâyet / moderasyon incelemesi kapsamında kullanın.";
     const row=$id("chatActionRow");
     if(row)row.classList.remove("hidden");
-    renderFriendMessages();
+    if(roomRef){ try{roomRef.off("value");}catch(e){} roomRef=null; }
+    if(friendDb && activeRoom){
+      roomRef=friendDb.ref("chat_messages").orderByChild("room").equalTo(activeRoom).limitToLast(150);
+      roomRef.on("value",snap=>{
+        const v=snap.val()||{};
+        currentFriendMessages=Object.keys(v).map(k=>Object.assign({id:k},v[k]||{}));
+        renderFriendMessages();
+      },err=>status("friendFirebaseStatus","Oda kayıtları okunamadı: "+err.message,true));
+    } else renderFriendMessages();
   };
   window.inspectEtutRoom = function(room){
     const title=$id("etutInspectTitle");
@@ -1416,7 +1453,9 @@ window.addEventListener('DOMContentLoaded', () => {
       const existing=firebase.apps.find(a=>a.name===label);
       const a=existing || firebase.initializeApp(config,label);
       const auth=a.auth();
+      await new Promise(res => { const un = auth.onAuthStateChanged(() => { un(); res(); }); });
       if(!auth.currentUser){
+        if(!password) throw new Error("Oturum yenilenemedi; Güvenli Çıkış yapıp tekrar giriş yapın.");
         await auth.signInWithEmailAndPassword(email,password);
       }
       status(statusId,label+" kimlik doğrulaması başarılı; veritabanı izinleri kontrol ediliyor.",false);
@@ -1444,10 +1483,10 @@ window.addEventListener('DOMContentLoaded', () => {
       const chatRef=friendDb.ref("chat_messages").limitToLast(150);
       addListener(chatRef,snap=>{
         const v=snap.val()||{};
-        currentFriendMessages=Object.keys(v).map(k=>Object.assign({id:k},v[k]||{}));
-        status("friendFirebaseStatus","Arkadaş Bul: sohbet verisi canlı olarak alınıyor ("+currentFriendMessages.length+" kayıt).",false);
-        renderFriendMessages();
-        renderFriendRoomChoices(currentFriendMessages);
+        allFriendMessages=Object.keys(v).map(k=>Object.assign({id:k},v[k]||{}));
+        if(!activeRoom){ currentFriendMessages=allFriendMessages; renderFriendMessages(); }
+        status("friendFirebaseStatus","Arkadaş Bul: sohbet verisi canlı olarak alınıyor ("+allFriendMessages.length+" kayıt).",false);
+        renderFriendRoomChoices(allFriendMessages);
         bindModerationButtons();
       },null,"friendFirebaseStatus","Arkadaş Bul");
       const reportRef=friendDb.ref("reports").limitToLast(100);
@@ -1488,6 +1527,14 @@ window.addEventListener('DOMContentLoaded', () => {
     return "BEKLİYOR";
   }
   function renderReports(items,source){
+    const known=renderReports.known||(renderReports.known={});
+    const fresh=items.filter(x=>!((source+"/"+x.id) in known));
+    items.forEach(x=>{known[source+"/"+x.id]=1;});
+    if(renderReports.ready&&renderReports.ready[source]&&fresh.length){
+      toast("🚨 Yeni şikâyet: "+(fresh[0].reporterName||fresh[0].from||"Üye")+" → "+(fresh[0].targetName||fresh[0].target||""));
+      try{playCustomNotificationBell();}catch(e){}
+    }
+    (renderReports.ready=renderReports.ready||{})[source]=true;
     const box=$id("crossProjectReports");
     const existing=box&&box.dataset.items?JSON.parse(box.dataset.items):[];
     const merged=existing.filter(x=>x.platform!==source).concat(items.map(x=>Object.assign({},x,{platform:source})));
@@ -1506,6 +1553,8 @@ window.addEventListener('DOMContentLoaded', () => {
       }).join(""):"Henüz görüntülenebilir şikâyet kaydı yok.";
     }
     renderReportTable(merged);
+    const pendingCount=merged.filter(x=>reportStatusGroup(x.status)==="BEKLİYOR").length;
+    const b2=$id("badge2"); if(b2) b2.textContent=pendingCount||"";
   }
   function renderReportTable(items){
     const tbody=$id("reportTableBody");if(!tbody)return;
@@ -1539,7 +1588,7 @@ window.addEventListener('DOMContentLoaded', () => {
         await ref.update({status:source==="Arkadaş Bul"?"Beklemede":"pending",heldAt:firebase.database.ServerValue.TIMESTAMP,heldBy:"sekreterlik"});
       }else if(action==="connect"){
         const room=rec.room||rec.contextId||"";
-        if(source==="Arkadaş Bul"&&room){page("arkadasBulChat");window.inspectRoomChat(room);}
+        if(source==="Arkadaş Bul"&&room){page("arkadasBulChat");window.inspectRoomChat(room);setTarget(rec.targetUid||"",rec.targetName||rec.target||"");}
         else if(source==="Sosyal Platform"){
           page("social");
           const note=$id("socialFirebaseStatus");if(note)note.textContent="İlgili şikâyet: "+(rec.source||"Sosyal Platform")+" · Bağlam: "+(room||"Belirtilmemiş");
@@ -1591,29 +1640,53 @@ window.addEventListener('DOMContentLoaded', () => {
     }).join("");
   }
   function renderFriendRoomChoices(messages){
-    const names=[...new Set(messages.map(m=>String(m.room||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"tr"));
-    const groups=[[$id("teacherRoomsGrid"),names.filter(n=>/öğretmen/i.test(n))],[$id("studentRoomsGrid"),names.filter(n=>/öğrenci/i.test(n))]];
-    groups.forEach(([el,list])=>{if(!el||!list.length)return;el.innerHTML=list.map(n=>`<div class="room" role="button" tabindex="0" onclick="inspectRoomChat('${safe(n).replace(/'/g,"&#39;")}')"><b>${safe(n)}</b></div>`).join("")});
-    if(!names.length){const el=$id("friendFirebaseStatus");if(el)el.textContent="Bağlantı açık; henüz chat_messages içinde oda adı bulunan mesaj yok.";}
+    const names=[...new Set(messages.map(m=>String(m.room||"").trim()).filter(Boolean))];
+    const priv=names.filter(n=>n.startsWith("Özel:")).sort();
+    const card=n=>`<div class="room" role="button" tabindex="0" data-room="${safe(n)}"><b>${safe(n.replace("Özel:","🔒 "))}</b></div>`;
+    const set=(id,list)=>{const el=$id(id); if(el) el.innerHTML=list.length?list.map(card).join(""):'<div class="muted">Oda yok.</div>';};
+    set("teacherRoomsGrid",["Öğretmenler Odası"]);
+    set("studentRoomsGrid",["Öğrenciler Odası"]);
+    set("otherRoomsGrid",["Ziyaretçiler Odası"].concat(priv));
   }
   async function applyFriendModeration(action){
-    if(!friendDb||!activeRoom){alert("Önce bir sohbet odası seçin.");return;}
-    const latest=currentFriendMessages.filter(m=>m.room===activeRoom).slice(-1)[0];
-    const uid=latest&&(latest.uid||latest.userId||latest.senderUid);
-    if(!uid){alert("Bu oda mesajlarında kullanıcı UID alanı bulunamadı. Yanlış üyeyi engellememek için işlem yapılmadı.");return;}
-    const reason=prompt("İşlem gerekçesini yazın:");if(!reason||!reason.trim())return;
-    const stampNow=Date.now();
-    if(action==="warn") await friendDb.ref("users/"+uid).update({moderationStatus:"warned",moderationReason:reason.trim(),moderationAt:stampNow});
-    else {
-      await friendDb.ref("users/"+uid).update({isRestricted:true,moderationReason:reason.trim(),moderationAt:stampNow});
-      await friendDb.ref("blocked_users/"+uid).set({uid,reason:reason.trim(),createdAt:stampNow,source:"sekreter-paneli"});
+    const fAuth=firebase.app("Arkadaş Bul").auth();
+    if(!friendDb||!fAuth.currentUser){alert("Arkadaş Bul bağlantısı / oturumu açık değil.");return;}
+    if(!selectedTarget){alert("Önce mesaj listesinden işlem yapılacak kişiyi seçin (“Bu kişiyi seç”).");return;}
+    const uid=selectedTarget.uid,name=selectedTarget.name;
+    const reason=(($id("sanctionReasonInput")||{}).value||"").trim();
+    if(action!=="unmute" && !reason){alert("Lütfen gerekçe yazın.");return;}
+    const now=Date.now(),by=fAuth.currentUser.uid;
+    const sendNotice=text=>friendDb.ref("panel_messages/"+uid).push({type:"message",senderName:"ESERKON Yönetim",senderUid:by,recipientName:name,recipientUid:uid,body:text,ts:now,read:false});
+    const log=act=>friendDb.ref("moderation_log").push({action:act,targetUid:uid,targetName:name,reason:reason,room:activeRoom,ts:now,by:"sekreterlik"});
+    if(action==="warn"){
+      await sendNotice("⚠️ Yönetici uyarısı: "+reason);
+      await log("warn");
+      alert(name+" kişisine uyarı mesajı gönderildi (diğer üyeler görmez).");
+    }else if(action==="mute"){
+      const until=now+3*24*60*60*1000;
+      await friendDb.ref("restrictions/"+uid).set({until:until,reason:reason,at:now,by:"sekreterlik"});
+      await sendNotice("🚫 Kurallara aykırı davranış nedeniyle 3 gün sohbetten men edildiniz. Gerekçe: "+reason);
+      await log("mute3d");
+      alert(name+" 3 gün kısıtlandı (bitiş: "+new Date(until).toLocaleString("tr-TR")+").");
+    }else if(action==="unmute"){
+      await friendDb.ref("restrictions/"+uid).remove();
+      await sendNotice("✅ Sohbet kısıtlamanız kaldırıldı.");
+      await log("unmute");
+      alert("Kısıtlama kaldırıldı.");
+    }else if(action==="ban"){
+      if(!confirm(name+" üyelikten kalıcı olarak çıkarılsın mı?"))return;
+      await friendDb.ref("blocked_users/"+uid).set({reason:reason,createdAt:now,source:"sekreter-paneli"});
+      await friendDb.ref("users/"+uid).update({banned:true});
+      await log("ban");
+      alert(name+" üyelikten çıkarıldı. Bir daha giriş yapamaz.");
     }
-    alert(action==="warn"?"Uyarı kaydı gönderildi.":"Kısıtlama ve engelleme kaydı gönderildi.");
   }
   function bindModerationButtons(){
-    const w=$id("warnChatBtn"),b=$id("banChatBtn");
-    if(w&&!w.dataset.bound){w.dataset.bound="1";w.addEventListener("click",()=>applyFriendModeration("warn").catch(e=>alert("İşlem başarısız: "+e.message)));}
-    if(b&&!b.dataset.bound){b.dataset.bound="1";b.addEventListener("click",()=>applyFriendModeration("ban").catch(e=>alert("İşlem başarısız: "+e.message)));}
+    const map={warnChatBtn:"warn",muteChatBtn:"mute",unmuteChatBtn:"unmute",banChatBtn:"ban"};
+    Object.keys(map).forEach(id=>{
+      const b=$id(id);
+      if(b&&!b.dataset.bound){b.dataset.bound="1";b.addEventListener("click",()=>applyFriendModeration(map[id]).catch(e=>alert("İşlem başarısız: "+e.message)));}
+    });
   }
 
   // Ana sekreter Firebase oturumu başarıyla açılınca diğer projelere aynı kimlikle bağlanmayı dener.
