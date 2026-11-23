@@ -3,9 +3,8 @@
 <title>ESERKON • Sosyal Platform, Özel Mesajlaşma ve Etüt Merkezi</title>
 <style>
 :root{--bg:#081118;--panel:#101d26;--line:#29404d;--gold:#dcb56c;--gold2:#f0d38d;--text:#f2f5f6;--muted:#9fb0bb;--green:#6fd09b;--red:#ef5963}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,Segoe UI,Arial,sans-serif;background:radial-gradient(circle at 15% 0,#18303d,#081118 42%,#060d12);color:var(--text)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,Segoe UI,Arial,sans-serif;background:radial-gradient(circle at 15% 0,#18303d,#081118 42%,#060d12);color:var(--text);-webkit-text-size-adjust:100%}
 button,input,textarea,select{font:inherit}button{cursor:pointer}
-/* ESERKON ortak seçim görünümü: koyu tema, altın vurgu, okunaklı seçenekler */
 select{color-scheme:dark}
 select option,select optgroup{background:#10212a;color:#f2f5f6}
 select option:checked{background:#254554;color:#ffe2a0}
@@ -14,17 +13,20 @@ label.file:has(input[type="radio"]),label.file:has(input[type="checkbox"]){curso
 label.file:has(input:checked){border-color:#b58b3e;background:#1a303a;box-shadow:inset 0 0 0 1px rgba(220,181,108,.16)}
 .dm-filter,.dm-select,#dmRoleFilterMain{color-scheme:dark;background:linear-gradient(135deg,#273e4a,#142b37);border-color:#a27a32;color:#ffe2a0}
 .dm-select option,.dm-filter option,#dmRoleFilterMain option{background:#10212a;color:#f2f5f6;padding:10px}
-
 .app{max-width:1380px;margin:auto;padding:18px}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border:1px solid var(--line);border-radius:20px;background:rgba(13,27,36,.95);position:sticky;top:10px;z-index:20}
 .brand h1{font-size:20px;margin:0}.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}
 .top-actions{display:flex;gap:8px;flex-wrap:wrap}
 .btn{border:1px solid var(--line);background:#14252f;color:#eaf0f3;border-radius:11px;padding:9px 13px;font-weight:700}
 .btn:hover{background:#1a303b}.btn.gold{border-color:#947737;background:linear-gradient(180deg,#e1bd70,#b98c39);color:#10161a}.btn.red{border-color:#713039;background:#2b151a;color:#ffdadd}
+.btn:disabled{opacity:.55;cursor:not-allowed}
 .icon-btn{width:40px;height:40px;padding:0}
 .layout{display:grid;grid-template-columns:250px minmax(0,1fr) 310px;gap:16px;margin-top:16px}
 .dm-sidebar{border:1px solid var(--line);border-radius:18px;background:rgba(12,24,32,.96);padding:14px;height:max-content;position:sticky;top:95px;max-height:calc(100vh - 110px);overflow:auto}
 .dm-sidebar h3{margin:0 0 10px;color:var(--gold2)}.dm-select,.dm-filter,#dmRoleFilterMain{width:100%;padding:11px;border-radius:11px;border:1px solid #a27a32;background:linear-gradient(135deg,#273e4a,#142b37);color:#ffe2a0;font-weight:800;margin:5px 0}.dm-peer-card{display:flex;align-items:center;gap:10px;padding:10px;margin-top:8px;border:1px solid #80642e;border-radius:12px;background:#172a32;min-height:64px}.dm-peer-card img{width:48px;height:48px;object-fit:cover;border-radius:50%;border:2px solid var(--gold)}.dm-peer-card b{color:#ffe0a0}.etut-stats{grid-template-columns:repeat(4,1fr)}.cm-head{display:flex;align-items:center;gap:8px}.cm-head img{width:26px;height:26px;border-radius:50%;object-fit:cover}.cm-actions{display:flex;gap:5px;margin-top:4px}.cm-actions button{font-size:10px;padding:4px 7px}.dm-sidebar .chat{height:340px;overflow:auto;margin:10px 0}.dm-sidebar .composer{display:flex;gap:7px}.dm-sidebar .composer input{min-width:0;flex:1}
+.dm-tools,.tools-row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.dm-tools .btn,.tools-row .btn{font-size:11px;padding:6px 9px}
+.bubble input.dm-chk{width:14px;height:14px;margin:0 7px 0 0;vertical-align:middle}
+.chk{width:18px;height:18px}
 @media(max-width:1180px){.layout{grid-template-columns:230px minmax(0,1fr)}.dm-sidebar{grid-column:2;position:static;max-height:none}}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.dm-sidebar{grid-column:1;position:static}}
 .sidebar{border:1px solid var(--line);border-radius:18px;background:rgba(12,24,32,.95);padding:14px;height:max-content;position:sticky;top:95px;max-height:calc(100vh - 110px);overflow-y:auto}
@@ -65,16 +67,18 @@ label.file:has(input:checked){border-color:#b58b3e;background:#1a303a;box-shadow
 .sect-t{margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid #2b414b;color:var(--gold2);font-size:13px;font-weight:900}
 .searchrow{display:flex;gap:8px;margin-bottom:12px}
 .member,.file{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid #263d48;border-radius:13px;background:#0f1e26;margin-bottom:8px}
-.mini-avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#243d49;font-weight:900;flex:0 0 auto}
+.mini-avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#243d49;font-weight:900;flex:0 0 auto;object-fit:cover}
 .member-main{flex:1;min-width:0}.member-name{font-weight:800}.member-meta{font-size:11px;color:var(--muted);margin-top:3px}
 .member-actions{display:flex;gap:6px;flex-wrap:wrap}.member-actions .btn{font-size:11px;padding:7px 9px}
 .file small{display:block;color:#758994;margin-top:2px}.file-icon{font-size:21px}
 .empty{padding:24px;text-align:center;border:1px dashed #304650;border-radius:13px;color:#8497a1}
 .tag{display:inline-block;font-size:10px;font-weight:800;padding:4px 7px;border-radius:7px;background:#263a44;color:#b9d8e5}.tag.gold{background:#3a301d;color:#eed08c}
+.tag.rt{background:#3a301d;color:#f0d38d}.tag.rs{background:#16394a;color:#9ed7ed}.tag.rv{background:#2b2f3f;color:#c9c3f0}
 .feed-item{padding:12px 0;border-bottom:1px solid #20343f}.feed-item:last-child{border:0}.feed-item h4{margin:7px 0 4px;font-size:14px}.feed-item p{margin:0;color:#9fb0b8;font-size:12px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .card{border:1px solid #304955;background:#0d1a21;border-radius:15px;padding:14px;display:flex;flex-direction:column;gap:9px}
 .card h4{margin:0}.card p{margin:4px 0;color:#c1ced4;font-size:12px}
+.pcard img.big,.pcard .bigav{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;background:#243d49;display:grid;place-items:center;font-size:40px;font-weight:900}
 .etut-room{border:1px solid var(--line);background:#12252e;color:var(--text);border-radius:14px;padding:14px;text-align:left}
 .etut-room b{display:block;margin-bottom:5px}.etut-room span{font-size:12px;color:var(--muted)}
 .social-type-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
@@ -95,34 +99,50 @@ label.file:has(input:checked){border-color:#b58b3e;background:#1a303a;box-shadow
 .day-num{font-size:11px;font-weight:900}.event{margin-top:6px;padding:5px;border-radius:6px;background:#233d48;color:#c4e4ef;font-size:10px}
 .cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.month-title{font-size:18px;font-weight:900;color:var(--gold2)}
 .sum3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.sum3 div{border:1px solid var(--line);border-radius:12px;background:#0d1a21;padding:11px}.sum3 b{font-size:20px;color:var(--gold2);display:block}
-.ev-row{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #273e48;border-radius:11px;background:#0d1a21;margin-bottom:7px}.ev-row .i{flex:1}
+.ev-row{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #273e48;border-radius:11px;background:#0d1a21;margin-bottom:7px}.ev-row .i{flex:1;min-width:0}
 .modal-back{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}.modal-back.open{display:flex}
 .modal{width:min(700px,100%);max-height:90vh;overflow:auto;border:1px solid #3a525f;border-radius:18px;background:#0d1b23}
 .modal-head{padding:14px 16px;border-bottom:1px solid #263e49;display:flex;justify-content:space-between;gap:8px}
 .chat{height:380px;overflow:auto;padding:14px}.bubble{max-width:80%;padding:9px 12px;border-radius:12px;margin-bottom:8px;font-size:13px;line-height:1.45;word-break:break-word}
 .bubble.me{margin-left:auto;background:#2b4350}.bubble.other{background:#172832}.bubble small{display:block;color:#91a5af;font-size:9px;margin-top:4px}
-.composer{padding:12px;border-top:1px solid #263e49;display:flex;gap:8px}.composer input{flex:1;border:1px solid #314853;background:#08131a;color:#eef3f5;border-radius:10px;padding:10px}
+.composer{padding:12px;border-top:1px solid #263e49;display:flex;gap:8px}.composer input{flex:1;min-width:0;border:1px solid #314853;background:#08131a;color:#eef3f5;border-radius:10px;padding:10px}
 .toast{position:fixed;right:18px;bottom:18px;background:#172a34;border:1px solid #3b5866;border-radius:12px;padding:12px 15px;z-index:80;display:none;max-width:min(380px,90vw)}.toast.show{display:block}
 .toast strong{display:block;color:var(--gold2);font-size:12px}.toast span{font-size:12px;color:#c7d5db}
 .banner{margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid #80642e;background:#2a2113;color:var(--gold2);font-size:12px}
 #gate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 20% 0,#1a3544,#081118 48%,#050b10);overflow:auto}
-#gate[hidden]{display:none!important}.auth-card{width:min(540px,100%);border:1px solid #405766;border-radius:22px;background:rgba(12,25,34,.97);padding:28px}
+#gate[hidden]{display:none!important}.auth-card{width:min(540px,100%);border:1px solid #405766;border-radius:22px;background:rgba(12,25,34,.97);padding:28px;margin:auto}
 .auth-brand{text-align:center;margin-bottom:18px}.auth-brand strong{display:block;font-size:26px;color:var(--gold2)}.auth-brand span{color:var(--muted);font-size:13px}
 .ap{display:none}.ap.active{display:block}.ap h2{margin:0 0 8px}.ap p{color:var(--muted);line-height:1.5;font-size:13px}
 .af{margin:12px 0}.af label{display:block;margin-bottom:5px;font-weight:700;font-size:13px}
 .af input,.af select{width:100%;padding:12px;border-radius:11px;border:1px solid #405766;background:#0b1820;color:var(--text)}
+.af input[type=checkbox]{width:18px;height:18px;padding:0}
 .aa{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .ab{border:1px solid #405766;background:#14252f;color:var(--text);border-radius:11px;padding:11px 15px;font-weight:800}.ab.p{border-color:#947737;background:linear-gradient(180deg,#e1bd70,#b98c39);color:#10161a}.ab.l{border:0;background:transparent;color:var(--gold2)}
 .am{display:none;margin-top:12px;padding:11px;border-radius:10px;font-size:13px}.am.show{display:block}.am.error{background:#30171c;border:1px solid #713039;color:#ffdadd}.am.success{background:#142c22;border:1px solid #376b50;color:#d8ffe9}
 .note{margin-top:12px;padding:10px;border-radius:10px;background:#0e1b23;border:1px solid var(--line);color:#aebdc5;font-size:12px}
+.warn{border-color:#80642e;background:#2a2113;color:var(--gold2)}
 body.locked .app{display:none!important}
-@media(max-width:1050px){.layout,.content-grid{grid-template-columns:1fr}.sidebar{position:static;max-height:none}.stats{grid-template-columns:1fr 1fr}.social-type-grid{grid-template-columns:repeat(3,1fr)}.grid3{grid-template-columns:1fr 1fr}}
+@media(max-width:1050px){.layout,.content-grid{grid-template-columns:1fr}.sidebar{position:static;max-height:none}.stats{grid-template-columns:1fr 1fr}.social-type-grid{grid-template-columns:repeat(3,1fr)}.grid3{grid-template-columns:1fr 1fr}.etut-stats{grid-template-columns:1fr 1fr}}
 @media(max-width:650px){.topbar{position:static}.brand p{display:none}.form-grid{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}.social-type-grid{grid-template-columns:1fr 1fr}.calendar{grid-template-columns:repeat(2,1fr)}.weekday{display:none}.sum3{grid-template-columns:1fr}.top-actions .btn:not(.icon-btn){display:none}}
+/* Telefon / tablet iyileştirmeleri */
+@media(max-width:760px){
+.app{padding:10px}.hero{padding:16px}.hero h2{font-size:21px}
+.side-nav{display:flex;overflow-x:auto;gap:6px;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.side-nav button{white-space:nowrap;flex:0 0 auto}
+.sidebar{padding:10px}.privacy{display:none}
+input,select,textarea{font-size:16px!important}
+.btn,.ab{min-height:42px}
+.panel-head{flex-wrap:wrap}.panel-body{padding:10px}
+.member,.ev-row{flex-wrap:wrap}.chat{height:320px}.bubble{max-width:92%}
+.modal{max-height:94vh}.searchrow{flex-wrap:wrap}.stats{grid-template-columns:1fr 1fr}
+.toast{left:10px;right:10px;bottom:10px;max-width:none}.auth-card{padding:18px}
+}
+@media(hover:none){.btn:hover{background:#14252f}}
 </style></head>
 <body class="locked">
 
 <div id="gate"><div class="auth-card">
-<div class="auth-brand"><strong>ESERKON</strong><strong style="font-size:18px">Platformuna Hoş Geldiniz</strong><span>Öğretmen ve öğrencilerimiz için güvenli giriş</span></div>
+<div class="auth-brand"><strong>ESERKON</strong><strong style="font-size:18px">Platformuna Hoş Geldiniz</strong><span>Öğretmen, öğrenci ve ziyaretçilerimiz için güvenli giriş</span></div>
 <section id="pLogin" class="ap active">
 <p>Resmî üyeliğiniz tamamlandıktan sonra ESERKON'un size verdiği katılım şifresiyle giriş yapabilirsiniz.</p>
 <form id="fLogin"><div class="af"><label>E-posta</label><input id="lEmail" type="email" autocomplete="email" required></div>
@@ -130,12 +150,15 @@ body.locked .app{display:none!important}
 <div id="lMsg" class="am"></div>
 <div class="aa"><button class="ab p" type="submit">GİRİŞ YAP</button><button class="ab" type="button" id="bReg">KATILIMCI OL</button><button class="ab l" type="button" id="bReset">Şifremi Unuttum</button></div></form></section>
 <section id="pReg" class="ap"><h2>ESERKON Üyelik Kaydı</h2>
-<p>Katılım şifreniz ESERKON yetkilisinin verdiği tek kullanımlık koddur (ör. OGR-… veya OGT-…). Kayıttan sonra aynı kodla giriş yaparsınız.</p>
-<form id="fReg"><div class="af"><label>Ad Soyad</label><input id="rName" required></div><div class="af"><label>Profil Fotoğrafı (zorunlu)</label><input id="rPhoto" type="file" accept="image/*" required><div id="rPhotoPrev" class="muted">Kayıt için gerçek bir profil fotoğrafı eklemelisiniz.</div></div><div class="af"><label>E-posta</label><input id="rEmail" type="email" required></div>
+<p>Katılım şifreniz ESERKON yetkilisinin verdiği tek kullanımlık koddur. Kayıttan sonra aynı kodla giriş yaparsınız.</p>
+<form id="fReg"><div class="af"><label>Ad Soyad (gerçek adınız)</label><input id="rName" required maxlength="60"></div><div class="af"><label>📷 Profil Fotoğrafı Ekle (zorunlu)</label><input id="rPhoto" type="file" accept="image/*" required><div id="rPhotoPrev" class="muted">Kayıt için gerçek bir profil fotoğrafı eklemelisiniz.</div></div><div class="af"><label>E-posta</label><input id="rEmail" type="email" required></div>
 <div class="af"><label>Katılım Şifresi</label><input id="rCode" type="password" required minlength="6"></div><div class="af"><label>Katılım Şifresi Tekrar</label><input id="rCode2" type="password" required minlength="6"></div>
 <div class="af"><label>Gizli Soru</label><select id="rQ" required><option value="">Seçiniz</option><option>Çocukluğunuzda en sevdiğiniz öğretmenin adı nedir?</option><option>İlkokulunuzun adı nedir?</option><option>Çocukken en sevdiğiniz şehrin adı nedir?</option><option>En sevdiğiniz çocukluk arkadaşınızın adı nedir?</option><option>Çocukluğunuzda en sevdiğiniz kitabın adı nedir?</option><option>Sizin için özel olan bir yerin adı nedir?</option></select></div>
 <div class="af"><label>Gizli Sorunun Cevabı</label><input id="rA" required autocomplete="off"></div>
-<div class="note">Gizli soru ve cevabı yalnızca bu tarayıcıda saklanır.</div><div id="rMsg" class="am"></div>
+<div class="note">Gizli soru ve cevabı yalnızca bu tarayıcıda saklanır.</div>
+<div class="note warn">⚠️ <b>Önemli:</b> Kaydı oluşturduktan sonra adınızı, fotoğrafınızı ve diğer kimlik bilgilerinizi <b>bir daha değiştiremezsiniz</b>. Lütfen doğru bilgi girin.</div>
+<div class="af" style="display:flex;gap:9px;align-items:flex-start"><input id="rConfirm" type="checkbox" required style="margin-top:2px"><label for="rConfirm" style="margin:0;font-weight:600">Bilgilerimin sonradan değiştirilemeyeceğini okudum, kabul ediyorum.</label></div>
+<div id="rMsg" class="am"></div>
 <div class="aa"><button class="ab p" type="submit">KAYDI OLUŞTUR</button><button class="ab" type="button" data-back>GİRİŞE DÖN</button></div></form></section>
 <section id="pReset" class="ap"><h2>Şifremi Unuttum</h2><p>Önce gizli sorunuzu yanıtlayın, sonra yenileme bağlantısı isteyin.</p><div id="sMsg" class="am"></div>
 <div id="sPick" hidden><div class="af"><label>Hesap</label><select id="sSel"></select></div><div class="aa"><button class="ab p" type="button" id="bPick">GİZLİ SORUYU GÖSTER</button><button class="ab" type="button" data-back>GİRİŞE DÖN</button></div></div>
@@ -144,14 +167,15 @@ body.locked .app{display:none!important}
 </div></div>
 
 <div class="app">
-<header class="topbar"><div class="brand"><h1>ESERKON</h1><p>Öğretmenler ve öğrenciler için güvenli iletişim, eğitim ve ortak çalışma platformu.</p></div>
+<header class="topbar"><div class="brand"><h1>ESERKON</h1><p>Öğretmenler, öğrenciler ve ziyaretçiler için güvenli iletişim, eğitim ve ortak çalışma platformu.</p></div>
 <div class="top-actions"><button class="btn icon-btn" onclick="showView('notifications')" title="Bildirimler">✉️</button><button class="btn gold" onclick="showView('social')">🌐 SOSYAL PLATFORM</button><button class="btn red" onclick="logout()">🚪 Çıkış</button></div></header>
 <div class="layout">
 <aside class="sidebar"><div class="profile"><div class="avatar" id="sbAv">Ü</div><h2 id="sbName">ESERKON Üyesi</h2><small id="sbEmail"></small><br><div class="role" id="sbRole">✓ ÜYE</div>
-<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><label class="btn" style="margin:0;font-size:11px">📷 Fotoğraf<input type="file" accept="image/*" style="display:none" onchange="profilePhoto(event)"></label><button class="btn red" style="font-size:11px" onclick="logout()">🔒 Çıkış</button></div></div>
+<div class="muted" style="margin-top:8px">🔒 Ad ve fotoğraf kayıt sonrası değiştirilemez.</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn red" style="font-size:11px" onclick="logout()">🔒 Çıkış</button></div></div>
 <div class="side-title">Kişisel Alan</div>
 <div class="side-nav" id="nav">
-<button class="active" data-view="dashboard">🏠 Ana Sayfa</button><button data-view="social">🌐 Sosyal Platform</button><button data-view="agenda">📔 AJANDAM</button><button data-view="etut">🎓 Etüt Merkezi</button><button data-view="students">🎓 Öğrencileri Keşfet</button><button data-view="friends">🤝 Arkadaşlarım <span class="count" id="invCnt">0</span></button><button data-view="messages">✉️ Özel Mesajlar</button><button data-view="contact">📨 ESERKON'a Ulaşın</button><button data-view="profile">👤 Profilim</button><button data-view="notifications">🔴 Bildirimler <span class="count" id="notCnt">0</span></button></div>
+<button class="active" data-view="dashboard">🏠 Ana Sayfa</button><button data-view="social">🌐 Sosyal Platform</button><button data-view="agenda">📔 AJANDAM</button><button data-view="etut">🎓 Etüt Merkezi</button><button data-view="students">👥 Üyeleri Keşfet</button><button data-view="friends">🤝 Arkadaşlarım <span class="count" id="invCnt">0</span></button><button data-view="messages">✉️ Özel Mesajlar</button><button data-view="contact">📨 ESERKON'a Ulaşın</button><button data-view="profile">👤 Profilim</button><button data-view="notifications">🔴 Bildirimler <span class="count" id="notCnt">0</span></button></div>
 <div class="privacy">🔒 <b>Özel alan</b><br>Bu bölüm yalnızca hesabınızla giriş yaptığınızda kullanılır. Güvenlik, şikâyet incelemesi ve etüt süreçleri kapsamında yetkili ESERKON moderatörleri ilgili içerikleri kurumun gizlilik ve moderasyon kuralları çerçevesinde inceleyebilir. Yönetim paneli bu üye uygulamasının dışındadır.</div></aside>
 <main>
 
@@ -167,93 +191,99 @@ body.locked .app{display:none!important}
 <section id="social" class="view"><div class="hero"><h2>🌐 ESERKON <span style="color:var(--gold2)">SOSYAL PLATFORM</span></h2><p>Fotoğraf, video, dosya, fikir, başarı ve günlük yaşam paylaşımlarınızı yapabileceğiniz sosyal alan.</p>
 <div class="hero-actions"><button class="btn gold" onclick="openPost()">➕ Yeni Paylaşım</button><button class="btn" onclick="showView('my-posts')">👤 Paylaşımlarım</button></div></div>
 <div class="panel"><div class="panel-head"><h3>✍️ Bugün ne paylaşmak istiyorsun?</h3></div><div class="panel-body"><div class="social-type-grid" id="typeGrid"></div></div></div>
-<div class="panel"><div class="panel-head"><h3>🌍 Üyelerin Paylaşımları</h3><span class="muted">Herkese açık</span></div><div class="panel-body" id="feed"></div></div></section>
-<section id="my-posts" class="view"><div class="hero"><h2>👤 Benim Paylaşımlarım</h2><p>Yaptığınız tüm paylaşımlar burada.</p><div class="hero-actions"><button class="btn gold" onclick="openPost()">➕ Yeni Paylaşım</button></div></div><div class="panel"><div class="panel-body" id="myFeed"></div></div></section>
+<div class="panel"><div class="panel-head"><h3>🌍 Üyelerin Paylaşımları</h3><span class="muted">Herkese açık ve arkadaş paylaşımları</span></div><div class="panel-body" id="feed"></div></div></section>
+<section id="my-posts" class="view"><div class="hero"><h2>👤 Benim Paylaşımlarım</h2><p>Yaptığınız tüm paylaşımlar burada. İstediğinizi silebilirsiniz.</p><div class="hero-actions"><button class="btn gold" onclick="openPost()">➕ Yeni Paylaşım</button></div></div><div class="panel"><div class="panel-body" id="myFeed"></div></div></section>
 
-<section id="agenda" class="view"><div class="hero"><h2>📔 AJANDAM</h2><p>Programlarınızı ve ESERKON'dan gelen bildirimleri tek yerde takip edin.</p></div>
+<section id="agenda" class="view"><div class="hero"><h2>📔 AJANDAM</h2><p>Programlarınızı ve ESERKON'dan gelen bildirimleri tek yerde takip edin. Geçmiş programları düzenleyebilir veya silebilirsiniz.</p></div>
 <div class="panel"><div class="panel-head"><h3>📅 Kişisel Takvimim</h3><button class="btn gold" onclick="openEvent()">+ Yeni Program</button></div><div class="panel-body">
 <div class="sum3"><div><b id="evToday">0</b>Bugün</div><div><b id="evTom">0</b>Yarın</div><div><b id="evWeek">0</b>Bu hafta</div></div>
 <div class="cal-head"><button class="btn" onclick="chMonth(-1)">‹</button><div class="month-title" id="monthT"></div><button class="btn" onclick="chMonth(1)">›</button></div><div class="calendar" id="cal"></div></div></div>
-<div class="panel"><div class="panel-head"><h3>🗓️ Yaklaşan Programlarım</h3></div><div class="panel-body" id="upcoming"></div></div></section>
+<div class="panel"><div class="panel-head"><h3>🗓️ Yaklaşan Programlarım</h3></div><div class="panel-body" id="upcoming"></div></div>
+<div class="panel"><div class="panel-head"><h3>🕘 Geçmiş Programlarım</h3><div class="tools-row" style="margin:0"><button class="btn" onclick="bulkDel('past',false)">🗑️ Seçilenleri Sil</button><button class="btn red" onclick="bulkDel('past',true)">Tümünü Sil</button></div></div><div class="panel-body" id="pastList"></div></div></section>
 
 <section id="etut" class="view"><div class="hero"><h2>🎓 ETÜT MERKEZİ</h2><p>Etüt almak için kayıtlı bir öğretmen seçip ESERKON'a talep gönderin. Programı ESERKON yetkilisi oluşturur ve size dönüş yapar.</p></div>
 <div class="stats etut-stats"><div class="stat"><div class="num" id="etutTotal">0</div><div class="label">Toplam aktif oda</div></div><div class="stat"><div class="num" id="etutFull">0</div><div class="label">Dolu oda</div></div><div class="stat"><div class="num" id="etutEmpty">0</div><div class="label">Boş / yer bulunan oda</div></div><div class="stat"><div class="num" id="etutPrivate">0</div><div class="label">Özel oda</div></div></div><div class="panel"><div class="panel-head"><h3>👩‍🏫 Kayıtlı Öğretmenler</h3></div><div class="panel-body"><div class="grid3" id="teachers"><div class="empty">Yükleniyor…</div></div></div></div>
-<div class="panel"><div class="panel-head"><h3>✨ Kendi Etüt Odanı Oluştur</h3><span class="muted">Açık veya davetli özel oda</span></div><div class="panel-body"><div class="form-grid"><div class="field"><label>ODA ADI</label><input id="customRoomTitle" maxlength="70" placeholder="Örn: İngilizce konuşma pratiği"></div><div class="field"><label>KONU</label><input id="customRoomTopic" maxlength="100" placeholder="Örn: Günlük konuşma"></div><div class="field"><label>KAPASİTE</label><select id="customRoomCap"><option value="2">2 kişi</option><option value="4" selected>4 kişi</option><option value="6">6 kişi</option><option value="12">12 kişi</option></select></div><div class="field"><label>ODA TÜRÜ</label><select id="customRoomPrivacy"><option value="public">Herkese açık</option><option value="private">Özel – davetli</option></select></div></div><button class="btn gold" onclick="createCustomRoom()">➕ Etüt Odası Aç</button><div class="muted" style="margin-top:8px">Özel odalara yalnızca davet edilen ve daveti kabul eden üyeler katılabilir.</div></div></div>
+<div class="panel"><div class="panel-head"><h3>✨ Kendi Etüt Odanı Oluştur</h3><span class="muted">Açık veya davetli özel oda</span></div><div class="panel-body"><div class="form-grid"><div class="field"><label>ODA ADI</label><input id="customRoomTitle" maxlength="70" placeholder="Örn: İngilizce konuşma pratiği"></div><div class="field"><label>DERS KONUSU</label><input id="customRoomTopic" maxlength="100" placeholder="Örn: Günlük konuşma"></div><div class="field"><label>KAPASİTE</label><select id="customRoomCap"><option value="2">2 kişi</option><option value="4" selected>4 kişi</option><option value="6">6 kişi</option><option value="12">12 kişi</option></select></div><div class="field"><label>ODA TÜRÜ</label><select id="customRoomPrivacy"><option value="public">Herkese açık</option><option value="private">Özel – davetli</option></select></div></div><button class="btn gold" id="roomCreateBtn" onclick="createCustomRoom()" style="margin-top:10px">➕ Etüt Odası Aç</button><div class="muted" style="margin-top:8px">Özel odalara yalnızca davet edilen ve daveti kabul eden üyeler katılabilir. Oda mesajları kayıt altında gizli tutulur; yalnızca şikâyet halinde yetkili sekreter inceleyebilir.</div></div></div>
 <div class="panel"><div class="panel-head"><h3>🌐 Üyelerin Açık Etüt Odaları</h3><span class="muted">Canlı odalar</span></div><div class="panel-body"><div class="grid3" id="customRoomsGrid"><div class="empty">Odalar yükleniyor…</div></div></div></div>
 <div class="panel"><div class="panel-head"><h3>📨 Etüt Davetlerim</h3></div><div class="panel-body" id="customInvites"><div class="empty">Bekleyen davet yok.</div></div></div>
-<div class="panel hidden" id="customRoomStage"><div class="panel-head"><div><h3 id="customStageTitle">📖 Etüt Odası</h3><div class="muted" id="customStageMeta"></div></div><button class="btn red" onclick="leaveCustomRoom()">Odadan Ayrıl</button></div><div class="panel-body"><div class="grid3" id="customParticipants"></div><div class="hero-actions" style="margin:12px 0"><button class="btn" id="customCamBtn" onclick="toggleCustomCam()">📷 Kamerayı Aç</button><label class="btn">📎 Belge Paylaş<input type="file" id="customFile" style="display:none" onchange="shareCustomFile(event)"></label><button class="btn red" onclick="openCustomCloseRequest()">Odayı Kapatma Talebi</button></div><div id="customCloseRequests"></div><div class="panel" style="margin-top:10px"><div class="panel-head"><h3>💬 Etüt Sohbeti</h3></div><div class="panel-body"><div class="chat" id="customStageChat" style="height:260px;overflow:auto"></div><div class="composer"><input id="customStageInput" placeholder="Odaya mesaj yazın…" onkeydown="if(event.key==='Enter')sendCustomStageChat()"><button class="btn gold" onclick="sendCustomStageChat()">Gönder</button></div></div></div><div id="customStageFiles" class="muted" style="margin-top:10px"></div><div class="field" style="margin-top:12px"><label>ÜYEYE DAVET GÖNDER (ODA SAHİBİ)</label><div class="composer"><select id="customInviteSelect" style="flex:1;min-width:0"><option value="">Üye seçin…</option></select><button class="btn" onclick="inviteCustomMember()">Davet Et</button></div></div></div></div>
+<div class="panel hidden" id="customRoomStage"><div class="panel-head"><div><h3 id="customStageTitle">📖 Etüt Odası</h3><div class="muted" id="customStageMeta"></div></div><button class="btn red" onclick="leaveCustomRoom()">Odadan Ayrıl</button></div><div class="panel-body"><div class="grid3" id="customParticipants"></div><div class="hero-actions" style="margin:12px 0"><button class="btn" id="customCamBtn" onclick="toggleCustomCam()">📷 Kamerayı Aç</button><label class="btn">📎 Belge Paylaş<input type="file" id="customFile" style="display:none" onchange="shareCustomFile(event)"></label><button class="btn red" onclick="openCustomCloseRequest()">Odayı Kapatma Talebi</button><button class="btn red" onclick="reportRoom()">🚩 Şikâyet Et</button></div><div id="customCloseRequests"></div><div class="panel" style="margin-top:10px"><div class="panel-head"><h3>💬 Etüt Sohbeti</h3></div><div class="panel-body"><div class="chat" id="customStageChat" style="height:260px;overflow:auto"></div><div class="composer"><input id="customStageInput" maxlength="1000" placeholder="Odaya mesaj yazın…" onkeydown="if(event.key==='Enter')sendCustomStageChat()"><button class="btn gold" onclick="sendCustomStageChat()">Gönder</button></div></div></div><div id="customStageFiles" class="muted" style="margin-top:10px"></div>
+<div class="field" style="margin-top:12px"><label>ÇEVRİMİÇİ ÜYEYE DAVET GÖNDER (ODA SAHİBİ)</label><div class="composer" style="padding:8px 0;flex-wrap:wrap"><select id="customInviteRole" style="min-width:130px" onchange="refreshInviteList()"><option value="all">Tüm üyeler</option><option value="Öğretmen">Öğretmenler</option><option value="Öğrenci">Öğrenciler</option><option value="Ziyaretçi">Ziyaretçiler</option></select><select id="customInviteSelect" style="flex:1;min-width:150px"><option value="">Çevrimiçi üye seçin…</option></select><button class="btn" onclick="inviteCustomMember()">Davet Et</button></div></div></div></div>
 <div class="panel" id="customCloseModal" style="display:none"><div class="panel-body"><h3>🔒 Oda Kapatma Talebi</h3><p class="muted">Öğretmen veya oda yetkilisi onaylamadan oda kapatılmaz.</p><select id="customCloseReason"><option>Etüt tamamlandı.</option><option>Teknik sorun yaşıyorum.</option><option>Etüte devam edemeyeceğim.</option><option>Başka bir neden.</option></select><textarea id="customCloseNote" placeholder="İsterseniz açıklama ekleyin…"></textarea><div class="hero-actions"><button class="btn gold" onclick="submitCustomCloseRequest()">Talebi Gönder</button><button class="btn" onclick="$('customCloseModal').style.display='none'">Vazgeç</button></div></div></div>
 <div class="panel"><div class="panel-head"><h3>📚 Ders Odaları</h3><span class="muted">Soru ve çalışma sohbeti</span></div><div class="panel-body"><div class="grid3" id="rooms"></div></div></div>
-<div class="panel"><div class="panel-head"><h3>📝 Etüt Taleplerim</h3></div><div class="panel-body" id="etutReqs"><div class="empty">Henüz talebiniz yok.</div></div></div></section>
+<div class="panel"><div class="panel-head"><h3>📝 Etüt Taleplerim</h3><div class="tools-row" style="margin:0"><button class="btn" onclick="bulkDel('etut',false)">🗑️ Seçilenleri Sil</button><button class="btn red" onclick="bulkDel('etut',true)">Tümünü Sil</button></div></div><div class="panel-body" id="etutReqs"><div class="empty">Henüz talebiniz yok.</div></div></div></section>
 
-<section id="students" class="view"><div class="hero"><h2>🎓 ESERKON Öğrencileri</h2><p>Öğrenci profillerini inceleyin ve uygun gördüklerinize arkadaşlık daveti gönderin.</p></div>
-<div class="panel"><div class="panel-body"><div class="searchrow"><input id="stSearch" placeholder="İsim, okul veya bölüm ara…" oninput="renderStudents()"></div><div class="grid3" id="stList"></div></div></div></section>
+<section id="students" class="view"><div class="hero"><h2>👥 ESERKON Üyelerini Keşfet</h2><p>Profil kartlarını inceleyin. Arkadaşlık daveti yalnızca <b>kendi statünüzdeki</b> üyelere gönderilebilir: öğrenci → öğrenci, öğretmen → öğretmen, ziyaretçi → ziyaretçi.</p></div>
+<div class="panel"><div class="panel-body"><div class="searchrow"><input id="stSearch" placeholder="İsim, okul veya bölüm ara…" oninput="renderStudents()"><select id="stRole" onchange="renderStudents()" style="max-width:200px;margin-top:5px"><option value="all">Tüm statüler</option><option value="Öğrenci">Öğrenciler</option><option value="Öğretmen">Öğretmenler</option><option value="Ziyaretçi">Ziyaretçiler</option></select></div><div class="grid3" id="stList"></div></div></div></section>
 
-<section id="friends" class="view"><div class="hero"><h2>🤝 Arkadaşlarım</h2><p>Arkadaşlarınızı ve davetleri yönetin.</p></div>
+<section id="friends" class="view"><div class="hero"><h2>🤝 Arkadaşlarım</h2><p>Yalnızca kendi statünüzdeki üyelerle arkadaş olabilirsiniz. Daveti karşı taraf isterse kabul eder, isterse etmez.</p></div>
 <div class="content-grid"><div class="panel"><div class="panel-head"><h3>👥 Yeni Arkadaşlar</h3></div><div class="panel-body"><div class="searchrow"><input id="frSearch" placeholder="Üye ara…" oninput="renderFriends()"></div><div id="frCand"></div></div></div>
-<div class="panel"><div class="panel-head"><h3>🔐 Gizlilik</h3></div><div class="panel-body"><label class="file"><span style="flex:1"><strong>🔒 Gizli</strong><small>Arkadaş listeniz yalnızca size görünür.</small></span><input type="radio" name="priv" value="private" onchange="setPriv(this.value)"></label><label class="file"><span style="flex:1"><strong>🌐 Herkese Açık</strong><small>Üyeler arkadaş listenizi görebilir.</small></span><input type="radio" name="priv" value="public" onchange="setPriv(this.value)"></label></div></div></div>
+<div class="panel"><div class="panel-head"><h3>🔐 Gizlilik</h3></div><div class="panel-body"><label class="file"><span style="flex:1"><strong>🔒 Gizli</strong><small>Arkadaş listenizi kimse göremez.</small></span><input type="radio" name="priv" value="private" onchange="setPriv(this.value)"></label><label class="file"><span style="flex:1"><strong>🌐 Herkese Açık</strong><small>Üyeler arkadaş listenizi görebilir.</small></span><input type="radio" name="priv" value="public" onchange="setPriv(this.value)"></label></div></div></div>
 <div class="content-grid"><div class="panel"><div class="panel-head"><h3>💚 Arkadaşlarım</h3><span class="muted" id="accCnt">0 kişi</span></div><div class="panel-body" id="frAcc"></div></div><div class="panel"><div class="panel-head"><h3>📨 Gelen Davetler</h3></div><div class="panel-body" id="frIn"></div></div></div>
-<div class="panel"><div class="panel-head"><h3>📤 Gönderdiğim Davetler</h3></div><div class="panel-body" id="frSent"></div></div></section>
+<div class="content-grid"><div class="panel"><div class="panel-head"><h3>📤 Gönderdiğim Davetler</h3></div><div class="panel-body" id="frSent"></div></div><div class="panel"><div class="panel-head"><h3>🚫 Engellediklerim</h3></div><div class="panel-body" id="frBlocked"></div></div></div></section>
 
-<section id="messages" class="view"><div class="hero"><h2>✉️ Özel Mesajlar</h2><p>Üyelerle bire bir, özel ve gerçek zamanlı mesajlaşın. Sohbet seçiminiz sağ panelde de kullanılabilir.</p></div><div class="panel"><div class="panel-body"><div class="field"><label>ÜYE TÜRÜ</label><select id="dmRoleFilterMain" onchange="refreshDmPeople()"><option value="all">Tüm üyeler</option><option value="Öğrenci">Tüm öğrenciler</option><option value="Öğretmen">Tüm öğretmenler</option></select></div><div class="field"><label>MESAJLAŞILACAK ÜYE</label><select id="dmPeerSelectMain" class="dm-select" onchange="syncDmPeer(this.value)"><option value="">Kişi seçin…</option></select></div><div id="dmPeerCardMain" class="dm-peer-card"></div><div class="chat" id="dmBoxMain" style="height:420px;overflow:auto"></div><div class="composer"><input id="dmInputMain" placeholder="Özel mesajınızı yazın…" onkeydown="if(event.key==='Enter')sendDm(true)"><button class="btn gold" onclick="sendDm(true)">Gönder</button></div></div></div></section>
+<section id="messages" class="view"><div class="hero"><h2>✉️ Özel Mesajlar</h2><p>Üyelerle bire bir, özel ve gerçek zamanlı mesajlaşın. Okuduğunuz mesajları seçerek veya toplu olarak silebilirsiniz.</p></div><div class="panel"><div class="panel-body"><div class="field"><label>ÜYE TÜRÜ</label><select id="dmRoleFilterMain" onchange="refreshDmPeople()"><option value="all">Tüm üyeler</option><option value="Öğrenci">Tüm öğrenciler</option><option value="Öğretmen">Tüm öğretmenler</option><option value="Ziyaretçi">Tüm ziyaretçiler</option></select></div><div class="field"><label>MESAJLAŞILACAK ÜYE</label><select id="dmPeerSelectMain" class="dm-select" onchange="syncDmPeer(this.value)"><option value="">Kişi seçin…</option></select></div><div id="dmPeerCardMain" class="dm-peer-card"></div>
+<div class="dm-tools"><button class="btn" onclick="dmToggleAll('dmBoxMain')">☑ Tümünü İşaretle</button><button class="btn" onclick="dmDelete(false,'dmBoxMain')">🗑️ Seçilenleri Sil</button><button class="btn red" onclick="dmDelete(true,'dmBoxMain')">Tüm Sohbeti Sil</button></div>
+<div class="chat" id="dmBoxMain" style="height:420px;overflow:auto"></div><div class="composer"><input id="dmInputMain" maxlength="4000" placeholder="Özel mesajınızı yazın…" onkeydown="if(event.key==='Enter')sendDm(true)"><button class="btn gold" onclick="sendDm(true)">Gönder</button></div></div></div></section>
 
 <section id="contact" class="view"><div class="hero"><h2>📨 ESERKON'a Ulaşın</h2><p>Öneri, şikâyet, etüt, belge gönderimi veya diğer taleplerinizi iletin.</p></div>
 <div class="content-grid"><div class="panel"><div class="panel-body"><div class="form-grid">
 <div class="field"><label>TALEP KONUSU</label><select id="cType"><option>Öğretmen / Etüt Talebi</option><option>Ders / Eğitim Talebi</option><option>Belge / Evrak Gönderimi</option><option>Fotoğraf Gönderimi</option><option>Öneri</option><option>Şikâyet</option><option>Genel Talep</option><option>Bilgi İsteği</option><option>Diğer</option></select></div>
 <div class="field"><label>İLETİŞİM ŞEKLİ</label><select id="cMode"><option>Online</option><option>Yüz yüze</option><option>Online veya yüz yüze</option></select></div>
-<div class="field full"><label>MESAJINIZ</label><textarea id="cMsg" placeholder="Talebinizi ayrıntılı yazın…"></textarea></div>
+<div class="field full"><label>MESAJINIZ</label><textarea id="cMsg" maxlength="3000" placeholder="Talebinizi ayrıntılı yazın…"></textarea></div>
 <div class="field full"><label>EK BELGE / FOTOĞRAF (en fazla 700 KB)</label><input id="cFile" type="file" accept="image/*,.pdf,.doc,.docx,.txt" onchange="pickAttach(event)"><div id="cPrev" class="muted" style="margin-top:6px">İsteğe bağlı.</div></div></div>
 <div class="note">🔒 Gönderdiğiniz talep yalnızca ESERKON yönetimine iletilir.</div>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px"><div id="cStatus" class="muted"></div><button class="btn gold" id="cSend" onclick="sendContact()">📨 ESERKON'a Gönder</button></div></div></div>
-<div class="panel"><div class="panel-head"><h3>📬 Gönderdiğim Talepler</h3></div><div class="panel-body" id="cHist"></div></div></div></section>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap"><div id="cStatus" class="muted"></div><button class="btn gold" id="cSend" onclick="sendContact()">📨 ESERKON'a Gönder</button></div></div></div>
+<div class="panel"><div class="panel-head"><h3>📬 Gönderdiğim Talepler</h3><div class="tools-row" style="margin:0"><button class="btn" onclick="bulkDel('contact',false)">🗑️ Seçilenleri Sil</button><button class="btn red" onclick="bulkDel('contact',true)">Tümünü Sil</button></div></div><div class="panel-body"><div class="muted" style="margin-bottom:8px">Sildiğiniz kayıtlar yalnızca sizin listenizden kalkar; yönetime iletilmiş şikâyetler incelenmek üzere korunur.</div><div id="cHist"></div></div></div></div></section>
 
-<section id="profile" class="view"><div class="hero"><h2>👤 Profilimi Düzenle</h2><p>Eğitim durumunuzu, ilgi alanlarınızı ve iletişim bilgilerinizi güncel tutun.</p></div>
+<section id="profile" class="view"><div class="hero"><h2>👤 Profilim</h2><p>İlgi alanlarınızı ve hakkınızdaki yazıyı güncelleyebilirsiniz.</p></div>
 <div class="panel"><div class="panel-body">
-<div class="sect" style="margin-top:0"><div class="sect-t">KİŞİSEL BİLGİLER 🔒</div><div class="muted" style="margin-bottom:10px">Güvenlik nedeniyle kayıt sırasında alınan kimlik bilgileri değiştirilemez. Değişiklik talebi için ESERKON yönetimine başvurun.</div><div class="form-grid">
+<div class="sect" style="margin-top:0"><div class="sect-t">KİŞİSEL BİLGİLER 🔒</div><div class="muted" style="margin-bottom:10px">Güvenlik nedeniyle kayıt sırasında alınan ad, fotoğraf ve kimlik bilgileri değiştirilemez. Değişiklik talebi için ESERKON yönetimine başvurun.</div><div class="form-grid">
 <div class="field"><label>AD SOYAD</label><input id="pName" readonly></div><div class="field"><label>E-POSTA</label><input id="pEmail" readonly></div>
 <div class="field"><label>TELEFON</label><input id="pPhone" type="tel" readonly></div><div class="field"><label>ŞEHİR</label><input id="pCity" readonly></div>
 <div class="field"><label>DOĞUM TARİHİ</label><input id="pBirth" type="date" readonly onchange="calcAge()"></div><div class="field"><label>YAŞ</label><input id="pAge" readonly></div></div></div>
 <div class="sect"><div class="sect-t">EĞİTİM VE UZMANLIK</div><div class="form-grid">
 <div class="field"><label>OKUL / KURUM</label><input id="pSchool" readonly></div><div class="field"><label>BÖLÜM / PROGRAM</label><input id="pDept" readonly></div>
 <div class="field"><label>SINIF / SEVİYE</label><input id="pField" readonly></div><div class="field"><label>KATILIMCI TÜRÜ</label><input id="pRole" readonly></div>
-<div class="field full"><label>İLGİ ALANLARI</label><input id="pInterest"></div></div></div>
-<div class="sect"><div class="sect-t">KENDİNİZİ TANITIN</div><div class="field"><label>HAKKINIZDA</label><textarea id="pBio"></textarea></div></div>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px"><div id="pStatus" class="muted"></div><button class="btn gold" onclick="saveProfile()">💾 Profil Bilgilerimi Kaydet</button></div></div></div>
+<div class="field full"><label>İLGİ ALANLARI</label><input id="pInterest" maxlength="200"></div></div></div>
+<div class="sect"><div class="sect-t">KENDİNİZİ TANITIN</div><div class="field"><label>HAKKINIZDA</label><textarea id="pBio" maxlength="1000"></textarea></div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap"><div id="pStatus" class="muted"></div><button class="btn gold" onclick="saveProfile()">💾 Profil Bilgilerimi Kaydet</button></div></div></div>
 <div class="panel"><div class="panel-head"><h3>📍 Müsaitlik Durumum</h3></div><div class="panel-body"><select id="avSel" onchange="saveAvail()"><option>🟢 Şu an müsaitim</option><option>📚 Etütteyim</option><option>🏫 Dersteyim</option><option>📖 Ders çalışıyorum</option><option>🕐 Biraz sonra müsaitim</option><option>🚫 Şu an müsait değilim</option></select>
 <select id="avVis" onchange="saveAvail()" style="margin-top:8px"><option value="friends">🔒 Sadece Arkadaşlarım</option><option value="all">🌐 Tüm ESERKON üyeleri</option></select><div class="muted" id="avSaved" style="margin-top:8px"></div></div></div></section>
 
-<section id="notifications" class="view"><div class="hero"><h2>🔔 Bildirimler</h2><p>ESERKON yanıtları, programlarınız ve uyarılar burada görünür.</p></div>
+<section id="notifications" class="view"><div class="hero"><h2>🔔 Bildirimler</h2><p>ESERKON yanıtları, programlarınız ve uyarılar burada görünür. Okuduklarınızı silebilirsiniz.</p></div>
 <div class="panel" style="margin-bottom:12px"><div class="panel-head"><h3>🔔 Bildirim Zili Ayarları</h3></div><div class="panel-body"><div class="form-grid">
 <div class="field"><label>BİLDİRİM SESİ</label><select id="notifySound" onchange="saveNotifySound()"><option value="classic">Klasik zil</option><option value="gentle">Yumuşak zil</option><option value="double">Çift zil</option><option value="digital">Dijital uyarı</option><option value="bell">Çan</option><option value="custom">Yüklediğim ses</option><option value="off">Sessiz</option></select></div>
 <div class="field"><label>SES DÜZEYİ</label><input id="notifyVolume" type="range" min="0" max="100" value="65" oninput="saveNotifySound()"></div>
 <div class="field full"><label>KENDİ ZİL SESİNİ EKLE (MP3, WAV, OGG)</label><input id="notifyCustomFile" type="file" accept="audio/mpeg,audio/wav,audio/ogg,audio/*" onchange="uploadNotifySound(event)"><div class="muted" id="notifyCustomStatus">İsteğe bağlı. Eklediğiniz ses bu cihaz ve tarayıcıda saklanır.</div></div>
 </div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn gold" type="button" onclick="testNotifySound()">▶ Zili Dene</button><button class="btn" type="button" onclick="resetNotifySound()">Varsayılana Dön</button></div><div class="muted" style="margin-top:8px">Yeni mesaj, şikâyet, talep, davet ve diğer yeni bildirimlerde seçtiğiniz ses çalar. Tarayıcı ses izni ve açık sayfa gereklidir.</div></div></div>
-<div class="panel"><div class="panel-body" id="notList"></div></div></section>
+<div class="panel"><div class="panel-head"><h3>📥 Bildirimlerim</h3><div class="tools-row" style="margin:0"><button class="btn" onclick="bulkDel('notes',false)">🗑️ Seçilenleri Sil</button><button class="btn red" onclick="bulkDel('notes',true)">Tümünü Sil</button></div></div><div class="panel-body" id="notList"></div></div></section>
 </main>
-<aside class="dm-sidebar"><h3>✉️ Özel Mesajlaşma</h3><div class="muted" style="font-size:12px;margin-bottom:8px">Üyeyi seçin, sohbetiniz anında açılır.</div><select id="dmRoleFilter" class="dm-filter" onchange="refreshDmPeople()"><option value="all">Tüm üyeler</option><option value="Öğrenci">Öğrenciler</option><option value="Öğretmen">Öğretmenler</option></select><select id="dmPeerSelect" class="dm-select" onchange="syncDmPeer(this.value)"><option value="">Kişi seçin…</option></select><div id="dmPeerCard" class="dm-peer-card"><div class="empty">Mesajlaşacağınız kişiyi seçin.</div></div><div id="dmStatus" class="muted"></div><div class="chat" id="dmBox"><div class="empty">Mesajlaşmak için kişi seçin.</div></div><div class="composer"><input id="dmInput" placeholder="Mesaj yazın…" onkeydown="if(event.key==='Enter')sendDm(false)"><button class="btn gold" onclick="sendDm(false)">Gönder</button></div><button class="btn" style="width:100%;margin-top:9px" onclick="toggleMyDm()" id="dmToggleBtn">🔒 Özel mesajlarımı kapat</button><button class="btn" style="width:100%;margin-top:9px" onclick="showView('messages')">Tüm Mesajlar</button></aside>
+<aside class="dm-sidebar"><h3>✉️ Özel Mesajlaşma</h3><div class="muted" style="font-size:12px;margin-bottom:8px">Üyeyi seçin, sohbetiniz anında açılır.</div><select id="dmRoleFilter" class="dm-filter" onchange="refreshDmPeople()"><option value="all">Tüm üyeler</option><option value="Öğrenci">Öğrenciler</option><option value="Öğretmen">Öğretmenler</option><option value="Ziyaretçi">Ziyaretçiler</option></select><select id="dmPeerSelect" class="dm-select" onchange="syncDmPeer(this.value)"><option value="">Kişi seçin…</option></select><div id="dmPeerCard" class="dm-peer-card"><div class="empty">Mesajlaşacağınız kişiyi seçin.</div></div><div id="dmStatus" class="muted"></div>
+<div class="dm-tools"><button class="btn" onclick="dmToggleAll('dmBox')">☑ Tümü</button><button class="btn" onclick="dmDelete(false,'dmBox')">🗑️ Seçilen</button><button class="btn red" onclick="dmDelete(true,'dmBox')">Hepsini Sil</button></div>
+<div class="chat" id="dmBox"><div class="empty">Mesajlaşmak için kişi seçin.</div></div><div class="composer"><input id="dmInput" maxlength="4000" placeholder="Mesaj yazın…" onkeydown="if(event.key==='Enter')sendDm(false)"><button class="btn gold" onclick="sendDm(false)">Gönder</button></div><button class="btn" style="width:100%;margin-top:9px" onclick="toggleMyDm()" id="dmToggleBtn">🔒 Özel mesajlarımı kapat</button><button class="btn" style="width:100%;margin-top:9px" onclick="showView('messages')">Tüm Mesajlar</button></aside>
 </div>
 </div>
 <div class="modal-back" id="postModal" onclick="if(event.target===this)closePost()"><div class="modal"><div class="modal-head"><div><b>🌐 Yeni Paylaşım</b><div class="muted">Yazı, fotoğraf, video veya dosya paylaşabilirsiniz.</div></div><button class="btn icon-btn" onclick="closePost()">✕</button></div>
 <div class="panel-body"><form id="postForm"><div class="form-grid">
 <div class="field"><label>PAYLAŞIM TÜRÜ</label><select id="postType"></select></div>
 <div class="field"><label>GÖRÜNÜRLÜK</label><select id="postVis"><option value="public">🌍 Herkese Açık</option><option value="friends">🤝 Sadece Arkadaşlarım</option><option value="private">🔒 Sadece Ben</option></select></div>
-<div class="field full"><label>YAZINIZ</label><textarea id="postText" style="min-height:110px" placeholder="Ne paylaşmak istiyorsunuz?"></textarea></div>
+<div class="field full"><label>YAZINIZ</label><textarea id="postText" maxlength="3000" style="min-height:110px" placeholder="Ne paylaşmak istiyorsunuz?"></textarea></div>
 <div class="field full"><label>📎 FOTOĞRAF • VİDEO • BELGE</label><input id="postMedia" type="file" accept="image/*,video/*,.pdf,.doc,.docx,.txt"><div class="muted" style="margin-top:5px">Fotoğraflar otomatik küçültülür. Video ve belge için en fazla 25 MB.</div></div>
 <div class="field"><label>YORUMLAR</label><select id="postCm"><option value="on">Açık</option><option value="off">Kapalı</option></select></div></div>
 <div id="postPrev" class="muted" style="margin-top:8px"></div>
 <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button type="button" class="btn" onclick="closePost()">Vazgeç</button><button class="btn gold" id="postBtn" type="submit">Paylaşımı Yayınla</button></div></form></div></div></div>
 
-<div class="modal-back" id="evModal" onclick="if(event.target===this)closeEvent()"><div class="modal"><div class="modal-head"><b>📅 Yeni Program</b><button class="btn icon-btn" onclick="closeEvent()">✕</button></div>
-<div class="panel-body"><form id="evForm"><div class="form-grid"><div class="field full"><label>PROGRAM ADI</label><input id="evTitle" required></div><div class="field"><label>TARİH</label><input id="evDate" type="date" required></div><div class="field"><label>SAAT</label><input id="evTime" type="time" required></div>
-<div class="field"><label>TÜR</label><select id="evType"><option value="meeting">Toplantı</option><option value="exam">Sınav</option><option value="study">Etüt / Ders</option><option value="appointment">Görüşme</option><option value="other">Diğer</option></select></div><div class="field"><label>NOT</label><input id="evNote"></div></div>
-<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button type="button" class="btn" onclick="closeEvent()">Vazgeç</button><button class="btn gold">Takvime Ekle</button></div></form></div></div></div>
+<div class="modal-back" id="evModal" onclick="if(event.target===this)closeEvent()"><div class="modal"><div class="modal-head"><b id="evModalTitle">📅 Yeni Program</b><button class="btn icon-btn" onclick="closeEvent()">✕</button></div>
+<div class="panel-body"><form id="evForm"><div class="form-grid"><div class="field full"><label>PROGRAM ADI</label><input id="evTitle" required maxlength="120"></div><div class="field"><label>TARİH</label><input id="evDate" type="date" required></div><div class="field"><label>SAAT</label><input id="evTime" type="time" required></div>
+<div class="field"><label>TÜR</label><select id="evType"><option value="meeting">Toplantı</option><option value="exam">Sınav</option><option value="study">Etüt / Ders</option><option value="appointment">Görüşme</option><option value="other">Diğer</option></select></div><div class="field"><label>NOT</label><input id="evNote" maxlength="300"></div></div>
+<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button type="button" class="btn" onclick="closeEvent()">Vazgeç</button><button class="btn gold" id="evSubmit">Takvime Ekle</button></div></form></div></div></div>
 
 <div class="modal-back" id="lessonRoomModal" onclick="if(event.target===this)closeRoom()"><div class="modal"><div class="modal-head"><div><b id="roomTitle"></b><div class="muted">Ders odası • Kurallara uygun yazınız</div></div><button class="btn icon-btn" onclick="closeRoom()">✕</button></div>
-<div class="chat" id="roomMsgs"></div><div class="composer"><input id="roomInput" placeholder="Mesajınızı yazın…" onkeydown="if(event.key==='Enter')sendRoom()"><button class="btn gold" onclick="sendRoom()">Gönder</button></div></div></div>
+<div class="chat" id="roomMsgs"></div><div class="composer"><input id="roomInput" maxlength="1000" placeholder="Mesajınızı yazın…" onkeydown="if(event.key==='Enter')sendRoom()"><button class="btn gold" onclick="sendRoom()">Gönder</button></div></div></div>
 
 <div class="modal-back" id="repModal" onclick="if(event.target===this)closeRep()"><div class="modal"><div class="modal-head"><div><b>🚩 Şikayet Bildir</b><div class="muted">Bildiriminiz yalnızca ESERKON yönetimine iletilir.</div></div><button class="btn icon-btn" onclick="closeRep()">✕</button></div>
 <div class="panel-body"><div class="field"><label>KONU</label><select id="repReason"><option>Rahatsız edici mesaj</option><option>Hakaret / aşağılama</option><option>Spam / istenmeyen içerik</option><option>Uygunsuz paylaşım</option><option>Etüt sürecinde sorun</option><option>Diğer</option></select></div>
-<div class="field" style="margin-top:10px"><label>AÇIKLAMA</label><textarea id="repDetail" style="min-height:100px"></textarea></div>
+<div class="field" style="margin-top:10px"><label>AÇIKLAMA</label><textarea id="repDetail" maxlength="2000" style="min-height:100px"></textarea></div>
 <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" onclick="closeRep()">Vazgeç</button><button class="btn red" onclick="submitRep()">Şikayeti Gönder</button></div></div></div></div>
 
 <div class="toast" id="toast"><strong>ESERKON</strong><span id="toastT"></span></div>
@@ -269,6 +299,7 @@ const auth=firebase.auth(),db=firebase.database();
 let storage=null;try{storage=firebase.storage()}catch(e){}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const safeUrl=u=>{u=String(u||'');return /^(https:\/\/|data:image\/(jpeg|png|gif|webp);base64,)/i.test(u)?u:''};
 const ini=n=>String(n||'Ü').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'Ü';
 const pad=n=>String(n).padStart(2,'0'),dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>dk(new Date()),tomorrow=()=>{const d=new Date();d.setDate(d.getDate()+1);return dk(d)};
@@ -276,10 +307,28 @@ const pd=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const TS=()=>firebase.database.ServerValue.TIMESTAMP;
 const clean=o=>JSON.parse(JSON.stringify(o));
 const uid=()=>me&&me.uid;
-let me=null,prof={},members=[],events=[],posts=[],fr={accepted:[],incoming:[],sent:[]},calD=new Date(),notes=[],cAttach=null,repCtx=null,curView='dashboard',unsubs=[];
+const normRole=r=>{const x=String(r||'').toLowerCase();return /^(teacher|ogretmen|öğretmen)$/.test(x)?'Öğretmen':/^(visitor|ziyaretci|ziyaretçi)$/.test(x)?'Ziyaretçi':'Öğrenci'};
+const myRole=()=>normRole(prof.role);
+const roleBadge=r=>{r=normRole(r);return `<span class="tag ${r==='Öğretmen'?'rt':r==='Ziyaretçi'?'rv':'rs'}">${r==='Öğretmen'?'👨‍🏫 Öğretmen':r==='Ziyaretçi'?'👤 Ziyaretçi':'🎓 Öğrenci'}</span>`};
+const permMsg=(er,def)=>/permission/i.test(String((er&&(er.code||er.message))||''))?def+' (Yetki hatası: lütfen ESERKON yönetimine bildirin.)':def;
+let me=null,prof={},members=[],events=[],posts=[],fr={accepted:[],incoming:[],sent:[]},blockedUsers={},calD=new Date(),notes=[],cAttach=null,repCtx=null,curView='dashboard',unsubs=[],editEvId='';
 
-/* Teknik (Firebase/Storage/kota) metinler kullanıcıya gösterilmez */
-function toast(t){if(/firebase|storage|kota|rules|permission/i.test(String(t))){console.warn('[gizlendi]',t);return}$('toastT').textContent=t;$('toast').classList.add('show');clearTimeout(window.__t);window.__t=setTimeout(()=>$('toast').classList.remove('show'),3500)}
+function toast(t){$('toastT').textContent=t;$('toast').classList.add('show');clearTimeout(window.__t);window.__t=setTimeout(()=>$('toast').classList.remove('show'),4200)}
+const avHtml=(m,cls)=>{const s=safeUrl(m.photoURL);return s?`<img src="${esc(s)}" class="mini-avatar ${cls||''}" alt="">`:`<div class="mini-avatar ${cls||''}">${esc(m.initials||ini(m.name))}</div>`};
+
+/* ===== Toplu / tekil silme (talepler, bildirimler, geçmiş programlar) ===== */
+const BULK={
+  contact:{base:()=>'contactRequests/'+uid(),reload:async()=>{}},
+  etut:{base:()=>'etutRequests/'+uid(),reload:async()=>{}},
+  notes:{base:()=>'users/'+uid()+'/notifications',reload:async()=>{}},
+  past:{base:()=>'users/'+uid()+'/events',reload:async()=>{await loadEvents();renderCal();renderUpcoming();renderDash()}}
+};
+async function bulkDel(kind,all){const cfg=BULK[kind];const ids=[...document.querySelectorAll('input.chk-'+kind)].filter(c=>all||c.checked).map(c=>c.value);
+  if(!ids.length)return toast(all?'Silinecek kayıt yok.':'Önce silinecek kayıtları işaretleyin.');
+  if(!confirm(ids.length+' kayıt silinsin mi? Bu işlem geri alınamaz.'))return;
+  try{const u={};ids.forEach(i=>u[cfg.base()+'/'+i]=null);await db.ref().update(u);await cfg.reload();toast('Seçilen kayıtlar silindi.')}catch(e){console.error(e);toast('Silinemedi. Lütfen tekrar deneyin.')}}
+async function delOne(kind,id){if(!confirm('Bu kayıt silinsin mi?'))return;try{await db.ref(BULK[kind].base()+'/'+id).remove();await BULK[kind].reload();toast('Silindi.')}catch(e){toast('Silinemedi.')}}
+const delBtn=(kind,id)=>`<button class="btn icon-btn" title="Sil" onclick="delOne('${kind}','${esc(id)}')">🗑️</button>`;
 
 /* ===== Görünümler ===== */
 function showView(id){
@@ -308,15 +357,17 @@ $('fLogin').addEventListener('submit',async e=>{e.preventDefault();const b=e.tar
   finally{b.disabled=false}});
 $('fReg').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('[type=submit]');b.disabled=true;amsg('rMsg','');let cu=null;
   try{const name=$('rName').value.trim(),photoFile=$('rPhoto').files[0],email=normE($('rEmail').value),code=$('rCode').value.trim().toUpperCase().replace(/\s+/g,''),code2=$('rCode2').value.trim().toUpperCase().replace(/\s+/g,''),q=$('rQ').value,a=$('rA').value.trim();
-    if(!name||!email||!code||!q||!a)throw new Error('Lütfen tüm alanları doldurunuz.');if(!photoFile||!photoFile.type.startsWith('image/'))throw new Error('Kayıt için profil fotoğrafı zorunludur.');if(photoFile.size>8*1024*1024)throw new Error('Profil fotoğrafı en fazla 8 MB olabilir.');if(code!==code2)throw new Error('Katılım şifresi ve tekrarı aynı olmalıdır.');
+    if(!name||!email||!code||!q||!a)throw new Error('Lütfen tüm alanları doldurunuz.');if(!$('rConfirm').checked)throw new Error('Bilgilerin değiştirilemeyeceğini kabul etmelisiniz.');if(!photoFile||!photoFile.type.startsWith('image/'))throw new Error('Kayıt için profil fotoğrafı zorunludur.');if(photoFile.size>8*1024*1024)throw new Error('Profil fotoğrafı en fazla 8 MB olabilir.');if(code!==code2)throw new Error('Katılım şifresi ve tekrarı aynı olmalıdır.');
     const cred=await auth.createUserWithEmailAndPassword(email,code);cu=cred.user;
     const snap=await db.ref('participantCodes').orderByChild('participationCode').equalTo(code).once('value');const ent=Object.entries(snap.val()||{});
     if(!ent.length)throw new Error('Bu katılım şifresi ESERKON kayıtlarında bulunamadı.');
     const [pid,pdata]=ent[0];if(pdata.status!=='available')throw new Error('Bu katılım şifresi daha önce kullanılmış.');
-    const r=String(pdata.role||'').toLowerCase(),role=(r==='teacher'||r==='ogretmen'||r==='öğretmen')?'Öğretmen':'Öğrenci';
+    const role=normRole(pdata.role);
     const tr=await db.ref('participantCodes/'+pid).transaction(c=>{if(!c||c.status!=='available')return;return Object.assign({},c,{status:'used',accountCreated:true,uid:cu.uid,email,usedAt:TS()})});
     if(!tr.committed)throw new Error('Katılım şifresi başka bir işlem tarafından kullanılmış.');
-    let photoURL='';if(storage){const snapPhoto=await storage.ref('profilePhotos/'+cu.uid+'/avatar.jpg').put(photoFile,{contentType:photoFile.type});photoURL=await snapPhoto.ref.getDownloadURL()}else{throw new Error('Profil fotoğrafı depolama servisi kullanılamıyor.')}const p={name,role,email,uid:cu.uid,photoURL,participantCodeId:pid,createdAt:TS(),identityLocked:true};
+    if(!storage)throw new Error('Profil fotoğrafı depolama servisi kullanılamıyor.');
+    const snapPhoto=await storage.ref('profilePhotos/'+cu.uid+'/avatar.jpg').put(photoFile,{contentType:photoFile.type});const photoURL=await snapPhoto.ref.getDownloadURL();
+    const p={name,role,email,uid:cu.uid,photoURL,participantCodeId:pid,createdAt:TS(),identityLocked:true,friendsPublic:false};
     await db.ref('publicProfiles/'+cu.uid).set(p);await db.ref('users/'+cu.uid+'/privateProfile').set(p);
     const st=secStore();st[email]={question:q,answer:normA(a)};localStorage.setItem(SK,JSON.stringify(st));
     try{await cu.sendEmailVerification()}catch(_){}
@@ -334,100 +385,138 @@ $('bPick').onclick=()=>{const s=secStore()[$('sSel').value];s?secStep($('sSel').
 $('bVer').onclick=()=>{if(!rSecret)return;if(normA($('sAns').value)!==rSecret.answer)return amsg('sMsg','Cevap doğru değil.');$('sQ').hidden=true;$('sMail').hidden=false;$('sEmail').value=rEmail;amsg('sMsg','Cevabınız doğru.','success')};
 $('bSend').onclick=async()=>{const m=normE($('sEmail').value);if(!m)return amsg('sMsg','E-posta yazınız.');if(rEmail&&m!==rEmail)return amsg('sMsg','E-posta, gizli sorunun bağlı olduğu hesapla eşleşmiyor.');
   try{await auth.sendPasswordResetEmail(m);amsg('sMsg','Yenileme bağlantısı e-posta adresinize gönderildi.','success')}catch(e){amsg('sMsg',e.code==='auth/user-not-found'?'Bu e-posta kayıtlı değil.':'Bağlantı gönderilemedi.')}};
-async function logout(){try{await auth.signOut()}catch(e){}panel('pLogin');toast('Güvenli çıkış yapıldı.')}
+async function logout(){try{if(uid())await db.ref('publicProfiles/'+uid()+'/online').set(false)}catch(e){}try{await auth.signOut()}catch(e){}panel('pLogin');toast('Güvenli çıkış yapıldı.')}
 
-/* ===== Sekreter gelen kutusu: tüm talepler tek düz yola yazılır ===== */
+/* ===== Sekreter gelen kutusu ===== */
 async function toSecretary(type,title,body,extra){
   const ref=db.ref('secretary_inbox').push();
   const rec=clean(Object.assign({id:ref.key,type,title:title||'',body:body||'',uid:uid(),name:prof.name||me.email,email:me.email||'',role:prof.role||'Üye',status:'new'},extra||{}));
   rec.createdAt=TS();await ref.set(rec);
 }
 
-/* ===== Profil ===== */
+/* ===== Profil (ad ve fotoğraf değiştirilemez) ===== */
 const F={pName:'name',pPhone:'phone',pCity:'city',pBirth:'birthDate',pSchool:'school',pDept:'department',pField:'field',pInterest:'interest',pBio:'bio'};
 async function loadProfile(){
   prof=(await db.ref('publicProfiles/'+uid()).once('value')).val()||{};prof.email=me.email;prof.photoURL=prof.photoURL||(prof.photo&&prof.photo.url)||'';
-  const n=prof.name||'ESERKON Üyesi',r=prof.role||'Üye';
-  $('sbName').textContent=n;$('sbEmail').textContent=me.email;$('sbRole').textContent=r==='Öğretmen'?'👨‍🏫 ÖĞRETMEN':r==='Öğrenci'?'🎓 ÖĞRENCİ':'👤 '+r.toUpperCase();$('welcome').textContent=n.split(/\s+/)[0];
+  const n=prof.name||'ESERKON Üyesi',r=normRole(prof.role);prof.role=r;
+  $('sbName').textContent=n;$('sbEmail').textContent=me.email;$('sbRole').textContent=r==='Öğretmen'?'👨‍🏫 ÖĞRETMEN':r==='Öğrenci'?'🎓 ÖĞRENCİ':'👤 ZİYARETÇİ';$('welcome').textContent=n.split(/\s+/)[0];
   $('pEmail').value=me.email;$('pRole').value=r;Object.entries(F).forEach(([id,k])=>{$(id).value=prof[k]||''});calcAge();showPhoto();
+  document.querySelectorAll('input[name=priv]').forEach(x=>x.checked=x.value===(prof.friendsPublic?'public':'private'));
 }
 function calcAge(){const v=$('pBirth').value;if(!v){$('pAge').value='';return}const b=new Date(v+'T00:00:00'),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;$('pAge').value=a}
 async function saveProfile(){
-  const p={interest:$('pInterest').value.trim(),bio:$('pBio').value.trim()};
-  try{const c=Object.assign({},prof,p,{email:me.email});await db.ref('publicProfiles/'+uid()).update(clean(c));await db.ref('users/'+uid()+'/privateProfile').update(clean(c));prof=c;$('pStatus').textContent='✅ Profil bilgileriniz kaydedildi.';toast('Profil kaydedildi.');await loadProfile();await loadMembers()}
-  catch(e){console.error(e);toast('❌ Profil kaydedilemedi. Lütfen tekrar deneyin.')}}
+  const p={interest:$('pInterest').value.trim().slice(0,200),bio:$('pBio').value.trim().slice(0,1000)};
+  try{await db.ref('publicProfiles/'+uid()).update(p);await db.ref('users/'+uid()+'/privateProfile').update(p);Object.assign(prof,p);$('pStatus').textContent='✅ Profil bilgileriniz kaydedildi.';toast('Profil kaydedildi.');await loadMembers()}
+  catch(e){console.error(e);toast(permMsg(e,'❌ Profil kaydedilemedi.'))}}
 function compress(file,max,q){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',q))};img.onerror=rej;img.src=u})}
-async function profilePhoto(e){const f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/'))return toast('Lütfen bir görsel seçin.');
-  try{const photo={type:'image/jpeg',name:f.name,data:await compress(f,400,.8),updatedAt:TS()};await db.ref('publicProfiles/'+uid()+'/photo').set(photo);await db.ref('users/'+uid()+'/privateProfile/photo').set(photo);await showPhoto();toast('Profil fotoğrafınız güncellendi.')}
-  catch(er){console.error(er);toast('❌ Fotoğraf kaydedilemedi.')}}
-async function showPhoto(){const p=(await db.ref('publicProfiles/'+uid()).once('value')).val()||{},s=p.photoURL||(p.photo&&(p.photo.url||p.photo.data));$('sbAv').innerHTML=s?'<img src="'+esc(s)+'" alt="">':esc(ini(prof.name))}
+function showPhoto(){const s=safeUrl(prof.photoURL||(prof.photo&&(prof.photo.url||prof.photo.data)));$('sbAv').innerHTML=s?'<img src="'+esc(s)+'" alt="">':esc(ini(prof.name))}
 async function saveAvail(){try{await db.ref('users/'+uid()+'/availability').set({status:$('avSel').value,visibility:$('avVis').value,updatedAt:TS()});$('avSaved').textContent='Durumunuz kaydedildi.'}catch(e){toast('❌ Kaydedilemedi.')}}
 async function loadAvail(){const v=(await db.ref('users/'+uid()+'/availability').once('value')).val()||{};if(v.status)$('avSel').value=v.status;if(v.visibility)$('avVis').value=v.visibility}
 
-/* ===== Üyeler / öğretmenler / arkadaşlar ===== */
+/* ===== Üyeler / öğretmenler ===== */
 async function loadMembers(){const all=(await db.ref('publicProfiles').once('value')).val()||{};
-  members=Object.entries(all).map(([id,p])=>({id,name:p.name||'ESERKON Üyesi',role:p.role||'Üye',initials:ini(p.name),school:p.school||'',department:p.department||'',field:p.field||'',city:p.city||'',interest:p.interest||'',photoURL:p.photoURL||p.photo?.url||p.photo?.data||'',online:!!p.online}));
+  members=Object.entries(all).map(([id,p])=>({id,name:p.name||'ESERKON Üyesi',role:normRole(p.role),initials:ini(p.name),school:p.school||'',department:p.department||'',field:p.field||'',city:p.city||'',interest:p.interest||'',photoURL:p.photoURL||p.photo?.url||p.photo?.data||'',online:!!p.online,friendsPublic:!!p.friendsPublic}));
   renderTeachers();renderStudents();renderFriends();renderDash();refreshDmPeople()}
-const byId=id=>members.find(m=>m.id===id)||{id,name:'Üye',initials:'Ü',role:'Öğrenci'};
+const byId=id=>members.find(m=>m.id===id)||{id,name:'Üye',initials:'Ü',role:'Öğrenci',photoURL:''};
 function renderTeachers(){const t=members.filter(m=>m.role==='Öğretmen');
-  $('teachers').innerHTML=t.map(m=>`<div class="card">${m.photoURL?`<img src="${esc(m.photoURL)}" class="mini-avatar" style="object-fit:cover">`:`<div class="mini-avatar">${esc(m.initials)}</div>`}<h4>${esc(m.name)}</h4><span class="tag gold">✓ Kayıtlı Öğretmen</span><p>${esc(m.department||m.field||'Alan belirtilmemiş')} • ${esc(m.school||m.city)}</p><button class="btn gold" data-teacher="${esc(m.name)}" data-subject="${esc(m.department||m.field||'Genel')}">Bu öğretmenden etüt istiyorum</button></div>`).join('')||'<div class="empty">Henüz kayıtlı öğretmen yok.</div>'}
+  $('teachers').innerHTML=t.map(m=>`<div class="card">${avHtml(m)}<h4>${esc(m.name)}</h4><span class="tag gold">✓ Kayıtlı Öğretmen</span><p>${esc(m.department||m.field||'Alan belirtilmemiş')} • ${esc(m.school||m.city)}</p><button class="btn gold" data-teacher="${esc(m.name)}" data-subject="${esc(m.department||m.field||'Genel')}">Bu öğretmenden etüt istiyorum</button></div>`).join('')||'<div class="empty">Henüz kayıtlı öğretmen yok.</div>'}
 $('teachers').addEventListener('click',e=>{const b=e.target.closest('[data-teacher]');if(b){b.disabled=true;requestEtut(b.dataset.teacher,b.dataset.subject).finally(()=>b.disabled=false)}});
-function renderStudents(){const q=($('stSearch').value||'').toLowerCase();
-  const l=members.filter(m=>m.role==='Öğrenci'&&m.id!==uid()&&[m.name,m.school,m.department,m.city,m.interest].join(' ').toLowerCase().includes(q));
-  $('stList').innerHTML=l.map(m=>{const s=frStatus(m.id);const a=s==='accepted'?'<span class="tag">✓ Arkadaş</span>':s==='sent'?'<span class="tag">Davet gönderildi</span>':s==='incoming'?`<button class="btn gold" onclick="acceptFr('${esc(m.id)}')">Kabul Et</button>`:`<button class="btn" onclick="inviteFr('${esc(m.id)}')">➕ Arkadaşlık Daveti</button>`;
-    return `<div class="card">${m.photoURL?`<img src="${esc(m.photoURL)}" class="mini-avatar" style="object-fit:cover">`:`<div class="mini-avatar">${esc(m.initials)}</div>`}<h4>${esc(m.name)}</h4><p>🎓 ${esc(m.school)}<br>📚 ${esc(m.department)} ${esc(m.field)}<br>📍 ${esc(m.city)}<br>💡 ${esc(m.interest)}</p>${a}</div>`}).join('')||'<div class="empty">Öğrenci bulunamadı.</div>'}
+
+/* ===== Üyeleri keşfet (profil kartları, statü ayrımı) ===== */
+function inviteAction(m){const s=frStatus(m.id);
+  if(s==='accepted')return '<span class="tag">✓ Arkadaş</span>';
+  if(s==='sent')return '<span class="tag">Davet gönderildi</span>';
+  if(s==='incoming')return `<button class="btn gold" onclick="acceptFr('${esc(m.id)}')">Kabul Et</button>`;
+  if(m.role!==myRole())return `<span class="muted">Yalnızca ${esc(myRole())} statüsündeki üyelere davet gönderebilirsiniz.</span>`;
+  return `<button class="btn" onclick="inviteFr('${esc(m.id)}')">➕ Arkadaşlık Daveti</button>`}
+function renderStudents(){const q=($('stSearch').value||'').toLowerCase(),rf=$('stRole').value;
+  const l=members.filter(m=>m.id!==uid()&&!blockedUsers[m.id]&&(rf==='all'||m.role===rf)&&[m.name,m.school,m.department,m.city,m.interest].join(' ').toLowerCase().includes(q));
+  $('stList').innerHTML=l.map(m=>{const s=safeUrl(m.photoURL);
+    return `<div class="card pcard">${s?`<img class="big" src="${esc(s)}" alt="">`:`<div class="bigav">${esc(m.initials)}</div>`}<h4>${esc(m.name)}</h4><div>${roleBadge(m.role)} ${m.online?'<span class="tag">🟢 Çevrimiçi</span>':''}</div><p>${m.school?'🏫 '+esc(m.school)+'<br>':''}${(m.department||m.field)?'📚 '+esc(m.department)+' '+esc(m.field)+'<br>':''}${m.city?'📍 '+esc(m.city)+'<br>':''}${m.interest?'💡 '+esc(m.interest):''}</p>${inviteAction(m)}</div>`}).join('')||'<div class="empty">Üye bulunamadı.</div>'}
+
+/* ===== Arkadaşlık (statü eşleşmeli, karşılıklı davet) ===== */
 const frStatus=id=>fr.accepted.includes(id)?'accepted':fr.incoming.some(x=>x.id===id)?'incoming':fr.sent.some(x=>x.id===id)?'sent':'none';
-async function saveFr(){try{await db.ref('users/'+uid()+'/appData/friends').set(clean(fr))}catch(e){console.warn(e)}renderFriends();renderStudents();renderDash()}
-async function loadFr(){const v=(await db.ref('users/'+uid()+'/appData/friends').once('value')).val()||{};fr={accepted:v.accepted||[],incoming:v.incoming||[],sent:v.sent||[]};
-  const pv=(await db.ref('users/'+uid()+'/appData/privacy').once('value')).val()||'private';document.querySelectorAll('input[name=priv]').forEach(x=>x.checked=x.value===pv)}
-function inviteFr(id){if(frStatus(id)!=='none')return;const m=byId(id);fr.sent.push({id:m.id,name:m.name,initials:m.initials,role:m.role});saveFr();toast(m.name+' kişisine davet gönderildi.')}
-function acceptFr(id){const m=fr.incoming.find(x=>x.id===id);if(!m)return;fr.incoming=fr.incoming.filter(x=>x.id!==id);fr.accepted.push(id);saveFr()}
-function rmFr(id){fr.accepted=fr.accepted.filter(x=>x!==id);saveFr()}
-function declFr(id){fr.incoming=fr.incoming.filter(x=>x.id!==id);saveFr()}
-function cancFr(id){fr.sent=fr.sent.filter(x=>x.id!==id);saveFr()}
-async function setPriv(v){try{await db.ref('users/'+uid()+'/appData/privacy').set(v)}catch(e){}}
-const frCard=(m,a)=>`<div class="member">${m.photoURL?`<img src="${esc(m.photoURL)}" class="mini-avatar" style="object-fit:cover">`:`<div class="mini-avatar">${esc(m.initials||'Ü')}</div>`}<div class="member-main"><div class="member-name">${esc(m.name)}</div><div class="member-meta">${esc(m.role||'Öğrenci')}</div></div><div class="member-actions">${a}</div></div>`;
-function renderFriends(){const q=($('frSearch').value||'').toLowerCase();
-  $('frCand').innerHTML=members.filter(m=>m.id!==uid()&&m.name.toLowerCase().includes(q)).map(m=>{const s=frStatus(m.id);return frCard(m,s==='accepted'?'<span class="tag">✓ Arkadaş</span>':s==='incoming'?`<button class="btn gold" onclick="acceptFr('${esc(m.id)}')">Kabul Et</button>`:s==='sent'?'<span class="tag">Davet gönderildi</span>':`<button class="btn" onclick="inviteFr('${esc(m.id)}')">➕ Davet Et</button>`)}).join('')||'<div class="empty">Üye bulunamadı.</div>';
-  $('frAcc').innerHTML=fr.accepted.length?fr.accepted.map(id=>frCard(byId(id),`<button class="btn red" onclick="rmFr('${esc(id)}')">Çıkar</button>`)).join(''):'<div class="empty">Henüz arkadaşınız yok.</div>';
+async function bindFriends(){
+  fr.accepted=Object.keys((await db.ref('friends/'+uid()).once('value')).val()||{});
+  const a=db.ref('friends/'+uid());unsubs.push(a);a.on('value',async s=>{const k=Object.keys(s.val()||{});if(k.join()!==fr.accepted.join()){fr.accepted=k;await loadPosts();renderFeed()}renderFriends();renderStudents();renderDash()});
+  const i=db.ref('friendInvites/'+uid());unsubs.push(i);i.on('value',s=>{fr.incoming=Object.entries(s.val()||{}).map(([id,v])=>({id,name:v.fromName||'Üye',role:normRole(v.fromRole),initials:ini(v.fromName),photoURL:byId(id).photoURL}));renderFriends();renderStudents()});
+  await loadSent()}
+async function loadSent(){const v=(await db.ref('friendSent/'+uid()).once('value')).val()||{};const out=[];
+  for(const [id,x] of Object.entries(v)){let ex=false;try{ex=(await db.ref('friendInvites/'+id+'/'+uid()).once('value')).exists()}catch(e){}
+    if(ex)out.push({id,name:x.name,role:normRole(x.role),initials:ini(x.name),photoURL:byId(id).photoURL});else db.ref('friendSent/'+uid()+'/'+id).remove().catch(()=>{})}
+  fr.sent=out;renderFriends();renderStudents()}
+async function inviteFr(id){const m=byId(id);
+  if(m.role!==myRole())return toast('Yalnızca kendi statünüzdeki üyelere davet gönderebilirsiniz.');
+  if(blockedUsers[id])return toast('Engellediğiniz üyeye davet gönderemezsiniz.');
+  if(frStatus(id)!=='none')return;
+  try{await db.ref('friendInvites/'+id+'/'+uid()).set({fromName:prof.name,fromRole:myRole(),at:TS()});
+    await db.ref('friendSent/'+uid()+'/'+id).set({name:m.name,role:m.role,at:TS()});
+    db.ref('users/'+id+'/notifications').push({type:'friend',title:'Arkadaşlık daveti',body:(prof.name||'Bir üye')+' size arkadaşlık daveti gönderdi.',at:TS(),read:false}).catch(()=>{});
+    fr.sent.push({id,name:m.name,role:m.role,initials:m.initials,photoURL:m.photoURL});renderFriends();renderStudents();toast(m.name+' kişisine davet gönderildi.')}
+  catch(e){console.error(e);toast(permMsg(e,'Davet gönderilemedi.'))}}
+async function acceptFr(id){try{const u={};u['friends/'+uid()+'/'+id]=true;u['friends/'+id+'/'+uid()]=true;u['friendInvites/'+uid()+'/'+id]=null;await db.ref().update(u);toast('Arkadaşlık daveti kabul edildi.')}catch(e){console.error(e);toast(permMsg(e,'Davet kabul edilemedi.'))}}
+async function declFr(id){try{await db.ref('friendInvites/'+uid()+'/'+id).remove()}catch(e){toast('İşlem yapılamadı.')}}
+async function cancFr(id){try{await db.ref('friendInvites/'+id+'/'+uid()).remove();await db.ref('friendSent/'+uid()+'/'+id).remove();fr.sent=fr.sent.filter(x=>x.id!==id);renderFriends();renderStudents()}catch(e){toast('İşlem yapılamadı.')}}
+/* Silinen veya engellenen kişi: arkadaşlık biter, yorum yapamaz, özel mesaj gönderemez */
+async function blockUser(id,silent){if(!id||id===uid())return;
+  try{const u={};u['blocks/'+uid()+'/'+id]={at:Date.now(),name:byId(id).name};u['friends/'+uid()+'/'+id]=null;u['friends/'+id+'/'+uid()]=null;u['friendInvites/'+uid()+'/'+id]=null;u['friendInvites/'+id+'/'+uid()]=null;
+    await db.ref().update(u);blockedUsers[id]=true;fr.accepted=fr.accepted.filter(x=>x!==id);if(activeDmPeer===id)syncDmPeer('');refreshDmPeople();renderFriends();renderStudents();renderFeed();renderDash();if(!silent)toast('Üye engellendi; artık yorum yapamaz ve mesaj gönderemez.')}
+  catch(e){console.error(e);toast(permMsg(e,'İşlem tamamlanamadı.'))}}
+function rmFr(id){if(!confirm('Bu kişiyi arkadaşlıktan çıkarmak istiyor musunuz? Çıkarılan kişi paylaşımlarınıza yorum yapamaz ve size özel mesaj gönderemez.'))return;blockUser(id)}
+function blkFr(id){if(!confirm('Bu üyeyi engellemek istiyor musunuz?'))return;blockUser(id)}
+async function unblock(id){try{await db.ref('blocks/'+uid()+'/'+id).remove();delete blockedUsers[id];refreshDmPeople();renderFriends();renderStudents();renderFeed();toast('Engel kaldırıldı.')}catch(e){toast('İşlem yapılamadı.')}}
+async function setPriv(v){try{await db.ref('publicProfiles/'+uid()+'/friendsPublic').set(v==='public');prof.friendsPublic=v==='public';toast(v==='public'?'Arkadaş listeniz herkese açık.':'Arkadaş listeniz gizli.')}catch(e){toast('Ayar kaydedilemedi.')}}
+async function showTheirFriends(id){try{const v=(await db.ref('friends/'+id).once('value')).val()||{};const n=Object.keys(v).map(k=>byId(k).name);toast(byId(id).name+' arkadaşları: '+(n.length?n.slice(0,10).join(', ')+(n.length>10?' …':''):'henüz yok'))}catch(e){toast('Bu üyenin arkadaş listesi gizli.')}}
+const frCard=(m,a)=>`<div class="member">${avHtml(m)}<div class="member-main"><div class="member-name">${esc(m.name)}</div><div class="member-meta">${roleBadge(m.role)}</div></div><div class="member-actions">${a}</div></div>`;
+function renderFriends(){const q=($('frSearch').value||'').toLowerCase(),mr=myRole();
+  $('frCand').innerHTML=members.filter(m=>m.id!==uid()&&m.role===mr&&!blockedUsers[m.id]&&m.name.toLowerCase().includes(q)).map(m=>{const s=frStatus(m.id);return frCard(m,s==='accepted'?'<span class="tag">✓ Arkadaş</span>':s==='incoming'?`<button class="btn gold" onclick="acceptFr('${esc(m.id)}')">Kabul Et</button>`:s==='sent'?'<span class="tag">Davet gönderildi</span>':`<button class="btn" onclick="inviteFr('${esc(m.id)}')">➕ Davet Et</button>`+(m.friendsPublic?`<button class="btn" onclick="showTheirFriends('${esc(m.id)}')">👥</button>`:''))}).join('')||'<div class="empty">Statünüzde ('+esc(mr)+') başka üye bulunamadı.</div>';
+  $('frAcc').innerHTML=fr.accepted.length?fr.accepted.map(id=>frCard(byId(id),`<button class="btn red" onclick="rmFr('${esc(id)}')">Çıkar</button><button class="btn red" onclick="blkFr('${esc(id)}')">🚫 Engelle</button>`)).join(''):'<div class="empty">Henüz arkadaşınız yok.</div>';
   $('frIn').innerHTML=fr.incoming.length?fr.incoming.map(m=>frCard(m,`<button class="btn gold" onclick="acceptFr('${esc(m.id)}')">Kabul</button><button class="btn red" onclick="declFr('${esc(m.id)}')">Reddet</button>`)).join(''):'<div class="empty">Bekleyen davet yok.</div>';
   $('frSent').innerHTML=fr.sent.length?fr.sent.map(m=>frCard(m,`<button class="btn red" onclick="cancFr('${esc(m.id)}')">Geri Çek</button>`)).join(''):'<div class="empty">Gönderdiğiniz davet yok.</div>';
+  const bl=Object.keys(blockedUsers);$('frBlocked').innerHTML=bl.length?bl.map(id=>frCard(byId(id),`<button class="btn" onclick="unblock('${esc(id)}')">Engeli Kaldır</button>`)).join(''):'<div class="empty">Engellediğiniz üye yok.</div>';
   $('accCnt').textContent=fr.accepted.length+' kişi';$('invCnt').textContent=fr.incoming.length}
 
-/* ===== Ajanda ===== */
+/* ===== Ajanda (geçmiş programlar düzenlenebilir / silinebilir) ===== */
 const TI={meeting:['TOPLANTI','📌'],exam:['SINAV','📝'],study:['ETÜT / DERS','📚'],appointment:['GÖRÜŞME','🤝'],other:['PROGRAM','📅']};
-async function loadEvents(){events=Object.values((await db.ref('users/'+uid()+'/events').once('value')).val()||{}).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))}
-function openEvent(d){$('evModal').classList.add('open');$('evDate').value=d||today();$('evTime').value='10:00'}
-function closeEvent(){$('evModal').classList.remove('open')}
+async function loadEvents(){events=Object.entries((await db.ref('users/'+uid()+'/events').once('value')).val()||{}).map(([k,v])=>Object.assign({id:k},v)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))}
+function openEvent(d,id){editEvId=id||'';const e=id?events.find(x=>x.id===id):null;
+  $('evModalTitle').textContent=e?'✏️ Programı Düzenle':'📅 Yeni Program';$('evSubmit').textContent=e?'Değişikliği Kaydet':'Takvime Ekle';
+  $('evTitle').value=e?e.title:'';$('evDate').value=e?e.date:(d||today());$('evTime').value=e?e.time:'10:00';$('evType').value=e?e.type:'meeting';$('evNote').value=e?(e.note||''):'';$('evModal').classList.add('open')}
+function closeEvent(){$('evModal').classList.remove('open');editEvId=''}
 $('evForm').addEventListener('submit',async e=>{e.preventDefault();
-  try{const r=db.ref('users/'+uid()+'/events').push();await r.set({id:r.key,title:$('evTitle').value.trim(),date:$('evDate').value,time:$('evTime').value,type:$('evType').value,note:$('evNote').value.trim(),createdAt:TS()});
-    $('evTitle').value='';$('evNote').value='';closeEvent();await loadEvents();renderCal();renderUpcoming();renderDash();toast('Program takvime eklendi.')}catch(er){toast('❌ Program eklenemedi.')}});
-async function rmEvent(id){try{await db.ref('users/'+uid()+'/events/'+id).remove();await loadEvents();renderCal();renderUpcoming();renderDash()}catch(e){toast('❌ Silinemedi.')}}
+  const data={title:$('evTitle').value.trim(),date:$('evDate').value,time:$('evTime').value,type:$('evType').value,note:$('evNote').value.trim()};
+  try{if(editEvId){await db.ref('users/'+uid()+'/events/'+editEvId).update(data)}else{const r=db.ref('users/'+uid()+'/events').push();await r.set(Object.assign({id:r.key,createdAt:TS()},data))}
+    const was=editEvId;closeEvent();await loadEvents();renderCal();renderUpcoming();renderDash();toast(was?'Program güncellendi.':'Program takvime eklendi.')}catch(er){toast('❌ Program kaydedilemedi.')}});
+async function rmEvent(id){if(!confirm('Bu program silinsin mi?'))return;try{await db.ref('users/'+uid()+'/events/'+id).remove();await loadEvents();renderCal();renderUpcoming();renderDash()}catch(e){toast('❌ Silinemedi.')}}
 function chMonth(d){calD.setMonth(calD.getMonth()+d);renderCal()}
 function renderCal(){const y=calD.getFullYear(),m=calD.getMonth();$('monthT').textContent=new Intl.DateTimeFormat('tr-TR',{month:'long',year:'numeric'}).format(calD);
   let h=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(x=>`<div class="weekday">${x}</div>`).join('');const st=(new Date(y,m,1).getDay()+6)%7;
   for(let i=0;i<42;i++){const c=new Date(y,m,i-st+1),k=dk(c),ev=events.filter(e=>e.date===k);
-    h+=`<div class="day ${c.getMonth()!==m?'mute':''} ${k===today()?'today':''}" onclick="openEvent('${k}')"><div class="day-num">${c.getDate()}</div>${ev.slice(0,3).map(e=>`<div class="event">${esc(e.time)} ${(TI[e.type]||TI.other)[1]} ${esc(e.title)}</div>`).join('')}</div>`}
+    h+=`<div class="day ${c.getMonth()!==m?'mute':''} ${k===today()?'today':''}" onclick="openEvent('${k}')"><div class="day-num">${c.getDate()}</div>${ev.slice(0,3).map(e=>`<div class="event" onclick="event.stopPropagation();openEvent('','${esc(e.id)}')">${esc(e.time)} ${(TI[e.type]||TI.other)[1]} ${esc(e.title)}</div>`).join('')}</div>`}
   $('cal').innerHTML=h;$('evToday').textContent=events.filter(e=>e.date===today()).length;$('evTom').textContent=events.filter(e=>e.date===tomorrow()).length;
   const n=new Date(),mo=new Date(n);mo.setDate(n.getDate()-((n.getDay()+6)%7));const su=new Date(mo);su.setDate(mo.getDate()+6);
   $('evWeek').textContent=events.filter(e=>{const d=pd(e.date);return d>=new Date(mo.getFullYear(),mo.getMonth(),mo.getDate())&&d<=su}).length}
+const evRow=(e,past)=>{const t=TI[e.type]||TI.other;return `<div class="ev-row">${past?`<input type="checkbox" class="chk chk-past" value="${esc(e.id)}">`:''}<div class="i"><strong>${t[1]} ${esc(e.title)}</strong><div class="muted">${esc(e.date)} ${esc(e.time)} • ${t[0]}${e.note?' • '+esc(e.note):''}</div></div><button class="btn icon-btn" title="Düzenle" onclick="openEvent('','${esc(e.id)}')">✏️</button><button class="btn icon-btn" title="Sil" onclick="rmEvent('${esc(e.id)}')">🗑️</button></div>`};
 function renderUpcoming(){const l=events.filter(e=>e.date>=today()).slice(0,8);
-  $('upcoming').innerHTML=l.length?l.map(e=>{const t=TI[e.type]||TI.other;return `<div class="ev-row"><div class="i"><strong>${t[1]} ${esc(e.title)}</strong><div class="muted">${esc(e.date)} ${esc(e.time)} • ${t[0]}${e.note?' • '+esc(e.note):''}</div></div><button class="btn icon-btn" onclick="rmEvent('${esc(e.id)}')">🗑️</button></div>`}).join(''):'<div class="empty">Planlanmış programınız yok.</div>'}
+  $('upcoming').innerHTML=l.length?l.map(e=>evRow(e,false)).join(''):'<div class="empty">Planlanmış programınız yok.</div>';
+  const p=events.filter(e=>e.date<today()).reverse();
+  $('pastList').innerHTML=p.length?p.map(e=>evRow(e,true)).join(''):'<div class="empty">Geçmiş programınız yok.</div>'}
 
-/* ===== Sosyal paylaşım ===== */
+/* ===== Sosyal paylaşım (görünürlüğe göre ayrı ve korumalı yollar) ===== */
 const TYPES=[['📸 Anım','Bir anını paylaş'],['📚 Çalışıyorum','Çalışma sürecini paylaş'],['💡 Fikrim Var','Düşünceni paylaş'],['🎯 Hedefim','Hedefini paylaş'],['🏆 Başardım','Başarını paylaş'],['🎨 Üretiyorum','Üretimini paylaş'],['📍 Buradayım','Yeri paylaş'],['🤝 Birlikte Yapalım','Arkadaş ara'],['❓ Bir Şey Soracağım','Fikir iste'],['🎉 Etkinlik','Etkinlik paylaş']];
 $('typeGrid').innerHTML=TYPES.map(t=>`<button class="social-type" data-type="${esc(t[0])}">${esc(t[0].split(' ')[0])}<b>${esc(t[0].split(' ').slice(1).join(' '))}</b><small>${esc(t[1])}</small></button>`).join('');
 $('typeGrid').addEventListener('click',e=>{const b=e.target.closest('[data-type]');if(b)openPost(b.dataset.type)});
 $('postType').innerHTML=TYPES.map(t=>`<option>${esc(t[0])}</option>`).join('');
 function openPost(t){$('postModal').classList.add('open');if(t)$('postType').value=t}
 function closePost(){$('postModal').classList.remove('open')}
+const postRef=p=>db.ref(p._path);
 $('postMedia').addEventListener('change',e=>{const f=e.target.files[0];$('postPrev').textContent=f?'📎 '+f.name+' • '+Math.max(1,Math.round(f.size/1024))+' KB':''});
 $('postForm').addEventListener('submit',async e=>{e.preventDefault();
   if(!uid())return toast('Önce giriş yapın.');
   const text=$('postText').value.trim(),f=$('postMedia').files[0];if(!text&&!f)return toast('Bir yazı veya medya ekleyin.');
   const btn=$('postBtn');btn.disabled=true;
-  try{const id='p_'+Date.now(),name=prof.name||me.email;
-    const post={id,authorUid:uid(),author:name,initials:ini(name),type:$('postType').value,text,visibility:$('postVis').value,comments:$('postCm').value==='on',date:new Date().toISOString(),likes:0,media:null};
+  try{const id='p_'+Date.now(),name=prof.name||me.email,vis=$('postVis').value;
+    const post={id,authorUid:uid(),author:name,initials:ini(name),type:$('postType').value,text,visibility:vis,comments:$('postCm').value==='on',date:new Date().toISOString(),media:null};
     if(f){
       if(f.type.startsWith('image/')){$('postPrev').textContent='Fotoğraf hazırlanıyor…';post.media={name:f.name,type:'image/jpeg',data:await compress(f,1000,.75)}}
       else{if(f.size>25*1024*1024)throw new Error('big');if(!storage)throw new Error('nostorage');
@@ -435,68 +524,78 @@ $('postForm').addEventListener('submit',async e=>{e.preventDefault();
           t.on('state_changed',s=>{if(s.totalBytes)$('postPrev').textContent='Yükleniyor… %'+Math.round(100*s.bytesTransferred/s.totalBytes)},rej,async()=>res({url:await t.snapshot.ref.getDownloadURL(),path:t.snapshot.ref.fullPath}))}),
           new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),30000))]);
         post.media={name:f.name,type:f.type,size:f.size,url:up.url,path:up.path}}}
-    await db.ref('socialPosts/'+id).set(clean(post));
-    post.commentsList=[];posts.unshift(post);$('postText').value='';$('postMedia').value='';$('postPrev').textContent='';closePost();renderFeed();renderDash();toast('✅ Paylaşımınız yayınlandı.');
-    toSecretary('paylasim',post.type,text||'(medya paylaşımı)',{postId:id}).catch(()=>{});
-  }catch(er){console.error(er);const d=/permission/i.test(String(er.code||er.message));
-    toast('❌ Paylaşım yayınlanamadı. '+(d?'Yetki hatası: lütfen yönetime bildirin.':'Yazı veya fotoğrafla tekrar deneyin (video/belge şu an desteklenmeyebilir).'));$('postPrev').textContent=''}
+    const base=vis==='public'?'socialPosts':vis==='friends'?'friendPosts/'+uid():'users/'+uid()+'/privatePosts';
+    await db.ref(base+'/'+id).set(clean(post));
+    post._path=base+'/'+id;post.commentsList=[];post.likedBy={};posts.unshift(post);$('postText').value='';$('postMedia').value='';$('postPrev').textContent='';closePost();renderFeed();renderDash();toast('✅ Paylaşımınız yayınlandı.');
+  }catch(er){console.error(er);toast(permMsg(er,'❌ Paylaşım yayınlanamadı. Yazı veya fotoğrafla tekrar deneyin (video/belge şu an desteklenmeyebilir).'));$('postPrev').textContent=''}
   finally{btn.disabled=false}});
-async function loadPosts(){const v=(await db.ref('socialPosts').once('value')).val()||{};
-  posts=Object.entries(v).map(([id,p])=>{p.id=p.id||id;p.commentsList=p.commentsList?Object.entries(p.commentsList).map(([cid,c])=>Object.assign({id:cid},c)):[];return p}).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))}
-function postHtml(p,showVisibility=false){let md='';if(p.media){const s=p.media.url||p.media.data||'',t=p.media.type||'';
+async function loadPosts(){
+  const all=[];const add=(v,base)=>Object.entries(v||{}).forEach(([id,p])=>{p.id=p.id||id;p._path=base+'/'+id;p.likedBy=p.likedBy||{};p.commentsList=p.commentsList?Object.entries(p.commentsList).map(([cid,c])=>Object.assign({id:cid},c)):[];all.push(p)});
+  const get=async path=>{try{return (await db.ref(path).once('value')).val()}catch(e){return null}};
+  add(await get('socialPosts'),'socialPosts');
+  add(await get('friendPosts/'+uid()),'friendPosts/'+uid());
+  add(await get('users/'+uid()+'/privatePosts'),'users/'+uid()+'/privatePosts');
+  for(const f of fr.accepted)add(await get('friendPosts/'+f),'friendPosts/'+f);
+  posts=all.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))}
+function postHtml(p,showVisibility=false){let md='';if(p.media){const s=safeUrl(p.media.url||p.media.data),t=p.media.type||'';
     if(t.startsWith('image/')&&s)md=`<div class="sp-media" oncontextmenu="return false"><img src="${esc(s)}" alt="" draggable="false" loading="lazy"></div>`;
     else if(t.startsWith('video/')&&s)md=`<div class="sp-media"><video controls controlsList="nodownload" playsinline preload="metadata" src="${esc(s)}"></video></div>`;
-    else md=`<div class="sp-media sp-file">📎 ${s?`<a href="${esc(s)}" target="_blank" rel="noopener" style="color:var(--gold2)"><b>${esc(p.media.name||'Dosya')}</b></a>`:esc(p.media.name||'Dosya')}</div>`}
+    else md=`<div class="sp-media sp-file">📎 ${s?`<a href="${esc(s)}" target="_blank" rel="noopener noreferrer" style="color:var(--gold2)"><b>${esc(p.media.name||'Dosya')}</b></a>`:esc(p.media.name||'Dosya')}</div>`}
   const vis=p.visibility==='public'?'🌍 Herkese Açık':p.visibility==='friends'?'🤝 Arkadaşlarım':'🔒 Sadece Ben';const mine=p.authorUid===uid();
-  const cms=(p.commentsList||[]).map(c=>{const owner=mine,ownComment=c.uid===uid();return `<div class="cm"><div class="cm-head">${c.photoURL?`<img src="${esc(c.photoURL)}">`:`<div class="mini-avatar" style="width:26px;height:26px;font-size:10px">${esc(ini(c.author))}</div>`}<b>${esc(c.author||'Üye')}</b><span class="muted">${c.date?new Date(c.date).toLocaleString('tr-TR'):''}</span></div><div style="margin:5px 0 0 34px">${esc(c.text)}</div>${owner||ownComment?`<div class="cm-actions">${owner?`<button data-act="delcomment" data-id="${esc(p.id)}" data-cid="${esc(c.id||'')}">Yorumu sil</button>`:''}${!ownComment?`<button data-act="block" data-uid="${esc(c.uid||'')}">Engelle</button>`:''}</div>`:''}</div>`}).join('');
+  const likes=Object.keys(p.likedBy||{}).length,liked=!!(p.likedBy||{})[uid()];
+  const cms=(p.commentsList||[]).filter(c=>!blockedUsers[c.uid]||c.uid===uid()).map(c=>{const owner=mine,ownComment=c.uid===uid(),ph=safeUrl(c.photoURL);return `<div class="cm"><div class="cm-head">${ph?`<img src="${esc(ph)}" alt="">`:`<div class="mini-avatar" style="width:26px;height:26px;font-size:10px">${esc(ini(c.author))}</div>`}<b>${esc(c.author||'Üye')}</b><span class="muted">${c.date?new Date(c.date).toLocaleString('tr-TR'):''}</span></div><div style="margin:5px 0 0 34px">${esc(c.text)}</div>${owner||ownComment?`<div class="cm-actions">${owner||ownComment?`<button data-act="delcomment" data-id="${esc(p.id)}" data-cid="${esc(c.id||'')}">Yorumu sil</button>`:''}${!ownComment?`<button data-act="block" data-id="${esc(p.id)}" data-uid="${esc(c.uid||'')}">Engelle</button>`:''}</div>`:''}</div>`}).join('');
   return `<article class="social-post"><div class="sp-head"><div class="sp-user"><div class="sp-av">${esc(p.initials)}</div><div><b>${esc(p.author)}</b><div class="muted">${esc(new Date(p.date).toLocaleString('tr-TR'))}</div></div></div>${showVisibility?`<span class="tag">${vis}</span>`:''}</div>
   <div class="sp-type">${esc(p.type)}</div>${p.text?`<div class="sp-text">${esc(p.text)}</div>`:''}${md}
-  <div class="sp-acts"><button data-act="like" data-id="${esc(p.id)}">❤️ ${p.likes||0}</button><button data-act="share" data-id="${esc(p.id)}">🔗 Paylaş</button>${mine?'':`<button class="rep" data-act="report" data-id="${esc(p.id)}">🚩 Şikayet</button>`}${mine?`<button data-act="del" data-id="${esc(p.id)}">🗑️ Sil</button><button data-act="togglecomments" data-id="${esc(p.id)}">${p.comments?'🔒 Yorumları kapat':'🔓 Yorumları aç'}</button>`:''}${!mine?`<button data-act="block" data-uid="${esc(p.authorUid)}">🚫 Engelle</button>${fr.accepted.includes(p.authorUid)?`<button data-act="unfriend" data-uid="${esc(p.authorUid)}">Arkadaşlıktan çıkar</button>`:''}`:''}${p.comments?'':'<span class="tag">Yorumlar kapalı</span>'}</div>
-  ${p.comments?`<div>${cms}</div><div class="cm-form"><input id="cm_${esc(p.id)}" placeholder="Yorumunuzu yazın…" style="flex:1;border:1px solid #36505c;background:#0b171e;color:#f3f6f7;border-radius:10px;padding:9px"><button class="btn" data-act="comment" data-id="${esc(p.id)}">Gönder</button></div>`:''}</article>`}
-function renderFeed(){const vis=p=>p.visibility==='public'||p.authorUid===uid()||(p.visibility==='friends'&&fr.accepted.includes(p.authorUid));
-  $('feed').innerHTML=posts.filter(p=>p.visibility==='public'||(p.authorUid===uid())).filter(vis).filter(p=>p.authorUid===uid()||!(window.blockedUsers||{})[p.authorUid]).map(p=>postHtml(p,false)).join('')||'<div class="empty">Henüz paylaşım yok. İlk paylaşımı siz yapabilirsiniz.</div>';
+  <div class="sp-acts"><button data-act="like" data-id="${esc(p.id)}">${liked?'💖':'🤍'} ${likes}</button><button data-act="share" data-id="${esc(p.id)}">🔗 Paylaş</button>${mine?'':`<button class="rep" data-act="report" data-id="${esc(p.id)}">🚩 Şikayet</button>`}${mine?`<button data-act="del" data-id="${esc(p.id)}">🗑️ Sil</button><button data-act="togglecomments" data-id="${esc(p.id)}">${p.comments?'🔒 Yorumları kapat':'🔓 Yorumları aç'}</button>`:''}${!mine?`<button data-act="block" data-id="${esc(p.id)}" data-uid="${esc(p.authorUid)}">🚫 Engelle</button>${fr.accepted.includes(p.authorUid)?`<button data-act="unfriend" data-id="${esc(p.id)}" data-uid="${esc(p.authorUid)}">Arkadaşlıktan çıkar</button>`:''}`:''}${p.comments?'':'<span class="tag">Yorumlar kapalı</span>'}</div>
+  ${p.comments?`<div>${cms}</div><div class="cm-form"><input id="cm_${esc(p.id)}" maxlength="500" placeholder="Yorumunuzu yazın…" style="flex:1;min-width:0;border:1px solid #36505c;background:#0b171e;color:#f3f6f7;border-radius:10px;padding:9px"><button class="btn" data-act="comment" data-id="${esc(p.id)}">Gönder</button></div>`:''}</article>`}
+function renderFeed(){
+  $('feed').innerHTML=posts.filter(p=>p.visibility!=='private'&&(p.authorUid===uid()||!blockedUsers[p.authorUid])).map(p=>postHtml(p,false)).join('')||'<div class="empty">Henüz paylaşım yok. İlk paylaşımı siz yapabilirsiniz.</div>';
   $('myFeed').innerHTML=posts.filter(p=>p.authorUid===uid()).map(p=>postHtml(p,true)).join('')||'<div class="empty">Henüz paylaşımınız yok.</div>'}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b||!b.dataset.id)return;const id=b.dataset.id,p=posts.find(x=>x.id===id);if(!p)return;
-  try{if(b.dataset.act==='like'){await db.ref('socialPosts/'+id+'/likedBy/'+uid()).transaction(v=>v?null:true);await db.ref('socialPosts/'+id+'/likes').transaction(n=>Math.max(0,(n||0)+(p.likedBy&&p.likedBy[uid()]?-1:1)));await loadPosts();renderFeed()}
-  else if(b.dataset.act==='comment'){const i=$('cm_'+id);if(!i||!i.value.trim())return;const cr=db.ref('socialPosts/'+id+'/commentsList').push(),c={id:cr.key,author:prof.name||'Üye',uid:uid(),photoURL:prof.photoURL||'',text:i.value.trim(),date:new Date().toISOString()};await cr.set(c);p.commentsList.push(c);renderFeed()}
-  else if(b.dataset.act==='del'){if(!confirm('Bu paylaşımı silmek istiyor musunuz?'))return;await db.ref('socialPosts/'+id).remove();posts=posts.filter(x=>x.id!==id);renderFeed();renderDash();toast('Paylaşım silindi.')}
-  else if(b.dataset.act==='delcomment'){const cid=b.dataset.cid;if(!cid)return;if(!confirm('Bu yorumu paylaşımınızdan silmek istiyor musunuz?'))return;await db.ref('socialPosts/'+id+'/commentsList/'+cid).remove();p.commentsList=(p.commentsList||[]).filter(c=>c.id!==cid);renderFeed();toast('Yorum silindi.')}
-  else if(b.dataset.act==='togglecomments'){if(p.authorUid!==uid())return;const next=!p.comments;await db.ref('socialPosts/'+id+'/comments').set(next);p.comments=next;renderFeed();toast(next?'Yorumlar açıldı.':'Yorumlar kapatıldı.')}
-  else if(b.dataset.act==='block'){const target=b.dataset.uid;if(!target||target===uid())return;await db.ref('users/'+uid()+'/appData/blockedUsers/'+target).set({at:TS(),name:byId(target).name});window.blockedUsers=window.blockedUsers||{};window.blockedUsers[target]=true;refreshDmPeople();renderFeed();toast('Üye engellendi.')}
-  else if(b.dataset.act==='unfriend'){const target=b.dataset.uid;rmFr(target);toast('Arkadaşlıktan çıkarıldı.')}
+  try{if(b.dataset.act==='like'){const liked=!!p.likedBy[uid()];await postRef(p).child('likedBy/'+uid()).set(liked?null:true);if(liked)delete p.likedBy[uid()];else p.likedBy[uid()]=true;renderFeed()}
+  else if(b.dataset.act==='comment'){const i=$('cm_'+id);if(!i||!i.value.trim())return;
+    if(p.authorUid!==uid()){const bl=(await db.ref('blocks/'+p.authorUid+'/'+uid()).once('value')).exists();if(bl)return toast('Bu paylaşıma yorum yapamazsınız.')}
+    const cr=postRef(p).child('commentsList').push(),c={id:cr.key,author:prof.name||'Üye',uid:uid(),photoURL:prof.photoURL||'',text:i.value.trim().slice(0,500),date:new Date().toISOString()};await cr.set(c);p.commentsList.push(c);renderFeed()}
+  else if(b.dataset.act==='del'){if(!confirm('Bu paylaşımı silmek istiyor musunuz?'))return;await postRef(p).remove();posts=posts.filter(x=>x.id!==id);renderFeed();renderDash();toast('Paylaşım silindi.')}
+  else if(b.dataset.act==='delcomment'){const cid=b.dataset.cid;if(!cid)return;if(!confirm('Bu yorum silinsin mi?'))return;await postRef(p).child('commentsList/'+cid).remove();p.commentsList=(p.commentsList||[]).filter(c=>c.id!==cid);renderFeed();toast('Yorum silindi.')}
+  else if(b.dataset.act==='togglecomments'){if(p.authorUid!==uid())return;const next=!p.comments;await postRef(p).child('comments').set(next);p.comments=next;renderFeed();toast(next?'Yorumlar açıldı.':'Yorumlar kapatıldı.')}
+  else if(b.dataset.act==='block'){const target=b.dataset.uid;if(!target||target===uid())return;if(!confirm('Bu üyeyi engellemek istiyor musunuz?'))return;await blockUser(target)}
+  else if(b.dataset.act==='unfriend'){const target=b.dataset.uid;rmFr(target)}
   else if(b.dataset.act==='share'){const t='ESERKON Sosyal Platform • '+p.type+' • '+(p.text||'Paylaşım');if(navigator.share)navigator.share({title:'ESERKON',text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Panoya kopyalandı.'))}
   else if(b.dataset.act==='report')openRep({source:'sosyal',targetUid:p.authorUid,targetName:p.author,contextId:id})}
-  catch(er){console.error(er);toast('❌ İşlem tamamlanamadı.');await loadPosts();renderFeed()}});
+  catch(er){console.error(er);toast(permMsg(er,'❌ İşlem tamamlanamadı.'));await loadPosts();renderFeed()}});
 
 /* ===== Şikayet ===== */
 function openRep(c){repCtx=c;$('repDetail').value='';$('repModal').classList.add('open')}
 function closeRep(){$('repModal').classList.remove('open');repCtx=null}
 async function submitRep(){const d=$('repDetail').value.trim();if(!d)return toast('Lütfen açıklama yazın.');if(!repCtx)return;
-  try{const r=db.ref('reports').push();await r.set(clean({id:r.key,type:$('repReason').value,detail:d,source:repCtx.source||'genel',targetUid:repCtx.targetUid||null,targetName:repCtx.targetName||null,contextId:repCtx.contextId||null,reporterUid:uid(),reporterName:prof.name||me.email,status:'open',createdAt:TS()}));
-    toSecretary('sikayet','Şikâyet: '+$('repReason').value,d,{targetName:repCtx.targetName||''}).catch(()=>{});closeRep();toast('Şikayetiniz yönetime iletildi. Karşı tarafa bildirim gitmez.')}
-  catch(e){console.error(e);toast('❌ Şikayet gönderilemedi. Lütfen tekrar deneyin.')}}
+  try{const rec={type:$('repReason').value,detail:d,source:repCtx.source||'genel',targetUid:repCtx.targetUid||null,targetName:repCtx.targetName||null,contextId:repCtx.contextId||null,reporterUid:uid(),reporterName:prof.name||me.email,status:'open'};
+    if(repCtx.source==='etut-odasi'&&repCtx.contextId){try{const s=await db.ref('etutRoomMsgs/'+repCtx.contextId).limitToLast(150).once('value');rec.evidence=Object.values(s.val()||{}).sort((a,b)=>(a.ts||0)-(b.ts||0)).map(m=>({uid:m.uid||'',name:m.name||'',text:m.text||'',ts:m.ts||0}));rec.roomTitle=repCtx.roomTitle||''}catch(x){rec.evidence=[]}}
+    const r=db.ref('reports').push();rec.id=r.key;rec.createdAt=TS();await r.set(clean(rec));
+    toSecretary('sikayet','Şikâyet: '+$('repReason').value,d,{targetName:repCtx.targetName||'',reportId:r.key}).catch(()=>{});closeRep();toast('Şikayetiniz yönetime iletildi. Karşı tarafa bildirim gitmez.')}
+  catch(e){console.error(e);toast(permMsg(e,'❌ Şikayet gönderilemedi. Lütfen tekrar deneyin.'))}}
 
 /* ===== Etüt talebi ve ders odaları ===== */
 async function requestEtut(teacher,subject){
   try{const r=db.ref('etutRequests/'+uid()).push();await r.set({id:r.key,studentUid:uid(),studentName:prof.name||me.email,teacher,subject,status:'pending',createdAt:TS()});
     await toSecretary('etut','Etüt talebi: '+subject,(prof.name||'Öğrenci')+' · '+teacher+' öğretmeninden '+subject+' etüdü talep ediyor.',{teacher,subject,requestId:r.key});
-    await renderEtutReqs();toast('✅ Etüt talebiniz ESERKON\'a iletildi. Yetkili size dönüş yapacaktır.')}
-  catch(e){console.error(e);toast('❌ Etüt talebiniz gönderilemedi. Lütfen tekrar deneyin.')}}
-async function renderEtutReqs(data){const source=data||((await db.ref('etutRequests/'+uid()).once('value')).val()||{});const l=Object.values(source).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-  $('etutReqs').innerHTML=l.map(x=>`<div class="feed-item"><span class="tag gold">TALEP</span><h4>${esc(x.subject)} — ${esc(x.teacher)}</h4><p>${esc(x.status==='pending'?'ESERKON yetkilisine iletildi':x.status)}</p><small class="muted">${x.createdAt?new Date(x.createdAt).toLocaleString('tr-TR'):''}</small></div>`).join('')||'<div class="empty">Henüz etüt talebiniz yok.</div>'}
+    toast('✅ Etüt talebiniz ESERKON\'a iletildi. Yetkili size dönüş yapacaktır.')}
+  catch(e){console.error(e);toast(permMsg(e,'❌ Etüt talebiniz gönderilemedi. Lütfen tekrar deneyin.'))}}
+async function renderEtutReqs(data){const source=data||((await db.ref('etutRequests/'+uid()).once('value')).val()||{});const l=Object.entries(source).map(([k,v])=>Object.assign({id:k},v)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  $('etutReqs').innerHTML=l.map(x=>`<div class="ev-row"><input type="checkbox" class="chk chk-etut" value="${esc(x.id)}"><div class="i"><span class="tag gold">TALEP</span><h4 style="margin:6px 0 3px">${esc(x.subject)} — ${esc(x.teacher)}</h4><div class="muted">${esc(x.status==='pending'?'ESERKON yetkilisine iletildi':x.status)} • ${x.createdAt?new Date(x.createdAt).toLocaleString('tr-TR'):''}</div></div>${delBtn('etut',x.id)}</div>`).join('')||'<div class="empty">Henüz etüt talebiniz yok.</div>'}
 const ROOMS=[['📐 Matematik','Matematik'],['⚛️ Fizik','Fizik'],['🧪 Kimya','Kimya'],['📖 Türkçe','Türkçe'],['🌍 İngilizce','İngilizce'],['💡 Diğer / Genel','Diğer / Genel']];
 $('rooms').innerHTML=ROOMS.map(r=>`<button class="etut-room" data-room="${esc(r[1])}"><b>${esc(r[0])}</b><span>Konu soruları ve çalışma</span></button>`).join('');
 $('rooms').addEventListener('click',e=>{const b=e.target.closest('[data-room]');if(b)openRoom(b.dataset.room)});
 const slug=s=>String(s).toLocaleLowerCase('tr').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ç/g,'c').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
 let roomRef=null,roomKey='',roomName='';
 function openRoom(room){if(!uid())return toast('Önce giriş yapın.');roomKey=slug(room);roomName=room;$('roomTitle').textContent='📖 '+room+' Odası';$('lessonRoomModal').classList.add('open');
-  if(roomRef)roomRef.off();roomRef=db.ref('etutRooms/'+roomKey+'/messages').limitToLast(100);
+  if(roomRef)roomRef.off();roomRef=db.ref('lessonRooms/'+roomKey+'/messages').limitToLast(100);
   roomRef.on('value',s=>{const l=Object.values(s.val()||{}).sort((a,b)=>(a.ts||0)-(b.ts||0)),b=$('roomMsgs');
     b.innerHTML=l.map(x=>`<div class="bubble ${x.uid===uid()?'me':'other'}">${esc(x.text)}<small>${esc(x.name)} • ${x.ts?new Date(x.ts).toLocaleTimeString('tr-TR'):''}</small></div>`).join('')||'<div class="empty">Henüz mesaj yok. İlk mesajı siz yazın.</div>';b.scrollTop=b.scrollHeight},
     er=>{console.error(er);toast('❌ Oda şu an açılamadı.')})}
 function closeRoom(){$('lessonRoomModal').classList.remove('open');if(roomRef){roomRef.off();roomRef=null}}
 async function sendRoom(){const i=$('roomInput'),t=i.value.trim();if(!t||!roomKey)return;
-  try{await db.ref('etutRooms/'+roomKey+'/messages').push({uid:uid(),name:prof.name||me.email,role:prof.role||'Üye',room:roomName,text:t.slice(0,1000),ts:TS()});i.value=''}catch(e){toast('❌ Mesaj gönderilemedi.')}}
+  try{await db.ref('lessonRooms/'+roomKey+'/messages').push({uid:uid(),name:prof.name||me.email,role:prof.role||'Üye',room:roomName,text:t.slice(0,1000),ts:TS()});i.value=''}catch(e){toast('❌ Mesaj gönderilemedi.')}}
 
 /* ===== ESERKON'a Ulaşın ===== */
 function pickAttach(e){const f=e.target.files[0];cAttach=null;if(!f){$('cPrev').textContent='İsteğe bağlı.';return}
@@ -507,59 +606,151 @@ async function sendContact(){const type=$('cType').value,msg=$('cMsg').value.tri
   const b=$('cSend');b.disabled=true;
   try{const r=db.ref('contactRequests/'+uid()).push();await r.set(clean({id:r.key,type,mode:$('cMode').value,msg,attachment:cAttach||null,status:'new',date:Date.now()}));
     await toSecretary(type==='Şikâyet'?'sikayet':'iletisim',type,msg||'(ekli dosya)',{mode:$('cMode').value,attachmentName:cAttach?cAttach.name:''});
-    $('cMsg').value='';$('cFile').value='';cAttach=null;$('cPrev').textContent='İsteğe bağlı.';st.textContent='✅ Mesajınız ESERKON\'a iletildi.';toast('✅ Mesajınız ESERKON\'a iletildi.');await renderContactHist()}
+    $('cMsg').value='';$('cFile').value='';cAttach=null;$('cPrev').textContent='İsteğe bağlı.';st.textContent='✅ Mesajınız ESERKON\'a iletildi.';toast('✅ Mesajınız ESERKON\'a iletildi.')}
   catch(e){console.error(e);st.textContent='❌ Mesajınız gönderilemedi. Lütfen tekrar deneyin.'}finally{b.disabled=false}}
-async function renderContactHist(){const a=Object.values((await db.ref('contactRequests/'+uid()).once('value')).val()||{}).sort((x,y)=>(y.date||0)-(x.date||0));
-  $('cHist').innerHTML=a.map(x=>`<div class="file"><div class="file-icon">${x.attachment?'📎':'📨'}</div><div style="flex:1"><strong>${esc(x.type)}</strong><small>${esc(x.msg||'Ekli dosya ile gönderildi.')}<br>${esc(x.mode||'')} • ${x.date?new Date(x.date).toLocaleString('tr-TR'):''}</small></div></div>`).join('')||'<div class="empty">Henüz talebiniz yok.</div>'}
+async function renderContactHist(data){const src=data||((await db.ref('contactRequests/'+uid()).once('value')).val()||{});const a=Object.entries(src).map(([k,v])=>Object.assign({id:k},v)).sort((x,y)=>(y.date||0)-(x.date||0));
+  $('cHist').innerHTML=a.map(x=>`<div class="ev-row"><input type="checkbox" class="chk chk-contact" value="${esc(x.id)}"><div class="file-icon">${x.attachment?'📎':'📨'}</div><div class="i"><strong>${esc(x.type)}</strong><div class="muted">${esc(x.msg||'Ekli dosya ile gönderildi.')}<br>${esc(x.mode||'')} • ${x.date?new Date(x.date).toLocaleString('tr-TR'):''}</div></div>${delBtn('contact',x.id)}</div>`).join('')||'<div class="empty">Henüz talebiniz yok.</div>'}
 
 /* ===== Bildirimler / özet ===== */
-function renderNotes(){const l=notes.slice().sort((a,b)=>(b.at||0)-(a.at||0));let h=l.map(n=>`<div class="notice" style="margin:0 0 10px"><div><strong>🔔 ${esc(n.title||'ESERKON Bildirimi')}</strong><div style="margin-top:4px">${esc(n.body||'')}</div><small class="muted">${n.at?new Date(n.at).toLocaleString('tr-TR'):''}</small></div></div>`).join('');
+function renderNotes(){const l=notes.slice().sort((a,b)=>(b.at||0)-(a.at||0));
+  let h=l.map(n=>`<div class="ev-row" style="border-color:#7c333a;background:#2a151a"><input type="checkbox" class="chk chk-notes" value="${esc(n.k)}"><div class="i"><strong>🔔 ${esc(n.title||'ESERKON Bildirimi')}</strong><div style="margin-top:4px">${esc(n.body||'')}</div><small class="muted">${n.at?new Date(n.at).toLocaleString('tr-TR'):''}</small></div>${delBtn('notes',n.k)}</div>`).join('');
   events.filter(e=>e.date===tomorrow()||e.date===today()).forEach(e=>{h+=`<div class="notice" style="margin:0 0 10px;border-color:#80642e;background:#2a2113"><div><strong>${e.date===today()?'📅 BUGÜN':'🔔 YARIN'}</strong><div style="margin-top:4px">${esc(e.title)} • ${esc(e.time)}</div></div></div>`});
   $('notList').innerHTML=h||'<div class="empty">Şu an bildiriminiz yok.</div>';const n=l.length+events.filter(e=>e.date===tomorrow()||e.date===today()).length;$('notCnt').textContent=n;$('newCnt').textContent=n;$('stMsg').textContent=n}
 function renderDash(){$('stFr').textContent=fr.accepted.length;$('stWk').textContent=events.filter(e=>e.date>=today()).slice(0,7).length;$('stPost').textContent=posts.filter(p=>p.authorUid===uid()).length;$('dashFrCnt').textContent=fr.accepted.length+' üye';
-  $('dashFr').innerHTML=fr.accepted.slice(0,5).map(id=>{const m=byId(id);return `<div class="member"><div class="mini-avatar">${esc(m.initials)}</div><div class="member-main"><div class="member-name">${esc(m.name)}</div><div class="member-meta">${esc(m.role)}</div></div></div>`}).join('')||'<div class="empty">Henüz arkadaşınız yok.</div>';
-  const l=events.slice(-6).reverse();$('dashAct').innerHTML=l.length?l.map(e=>`<div class="feed-item"><span class="tag">${(TI[e.type]||TI.other)[0]}</span><h4>${esc(e.title)}</h4><p>${esc(e.date)} • ${esc(e.time)}</p></div>`).join(''):'<div class="empty">Henüz AJANDAM kaydı yok.</div>';renderNotes()}
+  $('dashFr').innerHTML=fr.accepted.slice(0,5).map(id=>{const m=byId(id);return `<div class="member">${avHtml(m)}<div class="member-main"><div class="member-name">${esc(m.name)}</div><div class="member-meta">${esc(m.role)}</div></div></div>`}).join('')||'<div class="empty">Henüz arkadaşınız yok.</div>';
+  const l=events.filter(e=>e.date>=today()).slice(0,6);$('dashAct').innerHTML=l.length?l.map(e=>`<div class="feed-item"><span class="tag">${(TI[e.type]||TI.other)[0]}</span><h4>${esc(e.title)}</h4><p>${esc(e.date)} • ${esc(e.time)}</p></div>`).join(''):'<div class="empty">Henüz AJANDAM kaydı yok.</div>';renderNotes()}
 
-/* ===== KOD 2 entegrasyonu: özel mesajlaşma ===== */
-let activeDmPeer='',dmLiveRef=null,customRoomsMap={},activeCustomRoom='',customRoomLiveRef=null,customCamStream=null,dmAllowIncoming=true,dmPresenceRef=null;
+/* ===== Özel mesajlaşma (seçerek / toplu silme, engelleme kontrolü) ===== */
+let activeDmPeer='',dmLiveRef=null,dmRows=[],customRoomsMap={},activeCustomRoom='',roomMsgsRef=null,customCamStream=null,dmAllowIncoming=true,dmPresenceRef=null;
 const dmKey=(a,b)=>[a,b].sort().join('__');
 function syncDmPeer(peer){activeDmPeer=peer||'';['dmPeerSelect','dmPeerSelectMain'].forEach(id=>{const e=$(id);if(e&&e.value!==activeDmPeer)e.value=activeDmPeer});if(dmLiveRef){dmLiveRef.off();dmLiveRef=null}renderDm();}
-function refreshDmPeople(){const f1=$('dmRoleFilter'),f2=$('dmRoleFilterMain');const filter=(document.activeElement===f2&&f2?f2.value:(f1&&f1.value)||'all');if(f1)f1.value=filter;if(f2)f2.value=filter;const blocked=window.blockedUsers||{};const list=members.filter(m=>m.id!==uid()&&!blocked[m.id]&&(filter==='all'||m.role===filter));const opts='<option value="">Kişi seçin…</option>'+list.map(m=>`<option value="${esc(m.id)}">${m.online?'🟢':'⚪'} ${esc(m.name)} · ${esc(m.role||'Üye')}</option>`).join('');['dmPeerSelect','dmPeerSelectMain','customInviteSelect'].forEach(id=>{const e=$(id);if(!e)return;const old=e.value;e.innerHTML=id==='customInviteSelect'?'<option value="">Üye seçin…</option>'+members.filter(m=>m.id!==uid()).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join(''):opts;if(old&&list.some(m=>m.id===old))e.value=old;else if(id!=='customInviteSelect'&&old===activeDmPeer)e.value=activeDmPeer});}
+function refreshDmPeople(){const f1=$('dmRoleFilter'),f2=$('dmRoleFilterMain');const filter=(document.activeElement===f2&&f2?f2.value:(f1&&f1.value)||'all');if(f1)f1.value=filter;if(f2)f2.value=filter;
+  const list=members.filter(m=>m.id!==uid()&&!blockedUsers[m.id]&&(filter==='all'||m.role===filter));
+  const opts='<option value="">Kişi seçin…</option>'+list.map(m=>`<option value="${esc(m.id)}">${m.online?'🟢':'⚪'} ${esc(m.name)} · ${esc(m.role||'Üye')}</option>`).join('');
+  ['dmPeerSelect','dmPeerSelectMain'].forEach(id=>{const e=$(id);if(!e)return;const old=e.value;e.innerHTML=opts;if(old&&list.some(m=>m.id===old))e.value=old;else if(old===activeDmPeer&&list.some(m=>m.id===activeDmPeer))e.value=activeDmPeer});
+  refreshInviteList()}
 function dmTime(t){return t?new Date(Number(t)).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}):''}
-function dmPeerCard(){const m=byId(activeDmPeer),photo=m.photoURL||'';const html=activeDmPeer?`${photo?`<img src="${esc(photo)}" alt="">`:`<div class="mini-avatar">${esc(m.initials||ini(m.name))}</div>`}<div><b>${esc(m.name)}</b><div class="muted">${esc(m.role||'Üye')} · ${m.online?'🟢 Çevrimiçi':'⚪ Çevrimdışı'}</div></div><button class="btn red" style="margin-left:auto" onclick="blockDmPeer()">Engelle</button>`:'<div class="empty">Mesajlaşacağınız kişiyi seçin.</div>';['dmPeerCard','dmPeerCardMain'].forEach(id=>{const e=$(id);if(e)e.innerHTML=html})}
-async function renderDm(){const targets=[$('dmBox'),$('dmBoxMain')].filter(Boolean);dmPeerCard();if(!activeDmPeer){targets.forEach(b=>b.innerHTML='<div class="empty">Mesajlaşmak için bir üye seçin.</div>');return}
-  try{const settings=(await db.ref('users/'+activeDmPeer+'/appData/dmSettings').once('value')).val()||{};const closed=settings.allowMessages===false;['dmStatus'].forEach(id=>{if($(id))$(id).textContent=closed?'🔒 Bu kişinin özel mesajı kapalı. Ona mesaj gönderemezsiniz.':''});const inputs=[$('dmInput'),$('dmInputMain')].filter(Boolean),sendBtns=inputs.map(i=>i.parentElement.querySelector('button'));inputs.forEach(i=>{i.disabled=closed;i.placeholder=closed?'Bu kişinin özel mesajı kapalı.':'Mesaj yazın…'});sendBtns.forEach(b=>b.disabled=closed);
+function dmPeerCard(){const m=byId(activeDmPeer);const html=activeDmPeer?`${avHtml(m)}<div><b>${esc(m.name)}</b><div class="muted">${esc(m.role||'Üye')} · ${m.online?'🟢 Çevrimiçi':'⚪ Çevrimdışı'}</div></div><button class="btn red" style="margin-left:auto" onclick="blockDmPeer()">Engelle</button>`:'<div class="empty">Mesajlaşacağınız kişiyi seçin.</div>';['dmPeerCard','dmPeerCardMain'].forEach(id=>{const e=$(id);if(e)e.innerHTML=html})}
+async function renderDm(){const targets=[$('dmBox'),$('dmBoxMain')].filter(Boolean);dmPeerCard();dmRows=[];
+  if(!activeDmPeer){targets.forEach(b=>b.innerHTML='<div class="empty">Mesajlaşmak için bir üye seçin.</div>');return}
+  try{const settings=(await db.ref('dmSettings/'+activeDmPeer).once('value')).val()||{};const theyBlockedMe=(await db.ref('blocks/'+activeDmPeer+'/'+uid()).once('value')).exists();
+    const closed=settings.allowMessages===false||theyBlockedMe;if($('dmStatus'))$('dmStatus').textContent=closed?'🔒 Bu kişiye şu an mesaj gönderemezsiniz.':'';
+    const inputs=[$('dmInput'),$('dmInputMain')].filter(Boolean),sendBtns=inputs.map(i=>i.parentElement.querySelector('button'));inputs.forEach(i=>{i.disabled=closed;i.placeholder=closed?'Bu kişiye mesaj gönderilemiyor.':'Mesaj yazın…'});sendBtns.forEach(b=>b.disabled=closed);
   }catch(e){}
-  if(dmLiveRef)dmLiveRef.off();dmLiveRef=db.ref('privateMessages/'+dmKey(uid(),activeDmPeer)).limitToLast(80);dmLiveRef.on('value',snap=>{const rows=Object.values(snap.val()||{}).sort((a,b)=>(a.at||0)-(b.at||0));const html=rows.map(m=>`<div class="bubble ${m.senderUid===uid()?'me':'other'}">${esc(m.text)}<small>${esc(m.senderName||'Üye')} · ${dmTime(m.at)}</small></div>`).join('')||'<div class="empty">Henüz mesaj yok. İlk mesajı siz gönderin.</div>';targets.forEach(b=>{b.innerHTML=html;b.scrollTop=b.scrollHeight})},e=>{console.warn('DM read',e);targets.forEach(b=>b.innerHTML='<div class="empty">Mesajlar şu anda yüklenemedi.</div>')});}
-async function sendDm(fromMain=false){const input=$(fromMain?'dmInputMain':'dmInput'),text=input.value.trim();if(!activeDmPeer||!text)return;if(text.length>4000)return toast('Mesaj en fazla 4000 karakter olabilir.');try{const [targetSettings,blocked]=await Promise.all([db.ref('users/'+activeDmPeer+'/appData/dmSettings').once('value'),db.ref('users/'+activeDmPeer+'/appData/blockedUsers/'+uid()).once('value')]);if(targetSettings.val()?.allowMessages===false){input.disabled=true;input.placeholder='Bu kişinin özel mesajı kapalı.';return toast('Bu kişinin özel mesajı kapalı.')}if(blocked.exists())return toast('Bu üye sizi engellemiş.');const ref=db.ref('privateMessages/'+dmKey(uid(),activeDmPeer)).push();await ref.set({senderUid:uid(),senderName:prof.name||me.email,receiverUid:activeDmPeer,text:text.slice(0,4000),at:Date.now()});const nr=db.ref('users/'+activeDmPeer+'/notifications').push();await nr.set({type:'dm',title:'Yeni özel mesaj',body:(prof.name||'Bir üye')+': '+text.slice(0,100),at:TS(),read:false});input.value=''}catch(e){console.error(e);toast('Mesaj gönderilemedi.')}}
-async function toggleMyDm(){try{dmAllowIncoming=!dmAllowIncoming;await db.ref('users/'+uid()+'/appData/dmSettings').update({allowMessages:dmAllowIncoming,updatedAt:TS()});$('dmToggleBtn').textContent=dmAllowIncoming?'🔒 Özel mesajlarımı kapat':'🔓 Özel mesajlarımı aç';toast(dmAllowIncoming?'Özel mesajlarınız açık.':'Özel mesajlarınız kapatıldı.')}catch(e){toast('Mesaj ayarı kaydedilemedi.')}}
-async function blockDmPeer(){if(!activeDmPeer)return;if(!confirm('Bu üyeyi engellemek istiyor musunuz?'))return;try{await db.ref('users/'+uid()+'/appData/blockedUsers/'+activeDmPeer).set({at:TS(),name:byId(activeDmPeer).name});window.blockedUsers=window.blockedUsers||{};window.blockedUsers[activeDmPeer]=true;activeDmPeer='';refreshDmPeople();renderDm();toast('Üye engellendi.')}catch(e){toast('Üye engellenemedi.')}}
-async function loadDmSettings(){const v=(await db.ref('users/'+uid()+'/appData/dmSettings').once('value')).val()||{};dmAllowIncoming=v.allowMessages!==false;if($('dmToggleBtn'))$('dmToggleBtn').textContent=dmAllowIncoming?'🔒 Özel mesajlarımı kapat':'🔓 Özel mesajlarımı aç';window.blockedUsers=(await db.ref('users/'+uid()+'/appData/blockedUsers').once('value')).val()||{};}
+  if(dmLiveRef)dmLiveRef.off();dmLiveRef=db.ref('privateMessages/'+dmKey(uid(),activeDmPeer)).limitToLast(150);
+  dmLiveRef.on('value',snap=>{dmRows=Object.entries(snap.val()||{}).map(([id,m])=>Object.assign({id},m)).filter(m=>!m['del_'+uid()]).sort((a,b)=>(a.at||0)-(b.at||0));
+    const html=dmRows.map(m=>`<div class="bubble ${m.senderUid===uid()?'me':'other'}"><input type="checkbox" class="dm-chk" value="${esc(m.id)}">${esc(m.text)}<small>${esc(m.senderName||'Üye')} · ${dmTime(m.at)}</small></div>`).join('')||'<div class="empty">Henüz mesaj yok. İlk mesajı siz gönderin.</div>';
+    targets.forEach(b=>{b.innerHTML=html;b.scrollTop=b.scrollHeight})},e=>{console.warn('DM read',e);targets.forEach(b=>b.innerHTML='<div class="empty">Mesajlar şu anda yüklenemedi.</div>')});}
+function dmToggleAll(boxId){const c=[...document.querySelectorAll('#'+boxId+' .dm-chk')];const all=c.length&&c.every(x=>x.checked);c.forEach(x=>x.checked=!all)}
+async function dmDelete(all,boxId){if(!activeDmPeer)return toast('Önce bir kişi seçin.');
+  let ids=all?dmRows.map(r=>r.id):[...document.querySelectorAll('#'+boxId+' .dm-chk:checked')].map(c=>c.value);ids=[...new Set(ids)];
+  if(!ids.length)return toast(all?'Silinecek mesaj yok.':'Silinecek mesajları işaretleyin.');
+  if(!confirm(ids.length+' mesaj sizin tarafınızdan silinsin mi? (Karşı taraf kendi kutusundan silene kadar kendisinde görünür.)'))return;
+  try{const u={};ids.forEach(id=>{const m=dmRows.find(r=>r.id===id);if(!m)return;if(m['del_'+activeDmPeer])u[id]=null;else u[id+'/del_'+uid()]=true});
+    await db.ref('privateMessages/'+dmKey(uid(),activeDmPeer)).update(u);toast('Mesajlar silindi.')}catch(e){console.error(e);toast(permMsg(e,'Mesajlar silinemedi.'))}}
+async function sendDm(fromMain=false){const input=$(fromMain?'dmInputMain':'dmInput'),text=input.value.trim();if(!activeDmPeer||!text)return;if(text.length>4000)return toast('Mesaj en fazla 4000 karakter olabilir.');
+  try{const [ts,theyBlocked,iBlocked]=await Promise.all([db.ref('dmSettings/'+activeDmPeer).once('value'),db.ref('blocks/'+activeDmPeer+'/'+uid()).once('value'),db.ref('blocks/'+uid()+'/'+activeDmPeer).once('value')]);
+    if(ts.val()&&ts.val().allowMessages===false)return toast('Bu kişinin özel mesajı kapalı.');
+    if(theyBlocked.exists())return toast('Bu üyeye mesaj gönderemezsiniz.');if(iBlocked.exists())return toast('Engellediğiniz üyeye mesaj gönderemezsiniz.');
+    const ref=db.ref('privateMessages/'+dmKey(uid(),activeDmPeer)).push();await ref.set({senderUid:uid(),senderName:prof.name||me.email,receiverUid:activeDmPeer,text:text.slice(0,4000),at:Date.now()});
+    db.ref('users/'+activeDmPeer+'/notifications').push({type:'dm',title:'Yeni özel mesaj',body:(prof.name||'Bir üye')+': '+text.slice(0,100),at:TS(),read:false}).catch(()=>{});input.value=''}
+  catch(e){console.error(e);toast(permMsg(e,'Mesaj gönderilemedi.'))}}
+async function toggleMyDm(){try{dmAllowIncoming=!dmAllowIncoming;await db.ref('dmSettings/'+uid()).update({allowMessages:dmAllowIncoming,updatedAt:TS()});$('dmToggleBtn').textContent=dmAllowIncoming?'🔒 Özel mesajlarımı kapat':'🔓 Özel mesajlarımı aç';toast(dmAllowIncoming?'Özel mesajlarınız açık.':'Özel mesajlarınız kapatıldı.')}catch(e){dmAllowIncoming=!dmAllowIncoming;toast('Mesaj ayarı kaydedilemedi.')}}
+async function blockDmPeer(){if(!activeDmPeer)return;if(!confirm('Bu üyeyi engellemek istiyor musunuz?'))return;await blockUser(activeDmPeer)}
+async function loadDmSettings(){const v=(await db.ref('dmSettings/'+uid()).once('value')).val()||{};dmAllowIncoming=v.allowMessages!==false;if($('dmToggleBtn'))$('dmToggleBtn').textContent=dmAllowIncoming?'🔒 Özel mesajlarımı kapat':'🔓 Özel mesajlarımı aç'}
+async function loadBlocks(){blockedUsers=(await db.ref('blocks/'+uid()).once('value')).val()||{}}
 function bindPresence(){const ref=db.ref('publicProfiles/'+uid()+'/online');dmPresenceRef=ref;ref.set(true);ref.onDisconnect().set(false);const all=db.ref('publicProfiles');unsubs.push(all);all.on('value',snap=>{const data=snap.val()||{};members.forEach(m=>{m.online=!!(data[m.id]&&data[m.id].online)});refreshDmPeople();if(activeDmPeer)dmPeerCard()});}
-/* ===== KOD 2 entegrasyonu: canlı, özel/açık etüt odaları ===== */
-function bindCustomRooms(){const r=db.ref('etutRooms');unsubs.push(r);r.on('value',snap=>{customRoomsMap=snap.val()||{};renderCustomRooms();if(activeCustomRoom&&customRoomsMap[activeCustomRoom])renderCustomStage();else if(activeCustomRoom){activeCustomRoom='';$('customRoomStage').classList.add('hidden')}});const inv=db.ref('etutInvites/'+uid());unsubs.push(inv);inv.on('value',renderCustomInvites);}
-function renderCustomRooms(){const all=Object.values(customRoomsMap).filter(r=>r&&r.id&&r.status==='active');const total=all.length,full=all.filter(r=>Object.keys(r.participants||{}).length>=(Number(r.capacity)||4)).length,empty=all.filter(r=>Object.keys(r.participants||{}).length<(Number(r.capacity)||4)).length,priv=all.filter(r=>r.privacy==='private').length;[['etutTotal',total],['etutFull',full],['etutEmpty',empty],['etutPrivate',priv]].forEach(([id,v])=>{if($(id))$(id).textContent=v});const rows=all.filter(r=>r.privacy==='public');$('customRoomsGrid').innerHTML=rows.map(r=>`<div class="card"><b>📖 ${esc(r.title)}</b><p class="muted">${esc(r.topic||'Genel')} · ${Object.keys(r.participants||{}).length}/${Number(r.capacity)||4} kişi</p><button class="btn gold" onclick="joinCustomRoom('${esc(r.id)}')">Odaya Katıl</button></div>`).join('')||'<div class="empty">Şu anda açık etüt odası yok.</div>';}
-async function createCustomRoom(){const title=$('customRoomTitle').value.trim(),topic=$('customRoomTopic').value.trim()||'Genel',capacity=Number($('customRoomCap').value)||4,privacy=$('customRoomPrivacy').value;if(!title)return toast('Lütfen oda adını yazın.');try{const ref=db.ref('etutRooms').push(),room={id:ref.key,title,topic,capacity,privacy,ownerUid:uid(),ownerName:prof.name||me.email,teacherUid:prof.role==='Öğretmen'?uid():'',teacherName:prof.role==='Öğretmen'?(prof.name||me.email):'',status:'active',createdAt:Date.now(),participants:{[uid()]:{uid:uid(),name:prof.name||me.email,role:prof.role||'Üye',photoURL:prof.photoURL||'',cameraOn:false,joinedAt:Date.now()}}};await ref.set(room);customRoomsMap[ref.key]=room;$('customRoomTitle').value='';$('customRoomTopic').value='';await joinCustomRoom(ref.key);toast('Etüt odanız oluşturuldu.')}catch(e){console.error(e);toast('Oda oluşturulamadı. Firebase kurallarını kontrol edin.')}}
-async function joinCustomRoom(id){const r=customRoomsMap[id];if(!r||r.status!=='active')return toast('Bu oda artık aktif değil.');const invited=!!(r.invites&&r.invites[uid()]&&r.invites[uid()].status==='accepted');if(r.privacy==='private'&&r.ownerUid!==uid()&&!invited&&!r.participants?.[uid()])return toast('Bu özel oda için davet kabul etmelisiniz.');const count=Object.keys(r.participants||{}).length;if(!r.participants?.[uid()]&&count>=Number(r.capacity||4))return toast('Oda kapasitesi dolu.');try{await db.ref(`etutRooms/${id}/participants/${uid()}`).set({uid:uid(),name:prof.name||me.email,role:prof.role||'Üye',photoURL:prof.photoURL||'',cameraOn:false,joinedAt:Date.now()});activeCustomRoom=id;$('customRoomStage').classList.remove('hidden');renderCustomStage();}catch(e){console.error(e);toast('Odaya girilemedi.')}}
-function renderCustomStage(){const r=customRoomsMap[activeCustomRoom];if(!r)return;$('customStageTitle').textContent='📖 '+(r.title||'Etüt Odası');$('customStageMeta').textContent=(r.topic||'Genel')+' · '+(r.privacy==='private'?'Özel oda':'Herkese açık')+' · '+Object.keys(r.participants||{}).length+'/'+(r.capacity||4)+' kişi';const ps=Object.values(r.participants||{}).sort((a,b)=>(a.role==='Öğretmen'?-1:1)-(b.role==='Öğretmen'?-1:1));$('customParticipants').innerHTML=ps.map(p=>`<div class="card" style="text-align:center">${p.photoURL?`<img src="${esc(p.photoURL)}" style="width:64px;height:64px;border-radius:50%;object-fit:cover">`:`<div class="mini-avatar" style="margin:auto">${esc(ini(p.name))}</div>`}<b>${esc(p.name)}</b><div class="muted">${esc(p.role||'Üye')}${p.role==='Öğretmen'?' · Öğretmen':''}</div>${p.cameraOn&&p.uid===uid()?'<video id="customSelfCam" autoplay muted playsinline style="width:100%;margin-top:8px;border-radius:10px"></video>':''}</div>`).join('');if(customCamStream&&$('customSelfCam'))$('customSelfCam').srcObject=customCamStream;const msgs=Object.values(r.messages||{}).sort((a,b)=>(a.ts||0)-(b.ts||0));$('customStageChat').innerHTML=msgs.map(m=>`<div class="bubble ${m.uid===uid()?'me':'other'}">${esc(m.text)}<small>${esc(m.name)} · ${dmTime(m.ts)}</small></div>`).join('')||'<div class="empty">Henüz mesaj yok.</div>';$('customStageChat').scrollTop=$('customStageChat').scrollHeight;const files=Object.values(r.files||{});$('customStageFiles').innerHTML=files.map(f=>`<div>📎 <a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a> · ${esc(f.by||'Üye')}</div>`).join('');const requests=Object.entries(r.closeRequests||{}).filter(([,x])=>x&&x.status==='pending');$('customCloseRequests').innerHTML=requests.map(([key,x])=>`<div class="card" style="margin:8px 0"><b>🔒 Kapatma talebi · ${esc(x.requestedByName)}</b><p>${esc(x.reason)} ${esc(x.note||'')}</p>${prof.role==='Öğretmen'||r.ownerUid===uid()?`<button class="btn gold" onclick="approveCustomClose('${esc(key)}')">Onayla ve Kapat</button> <button class="btn" onclick="rejectCustomClose('${esc(key)}')">Reddet</button>`:'<span class="muted">Öğretmen onayı bekleniyor.</span>'}</div>`).join('');}
-async function sendCustomStageChat(){const e=$('customStageInput'),t=e.value.trim();if(!t||!activeCustomRoom)return;try{await db.ref(`etutRooms/${activeCustomRoom}/messages`).push({uid:uid(),name:prof.name||me.email,role:prof.role||'Üye',text:t.slice(0,1000),ts:Date.now()});e.value=''}catch(x){toast('Mesaj gönderilemedi.')}}
-async function inviteCustomMember(){const target=$('customInviteSelect').value,r=customRoomsMap[activeCustomRoom];if(!target||!r)return;if(r.ownerUid!==uid())return toast('Davet göndermek için oda sahibi olmalısınız.');if(r.participants?.[target])return toast('Bu üye zaten odada.');try{const id=db.ref(`etutInvites/${target}`).push().key,invite={id,roomId:activeCustomRoom,roomTitle:r.title,fromUid:uid(),fromName:prof.name||me.email,toUid:target,status:'pending',at:Date.now()};await db.ref(`etutInvites/${target}/${id}`).set(invite);await db.ref(`etutRooms/${activeCustomRoom}/invites/${target}`).set({status:'pending',inviteId:id});const n=db.ref(`users/${target}/notifications`).push();await n.set({type:'etut_invite',title:'Etüt odası daveti',body:(prof.name||'Bir üye')+' sizi '+r.title+' odasına davet etti.',at:TS(),read:false});toast('Etüt daveti gönderildi.')}catch(e){console.error(e);toast('Davet gönderilemedi.')}}
-function renderCustomInvites(snap){const all=snap&&snap.val?snap.val():{};const rows=Object.entries(all||{}).filter(([,x])=>x&&x.status==='pending');$('customInvites').innerHTML=rows.map(([id,x])=>`<div class="card" style="margin:7px 0"><b>${esc(x.fromName||'Üye')}</b> sizi <b>${esc(x.roomTitle||'Etüt odası')}</b> odasına davet ediyor.<div class="hero-actions"><button class="btn gold" onclick="answerCustomInvite('${esc(id)}',true)">Kabul Et</button><button class="btn red" onclick="answerCustomInvite('${esc(id)}',false)">Reddet</button></div></div>`).join('')||'<div class="empty">Bekleyen etüt daveti yok.</div>'}
-async function answerCustomInvite(id,accept){const path=`etutInvites/${uid()}/${id}`,x=(await db.ref(path).once('value')).val();if(!x)return;try{await db.ref(path+'/status').set(accept?'accepted':'declined');await db.ref(`etutRooms/${x.roomId}/invites/${uid()}/status`).set(accept?'accepted':'declined');if(accept){if(customRoomsMap[x.roomId]){customRoomsMap[x.roomId].invites=customRoomsMap[x.roomId].invites||{};customRoomsMap[x.roomId].invites[uid()]={status:'accepted'};}await joinCustomRoom(x.roomId);}else toast('Davet reddedildi.')}catch(e){toast('Davet yanıtı kaydedilemedi.')}}
-async function leaveCustomRoom(){if(!activeCustomRoom)return;try{await db.ref(`etutRooms/${activeCustomRoom}/participants/${uid()}`).remove();if(customCamStream){customCamStream.getTracks().forEach(t=>t.stop());customCamStream=null}activeCustomRoom='';$('customRoomStage').classList.add('hidden')}catch(e){toast('Odadan ayrılamadınız.')}}
-async function toggleCustomCam(){if(!activeCustomRoom)return;if(!customCamStream){try{customCamStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});$('customCamBtn').textContent='📷 Kamerayı Kapat';await db.ref(`etutRooms/${activeCustomRoom}/participants/${uid()}/cameraOn`).set(true);renderCustomStage()}catch(e){toast('Kamera açılamadı. Profil fotoğrafınız görünmeye devam eder.')}}else{customCamStream.getTracks().forEach(t=>t.stop());customCamStream=null;$('customCamBtn').textContent='📷 Kamerayı Aç';await db.ref(`etutRooms/${activeCustomRoom}/participants/${uid()}/cameraOn`).set(false);renderCustomStage()}}
-async function shareCustomFile(e){const f=e.target.files[0];if(!f||!activeCustomRoom)return;if(f.size>15*1024*1024){toast('Dosya en fazla 15 MB olabilir.');e.target.value='';return}if(!storage)return toast('Dosya depolama servisi etkin değil.');try{const path=`etut/${activeCustomRoom}/${Date.now()}_${f.name.replace(/[^\w.\-]+/g,'_')}`,ref=storage.ref(path);await ref.put(f,{contentType:f.type||'application/octet-stream'});const url=await ref.getDownloadURL();await db.ref(`etutRooms/${activeCustomRoom}/files`).push({name:f.name,url,by:prof.name||me.email,at:Date.now()});toast('Belge paylaşıldı.')}catch(x){console.error(x);toast('Belge yüklenemedi.')}finally{e.target.value=''}}
+
+/* ===== Canlı etüt odaları (mesajlar ayrı ve gizli düğümde tutulur) ===== */
+function bindCustomRooms(){const r=db.ref('etutRooms');unsubs.push(r);r.on('value',snap=>{customRoomsMap=snap.val()||{};renderCustomRooms();
+    if(activeCustomRoom){if(customRoomsMap[activeCustomRoom]&&customRoomsMap[activeCustomRoom].status==='active'&&(customRoomsMap[activeCustomRoom].participants||{})[uid()])renderCustomStage();else exitCustomStage('Etüt odası kapatıldı.')}},
+    e=>console.warn('Odalar okunamadı',e));
+  const inv=db.ref('etutInvites/'+uid());unsubs.push(inv);inv.on('value',renderCustomInvites);}
+const roomCount=r=>Object.keys(r.participants||{}).length;
+function renderCustomRooms(){const all=Object.values(customRoomsMap).filter(r=>r&&r.id&&r.status==='active'&&roomCount(r)>0);
+  const total=all.length,full=all.filter(r=>roomCount(r)>=(Number(r.capacity)||4)).length,empty=total-full,priv=all.filter(r=>r.privacy==='private').length;
+  [['etutTotal',total],['etutFull',full],['etutEmpty',empty],['etutPrivate',priv]].forEach(([id,v])=>{if($(id))$(id).textContent=v});
+  const rows=all.filter(r=>r.privacy==='public'||(r.participants||{})[uid()]||(r.invites&&r.invites[uid()]&&r.invites[uid()].status==='accepted'));
+  $('customRoomsGrid').innerHTML=rows.map(r=>`<div class="card"><b>📖 ${esc(r.title)}</b><p class="muted">${esc(r.topic||'Genel')} · ${roomCount(r)}/${Number(r.capacity)||4} kişi · ${r.privacy==='private'?'🔒 Özel':'🌐 Açık'}</p><button class="btn gold" onclick="joinCustomRoom('${esc(r.id)}')">${(r.participants||{})[uid()]?'Odaya Dön':'Odaya Katıl'}</button></div>`).join('')||'<div class="empty">Şu anda açık etüt odası yok.</div>';}
+async function createCustomRoom(){const title=$('customRoomTitle').value.trim(),topic=$('customRoomTopic').value.trim(),capacity=Number($('customRoomCap').value)||4,privacy=$('customRoomPrivacy').value;
+  if(!title)return toast('Lütfen oda adını yazın.');if(!topic)return toast('Lütfen ders konusunu yazın.');
+  const btn=$('roomCreateBtn');btn.disabled=true;
+  try{const ref=db.ref('etutRooms').push(),isT=myRole()==='Öğretmen',self={uid:uid(),name:prof.name||me.email,role:myRole(),photoURL:safeUrl(prof.photoURL),cameraOn:false,joinedAt:Date.now()};
+    const room={id:ref.key,title,topic,capacity,privacy,ownerUid:uid(),ownerName:prof.name||me.email,teacherUid:isT?uid():'',teacherName:isT?(prof.name||me.email):'',status:'active',createdAt:Date.now(),participants:{[uid()]:self}};
+    await ref.set(clean(room));customRoomsMap[ref.key]=room;$('customRoomTitle').value='';$('customRoomTopic').value='';
+    enterCustomRoom(ref.key);toast('✅ Etüt odanız açıldı. Aşağıdan çevrimiçi üyeleri davet edebilirsiniz.')}
+  catch(e){console.error(e);toast(permMsg(e,'❌ Etüt odası açılamadı.'))}
+  finally{btn.disabled=false}}
+async function joinCustomRoom(id){const r=customRoomsMap[id];if(!r||r.status!=='active')return toast('Bu oda artık aktif değil.');
+  if((r.participants||{})[uid()]){enterCustomRoom(id);return}
+  const invited=!!(r.invites&&r.invites[uid()]&&r.invites[uid()].status==='accepted');
+  if(r.privacy==='private'&&r.ownerUid!==uid()&&!invited)return toast('Bu özel oda için daveti kabul etmelisiniz.');
+  if(roomCount(r)>=Number(r.capacity||4))return toast('Oda kapasitesi dolu.');
+  try{await db.ref('etutRooms/'+id+'/participants/'+uid()).set({uid:uid(),name:prof.name||me.email,role:myRole(),photoURL:safeUrl(prof.photoURL),cameraOn:false,joinedAt:Date.now()});enterCustomRoom(id)}
+  catch(e){console.error(e);toast(permMsg(e,'Odaya girilemedi.'))}}
+function enterCustomRoom(id){activeCustomRoom=id;$('customRoomStage').classList.remove('hidden');
+  db.ref('etutRooms/'+id+'/participants/'+uid()).onDisconnect().remove();
+  if(roomMsgsRef)roomMsgsRef.off();roomMsgsRef=db.ref('etutRoomMsgs/'+id).limitToLast(200);
+  roomMsgsRef.on('value',snap=>{const msgs=Object.values(snap.val()||{}).sort((a,b)=>(a.ts||0)-(b.ts||0));
+    $('customStageChat').innerHTML=msgs.map(m=>`<div class="bubble ${m.uid===uid()?'me':'other'}">${m.file&&safeUrl(m.file.url)?`📎 <a href="${esc(safeUrl(m.file.url))}" target="_blank" rel="noopener noreferrer" style="color:var(--gold2)">${esc(m.file.name||'Belge')}</a>`:esc(m.text)}<small>${esc(m.name)} · ${dmTime(m.ts)}</small></div>`).join('')||'<div class="empty">Henüz mesaj yok.</div>';$('customStageChat').scrollTop=$('customStageChat').scrollHeight},e=>console.warn('Oda mesajları okunamadı',e));
+  renderCustomStage();$('customRoomStage').scrollIntoView({behavior:'smooth',block:'start'})}
+function stopRoomListeners(){if(roomMsgsRef){roomMsgsRef.off();roomMsgsRef=null}if(customCamStream){customCamStream.getTracks().forEach(t=>t.stop());customCamStream=null;$('customCamBtn').textContent='📷 Kamerayı Aç'}}
+function exitCustomStage(msg){stopRoomListeners();activeCustomRoom='';$('customRoomStage').classList.add('hidden');if(msg)toast(msg)}
+function renderCustomStage(){const r=customRoomsMap[activeCustomRoom];if(!r)return;
+  $('customStageTitle').textContent='📖 '+(r.title||'Etüt Odası');$('customStageMeta').textContent=(r.topic||'Genel')+' · '+(r.privacy==='private'?'Özel oda':'Herkese açık')+' · '+roomCount(r)+'/'+(r.capacity||4)+' kişi';
+  const ps=Object.values(r.participants||{}).sort((a,b)=>(a.role==='Öğretmen'?-1:1)-(b.role==='Öğretmen'?-1:1));
+  $('customParticipants').innerHTML=ps.map(p=>{const ph=safeUrl(p.photoURL);return `<div class="card" style="text-align:center">${ph?`<img src="${esc(ph)}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;margin:auto">`:`<div class="mini-avatar" style="margin:auto">${esc(ini(p.name))}</div>`}<b>${esc(p.name)}</b><div>${roleBadge(p.role)}</div>${p.cameraOn&&p.uid===uid()?'<video id="customSelfCam" autoplay muted playsinline style="width:100%;margin-top:8px;border-radius:10px"></video>':''}</div>`}).join('');
+  if(customCamStream&&$('customSelfCam'))$('customSelfCam').srcObject=customCamStream;
+  const requests=Object.entries(r.closeRequests||{}).filter(([,x])=>x&&x.status==='pending');
+  $('customCloseRequests').innerHTML=requests.map(([key,x])=>`<div class="card" style="margin:8px 0"><b>🔒 Kapatma talebi · ${esc(x.requestedByName)}</b><p>${esc(x.reason)} ${esc(x.note||'')}</p>${myRole()==='Öğretmen'||r.ownerUid===uid()?`<div class="hero-actions" style="margin:0"><button class="btn gold" onclick="approveCustomClose('${esc(key)}')">Onayla ve Kapat</button><button class="btn" onclick="rejectCustomClose('${esc(key)}')">Reddet</button></div>`:'<span class="muted">Öğretmen onayı bekleniyor.</span>'}</div>`).join('');
+  refreshInviteList()}
+/* Odadayken çevrimiçi üyeler, öğretmen / öğrenci / ziyaretçi ayrımıyla listelenir */
+function refreshInviteList(){const sel=$('customInviteSelect');if(!sel)return;const role=$('customInviteRole').value,r=customRoomsMap[activeCustomRoom]||{};
+  const list=members.filter(m=>m.id!==uid()&&m.online&&!blockedUsers[m.id]&&!(r.participants||{})[m.id]&&(role==='all'||m.role===role));
+  const old=sel.value;sel.innerHTML='<option value="">'+(list.length?'Çevrimiçi üye seçin… ('+list.length+')':'Şu an çevrimiçi üye yok')+'</option>'+list.map(m=>`<option value="${esc(m.id)}">🟢 ${esc(m.name)} · ${esc(m.role)}</option>`).join('');if(old&&list.some(m=>m.id===old))sel.value=old}
+async function sendCustomStageChat(){const e=$('customStageInput'),t=e.value.trim();if(!t||!activeCustomRoom)return;try{await db.ref('etutRoomMsgs/'+activeCustomRoom).push({uid:uid(),name:prof.name||me.email,role:myRole(),text:t.slice(0,1000),ts:Date.now()});e.value=''}catch(x){toast('Mesaj gönderilemedi.')}}
+async function inviteCustomMember(){const target=$('customInviteSelect').value,r=customRoomsMap[activeCustomRoom];if(!target)return toast('Önce çevrimiçi bir üye seçin.');if(!r)return;if(r.ownerUid!==uid())return toast('Davet göndermek için oda sahibi olmalısınız.');if(r.participants&&r.participants[target])return toast('Bu üye zaten odada.');
+  try{const bl=(await db.ref('blocks/'+target+'/'+uid()).once('value')).exists();if(bl)return toast('Bu üyeye davet gönderemezsiniz.');
+    const id=db.ref('etutInvites/'+target).push().key,invite={id,roomId:activeCustomRoom,roomTitle:r.title,fromUid:uid(),fromName:prof.name||me.email,toUid:target,status:'pending',at:Date.now()};
+    await db.ref('etutInvites/'+target+'/'+id).set(invite);await db.ref('etutRooms/'+activeCustomRoom+'/invites/'+target).set({status:'pending',inviteId:id});
+    db.ref('users/'+target+'/notifications').push({type:'etut_invite',title:'Etüt odası daveti',body:(prof.name||'Bir üye')+' sizi '+r.title+' odasına davet etti.',at:TS(),read:false}).catch(()=>{});toast('Etüt daveti gönderildi.')}
+  catch(e){console.error(e);toast(permMsg(e,'Davet gönderilemedi.'))}}
+function renderCustomInvites(snap){const all=snap&&snap.val?snap.val():{};const rows=Object.entries(all||{}).filter(([,x])=>x&&x.status==='pending');
+  $('customInvites').innerHTML=rows.map(([id,x])=>`<div class="card" style="margin:7px 0"><div><b>${esc(x.fromName||'Üye')}</b> sizi <b>${esc(x.roomTitle||'Etüt odası')}</b> odasına davet ediyor.</div><div class="hero-actions" style="margin:0"><button class="btn gold" onclick="answerCustomInvite('${esc(id)}',true)">Kabul Et</button><button class="btn red" onclick="answerCustomInvite('${esc(id)}',false)">Reddet</button></div></div>`).join('')||'<div class="empty">Bekleyen etüt daveti yok.</div>'}
+async function answerCustomInvite(id,accept){const path='etutInvites/'+uid()+'/'+id,x=(await db.ref(path).once('value')).val();if(!x)return;
+  try{await db.ref('etutRooms/'+x.roomId+'/invites/'+uid()+'/status').set(accept?'accepted':'declined');
+    if(accept){if(customRoomsMap[x.roomId]){customRoomsMap[x.roomId].invites=customRoomsMap[x.roomId].invites||{};customRoomsMap[x.roomId].invites[uid()]={status:'accepted'}}await db.ref(path).remove();await joinCustomRoom(x.roomId)}
+    else{await db.ref(path).remove();toast('Davet reddedildi.')}}
+  catch(e){console.error(e);toast(permMsg(e,'Davet yanıtı kaydedilemedi.'))}}
+async function leaveCustomRoom(){const id=activeCustomRoom;if(!id)return;const r=customRoomsMap[id]||{};const others=Object.keys(r.participants||{}).filter(k=>k!==uid());
+  try{db.ref('etutRooms/'+id+'/participants/'+uid()).onDisconnect().cancel()}catch(e){}
+  exitCustomStage('');
+  try{if(!others.length){try{await db.ref('etutRoomMsgs/'+id).remove()}catch(x){}try{await db.ref('etutRooms/'+id).remove()}catch(x){await db.ref('etutRooms/'+id+'/participants/'+uid()).remove()}}
+    else await db.ref('etutRooms/'+id+'/participants/'+uid()).remove()}catch(e){console.warn(e)}}
+async function toggleCustomCam(){if(!activeCustomRoom)return;if(!customCamStream){try{customCamStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});$('customCamBtn').textContent='📷 Kamerayı Kapat';await db.ref('etutRooms/'+activeCustomRoom+'/participants/'+uid()+'/cameraOn').set(true);renderCustomStage()}catch(e){toast('Kamera açılamadı. Profil fotoğrafınız görünmeye devam eder.')}}else{customCamStream.getTracks().forEach(t=>t.stop());customCamStream=null;$('customCamBtn').textContent='📷 Kamerayı Aç';await db.ref('etutRooms/'+activeCustomRoom+'/participants/'+uid()+'/cameraOn').set(false);renderCustomStage()}}
+async function shareCustomFile(e){const f=e.target.files[0];if(!f||!activeCustomRoom)return;if(f.size>15*1024*1024){toast('Dosya en fazla 15 MB olabilir.');e.target.value='';return}if(!storage)return toast('Dosya depolama servisi etkin değil.');
+  try{const path='etut/'+activeCustomRoom+'/'+Date.now()+'_'+f.name.replace(/[^\w.\-]+/g,'_'),ref=storage.ref(path);await ref.put(f,{contentType:f.type||'application/octet-stream'});const url=await ref.getDownloadURL();
+    await db.ref('etutRoomMsgs/'+activeCustomRoom).push({uid:uid(),name:prof.name||me.email,role:myRole(),text:'📎 '+f.name,file:{name:f.name,url},ts:Date.now()});toast('Belge paylaşıldı.')}
+  catch(x){console.error(x);toast('Belge yüklenemedi.')}finally{e.target.value=''}}
 function openCustomCloseRequest(){$('customCloseModal').style.display='block'}
-async function submitCustomCloseRequest(){const r=customRoomsMap[activeCustomRoom];if(!r)return;try{await db.ref(`etutRooms/${activeCustomRoom}/closeRequests`).push({requestedByUid:uid(),requestedByName:prof.name||me.email,requestedByRole:prof.role||'Üye',reason:$('customCloseReason').value,note:$('customCloseNote').value.trim(),status:'pending',at:Date.now()});if(r.teacherUid){const n=db.ref(`users/${r.teacherUid}/notifications`).push();await n.set({type:'etut_close',title:'Etüt odası kapatma talebi',body:(prof.name||'Üye')+' '+r.title+' odasını kapatmak istiyor.',at:TS(),read:false})}$('customCloseModal').style.display='none';$('customCloseNote').value='';toast('Kapatma talebi öğretmene iletildi.')}catch(e){toast('Talep gönderilemedi.')}}
-async function approveCustomClose(id){const r=customRoomsMap[activeCustomRoom];if(!r)return;try{await db.ref(`etutRooms/${activeCustomRoom}/closeRequests/${id}`).update({status:'approved',approvedBy:prof.name||me.email,at:Date.now()});await db.ref('etutCloseLogs').push({roomId:activeCustomRoom,roomTitle:r.title,approvedBy:prof.name||me.email,closedAt:Date.now()});await db.ref(`etutRooms/${activeCustomRoom}`).update({status:'closed',closedAt:Date.now(),closedBy:uid()});await leaveCustomRoom();toast('Oda kapatıldı ve kayıt altına alındı.')}catch(e){toast('Oda kapatılamadı.')}}
-async function rejectCustomClose(id){try{await db.ref(`etutRooms/${activeCustomRoom}/closeRequests/${id}`).update({status:'rejected',rejectedBy:prof.name||me.email,at:Date.now()});toast('Kapatma talebi reddedildi.')}catch(e){toast('İşlem yapılamadı.')}}
+async function submitCustomCloseRequest(){const r=customRoomsMap[activeCustomRoom];if(!r)return;
+  try{await db.ref('etutRooms/'+activeCustomRoom+'/closeRequests').push({requestedByUid:uid(),requestedByName:prof.name||me.email,requestedByRole:myRole(),reason:$('customCloseReason').value,note:$('customCloseNote').value.trim().slice(0,300),status:'pending',at:Date.now()});
+    if(r.teacherUid)db.ref('users/'+r.teacherUid+'/notifications').push({type:'etut_close',title:'Etüt odası kapatma talebi',body:(prof.name||'Üye')+' '+r.title+' odasını kapatmak istiyor.',at:TS(),read:false}).catch(()=>{});
+    $('customCloseModal').style.display='none';$('customCloseNote').value='';toast('Kapatma talebi iletildi.')}catch(e){toast(permMsg(e,'Talep gönderilemedi.'))}}
+async function approveCustomClose(key){const id=activeCustomRoom,r=customRoomsMap[id];if(!r)return;
+  try{await db.ref('etutCloseLogs').push({roomId:id,roomTitle:r.title,approvedBy:prof.name||me.email,closedAt:Date.now()});
+    try{await db.ref('etutRoomMsgs/'+id).remove()}catch(x){}
+    await db.ref('etutRooms/'+id).remove();toast('Oda kapatıldı; oda mesajları temizlendi.')}
+  catch(e){console.error(e);toast(permMsg(e,'Oda kapatılamadı.'))}}
+async function rejectCustomClose(key){try{await db.ref('etutRooms/'+activeCustomRoom+'/closeRequests/'+key).update({status:'rejected',rejectedBy:prof.name||me.email,at:Date.now()});toast('Kapatma talebi reddedildi.')}catch(e){toast('İşlem yapılamadı.')}}
+function reportRoom(){const r=customRoomsMap[activeCustomRoom];if(!r)return;openRep({source:'etut-odasi',contextId:activeCustomRoom,roomTitle:r.title,targetName:'Oda: '+r.title})}
 
 /* ===== Moderasyon ===== */
 async function checkMod(){try{const m=(await db.ref('moderation/'+uid()).once('value')).val();if(!m)return true;
   if(m.status==='blocked'){alert(m.note||'Hesabınız engellenmiştir. ESERKON ile iletişime geçin.');await auth.signOut();return false}
   if(m.status==='warned')$('modBanner').innerHTML='<div class="banner">⚠️ Yönetim uyarısı: '+esc(m.note||'Lütfen topluluk kurallarına uyun.')+'</div>'}catch(e){console.warn(e)}return true}
 
-/* ===== Bildirim zil sistemi: tercihler cihaza/hesaba göre yerel saklanır ===== */
+/* ===== Bildirim zil sistemi ===== */
 function notifyPrefsKey(){return 'eserkon_notify_sound_v1_'+(me&&me.uid||'guest')}
 function getNotifyPrefs(){try{return JSON.parse(localStorage.getItem(notifyPrefsKey())||'{}')}catch(e){return {}}}
 function applyNotifyPrefs(){const p=getNotifyPrefs();if($('notifySound'))$('notifySound').value=p.sound||'classic';if($('notifyVolume'))$('notifyVolume').value=p.volume==null?65:p.volume;if($('notifyCustomStatus'))$('notifyCustomStatus').textContent=p.customName?'Eklenen ses: '+p.customName+' (bu cihazda saklanıyor)':'İsteğe bağlı. Eklediğiniz ses bu cihaz ve tarayıcıda saklanır.'}
@@ -572,22 +763,22 @@ function resetNotifySound(){try{localStorage.removeItem(notifyPrefsKey())}catch(
 
 /* ===== Oturum ===== */
 auth.onAuthStateChanged(async user=>{
-  me=user;unsubs.forEach(r=>{try{r.off()}catch(e){}});unsubs=[];
+  me=user;unsubs.forEach(r=>{try{r.off()}catch(e){}});unsubs=[];stopRoomListeners();activeCustomRoom='';window.__nSeen=false;
   if(!user){document.body.classList.add('locked');$('gate').hidden=false;return}
   document.body.classList.remove('locked');$('gate').hidden=true;applyNotifyPrefs();
   const run=async f=>{try{await f()}catch(e){console.warn(f.name,e)}};
   try{if(!(await checkMod()))return}catch(e){}
-  await run(loadProfile);await run(loadMembers);await run(loadDmSettings);bindPresence();refreshDmPeople();await run(loadFr);await run(loadEvents);await run(loadPosts);await run(loadAvail);await run(renderEtutReqs);await run(renderContactHist);
-  renderFeed();renderCal();renderUpcoming();renderFriends();renderDash();refreshDmPeople();bindCustomRooms();
-  // Üyenin kendi etüt ve iletişim kayıtları canlı güncellenir; yalnızca kendi UID yolları dinlenir.
+  await run(loadProfile);await run(loadBlocks);await run(loadMembers);await run(loadDmSettings);bindPresence();await run(bindFriends);refreshDmPeople();await run(loadEvents);await run(loadPosts);await run(loadAvail);
+  renderFeed();renderCal();renderUpcoming();renderFriends();renderStudents();renderDash();refreshDmPeople();bindCustomRooms();
+  const bl=db.ref('blocks/'+user.uid);unsubs.push(bl);bl.on('value',s=>{blockedUsers=s.val()||{};refreshDmPeople();renderFriends();renderStudents();renderFeed()});
   const etutMine=db.ref('etutRequests/'+user.uid);unsubs.push(etutMine);
-  etutMine.on('value',s=>renderEtutReqs(s.val()||{}),e=>console.warn('Kişisel etüt talepleri okunamadı:',e));
+  etutMine.on('value',s=>renderEtutReqs(s.val()||{}),e=>console.warn('Etüt talepleri okunamadı:',e));
   const contactMine=db.ref('contactRequests/'+user.uid);unsubs.push(contactMine);
-  contactMine.on('value',s=>renderContactHist(s.val()||{}),e=>console.warn('Kişisel iletişim kayıtları okunamadı:',e));
-  const nr=db.ref('users/'+user.uid+'/notifications').orderByChild('at').limitToLast(30);unsubs.push(nr);
+  contactMine.on('value',s=>renderContactHist(s.val()||{}),e=>console.warn('İletişim kayıtları okunamadı:',e));
+  const nr=db.ref('users/'+user.uid+'/notifications').orderByChild('at').limitToLast(50);unsubs.push(nr);
   nr.on('value',s=>{const first=!window.__nSeen;const v=s.val()||{};const nl=Object.entries(v).map(([k,x])=>Object.assign({k},x));
     if(!first){const fresh=nl.filter(x=>!notes.some(o=>o.k===x.k));if(fresh.length){playNotificationSound();fresh.forEach(x=>toast((x.title||'ESERKON Bildirimi')+' • '+(x.body||'')))}}
     notes=nl;window.__nSeen=true;renderNotes()},e=>console.warn(e));
 });
-window.addEventListener('beforeunload',()=>{if(customCamStream)customCamStream.getTracks().forEach(t=>t.stop());if(customRoomLiveRef)customRoomLiveRef.off();if(dmLiveRef)dmLiveRef.off()});
+window.addEventListener('beforeunload',()=>{if(customCamStream)customCamStream.getTracks().forEach(t=>t.stop());if(roomMsgsRef)roomMsgsRef.off();if(dmLiveRef)dmLiveRef.off()});
 </script></body></html>
