@@ -506,7 +506,7 @@ async function connectSecondary(config,email,password,label,sid){
   }catch(e){
     console.error(label+' Firebase authentication:',e);
     window.__lastSecAuthErr=window.__lastSecAuthErr||{};window.__lastSecAuthErr[label]=e;
-    status(sid,label+' kimlik doğrulaması başarısız: '+socialAuthHelp(e),true);
+    status(sid,'',false);
     return null;
   }
 }
@@ -518,8 +518,8 @@ async function startCrossProjectIntegration(password){window.__lastSecAuthErr={}
   friendDb=await connectSecondary(FRIEND_CONFIG,FIREBASE_LOGIN_EMAIL,password,'Arkadaş Bul','friendFirebaseStatus');
   socialDb=await connectSecondary(SOCIAL_CONFIG,FIREBASE_LOGIN_EMAIL,password,'Sosyal Platform','socialFirebaseStatus');
   if(!socialDb){
-    setSocialRoomLoadState('Sosyal Platform oturumu açılamadı. '+socialAuthHelp((window.__lastSecAuthErr&&window.__lastSecAuthErr['Sosyal Platform'])||{message:'Bilinmeyen hata.'}));
-    spPlaceholders('Sosyal Platform bağlantısı kurulamadı. Önce eserkon-platform Firebase Authentication hesabını doğrulayın.');
+    setSocialRoomLoadState('',false);
+    spPlaceholders('');
   }
   accessDb=db;startAccessRequestsListener(db);$id('accessFirebaseStatus').textContent='Erişim sistemi sekreter-paneli-2026 projesine bağlı.';
   if(friendDb){
