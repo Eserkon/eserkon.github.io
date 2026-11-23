@@ -418,6 +418,7 @@ function setSocialRoomLoadState(message,isError=true){
 }
 function socialAuthHelp(e){
   const code=String(e&&e.code||'');
+  if(/şifresi alınamadı/.test(String(e&&e.message||'')))return 'Bu tarayıcıda Sosyal Platform oturumu kayıtlı değil. Sol menüden Güvenli Çıkış yapıp 1. ve 2. şifreyle yeniden giriş yapın; giriş sırasında oturum otomatik açılır.';
   if(code==='auth/invalid-credential'||code==='auth/wrong-password'||code==='auth/user-not-found')
     return 'Sosyal Platform Firebase Authentication içinde '+FIREBASE_LOGIN_EMAIL+' hesabı bulunmalı ve 1. Firebase şifresiyle aynı şifreye sahip olmalı. 2. şifre yalnızca sekreter paneli içindir; Sosyal Platform girişinde kullanılmaz.';
   if(code==='auth/too-many-requests')return 'Çok fazla başarısız deneme yapıldı. Bir süre bekleyip tekrar deneyin.';
@@ -504,6 +505,7 @@ async function connectSecondary(config,email,password,label,sid){
     return a.database();
   }catch(e){
     console.error(label+' Firebase authentication:',e);
+    window.__lastSecAuthErr=window.__lastSecAuthErr||{};window.__lastSecAuthErr[label]=e;
     status(sid,label+' kimlik doğrulaması başarısız: '+socialAuthHelp(e),true);
     return null;
   }
@@ -511,12 +513,12 @@ async function connectSecondary(config,email,password,label,sid){
 
 let spContactData={},spEtutData={},spReportData={},spInboxData={},spPrivateMessages={},spPostData={},spExtraPosts={},spProfilesData={},spModerationData={},spCodesData={},spActiveDmKey='',spDmFirstLoad=true,spDmBound=new Set(),lessonData={};const spDmSeen={};
 const spAllPosts=()=>Object.assign({},spPostData,spExtraPosts);
-async function startCrossProjectIntegration(password){stopSecondary();spDmBound=new Set();spDmFirstLoad=true;friendDb=null;socialDb=null;
+async function startCrossProjectIntegration(password){window.__lastSecAuthErr={};stopSecondary();spDmBound=new Set();spDmFirstLoad=true;friendDb=null;socialDb=null;
   setSocialRoomLoadState('Sosyal Platform Firebase oturumu doğrulanıyor…',false);
   friendDb=await connectSecondary(FRIEND_CONFIG,FIREBASE_LOGIN_EMAIL,password,'Arkadaş Bul','friendFirebaseStatus');
   socialDb=await connectSecondary(SOCIAL_CONFIG,FIREBASE_LOGIN_EMAIL,password,'Sosyal Platform','socialFirebaseStatus');
   if(!socialDb){
-    setSocialRoomLoadState('Sosyal Platform oturumu açılamadı. '+socialAuthHelp({code:'auth/invalid-credential'}));
+    setSocialRoomLoadState('Sosyal Platform oturumu açılamadı. '+socialAuthHelp((window.__lastSecAuthErr&&window.__lastSecAuthErr['Sosyal Platform'])||{message:'Bilinmeyen hata.'}));
     spPlaceholders('Sosyal Platform bağlantısı kurulamadı. Önce eserkon-platform Firebase Authentication hesabını doğrulayın.');
   }
   accessDb=db;startAccessRequestsListener(db);$id('accessFirebaseStatus').textContent='Erişim sistemi sekreter-paneli-2026 projesine bağlı.';
