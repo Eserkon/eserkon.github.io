@@ -152,7 +152,7 @@ body.locked .app{display:none!important}
 <div class="side-title">Kişisel Alan</div>
 <div class="side-nav" id="nav">
 <button class="active" data-view="dashboard">🏠 Ana Sayfa</button><button data-view="social">🌐 Sosyal Platform</button><button data-view="agenda">📔 AJANDAM</button><button data-view="etut">🎓 Etüt Merkezi</button><button data-view="students">🎓 Öğrencileri Keşfet</button><button data-view="friends">🤝 Arkadaşlarım <span class="count" id="invCnt">0</span></button><button data-view="messages">✉️ Özel Mesajlar</button><button data-view="contact">📨 ESERKON'a Ulaşın</button><button data-view="profile">👤 Profilim</button><button data-view="notifications">🔴 Bildirimler <span class="count" id="notCnt">0</span></button></div>
-<div class="privacy">🔒 <b>Özel alan</b><br>Bu bölüm yalnızca hesabınızla giriş yaptığınızda kullanılır. Yönetim paneli bu üye uygulamasının dışındadır.</div></aside>
+<div class="privacy">🔒 <b>Özel alan</b><br>Bu bölüm yalnızca hesabınızla giriş yaptığınızda kullanılır. Güvenlik, şikâyet incelemesi ve etüt süreçleri kapsamında yetkili ESERKON moderatörleri ilgili içerikleri kurumun gizlilik ve moderasyon kuralları çerçevesinde inceleyebilir. Yönetim paneli bu üye uygulamasının dışındadır.</div></aside>
 <main>
 
 <section id="dashboard" class="view active">
@@ -437,19 +437,19 @@ $('postForm').addEventListener('submit',async e=>{e.preventDefault();
   finally{btn.disabled=false}});
 async function loadPosts(){const v=(await db.ref('socialPosts').once('value')).val()||{};
   posts=Object.entries(v).map(([id,p])=>{p.id=p.id||id;p.commentsList=p.commentsList?Object.entries(p.commentsList).map(([cid,c])=>Object.assign({id:cid},c)):[];return p}).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))}
-function postHtml(p){let md='';if(p.media){const s=p.media.url||p.media.data||'',t=p.media.type||'';
+function postHtml(p,showVisibility=false){let md='';if(p.media){const s=p.media.url||p.media.data||'',t=p.media.type||'';
     if(t.startsWith('image/')&&s)md=`<div class="sp-media" oncontextmenu="return false"><img src="${esc(s)}" alt="" draggable="false" loading="lazy"></div>`;
     else if(t.startsWith('video/')&&s)md=`<div class="sp-media"><video controls controlsList="nodownload" playsinline preload="metadata" src="${esc(s)}"></video></div>`;
     else md=`<div class="sp-media sp-file">📎 ${s?`<a href="${esc(s)}" target="_blank" rel="noopener" style="color:var(--gold2)"><b>${esc(p.media.name||'Dosya')}</b></a>`:esc(p.media.name||'Dosya')}</div>`}
   const vis=p.visibility==='public'?'🌍 Herkese Açık':p.visibility==='friends'?'🤝 Arkadaşlarım':'🔒 Sadece Ben';const mine=p.authorUid===uid();
   const cms=(p.commentsList||[]).map(c=>{const owner=mine,ownComment=c.uid===uid();return `<div class="cm"><div class="cm-head">${c.photoURL?`<img src="${esc(c.photoURL)}">`:`<div class="mini-avatar" style="width:26px;height:26px;font-size:10px">${esc(ini(c.author))}</div>`}<b>${esc(c.author||'Üye')}</b><span class="muted">${c.date?new Date(c.date).toLocaleString('tr-TR'):''}</span></div><div style="margin:5px 0 0 34px">${esc(c.text)}</div>${owner||ownComment?`<div class="cm-actions">${owner?`<button data-act="delcomment" data-id="${esc(p.id)}" data-cid="${esc(c.id||'')}">Yorumu sil</button>`:''}${!ownComment?`<button data-act="block" data-uid="${esc(c.uid||'')}">Engelle</button>`:''}</div>`:''}</div>`}).join('');
-  return `<article class="social-post"><div class="sp-head"><div class="sp-user"><div class="sp-av">${esc(p.initials)}</div><div><b>${esc(p.author)}</b><div class="muted">${esc(new Date(p.date).toLocaleString('tr-TR'))}</div></div></div><span class="tag">${vis}</span></div>
+  return `<article class="social-post"><div class="sp-head"><div class="sp-user"><div class="sp-av">${esc(p.initials)}</div><div><b>${esc(p.author)}</b><div class="muted">${esc(new Date(p.date).toLocaleString('tr-TR'))}</div></div></div>${showVisibility?`<span class="tag">${vis}</span>`:''}</div>
   <div class="sp-type">${esc(p.type)}</div>${p.text?`<div class="sp-text">${esc(p.text)}</div>`:''}${md}
   <div class="sp-acts"><button data-act="like" data-id="${esc(p.id)}">❤️ ${p.likes||0}</button><button data-act="share" data-id="${esc(p.id)}">🔗 Paylaş</button>${mine?'':`<button class="rep" data-act="report" data-id="${esc(p.id)}">🚩 Şikayet</button>`}${mine?`<button data-act="del" data-id="${esc(p.id)}">🗑️ Sil</button><button data-act="togglecomments" data-id="${esc(p.id)}">${p.comments?'🔒 Yorumları kapat':'🔓 Yorumları aç'}</button>`:''}${!mine?`<button data-act="block" data-uid="${esc(p.authorUid)}">🚫 Engelle</button>${fr.accepted.includes(p.authorUid)?`<button data-act="unfriend" data-uid="${esc(p.authorUid)}">Arkadaşlıktan çıkar</button>`:''}`:''}${p.comments?'':'<span class="tag">Yorumlar kapalı</span>'}</div>
   ${p.comments?`<div>${cms}</div><div class="cm-form"><input id="cm_${esc(p.id)}" placeholder="Yorumunuzu yazın…" style="flex:1;border:1px solid #36505c;background:#0b171e;color:#f3f6f7;border-radius:10px;padding:9px"><button class="btn" data-act="comment" data-id="${esc(p.id)}">Gönder</button></div>`:''}</article>`}
 function renderFeed(){const vis=p=>p.visibility==='public'||p.authorUid===uid()||(p.visibility==='friends'&&fr.accepted.includes(p.authorUid));
-  $('feed').innerHTML=posts.filter(p=>p.visibility==='public'||(p.authorUid===uid())).filter(vis).filter(p=>p.authorUid===uid()||!(window.blockedUsers||{})[p.authorUid]).map(postHtml).join('')||'<div class="empty">Henüz paylaşım yok. İlk paylaşımı siz yapabilirsiniz.</div>';
-  $('myFeed').innerHTML=posts.filter(p=>p.authorUid===uid()).map(postHtml).join('')||'<div class="empty">Henüz paylaşımınız yok.</div>'}
+  $('feed').innerHTML=posts.filter(p=>p.visibility==='public'||(p.authorUid===uid())).filter(vis).filter(p=>p.authorUid===uid()||!(window.blockedUsers||{})[p.authorUid]).map(p=>postHtml(p,false)).join('')||'<div class="empty">Henüz paylaşım yok. İlk paylaşımı siz yapabilirsiniz.</div>';
+  $('myFeed').innerHTML=posts.filter(p=>p.authorUid===uid()).map(p=>postHtml(p,true)).join('')||'<div class="empty">Henüz paylaşımınız yok.</div>'}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b||!b.dataset.id)return;const id=b.dataset.id,p=posts.find(x=>x.id===id);if(!p)return;
   try{if(b.dataset.act==='like'){await db.ref('socialPosts/'+id+'/likedBy/'+uid()).transaction(v=>v?null:true);await db.ref('socialPosts/'+id+'/likes').transaction(n=>Math.max(0,(n||0)+(p.likedBy&&p.likedBy[uid()]?-1:1)));await loadPosts();renderFeed()}
   else if(b.dataset.act==='comment'){const i=$('cm_'+id);if(!i||!i.value.trim())return;const cr=db.ref('socialPosts/'+id+'/commentsList').push(),c={id:cr.key,author:prof.name||'Üye',uid:uid(),photoURL:prof.photoURL||'',text:i.value.trim(),date:new Date().toISOString()};await cr.set(c);p.commentsList.push(c);renderFeed()}
@@ -476,7 +476,7 @@ async function requestEtut(teacher,subject){
     await toSecretary('etut','Etüt talebi: '+subject,(prof.name||'Öğrenci')+' · '+teacher+' öğretmeninden '+subject+' etüdü talep ediyor.',{teacher,subject,requestId:r.key});
     await renderEtutReqs();toast('✅ Etüt talebiniz ESERKON\'a iletildi. Yetkili size dönüş yapacaktır.')}
   catch(e){console.error(e);toast('❌ Etüt talebiniz gönderilemedi. Lütfen tekrar deneyin.')}}
-async function renderEtutReqs(){const l=Object.values((await db.ref('etutRequests/'+uid()).once('value')).val()||{}).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+async function renderEtutReqs(data){const source=data||((await db.ref('etutRequests/'+uid()).once('value')).val()||{});const l=Object.values(source).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   $('etutReqs').innerHTML=l.map(x=>`<div class="feed-item"><span class="tag gold">TALEP</span><h4>${esc(x.subject)} — ${esc(x.teacher)}</h4><p>${esc(x.status==='pending'?'ESERKON yetkilisine iletildi':x.status)}</p><small class="muted">${x.createdAt?new Date(x.createdAt).toLocaleString('tr-TR'):''}</small></div>`).join('')||'<div class="empty">Henüz etüt talebiniz yok.</div>'}
 const ROOMS=[['📐 Matematik','Matematik'],['⚛️ Fizik','Fizik'],['🧪 Kimya','Kimya'],['📖 Türkçe','Türkçe'],['🌍 İngilizce','İngilizce'],['💡 Diğer / Genel','Diğer / Genel']];
 $('rooms').innerHTML=ROOMS.map(r=>`<button class="etut-room" data-room="${esc(r[1])}"><b>${esc(r[0])}</b><span>Konu soruları ve çalışma</span></button>`).join('');
@@ -562,6 +562,11 @@ auth.onAuthStateChanged(async user=>{
   try{if(!(await checkMod()))return}catch(e){}
   await run(loadProfile);await run(loadMembers);await run(loadDmSettings);bindPresence();refreshDmPeople();await run(loadFr);await run(loadEvents);await run(loadPosts);await run(loadAvail);await run(renderEtutReqs);await run(renderContactHist);
   renderFeed();renderCal();renderUpcoming();renderFriends();renderDash();refreshDmPeople();bindCustomRooms();
+  // Üyenin kendi etüt ve iletişim kayıtları canlı güncellenir; yalnızca kendi UID yolları dinlenir.
+  const etutMine=db.ref('etutRequests/'+user.uid);unsubs.push(etutMine);
+  etutMine.on('value',s=>renderEtutReqs(s.val()||{}),e=>console.warn('Kişisel etüt talepleri okunamadı:',e));
+  const contactMine=db.ref('contactRequests/'+user.uid);unsubs.push(contactMine);
+  contactMine.on('value',s=>renderContactHist(s.val()||{}),e=>console.warn('Kişisel iletişim kayıtları okunamadı:',e));
   const nr=db.ref('users/'+user.uid+'/notifications').orderByChild('at').limitToLast(30);unsubs.push(nr);
   nr.on('value',s=>{const first=!window.__nSeen;const v=s.val()||{};const nl=Object.entries(v).map(([k,x])=>Object.assign({k},x));
     if(!first)nl.filter(x=>!notes.some(o=>o.k===x.k)).forEach(x=>toast((x.title||'ESERKON Bildirimi')+' • '+(x.body||'')));
