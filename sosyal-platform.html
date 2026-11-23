@@ -222,7 +222,13 @@ body.locked .app{display:none!important}
 <div class="panel"><div class="panel-head"><h3>📍 Müsaitlik Durumum</h3></div><div class="panel-body"><select id="avSel" onchange="saveAvail()"><option>🟢 Şu an müsaitim</option><option>📚 Etütteyim</option><option>🏫 Dersteyim</option><option>📖 Ders çalışıyorum</option><option>🕐 Biraz sonra müsaitim</option><option>🚫 Şu an müsait değilim</option></select>
 <select id="avVis" onchange="saveAvail()" style="margin-top:8px"><option value="friends">🔒 Sadece Arkadaşlarım</option><option value="all">🌐 Tüm ESERKON üyeleri</option></select><div class="muted" id="avSaved" style="margin-top:8px"></div></div></div></section>
 
-<section id="notifications" class="view"><div class="hero"><h2>🔔 Bildirimler</h2><p>ESERKON yanıtları, programlarınız ve uyarılar burada görünür.</p></div><div class="panel"><div class="panel-body" id="notList"></div></div></section>
+<section id="notifications" class="view"><div class="hero"><h2>🔔 Bildirimler</h2><p>ESERKON yanıtları, programlarınız ve uyarılar burada görünür.</p></div>
+<div class="panel" style="margin-bottom:12px"><div class="panel-head"><h3>🔔 Bildirim Zili Ayarları</h3></div><div class="panel-body"><div class="form-grid">
+<div class="field"><label>BİLDİRİM SESİ</label><select id="notifySound" onchange="saveNotifySound()"><option value="classic">Klasik zil</option><option value="gentle">Yumuşak zil</option><option value="double">Çift zil</option><option value="digital">Dijital uyarı</option><option value="bell">Çan</option><option value="custom">Yüklediğim ses</option><option value="off">Sessiz</option></select></div>
+<div class="field"><label>SES DÜZEYİ</label><input id="notifyVolume" type="range" min="0" max="100" value="65" oninput="saveNotifySound()"></div>
+<div class="field full"><label>KENDİ ZİL SESİNİ EKLE (MP3, WAV, OGG)</label><input id="notifyCustomFile" type="file" accept="audio/mpeg,audio/wav,audio/ogg,audio/*" onchange="uploadNotifySound(event)"><div class="muted" id="notifyCustomStatus">İsteğe bağlı. Eklediğiniz ses bu cihaz ve tarayıcıda saklanır.</div></div>
+</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn gold" type="button" onclick="testNotifySound()">▶ Zili Dene</button><button class="btn" type="button" onclick="resetNotifySound()">Varsayılana Dön</button></div><div class="muted" style="margin-top:8px">Yeni mesaj, şikâyet, talep, davet ve diğer yeni bildirimlerde seçtiğiniz ses çalar. Tarayıcı ses izni ve açık sayfa gereklidir.</div></div></div>
+<div class="panel"><div class="panel-body" id="notList"></div></div></section>
 </main>
 <aside class="dm-sidebar"><h3>✉️ Özel Mesajlaşma</h3><div class="muted" style="font-size:12px;margin-bottom:8px">Üyeyi seçin, sohbetiniz anında açılır.</div><select id="dmRoleFilter" class="dm-filter" onchange="refreshDmPeople()"><option value="all">Tüm üyeler</option><option value="Öğrenci">Öğrenciler</option><option value="Öğretmen">Öğretmenler</option></select><select id="dmPeerSelect" class="dm-select" onchange="syncDmPeer(this.value)"><option value="">Kişi seçin…</option></select><div id="dmPeerCard" class="dm-peer-card"><div class="empty">Mesajlaşacağınız kişiyi seçin.</div></div><div id="dmStatus" class="muted"></div><div class="chat" id="dmBox"><div class="empty">Mesajlaşmak için kişi seçin.</div></div><div class="composer"><input id="dmInput" placeholder="Mesaj yazın…" onkeydown="if(event.key==='Enter')sendDm(false)"><button class="btn gold" onclick="sendDm(false)">Gönder</button></div><button class="btn" style="width:100%;margin-top:9px" onclick="toggleMyDm()" id="dmToggleBtn">🔒 Özel mesajlarımı kapat</button><button class="btn" style="width:100%;margin-top:9px" onclick="showView('messages')">Tüm Mesajlar</button></aside>
 </div>
@@ -553,11 +559,22 @@ async function checkMod(){try{const m=(await db.ref('moderation/'+uid()).once('v
   if(m.status==='blocked'){alert(m.note||'Hesabınız engellenmiştir. ESERKON ile iletişime geçin.');await auth.signOut();return false}
   if(m.status==='warned')$('modBanner').innerHTML='<div class="banner">⚠️ Yönetim uyarısı: '+esc(m.note||'Lütfen topluluk kurallarına uyun.')+'</div>'}catch(e){console.warn(e)}return true}
 
+/* ===== Bildirim zil sistemi: tercihler cihaza/hesaba göre yerel saklanır ===== */
+function notifyPrefsKey(){return 'eserkon_notify_sound_v1_'+(me&&me.uid||'guest')}
+function getNotifyPrefs(){try{return JSON.parse(localStorage.getItem(notifyPrefsKey())||'{}')}catch(e){return {}}}
+function applyNotifyPrefs(){const p=getNotifyPrefs();if($('notifySound'))$('notifySound').value=p.sound||'classic';if($('notifyVolume'))$('notifyVolume').value=p.volume==null?65:p.volume;if($('notifyCustomStatus'))$('notifyCustomStatus').textContent=p.customName?'Eklenen ses: '+p.customName+' (bu cihazda saklanıyor)':'İsteğe bağlı. Eklediğiniz ses bu cihaz ve tarayıcıda saklanır.'}
+function saveNotifySound(){const p=getNotifyPrefs();p.sound=$('notifySound')?.value||'classic';p.volume=Number($('notifyVolume')?.value??65);try{localStorage.setItem(notifyPrefsKey(),JSON.stringify(p))}catch(e){toast('Ses ayarı kaydedilemedi.')} }
+function playNotifyTone(kind){const p=getNotifyPrefs(),vol=Math.max(0,Math.min(1,(Number(p.volume??65)/100)));if(!vol||kind==='off')return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C();const patterns={classic:[[880,0,.16],[1175,.19,.2]],gentle:[[660,0,.22],[880,.27,.25]],double:[[1046,0,.12],[1046,.18,.12],[1318,.38,.2]],digital:[[784,0,.08],[1174,.12,.08],[1568,.24,.12]],bell:[[523,0,.32],[784,.08,.38]]};(patterns[kind]||patterns.classic).forEach(([f,t,d])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=kind==='digital'?'square':'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,ctx.currentTime+t);g.gain.exponentialRampToValueAtTime(.22*vol,ctx.currentTime+t+.015);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+t+d);o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+d+.03)});setTimeout(()=>ctx.close().catch(()=>{}),1200)}catch(e){console.warn('Bildirim sesi çalınamadı',e)}}
+function playNotificationSound(){const p=getNotifyPrefs(),kind=p.sound||'classic';if(kind==='off')return;if(kind==='custom'&&p.customData){try{const a=new Audio(p.customData);a.volume=Math.max(0,Math.min(1,Number(p.volume??65)/100));a.play().catch(()=>playNotifyTone('classic'));return}catch(e){}}playNotifyTone(kind)}
+function testNotifySound(){saveNotifySound();playNotificationSound()}
+function uploadNotifySound(e){const f=e.target.files&&e.target.files[0];if(!f)return;if(!/^audio\//.test(f.type)||f.size>3*1024*1024){toast('3 MB altında MP3, WAV veya OGG ses dosyası seçin.');e.target.value='';return}const rd=new FileReader();rd.onload=()=>{const p=getNotifyPrefs();p.customData=rd.result;p.customName=f.name;p.sound='custom';p.volume=Number($('notifyVolume')?.value??65);try{localStorage.setItem(notifyPrefsKey(),JSON.stringify(p));applyNotifyPrefs();toast('Özel zil sesi eklendi.')}catch(err){toast('Dosya tarayıcı saklama alanına sığmadı. Daha küçük bir ses seçin.')}};rd.readAsDataURL(f)}
+function resetNotifySound(){try{localStorage.removeItem(notifyPrefsKey())}catch(e){}applyNotifyPrefs();toast('Zil ayarları varsayılana döndü.')}
+
 /* ===== Oturum ===== */
 auth.onAuthStateChanged(async user=>{
   me=user;unsubs.forEach(r=>{try{r.off()}catch(e){}});unsubs=[];
   if(!user){document.body.classList.add('locked');$('gate').hidden=false;return}
-  document.body.classList.remove('locked');$('gate').hidden=true;
+  document.body.classList.remove('locked');$('gate').hidden=true;applyNotifyPrefs();
   const run=async f=>{try{await f()}catch(e){console.warn(f.name,e)}};
   try{if(!(await checkMod()))return}catch(e){}
   await run(loadProfile);await run(loadMembers);await run(loadDmSettings);bindPresence();refreshDmPeople();await run(loadFr);await run(loadEvents);await run(loadPosts);await run(loadAvail);await run(renderEtutReqs);await run(renderContactHist);
@@ -569,7 +586,7 @@ auth.onAuthStateChanged(async user=>{
   contactMine.on('value',s=>renderContactHist(s.val()||{}),e=>console.warn('Kişisel iletişim kayıtları okunamadı:',e));
   const nr=db.ref('users/'+user.uid+'/notifications').orderByChild('at').limitToLast(30);unsubs.push(nr);
   nr.on('value',s=>{const first=!window.__nSeen;const v=s.val()||{};const nl=Object.entries(v).map(([k,x])=>Object.assign({k},x));
-    if(!first)nl.filter(x=>!notes.some(o=>o.k===x.k)).forEach(x=>toast((x.title||'ESERKON Bildirimi')+' • '+(x.body||'')));
+    if(!first){const fresh=nl.filter(x=>!notes.some(o=>o.k===x.k));if(fresh.length){playNotificationSound();fresh.forEach(x=>toast((x.title||'ESERKON Bildirimi')+' • '+(x.body||'')))}}
     notes=nl;window.__nSeen=true;renderNotes()},e=>console.warn(e));
 });
 window.addEventListener('beforeunload',()=>{if(customCamStream)customCamStream.getTracks().forEach(t=>t.stop());if(customRoomLiveRef)customRoomLiveRef.off();if(dmLiveRef)dmLiveRef.off()});
