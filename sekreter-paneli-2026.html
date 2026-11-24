@@ -411,34 +411,14 @@ const SOCIAL_CONFIG={apiKey:"AIzaSyBoJqAc8pXjItOEt4iZp8prMVPUw7OPns0",authDomain
 let friendDb,socialDb,activeRoom='',currentFriendMessages=[],allFriendMessages=[],roomRef=null,selectedTarget=null,secondary=[];
 function status(id,msg,err){const el=$id(id);if(el){el.textContent=msg;el.style.color=err?'#ff9a9a':'#a9d9b7'}}
 function spPlaceholders(msg){document.querySelectorAll('.spph').forEach(el=>{el.textContent=msg;el.style.color='#ff9a9a'})}
-function setSocialRoomLoadState(message,isError=true){
-  const style=isError?'color:#ff9a9a':'color:#a9d9b7';
-  ['etutCoursesContainer','lessonRoomsContainer'].forEach(id=>{const el=$id(id);if(el)el.innerHTML='<div class=\"muted\" style=\"'+style+';padding:12px\">'+safe(message)+'</div>'});
-  const side=$id('etutSidebarRooms');if(side)side.innerHTML='<div class=\"muted\" style=\"'+style+';padding:10px\">'+safe(message)+'</div>';
-}
-function socialAuthHelp(e){
-  const code=String(e&&e.code||'');
-  if(/şifresi alınamadı/.test(String(e&&e.message||'')))return 'Bu tarayıcıda Sosyal Platform oturumu kayıtlı değil. Sol menüden Güvenli Çıkış yapıp 1. ve 2. şifreyle yeniden giriş yapın; giriş sırasında oturum otomatik açılır.';
-  if(code==='auth/invalid-credential'||code==='auth/wrong-password'||code==='auth/user-not-found')
-    return 'Sosyal Platform Firebase Authentication içinde '+FIREBASE_LOGIN_EMAIL+' hesabı bulunmalı ve 1. Firebase şifresiyle aynı şifreye sahip olmalı. 2. şifre yalnızca sekreter paneli içindir; Sosyal Platform girişinde kullanılmaz.';
-  if(code==='auth/too-many-requests')return 'Çok fazla başarısız deneme yapıldı. Bir süre bekleyip tekrar deneyin.';
-  if(code==='auth/network-request-failed')return 'İnternet bağlantısı veya Firebase erişimi kontrol edilmeli.';
-  if(code==='auth/operation-not-allowed')return 'Sosyal Platform Firebase Authentication içinde E-posta/Şifre sağlayıcısı etkin değil.';
-  return (e&&e.message)||'Bilinmeyen kimlik doğrulama hatası.';
-}
-function addListener(ref,cb,onErr,sid,label){ref.on('value',cb,er=>{
-  status(sid,label+' erişim reddedildi / hata: '+er.message,true);
-  if(label==='Sosyal Platform etüt odaları'||label==='Ders odaları')setSocialRoomLoadState(label+' okunamadı: '+er.message+'. Sosyal Platform Realtime Database Rules içinde sekreter hesabına bu yol için .read yetkisi verilmeli.');
-  if(sid==='socialFirebaseStatus')spPlaceholders(label+' okunamadı ('+er.message+'). Sosyal Platform Firebase Rules okuma iznini kontrol edin.');
-  if(onErr)onErr(er)
-});secondary.push([ref,cb])}
+function addListener(ref,cb,onErr,sid,label){ref.on('value',cb,er=>{status(sid,label+' erişim reddedildi / hata: '+er.message,true);if(sid==='socialFirebaseStatus')spPlaceholders(label+' okunamadı ('+er.message+'). Firebase kurallarını güncelleyin ve sekreter UID\'sini secretaries düğümüne ekleyin.');if(onErr)onErr(er)});secondary.push([ref,cb])}
 function stopSecondary(){secondary.forEach(([r,cb])=>{try{r.off('value',cb)}catch(e){}});secondary=[];if(etutLiveRef){try{etutLiveRef.off()}catch(e){}etutLiveRef=null}}
 function renderFriendMessages(){
   const box=$id('friendChatLiveList');
   const rows=currentFriendMessages.filter(m=>!activeRoom||String(m.room||'')===activeRoom).sort((a,b)=>(Number(a.time)||0)-(Number(b.time)||0)).slice(-150);
   if(box)box.innerHTML=rows.length?rows.map(m=>{
     const t=String(m.text||m.message||m.body||''),shown=/^<img/i.test(t)?'[Fotoğraf]':t.replace(/<[^>]+>/g,'');
-    return `<div style="border-bottom:1px solid #253345;padding:7px 2px"><b style="color:#f0d38d">${safe(m.name||m.senderName||'Üye')}</b><small style="color:#9aa9b8"> · ${safe(m.room||'Oda')} · ${safe(stamp(m.time||m.ts))}</small>${m.uid?`<button type="button" class="btn-orange" data-pick-uid="${safe(m.uid)}" data-pick-name="${safe(m.name||m.senderName||'Üye')}" style="font-size:10px;padding:2px 6px;float:right">🎯 Bu kişiyi seç</button>`:''}<div style="white-space:pre-wrap;word-break:break-word">${safe(shown)}</div></div>`
+    return `<div style="border-bottom:1px solid #253345;padding:7px 2px"><b style="color:#f0d38d">${safe(m.name||m.senderName||'Üye')}</b><small style="color:#9aa9b8"> · ${safe(m.room||'Oda')} · ${safe(stamp(m.time||m.ts))}</small>${m.uid?`<button type="button" class="btn-orange" data-pick-uid="${safe(m.uid)}" data-pick-name="${safe(m.name||m.senderName||'Üye')}" style="font-size:10px;padding:2px 6px;float:right">${selectedTarget&&selectedTarget.uid===String(m.uid)?'✓ Kişi seçildi':'🎯 Bu kişiyi seç'}</button>`:''}<div style="white-space:pre-wrap;word-break:break-word">${safe(shown)}</div></div>`
   }).join(''):'Bu oda için görüntülenebilir mesaj yok.';
 
   const inspect=$id('chatInspectBox');
@@ -451,13 +431,33 @@ function renderFriendMessages(){
     const name=m.name||m.senderName||'Üye',uid=m.uid||m.senderUid||m.userId||'',raw=String(m.text||m.message||m.body||''),plain=raw.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<[^>]+>/g,'').trim();
     const body=plain||(/<img/i.test(raw)?'📷 Fotoğraf':(raw?'[İçerik]':'[Boş mesaj]'));
     const tm=m.time||m.ts||m.timestamp||0;
-    return `<div class="mod-msg-row"><div class="mod-msg-bubble"><div class="mod-msg-meta"><span>${safe(name)}</span><span>${safe(m.role||'')}</span></div><div class="mod-msg-text">${safe(body)}</div><div class="mod-msg-time">${safe(stamp(tm))}</div>${uid?`<div class="mod-msg-tools"><button type="button" class="btn-orange" data-pick-uid="${safe(uid)}" data-pick-name="${safe(name)}" style="font-size:10px;padding:3px 7px">Bu kişiyi seç</button></div>`:''}</div></div>`
+    return `<div class="mod-msg-row"><div class="mod-msg-bubble"><div class="mod-msg-meta"><span>${safe(name)}</span><span>${safe(m.role||'')}</span></div><div class="mod-msg-text">${safe(body)}</div><div class="mod-msg-time">${safe(stamp(tm))}</div>${uid?`<div class="mod-msg-tools"><button type="button" class="btn-orange" data-pick-uid="${safe(uid)}" data-pick-name="${safe(name)}" style="font-size:10px;padding:3px 7px">${selectedTarget&&selectedTarget.uid===String(uid)?'✓ Kişi seçildi':'Bu kişiyi seç'}</button></div>`:''}</div></div>`
   }).join('');
   inspect.innerHTML=`<div class="mod-room-top"><div><b>💬 ${safe(activeRoom)}</b><div class="muted" style="font-size:10px;margin-top:4px">${rows.length} mesaj · ${people.size} farklı katılımcı · Gizli moderatör görünümü</div></div><span class="pill" style="color:#55d99a;border-color:#287c58">● CANLI</span><div class="mod-room-users">${peopleHtml}</div></div><div class="mod-room-messages" id="moderatorRoomMessages">${messagesHtml||'<div class="mod-room-empty">Bu odada henüz görüntülenebilir mesaj yok.</div>'}</div>`;
   const sc=$id('moderatorRoomMessages');if(sc)sc.scrollTop=sc.scrollHeight;
 }
-function setTarget(uid,name){selectedTarget=uid?{uid,name:name||'Üye'}:null;const el=$id('chatTargetInfo');if(el)el.textContent=selectedTarget?'Seçili kişi: '+selectedTarget.name:'Kişi seçilmedi — mesajların yanındaki “Bu kişiyi seç” düğmesini kullanın.'}
-$id('friendChatLiveList').addEventListener('click',e=>{const b=e.target.closest('button[data-pick-uid]');if(b)setTarget(b.dataset.pickUid,b.dataset.pickName)});
+function setTarget(uid,name){
+  selectedTarget=uid?{uid:String(uid),name:name||'Üye'}:null;
+  const el=$id('chatTargetInfo');
+  if(el){
+    el.textContent=selectedTarget?'✓ KİŞİ SEÇİLDİ: '+selectedTarget.name+' · Yapacağınız işlem bu kişiye uygulanacak.':'Kişi seçilmedi — mesajların yanındaki “Bu kişiyi seç” düğmesini kullanın.';
+    el.style.cssText='margin-bottom:8px;padding:10px 12px;border:1px solid '+(selectedTarget?'#279a6b':'#30465f')+';border-radius:8px;background:'+(selectedTarget?'rgba(39,154,107,.14)':'transparent')+';color:'+(selectedTarget?'#62e6a0':'#91a5ba')+';font-weight:'+(selectedTarget?'bold':'normal');
+  }
+  document.querySelectorAll('button[data-pick-uid]').forEach(btn=>{
+    const chosen=!!selectedTarget&&btn.dataset.pickUid===selectedTarget.uid;
+    btn.textContent=chosen?'✓ Kişi seçildi':'Bu kişiyi seç';
+    btn.style.background=chosen?'#176c49':'#80501d';
+    btn.style.borderColor=chosen?'#279a6b':'#c18438';
+    btn.style.color='#fff';
+  });
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-pick-uid]');
+  if(!b)return;
+  e.preventDefault();e.stopPropagation();
+  setTarget(b.dataset.pickUid,b.dataset.pickName);
+  toast('✓ '+(b.dataset.pickName||'Kişi')+' seçildi.');
+});
 document.addEventListener('click',e=>{const r=e.target.closest('.room[data-room]');if(r)inspectRoomChat(r.dataset.room)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.room[data-room]')){e.preventDefault();inspectRoomChat(e.target.dataset.room)}});
 function inspectRoomChat(room){
@@ -484,43 +484,18 @@ document.addEventListener('click',e=>{const n=e.target.closest('[data-room-nav]'
   else if(r==='__all__'){activeRoom='';if(roomRef){try{roomRef.off('value')}catch(x){}roomRef=null}currentFriendMessages=allFriendMessages;renderFriendMessages();$id('chatInspectTitle').textContent='👁️ Gizli İzleme: Oda Seçilmedi';$id('chatActionRow').classList.add('hidden')}
   else inspectRoomChat(r)});
 async function connectSecondary(config,email,password,label,sid){
-  try{
-    const a=firebase.apps.find(x=>x.name===label)||firebase.initializeApp(config,label),au=a.auth();
-    await new Promise((resolve,reject)=>{
-      let done=false;const finish=(err)=>{if(done)return;done=true;try{un()}catch(e){}err?reject(err):resolve()};
-      const un=au.onAuthStateChanged(()=>finish(),finish);
-      setTimeout(()=>finish(new Error('Firebase oturum kontrolü zaman aşımına uğradı.')),10000);
-    });
-    if(au.currentUser&&String(au.currentUser.email||'').toLowerCase()!==String(email).toLowerCase())await au.signOut();
-    if(au.currentUser){
-      try{await au.currentUser.getIdToken(true)}
-      catch(refreshError){await au.signOut();if(!password)throw refreshError;await au.signInWithEmailAndPassword(email,password)}
-    }else{
-      if(!password)throw new Error('1. Firebase şifresi alınamadı. Güvenli Çıkış yapıp yeniden giriş yapın.');
-      await au.signInWithEmailAndPassword(email,password);
-    }
-    if(!au.currentUser||String(au.currentUser.email||'').toLowerCase()!==String(email).toLowerCase())throw new Error('Beklenen sekreter hesabıyla oturum açılamadı.');
-    await au.currentUser.getIdToken(true);
-    status(sid,label+' kimlik doğrulaması başarılı; veritabanı izinleri kontrol ediliyor.',false);
-    return a.database();
-  }catch(e){
-    console.error(label+' Firebase authentication:',e);
-    window.__lastSecAuthErr=window.__lastSecAuthErr||{};window.__lastSecAuthErr[label]=e;
-    status(sid,'',false);
-    return null;
-  }
-}
+  try{const a=firebase.apps.find(x=>x.name===label)||firebase.initializeApp(config,label),au=a.auth();
+    await new Promise(res=>{const un=au.onAuthStateChanged(()=>{un();res()})});
+    if(!au.currentUser){if(!password)throw new Error('Oturum yenilenemedi; Güvenli Çıkış yapıp tekrar giriş yapın.');await au.signInWithEmailAndPassword(email,password)}
+    status(sid,label+' kimlik doğrulaması başarılı; izinler kontrol ediliyor.',false);return a.database()}
+  catch(e){status(sid,label+' kimlik doğrulaması başarısız: '+e.message+' (Bu projede aynı sekreter hesabı yoksa oluşturulmalıdır.)',true);return null}}
 
 let spContactData={},spEtutData={},spReportData={},spInboxData={},spPrivateMessages={},spPostData={},spExtraPosts={},spProfilesData={},spModerationData={},spCodesData={},spActiveDmKey='',spDmFirstLoad=true,spDmBound=new Set(),lessonData={};const spDmSeen={};
 const spAllPosts=()=>Object.assign({},spPostData,spExtraPosts);
-async function startCrossProjectIntegration(password){window.__lastSecAuthErr={};stopSecondary();spDmBound=new Set();spDmFirstLoad=true;friendDb=null;socialDb=null;
-  setSocialRoomLoadState('Sosyal Platform Firebase oturumu doğrulanıyor…',false);
+async function startCrossProjectIntegration(password){stopSecondary();spDmBound=new Set();spDmFirstLoad=true;
   friendDb=await connectSecondary(FRIEND_CONFIG,FIREBASE_LOGIN_EMAIL,password,'Arkadaş Bul','friendFirebaseStatus');
   socialDb=await connectSecondary(SOCIAL_CONFIG,FIREBASE_LOGIN_EMAIL,password,'Sosyal Platform','socialFirebaseStatus');
-  if(!socialDb){
-    setSocialRoomLoadState('',false);
-    spPlaceholders('');
-  }
+  if(!socialDb)spPlaceholders('Sosyal Platform oturumu açılamadı. Aynı e-posta ve 1. şifreyle eserkon-platform projesinin Authentication bölümünde bir sekreter hesabı bulunmalı.');
   accessDb=db;startAccessRequestsListener(db);$id('accessFirebaseStatus').textContent='Erişim sistemi sekreter-paneli-2026 projesine bağlı.';
   if(friendDb){
     addListener(friendDb.ref('chat_messages').orderByChild('room'),s=>{const v=s.val()||{};allFriendMessages=Object.keys(v).map(k=>Object.assign({id:k},v[k]||{}));if(!activeRoom){currentFriendMessages=allFriendMessages;renderFriendMessages()}
@@ -528,7 +503,6 @@ async function startCrossProjectIntegration(password){window.__lastSecAuthErr={}
     addListener(friendDb.ref('reports').limitToLast(100),s=>{const v=s.val()||{};const rows=Object.keys(v).map(k=>Object.assign({id:k},v[k]||{}));renderReports(rows,'Arkadaş Bul')},null,'friendFirebaseStatus','Arkadaş Bul şikâyetleri');
   }
   if(socialDb){
-    setSocialRoomLoadState('Sosyal Platform bağlantısı kuruldu; etüt odaları yükleniyor…',false);
     ['contactRequests','etutRequests'].forEach(p=>addListener(socialDb.ref(p).limitToLast(100),s=>{const v=s.val()||{};renderSocialData(p,v);if(p==='contactRequests'){spContactData=v;renderSpContactRequests()}if(p==='etutRequests'){spEtutData=v;renderSpEtutRequests()}renderSpNotifications();status('socialFirebaseStatus','Sosyal Platform: '+p+' güncellendi.',false)},null,'socialFirebaseStatus','Sosyal Platform '+p));
     addListener(socialDb.ref('moderation'),s=>{spModerationData=s.val()||{};renderSocialData('moderation',spModerationData);renderMembers()},null,'socialFirebaseStatus','Moderasyon');
     addListener(socialDb.ref('participantCodes'),s=>{spCodesData=s.val()||{};renderSpCodes()},null,'socialFirebaseStatus','Katılım kodları');
@@ -723,10 +697,9 @@ function etutInspOpen(type,id,title){
   else if(type==='liveLesson'&&socialDb)etutLivePath='lessonRooms/'+id+'/messages';
   else if(type==='liveLegacy'&&socialDb)etutLivePath='etutRoomMsgs/'+id;
   if(etutLivePath){
-    $id('etutInspectBox').textContent='Oda mesajları güvenli, salt okunur bağlantıyla yükleniyor…';
     etutLiveRef=socialDb.ref(etutLivePath).limitToLast(250);
-    etutLiveRef.on('value',s=>{etutLiveData=s.val()||{};renderInspector()},er=>{$id('etutInspectBox').textContent='Canlı mesajlar okunamadı: '+er.message+' · Sosyal Platform Realtime Database Rules içinde '+etutLivePath+' yolu için sekreter hesabına .read izni verilmeli.'});
-  }else if(!socialDb){$id('etutInspectBox').textContent='Sosyal Platform Firebase oturumu açık değil. Önce kimlik doğrulama hatasını çözün.'}
+    etutLiveRef.on('value',s=>{etutLiveData=s.val()||{};renderInspector()},er=>{$id('etutInspectBox').textContent='Canlı mesajlar okunamadı: '+er.message+' · Sosyal Platform Firebase Rules okuma iznini kontrol edin.'});
+  }
   renderInspector();$id('etutInspectBox').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function openEtutEvidence(rid){const r=spReportData[rid]||{};etutInspOpen('ev',rid,'📄 Şikâyet kanıtı · '+(r.roomTitle||'Etüt odası'))}
