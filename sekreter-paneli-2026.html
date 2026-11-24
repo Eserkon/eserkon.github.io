@@ -408,7 +408,7 @@ setInterval(()=>{const d=new Date();$('clock').textContent=d.toLocaleDateString(
 /* ===== Sosyal Platform / Arkadaş Bul bağlantısı ===== */
 const FRIEND_CONFIG={apiKey:"AIzaSyCZW6sugk1cSnDm-TPUeUN482EFLMNANpI",authDomain:"eserkon-arkadas-bul.firebaseapp.com",databaseURL:"https://eserkon-arkadas-bul-default-rtdb.europe-west1.firebasedatabase.app",projectId:"eserkon-arkadas-bul",storageBucket:"eserkon-arkadas-bul.firebasestorage.app",messagingSenderId:"866658840780",appId:"1:866658840780:web:539b8dc41b7b107c205269"};
 const SOCIAL_CONFIG={apiKey:"AIzaSyBoJqAc8pXjItOEt4iZp8prMVPUw7OPns0",authDomain:"eserkon-platform.firebaseapp.com",databaseURL:"https://eserkon-platform-default-rtdb.firebaseio.com/",projectId:"eserkon-platform",storageBucket:"eserkon-platform.firebasestorage.app",messagingSenderId:"150580640630",appId:"1:150580640630:web:36aaf30ac43fb604159857"};
-let friendDb,socialDb,activeRoom='',currentFriendMessages=[],allFriendMessages=[],roomRef=null,selectedTarget=null,secondary=[];
+let friendDb,socialDb,activeRoom='',currentFriendMessages=[],allFriendMessages=[],roomRef=null,selectedTarget=null,reportedTarget=null,secondary=[];
 function status(id,msg,err){const el=$id(id);if(el){el.textContent=msg;el.style.color=err?'#ff9a9a':'#a9d9b7'}}
 function spPlaceholders(msg){document.querySelectorAll('.spph').forEach(el=>{el.textContent=msg;el.style.color='#ff9a9a'})}
 function addListener(ref,cb,onErr,sid,label){ref.on('value',cb,er=>{status(sid,label+' erişim reddedildi / hata: '+er.message,true);if(sid==='socialFirebaseStatus')spPlaceholders(label+' okunamadı ('+er.message+'). Firebase kurallarını güncelleyin ve sekreter UID\'sini secretaries düğümüne ekleyin.');if(onErr)onErr(er)});secondary.push([ref,cb])}
@@ -436,13 +436,23 @@ function renderFriendMessages(){
   inspect.innerHTML=`<div class="mod-room-top"><div><b>💬 ${safe(activeRoom)}</b><div class="muted" style="font-size:10px;margin-top:4px">${rows.length} mesaj · ${people.size} farklı katılımcı · Gizli moderatör görünümü</div></div><span class="pill" style="color:#55d99a;border-color:#287c58">● CANLI</span><div class="mod-room-users">${peopleHtml}</div></div><div class="mod-room-messages" id="moderatorRoomMessages">${messagesHtml||'<div class="mod-room-empty">Bu odada henüz görüntülenebilir mesaj yok.</div>'}</div>`;
   const sc=$id('moderatorRoomMessages');if(sc)sc.scrollTop=sc.scrollHeight;
 }
+function renderTargetInfo(){
+  const el=$id('chatTargetInfo');if(!el)return;
+  if(selectedTarget){
+    el.textContent='✓ KİŞİ SEÇİLDİ: '+selectedTarget.name+' · Yapacağınız işlem bu kişiye uygulanacak.';
+    el.style.cssText='margin-bottom:8px;padding:10px 12px;border:1px solid #279a6b;border-radius:8px;background:rgba(39,154,107,.14);color:#62e6a0;font-weight:bold';
+  }else if(reportedTarget){
+    el.textContent='ŞİKÂYETTE BİLDİRİLEN KİŞİ: '+reportedTarget.name+' · Henüz seçilmedi. İşlem uygulamak için mesajın yanındaki “Bu kişiyi seç” düğmesine basın.';
+    el.style.cssText='margin-bottom:8px;padding:10px 12px;border:1px solid #c18438;border-radius:8px;background:rgba(193,132,56,.10);color:#f0d38d;font-weight:normal';
+  }else{
+    el.textContent='Kişi seçilmedi — işlem yapılacak kişinin mesajının yanındaki “Bu kişiyi seç” düğmesini kullanın.';
+    el.style.cssText='margin-bottom:8px;padding:10px 12px;border:1px solid #30465f;border-radius:8px;background:transparent;color:#91a5ba;font-weight:normal';
+  }
+}
+function setReportedTarget(name,uid){reportedTarget=(name||uid)?{name:name||uid||'Belirtilmemiş',uid:uid||''}:null;renderTargetInfo()}
 function setTarget(uid,name){
   selectedTarget=uid?{uid:String(uid),name:name||'Üye'}:null;
-  const el=$id('chatTargetInfo');
-  if(el){
-    el.textContent=selectedTarget?'✓ KİŞİ SEÇİLDİ: '+selectedTarget.name+' · Yapacağınız işlem bu kişiye uygulanacak.':'Kişi seçilmedi — mesajların yanındaki “Bu kişiyi seç” düğmesini kullanın.';
-    el.style.cssText='margin-bottom:8px;padding:10px 12px;border:1px solid '+(selectedTarget?'#279a6b':'#30465f')+';border-radius:8px;background:'+(selectedTarget?'rgba(39,154,107,.14)':'transparent')+';color:'+(selectedTarget?'#62e6a0':'#91a5ba')+';font-weight:'+(selectedTarget?'bold':'normal');
-  }
+  renderTargetInfo();
   document.querySelectorAll('button[data-pick-uid]').forEach(btn=>{
     const chosen=!!selectedTarget&&btn.dataset.pickUid===selectedTarget.uid;
     btn.textContent=chosen?'✓ Kişi seçildi':'Bu kişiyi seç';
@@ -458,7 +468,7 @@ document.addEventListener('click',e=>{
   setTarget(b.dataset.pickUid,b.dataset.pickName);
   toast('✓ '+(b.dataset.pickName||'Kişi')+' seçildi.');
 });
-document.addEventListener('click',e=>{const r=e.target.closest('.room[data-room]');if(r)inspectRoomChat(r.dataset.room)});
+document.addEventListener('click',e=>{const r=e.target.closest('.room[data-room]');if(r){setTarget(null,'');setReportedTarget(null,'');inspectRoomChat(r.dataset.room)}});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.room[data-room]')){e.preventDefault();inspectRoomChat(e.target.dataset.room)}});
 function inspectRoomChat(room){
   activeRoom=String(room||'').trim();
@@ -482,7 +492,7 @@ function inspectRoomChat(room){
 document.addEventListener('click',e=>{const n=e.target.closest('[data-room-nav]');if(!n)return;const r=n.dataset.roomNav;
   if(r==='__private__')setTimeout(()=>{const g=$id('otherRoomsGrid');if(g)g.scrollIntoView({behavior:'smooth',block:'center'})},50);
   else if(r==='__all__'){activeRoom='';if(roomRef){try{roomRef.off('value')}catch(x){}roomRef=null}currentFriendMessages=allFriendMessages;renderFriendMessages();$id('chatInspectTitle').textContent='👁️ Gizli İzleme: Oda Seçilmedi';$id('chatActionRow').classList.add('hidden')}
-  else inspectRoomChat(r)});
+  else {setTarget(null,'');setReportedTarget(null,'');inspectRoomChat(r)}});
 async function connectSecondary(config,email,password,label,sid){
   try{const a=firebase.apps.find(x=>x.name===label)||firebase.initializeApp(config,label),au=a.auth();
     await new Promise(res=>{const un=au.onAuthStateChanged(()=>{un();res()})});
@@ -540,7 +550,7 @@ async function actOnReport(key,action){const rec=reportRecords.get(key);if(!rec)
     else if(action==='resolve')await ref.update({status:src==='Arkadaş Bul'?'Çözüldü':'resolved',resolvedAt:firebase.database.ServerValue.TIMESTAMP,resolvedBy:'sekreterlik'});
     else if(action==='hold')await ref.update({status:src==='Arkadaş Bul'?'Beklemede':'pending',heldAt:firebase.database.ServerValue.TIMESTAMP,heldBy:'sekreterlik'});
     else if(action==='connect'){const room=String(rec.room||rec.roomTitle||rec.roomName||rec.roomId||rec.roomNumber||rec.chatRoom||rec.contextRoom||rec.contextId||'').trim();
-      if(src==='Arkadaş Bul'&&room){page('arkadasBulChat');inspectRoomChat(room);setTarget(rec.targetUid||rec.reportedUid||'',rec.targetName||rec.target||rec.reportedName||'');}
+      if(src==='Arkadaş Bul'&&room){page('arkadasBulChat');setTarget(null,'');setReportedTarget(rec.targetName||rec.target||rec.reportedName||rec.reportedUid||rec.targetUid||'Belirtilmemiş',rec.targetUid||rec.reportedUid||'');inspectRoomChat(room);}
       else if(src==='Sosyal Platform'){if(rec.source==='etut-odasi'){page('etutOdalari');openEtutEvidence(rec.id)}else page('spContent')}
       else alert('Bu şikâyette gerçek oda adı/kimliği bulunamadı. Şikâyet kaydına room veya roomId alanı eklenmelidir.')}}
   catch(e){alert('İşlem reddedildi: '+(e.message||e)+'. Projenin Realtime Database Rules yazma iznini kontrol edin.')}}
