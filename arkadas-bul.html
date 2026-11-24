@@ -745,7 +745,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.
                         <div class="card-box" style="margin:0;">
                             <h3>Yaptırım Merkezi (Kategori Bazlı)</h3>
                             <div class="form-group"><label>Kategoriye Göre Üyeleri Filtrele</label><select id="actionCatFilter" onchange="filterActionMembers()"><option value="all">Tüm Kategoriler</option><option value="Öğretmen">Öğretmen</option><option value="Öğrenci">Öğrenci</option><option value="Normal Ziyaretçi">Normal Ziyaretçi</option></select></div>
-                            <div class="form-group"><label>Katılımcı Seç</label><select id="memberPick" onchange="updateSelectedProfilePreview()"></select></div>
+                            <div class="form-group"><label>Katılımcı Seç</label><select id="memberPick" onchange="updateSelectedProfilePreview(true)"></select></div>
                             <div class="form-group"><label>Uygulanacak İşlem</label><select id="actionType"><option value="warning">Özel Uyarı Mesajı Gönder</option><option value="mute">3 Gün Sohbetten Men Et (Otomatik Kalkar)</option><option value="unmute">Erken Affet / Kısıtlamayı Kaldır</option><option value="terminate">Üyeliği Sonlandır / Sil</option></select></div>
                             <div class="form-group"><label>Gerekçe</label><textarea id="reason" rows="3" placeholder="İhlal edilen kural ve dayanak..."></textarea></div>
                             <button class="btn-primary" style="width:100%;" onclick="executeActionModal()">YAPTIRIMI UYGULA</button>
@@ -2037,23 +2037,31 @@ function filterActionMembers(){
     updateSelectedProfilePreview();
 }
 
-function updateSelectedProfilePreview(){
-    const id = document.getElementById('memberPick').value;
+function updateSelectedProfilePreview(showToast = false){
+    const sel = document.getElementById('memberPick');
+    const id = sel ? sel.value : '';
     const u = registeredUsers.find(x => x.id === id);
     const card = document.getElementById('selectedProfilePreview');
-    if(!u){ card.innerHTML = '<p class="muted">Üye seçilmedi.</p>'; return; }
+    if(!card) return;
+    if(!u){
+        card.innerHTML = '<p class="muted">Henüz kişi seçilmedi. Listeden bir katılımcı seçin.</p>';
+        return;
+    }
     card.innerHTML = `
         <div style="display:flex;gap:12px;align-items:center;">
-            <div class="profile-avatar" style="width:50px;height:50px;font-size:20px;margin:0;">${u.name[0]}</div>
-            <div>
-                <b style="font-size:14px;color:#fff;">${u.name}</b><br>
-                <small class="muted">Kategori: ${u.role || 'Normal Ziyaretçi'}</small><br>
-                <small class="muted">E-posta: ${u.email}</small><br>
-                <small class="muted">Telefon: ${u.phone || 'Yok'}</small><br>
+            <div class="profile-avatar" style="width:50px;height:50px;font-size:20px;margin:0;">${escHtml((u.name || '?')[0])}</div>
+            <div style="min-width:0;">
+                <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(62,207,112,.14);border:1px solid var(--gr);color:var(--gr);padding:4px 9px;border-radius:20px;font-size:11px;font-weight:700;margin-bottom:6px;">✓ KİŞİ SEÇİLDİ</div><br>
+                <b style="font-size:14px;color:#fff;">${escHtml(u.name || '')}</b><br>
+                <small class="muted">Kategori: ${escHtml(u.role || 'Normal Ziyaretçi')}</small><br>
+                <small class="muted">E-posta: ${escHtml(u.email || 'Yok')}</small><br>
+                <small class="muted">Telefon: ${escHtml(u.phone || 'Yok')}</small><br>
                 <small class="muted">Durum: <b style="color:${u.isRestricted?'var(--rd)':'var(--gr)'}">${u.isRestricted?'Kısıtlı':'Aktif'}</b></small>
             </div>
         </div>
+        <p style="margin:10px 0 0;padding-top:8px;border-top:1px solid var(--ln);color:var(--gr);font-size:12px;">Bu kişi seçildi. Yapacağınız işlem yukarıda adı yazan katılımcıya uygulanacaktır.</p>
     `;
+    if(showToast) toast('✓ ' + (u.name || 'Katılımcı') + ' seçildi.');
 }
 
 function executeActionModal(){
@@ -2099,8 +2107,9 @@ function openActionFor(id){
     showAdminView('actions');
     document.getElementById('actionCatFilter').value = 'all';
     filterActionMembers();
-    document.getElementById('memberPick').value = id;
-    updateSelectedProfilePreview();
+    const picker = document.getElementById('memberPick');
+    picker.value = id;
+    updateSelectedProfilePreview(true);
 }
 
 function toggleAnnTarget(){
