@@ -1087,16 +1087,28 @@ async function submitRep(){const d=$('repDetail').value.trim();if(!d)return toas
 /* ===== Etüt talebi ve ders odaları ===== */
 async function requestEtut(teacher,subject){
   const student=auth.currentUser;
-  if(!student||!student.uid||uid()!==student.uid){toast('Etüt talebi gönderilemedi. Lütfen Firebase hesabınızla yeniden giriş yapın.');return}
+  if(!student||!student.uid||!me||me.uid!==student.uid||String(student.uid).startsWith('local_')){
+    toast('Etüt talebi gönderilemedi. Firebase hesabınızla yeniden giriş yapın.');return;
+  }
+  const studentUid=student.uid,studentName=prof.name||student.displayName||student.email||'Öğrenci';
+  const reqRef=db.ref('etutRequests/'+studentUid).push();
+  const inboxRef=db.ref('secretary_inbox').push();
+  const now=Date.now();
+  const req={id:reqRef.key,studentUid,studentName,teacher,subject,status:'pending',createdAt:now};
+  const inbox={id:inboxRef.key,type:'etut',title:'Etüt talebi: '+subject,body:studentName+' · '+teacher+' öğretmeninden '+subject+' etüdü talep ediyor.',uid:studentUid,name:studentName,email:student.email||me.email||'',role:prof.role||'Öğrenci',status:'new',teacher,subject,requestId:reqRef.key,createdAt:now};
   try{
-    const studentUid=student.uid,studentName=prof.name||student.displayName||student.email||'Öğrenci';
-    const reqRef=db.ref('etutRequests/'+studentUid).push(),inboxRef=db.ref('secretary_inbox').push(),now=TS();
-    const req={id:reqRef.key,studentUid,studentName,teacher,subject,status:'pending',createdAt:now};
-    const inbox={id:inboxRef.key,type:'etut',title:'Etüt talebi: '+subject,body:studentName+' · '+teacher+' öğretmeninden '+subject+' etüdü talep ediyor.',uid:studentUid,name:studentName,email:student.email||me.email||'',role:prof.role||'Öğrenci',status:'new',teacher,subject,requestId:reqRef.key,createdAt:now};
-    const updates={};updates['etutRequests/'+studentUid+'/'+reqRef.key]=req;updates['secretary_inbox/'+inboxRef.key]=inbox;
-    await db.ref().update(updates);
-    toast('Etüt talebiniz ESERKON Sekreterliğine iletildi.')}
-  catch(e){console.error(e);toast(permMsg(e,'Etüt talebiniz gönderilemedi.'))}}
+    await reqRef.set(req);
+    try{await inboxRef.set(inbox)}
+    catch(inboxError){
+      console.error('Sekreter gelen kutusuna yazılamadı:',inboxError);
+      toast('Etüt talebi kaydedildi ancak sekreter gelen kutusuna aktarılamadı: '+(inboxError.message||inboxError.code||'Firebase izin hatası'));return;
+    }
+    toast('Etüt talebiniz ESERKON Sekreterliğine gönderildi.');
+  }catch(e){
+    console.error('Etüt talebi kaydedilemedi:',e);
+    toast('Etüt talebi gönderilemedi: '+(e.message||e.code||'Firebase kayıt hatası'));
+  }
+}
 async function renderEtutReqs(data){const source=data||(uid()&&!uid().startsWith('local_')?((await db.ref('etutRequests/'+uid()).once('value')).val()||{}):{});const l=Object.entries(source).map(([k,v])=>Object.assign({id:k},v)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   $('etutReqs').innerHTML=l.map(x=>`<div class="ev-row"><input type="checkbox" class="chk chk-etut" value="${esc(x.id)}"><div class="i"><span class="tag gold">TALEP</span><h4 style="margin:6px 0 3px">${esc(x.subject)} — ${esc(x.teacher)}</h4><div class="muted">${esc(x.status==='pending'?'ESERKON yetkilisine iletildi':x.status)} • ${x.createdAt?new Date(x.createdAt).toLocaleString('tr-TR'):''}</div></div>${delBtn('etut',x.id)}</div>`).join('')||'<div class="empty">Henüz etüt talebiniz yok.</div>'}
 const ROOMS=[['📐 Matematik','Matematik'],['⚛️ Fizik','Fizik'],['🧪 Kimya','Kimya'],['📖 Türkçe','Türkçe'],['🌍 İngilizce','İngilizce'],['💡 Diğer / Genel','Diğer / Genel']];
