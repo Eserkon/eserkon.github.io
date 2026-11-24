@@ -184,10 +184,320 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 .pcard-btns button{font-size:11px;padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:700;border:1px solid #3b4a57;background:#0e2a4a;color:#fff}
 .pcard-btns .y{background:var(--gd);color:#111;border-color:var(--gd)}.pcard-btns .d{background:#572630;border-color:#a8323e}
 .tbadge{display:inline-block;min-width:16px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--rd);color:#fff;font-size:10px;line-height:16px;text-align:center}
+
+/* Yeni katılımcı giriş paneli */
+
+:root{
+  --bg:#020b15;--pn:#06182a;--ln:#1b5a83;--gd:#e9b95f;--tx:#ffffff;--mu:#b0c4de;
+  --rd:#e5675f;--gr:#3ecf70;
+}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Arial,Helvetica,sans-serif;}
+*,*::before,*::after{box-sizing:border-box}
+
+.btn-secondary{background:#151e27;color:#e8edf0;border:1px solid #3b4a57;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px;transition:.2s;}
+.btn-secondary:hover{border-color:var(--gd);background:#202c37;}
+
+#ts{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--gd);color:#2a1a02;padding:8px 16px;border-radius:20px;display:none;z-index:100000;font-weight:bold;}
+
+/* ===== İki Sütunlu Sekreter Giriş Paneli (#gate) ===== */
+#gate{position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 20% 0,#182642,#090d16 50%,#05080f);overflow:auto}
+#gate[hidden]{display:none!important}
+.gate-shell{width:100%;max-width:1140px;min-height:680px;background:#090d16;border:1px solid #1e2942;border-radius:18px;display:grid;grid-template-columns:360px 1fr;overflow:hidden;margin:auto;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+.gate-side{background:#0e1320;border-right:1px solid #1e2942;padding:26px 22px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.gate-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;border:1px solid #1e2942;background:rgba(255,255,255,0.03);font-size:11px;letter-spacing:.08em;color:#8c9bb3;margin-bottom:18px}
+.gate-avatar-wrap{position:relative;width:116px;height:116px;margin-bottom:10px}
+.gate-avatar-wrap img{width:116px;height:116px;border-radius:50%;object-fit:cover;border:3px solid #5b48f5;box-shadow:0 0 28px rgba(91,72,245,.35);background:#131a2b}
+.gate-dot{position:absolute;bottom:5px;right:5px;width:16px;height:16px;border-radius:50%;background:#22c55e;border:3px solid #0e1320}
+.gate-thumbs{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:14px}
+.gate-thumb{width:30px;height:30px;border-radius:50%;padding:0;border:2px solid #1e2942;background:#131a2b;overflow:hidden;cursor:pointer;transition:border-color .2s,transform .2s}
+.gate-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.gate-thumb.active{border-color:#d4a338;transform:scale(1.08)}
+.gate-side h2{font-size:20px;font-weight:700;margin:0 0 4px;color:#f8fafc}
+.gate-role{font-size:12.5px;color:#7c6ef6;font-weight:600;margin:0 0 18px}
+.gate-guides{width:100%;display:flex;flex-direction:column;gap:9px;text-align:left}
+.gate-guide-btn{width:100%;display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border-radius:10px;border:1px solid #1e2942;background:#131a2b;color:#f8fafc;font-size:12.5px;line-height:1.4;cursor:pointer;transition:border-color .2s,background .2s}
+.gate-guide-btn:hover,.gate-guide-btn.active{border-color:#5b48f5;background:rgba(91,72,245,.14)}
+.gate-guide-btn .gi{color:#7c6ef6;font-size:15px;flex-shrink:0}
+.gate-guide-detail{margin-top:12px;width:100%;padding:12px 14px;border-radius:10px;border:1px solid rgba(91,72,245,.35);background:rgba(91,72,245,.08);font-size:12px;line-height:1.5;color:#cbd5e1;text-align:left}
+.gate-main{padding:26px 36px;overflow-y:auto}
+.gate-tabs{display:grid;grid-template-columns:1fr 1fr;background:#0e1320;border:1px solid #1e2942;border-radius:12px;padding:5px;margin-bottom:22px}
+.gate-tab{padding:11px;border:none;border-radius:9px;background:transparent;color:#8c9bb3;font-size:13.5px;font-weight:700;letter-spacing:.03em;cursor:pointer}
+.gate-tab.active{background:#5b48f5;color:#fff}
+.gate-pane{display:none}.gate-pane.active{display:block}
+.gate-icon-sq{width:40px;height:40px;border-radius:10px;background:#5b48f5;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:12px}
+.gate-pane h1{font-size:23px;font-weight:700;margin:0 0 6px;color:#f8fafc}
+.gate-sub{font-size:13px;color:#8c9bb3;margin:0 0 18px;line-height:1.5}
+.gate-row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gate-field{margin-bottom:13px}
+.gate-field label{display:block;font-size:12.5px;font-weight:600;color:#cbd5e1;margin-bottom:6px}
+.gate-ctrl{position:relative;display:flex;align-items:center}
+.gate-ctrl input,.gate-ctrl select{width:100%;padding:11px 14px;border-radius:10px;border:1px solid #1e2942;background:#0b101c;color:#f8fafc;font-size:13.5px;outline:none}
+.gate-ctrl input:focus,.gate-ctrl select:focus{border-color:#5b48f5}
+.gate-eye{position:absolute;right:12px;background:none;border:none;color:#8c9bb3;font-size:12px;cursor:pointer}
+.gate-hr{border:0;border-top:1px solid #1e2942;margin:16px 0}
+.gate-msg{display:none;padding:11px 14px;border-radius:9px;border:1px solid rgba(239,68,68,.45);background:rgba(239,68,68,.14);color:#fca5a5;font-size:12.5px;line-height:1.45;margin-bottom:14px}
+.gate-msg.show{display:block}
+.gate-msg.ok{border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.14);color:#4ade80}
+.gate-access-notice{display:none;margin:0 0 16px;padding:12px 14px;border:1px solid rgba(34,197,94,.55);border-radius:9px;background:rgba(16,185,129,.12);color:#4ade80;font-size:13px;line-height:1.45}
+.gate-access-notice.show{display:block}
+.gate-btn-primary{width:100%;padding:13px 18px;border:none;border-radius:10px;background:#5b48f5;color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+.gate-btn-primary:hover{background:#4936e6}
+.gate-btn-gold{width:100%;padding:12px 16px;border:none;border-radius:10px;background:#d4a338;color:#111827;font-size:13.5px;font-weight:700;cursor:pointer}
+.gate-btn-gold:hover{background:#c59429}
+.gate-forgot{margin-top:16px;padding:12px 14px;border-radius:10px;border:1px dashed #1e2942;background:rgba(255,255,255,.02);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.gate-forgot span{font-size:13px;color:#8c9bb3}
+.gate-link{background:none;border:none;color:#93c5fd;font-size:13px;font-weight:600;text-decoration:underline;cursor:pointer}
+.gate-subbox{display:block;margin-top:16px;padding:18px;border-radius:12px;border:1px solid #1e2942;background:#0e1320}
+.gate-subbox.hidden-box{display:none}
+.gate-subbox-trigger{width:100%;margin-top:16px;padding:15px 17px;border-radius:12px;border:1px solid #5b48f5;background:rgba(91,72,245,.12);color:#f8fafc;text-align:left;font-size:14px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.gate-subbox-trigger:hover{background:rgba(91,72,245,.22)}
+#gate{pointer-events:auto}#gate[hidden]{pointer-events:none}
+.gate-subbox h3{font-size:16px;margin:0 0 6px;color:#f8fafc}
+.gate-subbox p{font-size:12.5px;color:#8c9bb3;margin:0 0 14px;line-height:1.45}
+.gate-fallback{margin-top:14px;padding-top:12px;border-top:1px solid #1e2942;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+
+@media(max-width:920px){
+  .gate-shell{grid-template-columns:1fr}
+  .gate-side{border-right:none;border-bottom:1px solid #1e2942}
+  .gate-main{padding:22px 16px}
+  .gate-row2{grid-template-columns:1fr}
+}
+
 </style>
 </head>
 <body>
 
+<div id="gate" hidden>
+  <div class="gate-shell">
+    <aside class="gate-side">
+      <div class="gate-badge">🛡️ ESERKON ARKADAŞ BUL</div>
+      <div class="gate-avatar-wrap">
+        <img id="gateActivePhoto" src="rema1.jpg" alt="Rema Al Zahrani" />
+        <span class="gate-dot"></span>
+      </div>
+
+      <div class="gate-thumbs" aria-label="Profil Görselleri">
+        <button type="button" class="gate-thumb active" data-img="rema1.jpg" title="Görsel 1"><img src="rema1.jpg" alt="Rema 1" /></button>
+        <button type="button" class="gate-thumb" data-img="rema2.jpg" title="Görsel 2"><img src="rema2.jpg" alt="Rema 2" /></button>
+        <button type="button" class="gate-thumb" data-img="rema3.jpg" title="Görsel 3"><img src="rema3.jpg" alt="Rema 3" /></button>
+        <button type="button" class="gate-thumb" data-img="rema4.jpg" title="Görsel 4"><img src="rema4.jpg" alt="Rema 4" /></button>
+        <button type="button" class="gate-thumb" data-img="rema5.jpg" title="Görsel 5"><img src="rema5.jpg" alt="Rema 5" /></button>
+      </div>
+
+      <h2>Rema Al Zahrani</h2>
+      <p class="gate-role">Sekreter ve Dış İlişkiler Koordinatörü</p>
+
+      <div class="gate-guides">
+        <button type="button" class="gate-guide-btn active" data-guide="soru-kurali" data-img="rema1.jpg">
+          <span class="gi">❓</span>
+          <span>Katılım yaparken mutlaka 1 soru ve 3 cevap (1 doğru, 2 yanlış) hazırlamalısınız</span>
+        </button>
+        <button type="button" class="gate-guide-btn" data-guide="bir-gun-bekleme" data-img="rema2.jpg">
+          <span class="gi">⏳</span>
+          <span>Yanlış cevap veren ziyaretçi aynı kişiyle iletişime geçmek için 1 gün beklemelidir</span>
+        </button>
+        <button type="button" class="gate-guide-btn" data-guide="rol-uyumu" data-img="rema3.jpg">
+          <span class="gi">🪪</span>
+          <span>İletişim ve odalar kendi rolünüzle (Öğrenci, Öğretmen, Normal Ziyaretçi) uyumlu işler</span>
+        </button>
+        <button type="button" class="gate-guide-btn" data-guide="guvenlik" data-img="rema4.jpg">
+          <span class="gi">🔒</span>
+          <span>Üye olduysanız e-posta yazmadan katılım şifrenizle hızlıca giriş yapabilirsiniz</span>
+        </button>
+      </div>
+
+      <div class="gate-guide-detail" id="gateGuideDetail">
+        Katılım yaparken mutlaka bir profil sorusu ve 3 cevap (1 doğru, 2 yanlış) hazırlamalısınız. Ziyaretçiler bu soruyu yanıtlayarak bağlantı kurabilir.
+      </div>
+    </aside>
+
+    <main class="gate-main">
+      <div id="gateAccessNotice" class="gate-access-notice" role="status" aria-live="polite"></div>
+      <div class="gate-tabs">
+        <button type="button" class="gate-tab active" data-gate-pane="gatePaneOl">👤 KATILIMCI OL</button>
+        <button type="button" class="gate-tab" data-gate-pane="gatePaneGiris">🔑 KATILIMCI GİRİŞİ</button>
+      </div>
+
+      <!-- 1 SORU + 3 CEVAP (1 DOĞRU, 2 YANLIŞ) KAYIT BÖLÜMÜ -->
+      <section id="gatePaneOl" class="gate-pane active">
+        <h1>Yeni Katılımcı Kaydı</h1>
+        <p class="gate-sub">Katılım yaparken mutlaka bir soru hazırlamalı ve 3 cevap (1 doğru, 2 yanlış) girmelisiniz. Yanlış cevap veren ziyaretçi aynı kişiyle iletişime geçmek için 1 gün beklemelidir.</p>
+
+        <form id="gateOlForm" novalidate>
+          <div class="gate-row2">
+            <div class="gate-field">
+              <label for="gAd">Ad</label>
+              <div class="gate-ctrl">
+                <input type="text" id="gAd" placeholder="Adınız" required />
+              </div>
+            </div>
+            <div class="gate-field">
+              <label for="gSoyad">Soyad</label>
+              <div class="gate-ctrl">
+                <input type="text" id="gSoyad" placeholder="Soyadınız" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="gate-row2">
+            <div class="gate-field">
+              <label for="gEposta">E-posta Adresi</label>
+              <div class="gate-ctrl">
+                <input type="email" id="gEposta" placeholder="ornek@gmail.com" required />
+              </div>
+            </div>
+            <div class="gate-field">
+              <label for="gTelefon">Telefon Numarası</label>
+              <div class="gate-ctrl">
+                <input type="tel" id="gTelefon" placeholder="05XX XXX XX XX" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="gate-row2">
+            <div class="gate-field">
+              <label for="gSehirYas">Şehir / Yaş</label>
+              <div class="gate-ctrl">
+                <input type="text" id="gSehirYas" placeholder="Örn: Ankara • 25" required />
+              </div>
+            </div>
+            <div class="gate-field">
+              <label for="gRol">Kullanıcı Rolü (Yetki Kısıtlaması İçin)</label>
+              <div class="gate-ctrl">
+                <select id="gRol">
+                  <option value="Normal Ziyaretçi">Normal Ziyaretçi</option>
+                  <option value="Öğrenci">Öğrenci</option>
+                  <option value="Öğretmen">Öğretmen</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="gate-row2">
+            <div class="gate-field">
+              <label for="gSifre1">Katılım Şifreniz (en az 6 karakter)</label>
+              <div class="gate-ctrl">
+                <input type="password" id="gSifre1" minlength="6" autocomplete="new-password" placeholder="Katılım şifreniz" required />
+                <button type="button" class="gate-eye" data-target="gSifre1">Göster</button>
+              </div>
+            </div>
+            <div class="gate-field">
+              <label for="gSifre2">Katılım Şifreniz (Onay)</label>
+              <div class="gate-ctrl">
+                <input type="password" id="gSifre2" minlength="6" autocomplete="new-password" placeholder="Katılım şifrenizi tekrar girin" required />
+                <button type="button" class="gate-eye" data-target="gSifre2">Göster</button>
+              </div>
+            </div>
+          </div>
+
+          <hr class="gate-hr" />
+
+          <div class="gate-field">
+            <label for="gSoru">Profil / Gizli Sorunuz (1 Soru)</label>
+            <div class="gate-ctrl">
+              <input type="text" id="gSoru" placeholder="Örn: Bir ekip çalışmasında en önemli yaklaşım?" required />
+            </div>
+          </div>
+
+          <div class="gate-field">
+            <label for="gDogru">1. Seçenek — Doğru Cevap</label>
+            <div class="gate-ctrl">
+              <input type="text" id="gDogru" placeholder="Doğru cevap" required />
+            </div>
+          </div>
+
+          <div class="gate-field">
+            <label for="gYanlis1">2. Seçenek — Yanlış Cevap 1</label>
+            <div class="gate-ctrl">
+              <input type="text" id="gYanlis1" placeholder="Yanlış cevap 1" required />
+            </div>
+          </div>
+
+          <div class="gate-field">
+            <label for="gYanlis2">3. Seçenek — Yanlış Cevap 2</label>
+            <div class="gate-ctrl">
+              <input type="text" id="gYanlis2" placeholder="Yanlış cevap 2" required />
+            </div>
+          </div>
+
+          <div id="gKayitMesaj" class="gate-msg"></div>
+
+          <button type="submit" id="gKayitBtn" class="gate-btn-gold">KAYDET VE ÜYE OL</button>
+        </form>
+      </section>
+
+      <!-- KATILIMCI GİRİŞİ -->
+      <section id="gatePaneGiris" class="gate-pane">
+        <div class="gate-icon-sq">🔑</div>
+        <h1>KATILIMCI GİRİŞİ</h1>
+        <p class="gate-sub">Önceden üye olduysanız e-posta adresi yazmadan, doğrudan katılım şifrenizi iki alana girerek hızlıca giriş yapabilirsiniz. Katılım şifrenizi hatırlamıyorsanız aşağıdaki Gizli Soru ve Cevap ile giriş yapabilirsiniz.</p>
+
+        <form id="gGirisForm" novalidate>
+          <div class="gate-row2">
+            <div class="gate-field">
+              <label for="gSifreGiris1">1. Katılım Şifreniz</label>
+              <div class="gate-ctrl">
+                <input type="password" id="gSifreGiris1" autocomplete="current-password" placeholder="Katılım şifreniz" required />
+                <button type="button" class="gate-eye" data-target="gSifreGiris1">Göster</button>
+              </div>
+            </div>
+            <div class="gate-field">
+              <label for="gSifreGiris2">2. Katılım Şifreniz (Onay)</label>
+              <div class="gate-ctrl">
+                <input type="password" id="gSifreGiris2" autocomplete="current-password" placeholder="Katılım şifrenizi tekrar girin" required />
+                <button type="button" class="gate-eye" data-target="gSifreGiris2">Göster</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="gGirisMesaj" class="gate-msg"></div>
+
+          <button type="submit" id="gGirisBtn" class="gate-btn-primary">HIZLI GİRİŞ YAP →</button>
+        </form>
+
+        <button type="button" id="gSifremiUnuttumAcBtn" class="gate-subbox-trigger" aria-expanded="false" aria-controls="gKurtarmaBox">
+          🔒 Gizli Soru ve Cevap ile Giriş <span id="gKurtarmaOk">＋</span>
+        </button>
+
+        <!-- Kullanıcı isterse bu bölümü açar. -->
+        <form id="gKurtarmaBox" class="gate-subbox hidden-box" novalidate>
+          <h3>🔒 Gizli Soru ve Cevap ile Giriş</h3>
+          <p>Katılım şifrenizi hatırlamıyorsanız kayıt olurken seçtiğiniz gizli soruyu ve cevabını girerek platforma giriş yapabilirsiniz.</p>
+
+          <div class="gate-row2">
+            <div class="gate-field">
+              <label for="gKurtarmaSoru">Gizli Sorunuz</label>
+              <div class="gate-ctrl">
+                <select id="gKurtarmaSoru">
+                  <option value="İlkokulunuzun adı nedir?">İlkokulunuzun adı nedir?</option>
+                  <option value="Çocukluğunuzda en çok okuduğunuz kitabın adı nedir?">Çocukluğunuzda en çok okuduğunuz kitabın adı nedir?</option>
+                  <option value="İlk aldığınız teknolojik cihaz veya eşya nedir?">İlk aldığınız teknolojik cihaz veya eşya nedir?</option>
+                  <option value="Unutamadığınız ilk seyahat noktanız neresiydi?">Unutamadığınız ilk seyahat noktanız neresiydi?</option>
+                  <option value="Ailenizde sizi çağrıştıran özel bir lakap veya takma ad nedir?">Ailenizde sizi çağrıştıran özel bir lakap veya takma ad nedir?</option>
+                </select>
+              </div>
+            </div>
+            <div class="gate-field">
+              <label for="gKurtarmaCevap">Gizli Cevabınız</label>
+              <div class="gate-ctrl">
+                <input type="text" id="gKurtarmaCevap" placeholder="Gizli cevabınızı yazınız" required />
+              </div>
+            </div>
+          </div>
+
+          <div id="gKurtarmaMesaj" class="gate-msg"></div>
+
+          <button type="submit" id="gGizliCevapGirisBtn" class="gate-btn-gold">GİZLİ CEVAP İLE GİRİŞ YAP →</button>
+
+          <div class="gate-fallback">
+            <span>Gizli cevabınızı da mı hatırlamıyorsunuz?</span>
+            <button type="button" class="gate-link" id="gEpostaTalepBtn">E-posta ile Şifre Talep Et</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+</div>
 <!-- ÜST MENÜ BANTI -->
 <header class="top-nav">
     <a class="logo-area" href="#" onclick="showView('vHome'); return false;">
@@ -198,8 +508,8 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 
     <nav class="menu-links">
         <button id="btnNavHome" class="active-btn" onclick="showView('vHome')">Ana Sayfa</button>
-        <button id="btnNavReg" onclick="showView('vRegisterChoice')">Katılımcı Ol</button>
-        <button id="btnNavLogin" onclick="showView('vLogin')">Giriş Yap</button>
+        <button id="btnNavReg" onclick="openParticipantGate('gatePaneOl')">Katılımcı Ol</button>
+        <button id="btnNavLogin" onclick="openParticipantGate('gatePaneGiris')">Giriş Yap</button>
         <button id="btnNavPanel" onclick="showView('vPanel')">Panelim <span class="tbadge" id="panelBadge" style="display:none">0</span></button>
         <button id="btnNavChat" onclick="showView('vChat')">☕ Sohbet Odası</button>
         <button id="btnNavAdmin" onclick="showView('vAdmin')">👑 Yönetici Paneli</button>
@@ -218,71 +528,6 @@ body.chat-active .chat-only-btn{display:inline-flex;}
         </div>
         <div class="section-title">★ KATILIMCI PROFİLLERİ (<span id="profileCount">0</span> ÜYE) ★</div>
         <div id="homeProfilesGrid" class="profiles-grid"></div>
-    </div>
-</div>
-
-<!-- GÖRÜNÜM 2: KATILIMCI OL (GELİŞMİŞ E-POSTA & BLOKE KONTROLÜ İLE) -->
-<div id="vRegisterChoice" class="app-view">
-    <div class="container" style="max-width:620px;">
-        <div class="card-box">
-            <h2 style="margin-top:0;color:var(--gd);text-align:center;">Yeni Katılımcı Kaydı</h2>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                <div class="form-group"><label>Ad</label><input type="text" id="regFirstName" placeholder="Adınız"></div>
-                <div class="form-group"><label>Soyad</label><input type="text" id="regLastName" placeholder="Soyadınız"></div>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                <div class="form-group"><label>E-posta Adresi</label><input type="email" id="regEmail" placeholder="ornek@gmail.com"></div>
-                <div class="form-group"><label>Telefon Numarası</label><input type="tel" id="regPhone" placeholder="05XX XXX XX XX"></div>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                <div class="form-group"><label>Şehir / Yaş</label><input type="text" id="regCityAge" placeholder="Örn: Ankara • 25"></div>
-                <div class="form-group">
-                    <label>Kullanıcı Rolü (Yetki Kısıtlaması İçin)</label>
-                    <select id="regRole">
-                        <option value="Normal Ziyaretçi">Normal Ziyaretçi</option>
-                        <option value="Öğrenci">Öğrenci</option>
-                        <option value="Öğretmen">Öğretmen</option>
-                    </select>
-                </div>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                <div class="form-group"><label>Şifre (en az 6 karakter)</label><input type="password" id="regPass" placeholder="******" autocomplete="new-password"></div>
-                <div class="form-group"><label>Şifre Tekrar</label><input type="password" id="regPass2" placeholder="******" autocomplete="new-password"></div>
-            </div>
-            <hr style="border-color:var(--ln);margin:15px 0;">
-            <div class="form-group"><label>Profil Sorunuz</label><input type="text" id="regQuestion" placeholder="Örn: Bir ekip çalışmasında en önemli yaklaşım?"></div>
-            <div class="form-group"><label>1. Doğru Seçenek</label><input type="text" id="regOptCorrect" placeholder="Doğru cevap"></div>
-            <div class="form-group"><label>2. Yanlış Seçenek</label><input type="text" id="regOptWrong1" placeholder="Yanlış cevap 1"></div>
-            <div class="form-group"><label>3. Yanlış Seçenek</label><input type="text" id="regOptWrong2" placeholder="Yanlış cevap 2"></div>
-            <button class="btn-primary" style="width:100%;margin-top:10px;padding:12px;" onclick="registerUser()">KAYDET VE ÜYE OL</button>
-        </div>
-    </div>
-</div>
-
-<!-- GÖRÜNÜM 3: GİRİŞ EKRANI -->
-<div id="vLogin" class="app-view">
-    <div class="container" style="max-width:450px;">
-        <div class="card-box" style="text-align:center;">
-            <h2 style="margin-top:0;color:#fff;">Katılımcı Girişi</h2>
-            <div id="loginKnownBox" style="display:none;margin-bottom:12px;">
-                <div style="background:#020b15;border:1px solid var(--ln);border-radius:10px;padding:12px;text-align:left;">
-                    <div style="font-size:12px;color:var(--mu);">Son giriş yapan</div>
-                    <div style="font-weight:700;color:var(--gd);font-size:16px;" id="loginKnownName">—</div>
-                    <button type="button" class="btn-secondary" style="margin-top:8px;font-size:11px;padding:5px 10px;" onclick="clearRememberedUser()">Başka hesapla giriş yap</button>
-                </div>
-            </div>
-            <div class="form-group" style="text-align:left;" id="loginNameGroup">
-                <label>E-posta veya Adınız</label>
-                <input type="text" id="loginName" placeholder="E-posta veya Adınız" autocomplete="username">
-            </div>
-            <div class="form-group" style="text-align:left;">
-                <label>Şifre</label>
-                <input type="password" id="loginPass" placeholder="******" autocomplete="current-password">
-            </div>
-            <button class="btn-primary" style="width:100%;margin-top:10px;" onclick="handleLogin()">GİRİŞ YAP</button>
-            <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="openForgotPassword()">Şifremi Unuttum</button>
-            <p style="margin:12px 0 0;font-size:12px;color:var(--mu);">İlk kez misiniz? <a href="#" style="color:var(--gd);" onclick="showView('vRegisterChoice');return false;">Kayıt olun</a></p>
-        </div>
     </div>
 </div>
 
@@ -926,51 +1171,39 @@ let pk = '';
 let __qMap = [];
 
 const musicPlaylist = [
-   { name: 'Arif Susam - Bitmiyor Geceler', file: 'arif-susam - bitmiyor-geceler.mp3' },
-  { name: 'Arif Susam - Olumsuz Sevdim', file: 'arif-susam - olumsuz-sevdim.mp3' },
-  { name: 'Arif Susam - Sakın Unutma', file: 'arif-susam - sakin-unutma.mp3' },
-  { name: 'Cengiz Kurtoğlu - Gece Olunca', file: 'cengiz-kurtoglu - gece-olunca.mp3' },
-  { name: 'Harika Avcı - Alışırım', file: 'harika-avci - alisirim.mp3' },
-  { name: 'Hayri Şahin - Sen de Sev', file: 'hayri-sahin - sen-de-sev.mp3' },
-  { name: 'İbrahim Erkal - Canısı', file: 'ibrahim-erkal - canisi.mp3' },
-  { name: 'Kayahan - Bir Aşk Hikayesi', file: 'kayahan - bir-ask-hikayesi.mp3' },
-  { name: 'Murat İnce - Ayrılık Sevdi Bizi', file: 'murat-ince - ayrilik-sevdi-bizi.mp3' },
-  { name: 'Murat İnce - Çekil Git', file: 'murat-ince - cekil-git.mp3' },
-  { name: 'Murat İnce - Sevdim Seni', file: 'murat-ince - sevdim-seni.mp3' },
-  { name: 'Nikah Masası', file: 'nikah-masasi.mp3' },
-  { name: 'Nurettin Rençber - Ben Seni Uzaklarda Sevdim', file: 'nurettin-rencber - ben-seni-uzaklarda-sevdim.mp3' },
-  { name: 'Seyfi Doğanay - Delidir Seni Sevmeyen', file: 'seyfi-doganay - delidir-seni-sevmeyen.mp3' },
-  { name: 'Seyfi Doğanay - Nerdesin', file: 'seyfi-doganay - nerdesin.mp3' },
-  { name: 'Cavit Karabey - Veremli Kız', file: 'cavit-karabey - veremli-kiz.mp3' },
-  { name: 'Coşkun Sabah - Aşığım Sana', file: 'coskun-sabah - asigim-sana.mp3' },
-  { name: 'Esengül - Taht Kurmuşsun Kalbime', file: 'esengul - taht-kurmussun-kalbime.mp3' },
-  { name: 'Fatih Kısaparmak - Seni Seviyorum', file: 'fatih-kisaparmak - feat-sebnem-kisaparmak-seni-seviyorum.mp3' },
-  { name: 'Fatih & Şebnem Kısaparmak - Canım Benim', file: 'fatih-kisaparmak-sebnem-kisaparmak - canim-benim.mp3' },
-  { name: 'Hüner Coşkuner - Beni Sevmeni İstiyorum', file: 'huner-coskuner - beni-sevmeni-istiyorum.mp3' },
-  { name: 'İskender Ulus - Komşu Kızı', file: 'iskender-ulus - komsu-kizi-komsu-oglu.mp3' },
-  { name: 'İskender Ulus - Sevdiğime Dokunmayın', file: 'iskender-ulus - sevdigime-dokunmayin.mp3' },
-  { name: 'Mine Koşan - Yağmurun Sesine Bak', file: 'mine-kosan - yagmurun-sesine-bak-dert-bende.mp3' },
-  { name: 'Murat Göğebakan - Ay Yüzlüm', file: 'murat-gogebakan - ay-yuzlum.mp3' },
-  { name: 'Naside Göktürk - Sakın Ha', file: 'naside-gokturk - sakin-ha.mp3' },
-  { name: 'Şebnem Kısaparmak - İkimiz Bir Fidanın', file: 'sebnem-kisaparmak - ikimiz-bir-fidanin.mp3' },
-  { name: 'Şebnem Kısaparmak - Sen Gelince Aklıma', file: 'sebnem-kisaparmak - sen-gelince-aklima.mp3' },
-  { name: 'Yıldırım Caner - Hatırası Var', file: 'yildirim-caner - hatirasi-var.mp3' },
-  { name: 'Yıldırım Caner - Senin İçin Burdayım', file: 'yildirim-caner - senin-icin-burdayim.mp3' },
-  { name: 'Yıldırım Caner - Seviyorum Ama Kimi', file: 'yildirim-caner - seviyorum-ama-kimi.mp3' },
-  { name: 'Yıldırım Caner - Yerdeki Yapraklar', file: 'yildirim-caner - yerdeki-yapraklar.mp3' },
-  { name: 'Yusuf Hayaloğlu - Beni Düşün Unutma', file: 'yusuf-hayaloglu - beni-dusun-unutma.mp3' },
-  { name: 'Avcıo - Taksim Dolmuşu', file: 'avcio-taksim-dolmusu.mp3' },
-  { name: 'Bu Mu Sevda', file: 'bu-mu-sevda.mp3' },
-  { name: 'Yalnız Çoban (Gheorghe Zamfir)', file: 'yalniz-coban-zamfir.mp3' },
-  { name: 'Ek Kayıt 1 - Dün Sana Rastlamışlar', file: 'ek-kayit-1 - dun-sana-rastlamislar.mp3' }, //[cite: 2]
-  { name: 'Ek Kayıt 2 - Penceresi Siyah Perde', file: 'ek-kayit-2 - penceresi-siyah-perde.mp3' }, //[cite: 3]
-  { name: 'Ek Kayıt 3 - Bırakamam Seni Ben', file: 'ek-kayit-3 - birakamam-seni-ben.mp3' }, //[cite: 4]
-  { name: 'Ek Kayıt 4 - Ne Güzel Şey Seni Seviyorum Demek', file: 'ek-kayit-4 - ne-guzel-sey-seni-seviyorum-demek.mp3' }, //[cite: 5]
-  { name: 'Ek Kayıt 5 - Seni Benden Alamazlar', file: 'ek-kayit-5 - seni-benden-alamazlar.mp3' }, //[cite: 6]
-  { name: 'Ek Kayıt 6 - Pencereden Gülerken', file: 'ek-kayit-6 - pencereden-gulerken.mp3' }, //[cite: 7]
-  { name: 'Ek Kayıt 7 - Sevdiğime Dokunmayın', file: 'ek-kayit-7 - sevdigime-dokunmayin.mp3' }, //[cite: 8]
-  { name: 'Ek Kayıt 8 - Yağmurun Sesine Bak', file: 'ek-kayit-8 - yagmurun-sesine-bak.mp3' }, //[cite: 9]
-  { name: 'Ek Kayıt 9 - Yola Çıktım Arıyorum', file: 'ek-kayit-9 - yola-ciktim-ariyorum.mp3' } //[cite: 10]
+    { name: 'Arif Susam - Bitmiyor Geceler', file: 'arif-susam - bitmiyor-geceler.mp3' },
+    { name: 'Arif Susam - Olumsuz Sevdim', file: 'arif-susam - olumsuz-sevdim.mp3' },
+    { name: 'Arif Susam - Sakın Unutma', file: 'arif-susam - sakin-unutma.mp3' },
+    { name: 'Cengiz Kurtoğlu - Gece Olunca', file: 'cengiz-kurtoglu - gece-olunca.mp3' },
+    { name: 'Harika Avcı - Alışırım', file: 'harika-avci - alisirim.mp3' },
+    { name: 'Hayri Şahin - Sen de Sev', file: 'hayri-sahin - sen-de-sev.mp3' },
+    { name: 'İbrahim Erkal - Canısı', file: 'ibrahim-erkal - canisi.mp3' },
+    { name: 'Kayahan - Bir Aşk Hikayesi', file: 'kayahan - bir-ask-hikayesi.mp3' },
+    { name: 'Murat İnce - Ayrılık Sevdi Bizi', file: 'murat-ince - ayrilik-sevdi-bizi.mp3' },
+    { name: 'Murat İnce - Çekil Git', file: 'murat-ince - cekil-git.mp3' },
+    { name: 'Murat İnce - Sevdim Seni', file: 'murat-ince - sevdim-seni.mp3' },
+    { name: 'Nikah Masası', file: 'nikah-masasi.mp3' },
+    { name: 'Nurettin Rençber - Ben Seni Uzaklarda Sevdim', file: 'nurettin-rencber - ben-seni-uzaklarda-sevdim.mp3', alts: ['nurettin-rençber - ben-seni-uzaklarda-sevdim.mp3'] },
+    { name: 'Seyfi Doğanay - Delidir Seni Sevmeyen', file: 'seyfi-doganay - delidir-seni-sevmeyen.mp3' },
+    { name: 'Seyfi Doğanay - Nerdesin', file: 'seyfi-doganay - nerdesin.mp3' },
+    { name: 'Cavit Karabey - Veremli Kız', file: 'cavit-karabey - veremli-kiz.mp3' },
+    { name: 'Coşkun Sabah - Aşığım Sana', file: 'coskun-sabah - asigim-sana.mp3' },
+    { name: 'Esengül - Taht Kurmuşsun Kalbime', file: 'esengul - taht-kurmussun-kalbime.mp3' },
+    { name: 'Fatih Kısaparmak - Seni Seviyorum', file: 'fatih-kisaparmak - feat-sebnem-kisaparmak-seni-seviyorum.mp3' },
+    { name: 'Fatih & Şebnem Kısaparmak - Canım Benim', file: 'fatih-kisaparmak-ebnem-kisaparmak - canim-benim.mp3' },
+    { name: 'Hüner Coşkuner - Beni Sevmeni İstiyorum', file: 'huner-coskuner - beni-sevmeni-istiyorum.mp3' },
+    { name: 'İskender Ulus - Komşu Kızı', file: 'iskender-ulus - komsu-kizi-komsu-oglu.mp3' },
+    { name: 'İskender Ulus - Sevdiğime Dokunmayın', file: 'iskender-ulus - sevdigime-dokunmayin.mp3' },
+    { name: 'Mine Koşan - Yağmurun Sesine Bak', file: 'mine-kosan - yagmurun-sesine-bak-dert-bende.mp3' },
+    { name: 'Murat Göğebakan - Ay Yüzlüm', file: 'murat-gogebakan - ay-yuzlum.mp3' },
+    { name: 'Naside Göktürk - Sakın Ha', file: 'naside-gokturk - sakin-ha.mp3' },
+    { name: 'Şebnem Kısaparmak - İkimiz Bir Fidanın', file: 'sebnem-kisaparmak - ikimiz-bir-fidanin.mp3' },
+    { name: 'Şebnem Kısaparmak - Sen Gelince Aklıma', file: 'sebnem-kisaparmak - sen-gelince-aklima.mp3' },
+    { name: 'Yıldırım Caner - Hatırası Var', file: 'yildirim-caner - hatirasi-var.mp3' },
+    { name: 'Yıldırım Caner - Senin İçin Burdayım', file: 'yildirim-caner - senin-icin-burdayim.mp3' },
+    { name: 'Yıldırım Caner - Seviyorum Ama Kimi', file: 'yildirim-caner - seviyorum-ama-kimi.mp3' },
+    { name: 'Yıldırım Caner - Yerdeki Yapraklar', file: 'yildirim-caner - yerdeki-yapraklar.mp3' },
+    { name: 'Yusuf Hayaloğlu - Beni Düşün Unutma', file: 'yusuf-hayaloglu - beni-dusun-unutma.mp3' }
 ];
 
 function toast(t){const e=document.getElementById('ts');e.textContent=t;e.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>e.style.display='none',2600)}
@@ -1081,9 +1314,11 @@ function unblockUserModal(targetName){
 }
 
 function showView(vId){
+    if(vId==='vRegisterChoice'){openParticipantGate('gatePaneOl');return;}
+    if(vId==='vLogin'){openParticipantGate('gatePaneGiris');return;}
     expireRestrictions();
     // Misafir: profil listesi, sohbet, panel, admin kapalı — önce giriş/kayıt
-    const needsAuth = (vId === 'vPanel' || vId === 'vChat' || vId === 'vAdmin' || vId === 'vHome');
+    const needsAuth = (vId === 'vPanel' || vId === 'vChat' || vId === 'vAdmin');
     if(needsAuth && !currentUser && vId !== 'vLogin' && vId !== 'vRegisterChoice'){
         // Ana sayfa misafire açık kapı paneli gösterecek
         if(vId === 'vHome'){
@@ -1167,13 +1402,12 @@ function renderGuestGate(){
 }
 
 function renderHomeProfiles(){
-    if(!currentUser){ renderGuestGate(); return; }
     const grid = document.getElementById('homeProfilesGrid');
     const countEl = document.getElementById('profileCount');
     if(countEl) countEl.textContent = registeredUsers.length;
     if(!grid) return;
     grid.innerHTML = '';
-    const shown = registeredUsers.filter(sameRoleUser);
+    const shown = currentUser ? registeredUsers.filter(sameRoleUser) : registeredUsers.filter(u => !u.banned);
     if(countEl) countEl.textContent = shown.length;
     shown.forEach(u => {
         const card = document.createElement('div');
@@ -1201,11 +1435,7 @@ function renderHomeProfiles(){
 }
 
 function triggerProfileAction(targetId, actionType){
-    if(!currentUser){
-        showView('vLogin');
-        toast('Profiller için giriş gerekli.');
-        return;
-    }
+    // Ziyaretçi profilleri görebilir; iletişim öncesinde hedef üyenin sorusunu yanıtlar.
     targetUser = registeredUsers.find(x => String(x.id) === String(targetId) || String(x.uid) === String(targetId));
     if(!targetUser){ toast('Profil bulunamadı.'); return; }
     if(!canInteractWith(targetUser.name)){ toast('⚠️ Yalnızca kendi kategorinizdeki kişilerle iletişim kurabilirsiniz.'); return; }
@@ -1250,6 +1480,17 @@ function processQuestionAnswer(di){
         localStorage.setItem(accessKey, JSON.stringify({ grantedUntil: now + oneDay }));
         closeM();
         toast('Tebrikler! Doğru cevap.');
+        if(!currentUser){
+            // Doğru yanıt sonrası üyelik istenir; profil sorusu atlanmaz.
+            localStorage.setItem('eserkon_pending_profile_action', JSON.stringify({targetId: targetUser.id, actionType: pendingActionType, grantedUntil: now + oneDay}));
+            openParticipantGate('gatePaneOl');
+            const notice = document.getElementById('gateAccessNotice');
+            if(notice){
+                notice.textContent = 'Profil sorusunu doğru yanıtladınız. İletişime geçmek için şimdi üyeliğinizi oluşturun.';
+                notice.classList.add('show');
+            }
+            return;
+        }
         executeAction();
     } else {
         localStorage.setItem(accessKey, JSON.stringify({ blockedUntil: now + oneDay }));
@@ -2171,7 +2412,7 @@ const ROOM_BY_ROLE = { 'Öğretmen': 'Öğretmenler Odası', 'Öğrenci': 'Öğr
 function myRoleName(){ const u = liveUser(); return (u && u.role) ? u.role : 'Normal Ziyaretçi'; }
 function myRoleRoom(){ return ROOM_BY_ROLE[myRoleName()] || 'Ziyaretçiler Odası'; }
 function sameRoleUser(u){ return !!u && !u.banned && (isAdmin() || (u.role || 'Normal Ziyaretçi') === myRoleName()); }
-function canInteractWith(name){ if(isAdmin()) return true; return sameRoleUser(userByName(name)); }
+function canInteractWith(name){ if(!currentUser || isAdmin()) return true; return sameRoleUser(userByName(name)); }
 function amRestricted(){ const r = window.__myRestriction; return !!(r && r.until && r.until > Date.now()); }
 const ROOM_LABELS = { 'Öğretmenler Odası': '👨‍🏫 Öğretmenler Odası', 'Öğrenciler Odası': '🎓 Öğrenciler Odası', 'Ziyaretçiler Odası': '⭐ Normal Ziyaretçiler Odası' };
 const ROOM_ONLY = { 'Öğretmenler Odası': 'yalnızca öğretmenler', 'Öğrenciler Odası': 'yalnızca öğrenciler', 'Ziyaretçiler Odası': 'yalnızca normal ziyaretçiler' };
@@ -2697,9 +2938,48 @@ function listenUsersFromFirebase(){
     }, err => { window.__usersBound = false; console.warn('users dinleme hatası', err); });
 }
 
+
+// ===== YENİ KATILIMCI PANELİ / FIREBASE ENTEGRASYONU =====
+const gateEl = document.getElementById('gate');
+function openParticipantGate(pane){
+  if(gateEl) gateEl.hidden = false;
+  switchGatePane(pane || 'gatePaneOl');
+  document.querySelectorAll('.app-view').forEach(v=>v.classList.remove('active-view'));
+  document.querySelectorAll('.menu-links button').forEach(b=>b.classList.remove('active-btn'));
+  document.getElementById(pane==='gatePaneGiris'?'btnNavLogin':'btnNavReg')?.classList.add('active-btn');
+}
+function switchGatePane(paneId){
+  document.querySelectorAll('.gate-tab').forEach(b=>b.classList.toggle('active',b.dataset.gatePane===paneId));
+  document.querySelectorAll('.gate-pane').forEach(p=>p.classList.toggle('active',p.id===paneId));
+}
+function gateMessage(id,msg,ok=false){const e=document.getElementById(id);if(e){e.textContent=msg;e.className='gate-msg'+(msg?' show':'')+(ok?' ok':'');}}
+function gateClean(v){return String(v||'').trim();}
+document.querySelectorAll('.gate-tab').forEach(b=>b.addEventListener('click',()=>switchGatePane(b.dataset.gatePane)));
+document.querySelectorAll('.gate-thumb').forEach(b=>b.addEventListener('click',()=>{const im=document.getElementById('gateActivePhoto');if(im)im.src=b.dataset.img;document.querySelectorAll('.gate-thumb').forEach(x=>x.classList.toggle('active',x===b));}));
+document.querySelectorAll('.gate-guide-btn').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.gate-guide-btn').forEach(x=>x.classList.toggle('active',x===b));const d=document.getElementById('gateGuideDetail');if(d)d.textContent=({ 'soru-kurali':'Katılımda bir profil sorusu ve üç cevap (bir doğru, iki yanlış) hazırlayın.','bir-gun-bekleme':'Yanlış cevap veren ziyaretçi aynı kişiyle iletişim için 24 saat bekler.','rol-uyumu':'İletişim ve odalar kullanıcı rolüne göre çalışır.','guvenlik':'Katılım şifrenizi güvenli tutun.'})[b.dataset.guide]||'';if(b.dataset.img){const im=document.getElementById('gateActivePhoto');if(im)im.src=b.dataset.img;}}));
+document.querySelectorAll('.gate-eye').forEach(b=>b.addEventListener('click',()=>{const i=document.getElementById(b.dataset.target);if(i){i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Göster':'Gizle';}}));
+document.getElementById('gateOlForm')?.addEventListener('submit',async e=>{
+ e.preventDefault(); gateMessage('gKayitMesaj','');
+ const first=gateClean(document.getElementById('gAd').value), last=gateClean(document.getElementById('gSoyad').value), email=gateClean(document.getElementById('gEposta').value).toLowerCase(), phone=gateClean(document.getElementById('gTelefon').value), city=gateClean(document.getElementById('gSehirYas').value)||'Türkiye', role=document.getElementById('gRol').value, p1=document.getElementById('gSifre1').value,p2=document.getElementById('gSifre2').value, q=gateClean(document.getElementById('gSoru').value), correct=gateClean(document.getElementById('gDogru').value), wrong1=gateClean(document.getElementById('gYanlis1').value),wrong2=gateClean(document.getElementById('gYanlis2').value);
+ if(!first||!last||!email||!phone||!q||!correct||!wrong1||!wrong2)return gateMessage('gKayitMesaj','Lütfen tüm zorunlu alanları doldurun.');
+ if(p1.length<6)return gateMessage('gKayitMesaj','Şifre en az 6 karakter olmalıdır.'); if(p1!==p2)return gateMessage('gKayitMesaj','İki katılım şifresi eşleşmiyor.');
+ const btn=document.getElementById('gKayitBtn'); if(btn)btn.disabled=true;
+ try{const cred=await auth.createUserWithEmailAndPassword(email,p1),uid=cred.user.uid; const profile={id:uid,uid,name:first+' '+last,email,phone,city,age:25,role,isOnline:false,isRestricted:false,question:{text:q,opts:[correct,wrong1,wrong2],correctIndex:0},createdAt:Date.now()}; await db.ref('users/'+uid).set(profile); localStorage.setItem('eserkon_last_user',JSON.stringify({id:uid,name:profile.name,email})); registeredUsers=registeredUsers.filter(u=>u.uid!==uid&&u.email!==email);registeredUsers.unshift(profile);saveUsersToStorage(); await cred.user.sendEmailVerification(); await auth.signOut(); if(gateEl)gateEl.hidden=false; switchGatePane('gatePaneGiris'); gateMessage('gGirisMesaj','Kayıt oluşturuldu. E-posta adresinize gönderilen doğrulama bağlantısını onaylayın; ardından iki şifre alanıyla giriş yapın.',true);
+ }catch(err){console.error(err);let m='Kayıt başarısız: '+(err.message||'Bilinmeyen hata');if(err.code==='auth/email-already-in-use')m='Bu e-posta adresi zaten kayıtlı.';if(err.code==='auth/weak-password')m='Şifre en az 6 karakter olmalıdır.';gateMessage('gKayitMesaj',m);}finally{if(btn)btn.disabled=false;}
+});
+document.getElementById('gGirisForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();gateMessage('gGirisMesaj','');const a=document.getElementById('gSifreGiris1').value,b=document.getElementById('gSifreGiris2').value; if(!a||!b)return gateMessage('gGirisMesaj','İki şifre alanını da doldurun.');if(a!==b)return gateMessage('gGirisMesaj','İki katılım şifresi eşleşmiyor.');let rem;try{rem=JSON.parse(localStorage.getItem('eserkon_last_user')||'null')}catch(_){};if(!rem?.email)return gateMessage('gGirisMesaj','Bu cihazda kayıtlı hesap bulunamadı. İlk girişte e-posta ile giriş yapılmalıdır.');
+ try{const c=await auth.signInWithEmailAndPassword(rem.email,a);if(!c.user.emailVerified){await auth.signOut();throw new Error('Önce e-posta adresinize gönderilen doğrulama bağlantısını onaylayın.');}const snap=await db.ref('users/'+c.user.uid).once('value');const profile=snap.val();if(!profile)throw new Error('Katılımcı profili bulunamadı.');if(profile.isRestricted)throw new Error('Hesabınız kısıtlanmış.');profile.id=profile.uid||c.user.uid;profile.uid=c.user.uid;setActiveUser(profile);if(gateEl)gateEl.hidden=true;renderHomeProfiles();showView('vHome');toast('Giriş başarılı. Hoş geldiniz, '+profile.name);let pending=null;try{pending=JSON.parse(localStorage.getItem('eserkon_pending_profile_action')||'null')}catch(_){}if(pending&&pending.grantedUntil>Date.now()){const target=registeredUsers.find(x=>String(x.id)===String(pending.targetId)||String(x.uid)===String(pending.targetId));if(target){targetUser=target;pendingActionType=pending.actionType;localStorage.setItem('es_access_'+profile.id+'_'+target.id,JSON.stringify({grantedUntil:pending.grantedUntil}));localStorage.removeItem('eserkon_pending_profile_action');executeAction();}}
+ }catch(err){console.error(err);gateMessage('gGirisMesaj',err.code==='auth/wrong-password'||err.code==='auth/invalid-credential'?'Katılım şifresi hatalı.':(err.message||'Giriş yapılamadı.'));}
+});
+document.getElementById('gSifremiUnuttumAcBtn')?.addEventListener('click',()=>{const box=document.getElementById('gKurtarmaBox');const btn=document.getElementById('gSifremiUnuttumAcBtn');const opened=box?.classList.toggle('hidden-box')===false;btn?.setAttribute('aria-expanded',String(!!opened));const mark=document.getElementById('gKurtarmaOk');if(mark)mark.textContent=opened?'−':'＋';});
+document.getElementById('gKurtarmaBox')?.addEventListener('submit',async e=>{e.preventDefault();let rem;try{rem=JSON.parse(localStorage.getItem('eserkon_last_user')||'null')}catch(_){};if(!rem?.email)return gateMessage('gKurtarmaMesaj','Şifre sıfırlama için önce bu cihazda e-posta ile giriş yapmış olmalısınız.');try{await auth.sendPasswordResetEmail(rem.email);gateMessage('gKurtarmaMesaj','Şifre yenileme bağlantısı kayıtlı e-posta adresinize gönderildi.',true);}catch(err){gateMessage('gKurtarmaMesaj',err.message||'Şifre yenileme e-postası gönderilemedi.');}});
+document.getElementById('gEpostaTalepBtn')?.addEventListener('click',()=>{let rem;try{rem=JSON.parse(localStorage.getItem('eserkon_last_user')||'null')}catch(_){};if(!rem?.email)return gateMessage('gKurtarmaMesaj','Kayıtlı e-posta bulunamadı.');auth.sendPasswordResetEmail(rem.email).then(()=>gateMessage('gKurtarmaMesaj','Şifre yenileme bağlantısı e-posta adresinize gönderildi.',true)).catch(err=>gateMessage('gKurtarmaMesaj',err.message));});
+
 // Oturum durumunu dinle
 auth.onAuthStateChanged(user => {
     if(user){
+        if(gateEl) gateEl.hidden = true;
         db.ref('users/' + user.uid).once('value').then(snap => {
             const profile = snap.val();
             if(profile && !profile.isRestricted){
@@ -2710,6 +2990,12 @@ auth.onAuthStateChanged(user => {
                 if(idx >= 0) registeredUsers[idx] = profile;
             }
         }).catch(console.warn);
+    } else {
+        // Oturum açılmamış ziyaretçi ana sayfada kalır; giriş paneli yalnızca
+        // kullanıcı Giriş Yap / Katılımcı Ol düğmesine bastığında açılır.
+        setActiveUser(null);
+        if(gateEl) gateEl.hidden = true;
+        renderHomeProfiles();
     }
 });
 
