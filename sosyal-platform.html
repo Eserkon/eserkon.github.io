@@ -1186,7 +1186,7 @@ async function toggleMyDm(){dmAllowIncoming=!dmAllowIncoming;$('dmToggleBtn').te
 async function blockDmPeer(){if(!activeDmPeer)return;if(!confirm('Bu üyeyi engellemek istiyor musunuz?'))return;await blockUser(activeDmPeer)}
 async function loadDmSettings(){if(!uid()||uid().startsWith('local_'))return;const v=(await db.ref('dmSettings/'+uid()).once('value')).val()||{};dmAllowIncoming=v.allowMessages!==false;if($('dmToggleBtn'))$('dmToggleBtn').textContent=dmAllowIncoming?'🔒 Özel mesajlarımı kapat':'🔓 Özel mesajlarımı aç'}
 async function loadBlocks(){if(!uid()||uid().startsWith('local_'))return;blockedUsers=(await db.ref('blocks/'+uid()).once('value')).val()||{}}
-function bindPresence(){if(!uid()||uid().startsWith('local_'))return;const ref=db.ref('publicProfiles/'+uid()+'/online');dmPresenceRef=ref;ref.set(true);ref.onDisconnect().set(false);const all=db.ref('publicProfiles');unsubs.push(all);all.on('value',snap=>{const data=snap.val()||{};members.forEach(m=>{m.online=!!(data[m.id]&&data[m.id].online)});refreshDmPeople();if(activeDmPeer)dmPeerCard()});}
+function bindPresence(){if(!uid()||uid().startsWith('local_'))return;const ref=db.ref('publicProfiles/'+uid()+'/online');dmPresenceRef=ref;ref.onDisconnect().set(false).then(()=>ref.set(true)).catch(e=>console.warn('Çevrimiçi durumu ayarlanamadı',e));const all=db.ref('publicProfiles');unsubs.push(all);all.on('value',snap=>{const data=snap.val()||{};members.forEach(m=>{m.online=!!(data[m.id]&&data[m.id].online)});refreshDmPeople();if(activeDmPeer)dmPeerCard();if(activeCustomRoom)refreshInviteList()});}
 
 /* ===== Canlı etüt odaları ===== */
 let roomEnterTs=0;
@@ -1198,14 +1198,15 @@ async function toggleRoomPrivacy(){const r=customRoomsMap[activeCustomRoom];if(!
   try{await db.ref('etutRooms/'+activeCustomRoom+'/privacy').set(next);r.privacy=next;renderCustomStage();toast(next==='private'?'🔒 Oda özel yapıldı.':'🌐 Oda herkese açık yapıldı.')}
   catch(e){console.error(e);toast(permMsg(e,'Oda ayarı değiştirilemedi.'))}}
 function bindCustomRooms(){if(!uid()||uid().startsWith('local_'))return;const r=db.ref('etutRooms');unsubs.push(r);r.on('value',snap=>{customRoomsMap=snap.val()||{};renderCustomRooms();
+    Object.entries(customRoomsMap).forEach(([rid,room])=>{if(room&&room.status==='active'&&roomCount(room)===0){db.ref('etutRoomMsgs/'+rid).remove().catch(()=>{});db.ref('etutRooms/'+rid).remove().catch(e=>console.warn('Boş oda temizlenemedi',e))}});
     if(activeCustomRoom){const cr=customRoomsMap[activeCustomRoom];if(!cr||cr.status!=='active')exitCustomStage('Etüt odası kapatıldı.');else if(!(cr.participants||{})[uid()]&&Date.now()-roomEnterTs>5000)exitCustomStage('Odadan çıkarıldınız.');else renderCustomStage()}},
     e=>console.warn('Odalar okunamadı',e));
   const inv=db.ref('etutInvites/'+uid());unsubs.push(inv);inv.on('value',renderCustomInvites);}
 const roomCount=r=>Object.keys(r.participants||{}).length;
-function renderCustomRooms(){const all=Object.values(customRoomsMap).filter(r=>r&&r.id&&r.status==='active'&&roomCount(r)>0&&(r.privacy==='public'||(r.participants||{})[uid()]||(r.invites&&r.invites[uid()]&&r.invites[uid()].status!=='declined')));
+function renderCustomRooms(){const all=Object.values(customRoomsMap).filter(r=>r&&r.id&&r.status==='active'&&roomCount(r)>0&&(r.privacy==='public'||r.ownerUid===uid()||(r.invites&&r.invites[uid()]&&r.invites[uid()].status==='accepted')));
   const total=all.length,full=all.filter(r=>roomCount(r)>=(Number(r.capacity)||4)).length,empty=total-full,priv=all.filter(r=>r.privacy==='private').length;
   [['etutTotal',total],['etutFull',full],['etutEmpty',empty],['etutPrivate',priv]].forEach(([id,v])=>{if($(id))$(id).textContent=v});
-  const rows=all.filter(r=>r.privacy==='public'||(r.participants||{})[uid()]||(r.invites&&r.invites[uid()]&&r.invites[uid()].status==='accepted'));
+  const rows=all;
   $('customRoomsGrid').innerHTML=rows.map(r=>`<div class="card"><b>📖 ${esc(r.title)}</b><p class="muted">${esc(r.topic||'Genel')} · ${roomCount(r)}/${Number(r.capacity)||4} kişi · ${r.privacy==='private'?'🔒 Özel':'🌐 Açık'}</p><button class="btn gold" onclick="joinCustomRoom('${esc(r.id)}')">${(r.participants||{})[uid()]?'Odaya Dön':'Odaya Katıl'}</button></div>`).join('')||'<div class="empty">Şu anda açık etüt odası yok.</div>';}
 async function createCustomRoom(){const title=$('customRoomTitle').value.trim(),topic=$('customRoomTopic').value.trim(),capacity=Number($('customRoomCap').value)||4,privacy=$('customRoomPrivacy').value;
   if(!title)return toast('Lütfen oda adını yazın.');if(!topic)return toast('Lütfen ders konusunu yazın.');
