@@ -844,6 +844,23 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.database();
+// ESERKON ÜYELİK ERİŞİM KONTROLÜ — yetki kaydı sekreter tarafından yazılır.
+async function eserkonCheckMembership(uid){
+  const snap=await db.ref('memberships/'+uid).once('value');
+  const m=snap.val();
+  if(!m || m.status!=='approved') return {ok:false,message:'Üyeliğiniz henüz sekreterlik tarafından onaylanmadı. Ön kayıt sisteme giriş hakkı vermez.'};
+  const role=String(m.category||m.role||'normal').toLowerCase();
+  const free=/öğrenci|ogrenci|teacher|öğretmen|ogretmen/.test(role);
+  if(!free && m.initialFeePaid!==true) return {ok:false,message:'1.000 TL katılım ücretiniz doğrulanmadan sisteme giriş yapamazsınız.'};
+  if(!free && m.joinedAt){
+    const j=new Date(m.joinedAt); const now=new Date();
+    const due=new Date(j.getFullYear(),j.getMonth()+1,1); const current=new Date(now.getFullYear(),now.getMonth(),1);
+    if(current>=due && m.monthlyPaidThrough && String(m.monthlyPaidThrough)<current.getFullYear()+'-'+String(current.getMonth()+1).padStart(2,'0')) return {ok:false,message:'Aylık 500 TL üyelik aidatınızın ödemesi doğrulanana kadar erişiminiz beklemededir.'};
+    if(current>=due && !m.monthlyPaidThrough) return {ok:false,message:'Aylık 500 TL üyelik aidatınızın ödemesi doğrulanana kadar erişiminiz beklemededir.'};
+  }
+  return {ok:true,membership:m};
+}
+
 
 // ===== ORTAK AYARLAR: DOSYA YOLLARI (otomatik yedek yol denemesi) =====
 const MEDIA_BASES = ['../images/', 'images/', '/images/', 'https://www.eserkon.com.tr/images/'];
@@ -1709,8 +1726,13 @@ function handleLogin(){
                 return profile;
             });
         })
-        .then(profile => {
+        .then(async profile => {
             const fbUser = auth.currentUser;
+            if(fbUser && fbUser.email !== 'admin@eserkon.org'){
+                const eligibility=await eserkonCheckMembership(fbUser.uid);
+                if(!eligibility.ok){await auth.signOut();setActiveUser(null);alert(eligibility.message);return null;}
+            }
+            if(!profile) return null;
             if(fbUser && !fbUser.emailVerified){
                 fbUser.sendEmailVerification().catch(()=>{});
                 auth.signOut();
@@ -2977,12 +2999,13 @@ document.getElementById('gKurtarmaBox')?.addEventListener('submit',async e=>{e.p
 document.getElementById('gEpostaTalepBtn')?.addEventListener('click',()=>{let rem;try{rem=JSON.parse(localStorage.getItem('eserkon_last_user')||'null')}catch(_){};if(!rem?.email)return gateMessage('gKurtarmaMesaj','Kayıtlı e-posta bulunamadı.');auth.sendPasswordResetEmail(rem.email).then(()=>gateMessage('gKurtarmaMesaj','Şifre yenileme bağlantısı e-posta adresinize gönderildi.',true)).catch(err=>gateMessage('gKurtarmaMesaj',err.message));});
 
 // Oturum durumunu dinle
-auth.onAuthStateChanged(user => {
+auth.onAuthStateChanged(async user => {
     if(user){
         if(gateEl) gateEl.hidden = true;
-        db.ref('users/' + user.uid).once('value').then(snap => {
+        db.ref('users/' + user.uid).once('value').then(async snap => {
             const profile = snap.val();
             if(profile && !profile.isRestricted){
+                if(user.email !== 'admin@eserkon.org'){const eligibility=await eserkonCheckMembership(user.uid);if(!eligibility.ok){await auth.signOut();setActiveUser(null);alert(eligibility.message);return;}}
                 profile.id = profile.uid || user.uid;
                 profile.uid = user.uid;
                 setActiveUser(profile);
