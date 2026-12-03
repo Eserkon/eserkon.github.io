@@ -1,0 +1,206 @@
+ <!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESERKON | Üyelik Rehberi</title>
+<style>
+:root{--navy:#10243b;--navy2:#173a58;--gold:#d7ad62;--cream:#e9e3d8;--ink:#edf2f6;--muted:#c0cbd5;--white:#172d43;--line:#344b61;--green:#26745c;--shadow:0 18px 55px rgba(4,17,30,.28)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:linear-gradient(145deg,#0d2034,#1b3b56 58%,#10243b);color:#edf2f6;font-family:Inter,Segoe UI,Arial,sans-serif;line-height:1.6}
+header{background:linear-gradient(125deg,#0c2035,#1c4665);color:#fff;padding:22px max(5vw,20px) 78px;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;width:420px;height:420px;border:1px solid rgba(215,173,98,.25);border-radius:50%;right:-90px;top:-220px;box-shadow:0 0 0 35px rgba(215,173,98,.04),0 0 0 75px rgba(215,173,98,.03)}
+.nav{max-width:1120px;margin:auto;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.logo{font-weight:900;letter-spacing:3px;font-size:23px}.logo span{color:var(--gold)}
+.nav small{color:#d8e1e9;letter-spacing:1px}.nav-actions{display:flex;align-items:center;gap:18px}.home-btn{display:inline-block;text-decoration:none;color:#172b40;background:linear-gradient(135deg,#e4c487,#c7984d);padding:10px 15px;border-radius:10px;font-weight:800;font-size:13px;box-shadow:0 5px 15px rgba(0,0,0,.2)}.home-btn:hover{filter:brightness(1.08)}
+.hero{max-width:900px;margin:62px auto 0;text-align:center;position:relative;z-index:1}
+.eyebrow{color:var(--gold);font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:12px}
+h1{font-size:clamp(30px,5vw,49px);line-height:1.15;margin:12px 0 18px}
+.hero p{max-width:760px;margin:auto;color:#e0e8ef;font-size:17px}
+main{max-width:1120px;margin:-38px auto 80px;padding:0 20px;position:relative;z-index:2}
+.panel{background:#182f46;border:1px solid #3a5268;border-radius:22px;box-shadow:var(--shadow);padding:clamp(22px,4vw,42px)}
+.intro{text-align:center;margin-bottom:30px}.intro h2{font-size:clamp(24px,3vw,32px);color:#f4e7ce;margin:0 0 10px}.intro p{max-width:790px;margin:0 auto;color:#c7d2dc}
+.choice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
+.choice{border:1px solid #52677a;border-radius:18px;padding:26px 20px;text-align:left;background:#203b54;cursor:pointer;transition:.2s;display:flex;flex-direction:column;min-height:220px;color:#edf2f6}
+.choice:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 12px 30px rgba(16,36,59,.09)}
+.choice .symbol{width:100%;height:145px;border-radius:13px;background:#142b40;color:#d7ad62;display:grid;place-items:center;font-size:14px;margin-bottom:17px;overflow:hidden;border:1px dashed #8b795d;position:relative}.choice .image-slot img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;z-index:2}.choice .image-hint{font-size:13px;letter-spacing:.4px;color:#d7c39f}
+.choice h3{font-size:20px;color:#f4e7ce;margin:0 0 7px}.choice p{font-size:14px;color:#c4d0da;margin:0 0 20px}.choice strong{margin-top:auto;color:#9a702e;font-size:13px}
+.detail{display:none}.detail.active{display:block;animation:fade .3s ease}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.back{border:1px solid #e0bb78;background:linear-gradient(135deg,#d7ad62,#b8873d);color:#172b40;padding:11px 17px;border-radius:11px;font-weight:800;cursor:pointer;margin-bottom:22px;box-shadow:0 5px 15px rgba(0,0,0,.18)}
+.detail-head{background:linear-gradient(120deg,#10243b,#1c4665);color:#fff;border-radius:18px;padding:28px;margin-bottom:24px}
+.detail-head .eyebrow{display:block;margin-bottom:6px}.detail-head h2{font-size:30px;margin:0 0 8px}.detail-head p{margin:0;color:#dce6ee}
+.section-title{font-size:22px;color:var(--navy);margin:28px 0 8px}.section-lead{color:var(--muted);margin:0 0 18px}
+.info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.info{border:1px solid #405970;border-radius:15px;padding:18px;background:#203b54}
+.info h4{margin:0 0 5px;color:#f0d9ae;font-size:16px}.info p{margin:0;color:#c5d0da;font-size:14px}
+.benefit{border:1px solid #8a704d;background:#263d51;border-radius:18px;padding:24px;margin-top:22px}
+.benefit-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.benefit h3{margin:0;color:#f5e5c8;font-size:21px}
+.price{background:#f1e5cf;color:#79551e;border-radius:12px;padding:8px 13px;font-weight:800;font-size:14px}
+.benefit ul{padding-left:20px;margin:16px 0 0;color:#e5ebf0}.benefit li{padding:4px 0}
+.note{font-size:13px;color:#c1ccd6;margin-top:14px}
+.form-wrap{margin-top:28px;border-top:1px solid #405970;padding-top:25px}
+.form-wrap h3{color:#f3dfbd;font-size:23px;margin:0 0 5px}.form-wrap>p{color:#c3cfda;margin:0 0 20px}
+form{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}
+label{font-size:13px;font-weight:700;color:#e0e8ef}
+input,select,textarea{width:100%;border:1px solid #d8dee5;border-radius:10px;padding:12px 13px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(215,173,98,.35);border-color:var(--gold)}
+textarea{min-height:95px;resize:vertical}
+.filehint{font-size:12px;color:var(--muted)}
+.submit{grid-column:1/-1;border:0;border-radius:12px;background:var(--navy);color:#fff;padding:14px 20px;font-weight:800;font-size:15px;cursor:pointer}.submit:hover{background:var(--navy2)}
+.demo{grid-column:1/-1;padding:11px 13px;border-radius:10px;background:#203b54;color:#d0dbe4;font-size:12px;border:1px solid #405970}
+footer{text-align:center;padding:0 20px 40px;color:#c0ccd6;font-size:13px}
+@media(max-width:760px){.nav-actions{gap:8px}.nav-actions small{display:none}.home-btn{padding:9px 11px}.choice-grid{grid-template-columns:1fr}.choice{min-height:unset}.info-grid{grid-template-columns:1fr}form{grid-template-columns:1fr}.field.full,.submit,.demo{grid-column:1}.hero{margin-top:42px}.nav small{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav"><div class="logo">ESER<span>KON</span></div><div class="nav-actions"><small>YAŞAM MERKEZİ · ÜYELİK REHBERİ</small><a class="home-btn" href="index.html">⌂ Ana Sayfaya Dön</a></div></div>
+  <div class="hero">
+    <div class="eyebrow">Birlikte öğrenmek · paylaşmak · dayanışmak</div>
+    <h1>ESERKON üyeliğinizi<br>birlikte keşfedelim</h1>
+    <p>Size uygun üyelik türünü seçin; yararlanabileceğiniz imkânları, kullanım şeklini ve üyelik koşullarını adım adım inceleyin.</p>
+  </div>
+</header>
+<main>
+<section id="chooser" class="panel">
+  <div class="intro">
+    <h2>Önce sizi tanıyalım, size uygun üyeliği anlatalım.</h2>
+    <p>ESERKON üyesi olursanız eğitim, sosyal faaliyetler, dayanışma ve paylaşım imkânlarından yararlanabilirsiniz. Size uygun hizmetleri sunabilmemiz ve başvurunuzu değerlendirebilmemiz için öncelikle hangi grupta yer aldığınızı öğrenmek istiyoruz. Amacımız sizi gereksiz bilgilerle yormak değil, doğru üyelik ve hizmetlerle buluşturmak.</p>
+  </div>
+  <div class="choice-grid">
+    <button class="choice" onclick="showDetail('student')"><span class="symbol image-slot"><img src="images/ogrenci-kart.jpg" alt="Öğrenci üyeliği görseli" onerror="this.style.display='none'"><span class="image-hint">Öğrenci görseli</span></span><h3>Öğrenciyim</h3><p>Eğitim, etüt, sosyal etkinlik ve öğrenci dayanışması imkânlarını inceleyin.</p><strong>Öğrenci üyeliğini incele →</strong></button>
+    <button class="choice" onclick="showDetail('teacher')"><span class="symbol image-slot"><img src="images/ogretmen-kart.jpg" alt="Öğretmen üyeliği görseli" onerror="this.style.display='none'"><span class="image-hint">Öğretmen görseli</span></span><h3>Öğretmenim</h3><p>Öğretmenlere yönelik sosyal alanları ve üyelik imkânlarını keşfedin.</p><strong>Öğretmen üyeliğini incele →</strong></button>
+    <button class="choice" onclick="showDetail('member')"><span class="symbol image-slot"><img src="images/normal-katilimci-kart.jpg" alt="Normal katılımcı görseli" onerror="this.style.display='none'"><span class="image-hint">Katılımcı görseli</span></span><h3>Normal katılımcıyım</h3><p>ESERKON Yaşam Merkezi ve katılımcılara özel sosyal imkânları öğrenin.</p><strong>Katılımcı üyeliğini incele →</strong></button>
+  </div>
+  <p class="note" style="text-align:center;margin-top:18px">Kart görselleri daha sonra <strong>images</strong> klasörüne eklenecek şekilde hazırlandı. Dosya adları: ogrenci-kart.jpg, ogretmen-kart.jpg ve normal-katilimci-kart.jpg.</p>
+</section>
+
+<section id="student" class="panel detail">
+<button class="back" onclick="goBack()">← Üyelik türlerine dön</button>
+<div class="detail-head"><span class="eyebrow">Öğrenci üyeliği</span><h2>Eğitimde ve sosyal yaşamda yanınızdayız</h2><p>Öğrencilerin eğitim süreçlerini destekleyen, dayanışmayı ve güvenli sosyal etkileşimi önemseyen bir üyelik alanı.</p></div>
+<h3 class="section-title">ESERKON'da neler yapabilirsiniz?</h3>
+<p class="section-lead">Hizmetler, üyeliğiniz onaylandıktan sonra ilgili alanların kullanım kurallarına göre sunulur.</p>
+<div class="info-grid">
+ <div class="info"><h4>Ücretsiz etüt odaları</h4><p>İhtiyaç duyduğunuz dersi bildirirsiniz. Öğretmen uygunluğu değerlendirilir; uygunluk sağlandığında etüt programı oluşturularak size iletilir. Etütler için ayrıca ücret alınmaz.</p></div>
+ <div class="info"><h4>Arkadaş Bul ve Sosyal Platform</h4><p>Öğrencilere ayrılmış alanları kullanabilir; Sosyal Platform'daki etüt odalarında çalışmalar yapabilir, sosyal paylaşımlarda bulunabilir, arkadaşlarınıza fotoğraf ve mesaj gönderebilirsiniz.</p></div>
+ <div class="info"><h4>Yaşam Merkezi ikramları</h4><p>ESERKON Yaşam Merkezi'nde haftanın her günü ücretsiz kahvaltı, öğle yemeği, çay ve kahve hizmetlerinden yararlanabilirsiniz. İkramlar merkezde sunulur.</p></div>
+ <div class="info"><h4>Geziler ve ziyaretler</h4><p>TBMM'ye, bakanlıklara, kamu kurum ve kuruluşlarına düzenlenecek ziyaretlere ücretsiz katılabilirsiniz.</p></div>
+</div>
+<div class="benefit"><div class="benefit-top"><h3>Öğrenci üyeliği avantajları</h3><span class="price">Katılım: 1.000 TL</span></div>
+<ul>
+<li>ESERKON'un düzenleyeceği hediye yarışmalarına koşulsuz katılma hakkı.</li>
+<li>İhtiyaç sahibi öğrencilere, değerlendirme sonucuna göre ulaşım desteği.</li>
+<li>İhtiyaç sahibi öğrencilere, imkânlar ve değerlendirme doğrultusunda konaklama imkânı.</li>
+<li>İhtiyaç sahibi öğrencilere kırtasiye yardımı.</li>
+<li>Talep eden ve gerekli şartları sağlayan öğrenciler için burs desteğinin değerlendirilmesi.</li>
+<li>Öğrenciye özel Arkadaş Bul ve Sosyal Platform alanlarından yararlanma.</li>
+</ul>
+<p class="note"><strong>Ödeme açıklaması:</strong> Üyeliğe katılırken 1.000 TL katılım ücreti ödenir. Aylık 500 TL üyelik aidatı, katılımı izleyen aydan itibaren başlar; ilk katılım ayında ayrıca aylık aidat alınmaz. Ulaşım, konaklama, kırtasiye ve burs destekleri ihtiyaç ve uygunluk değerlendirmesine bağlıdır; her öğrenci için otomatik destek anlamına gelmez.</p>
+</div>
+<div class="form-wrap"><h3>Öğrenci ön başvuru formu</h3><p>Başvurunuzu değerlendirebilmemiz için aşağıdaki bilgileri doldurun. Kimlik belgenizin ön ve arka yüzünü dosya olarak ekleyin.</p>
+<form onsubmit="demoSubmit(event)">
+ <div class="field"><label>Adınız Soyadınız *</label><input required name="name"></div>
+ <div class="field"><label>Doğum tarihiniz *</label><input required type="date" name="birth"></div>
+ <div class="field"><label>Telefon numaranız *</label><input required type="tel" name="phone" placeholder="05__ ___ __ __"></div>
+ <div class="field"><label>E-posta adresiniz *</label><input required type="email" name="email"></div>
+ <div class="field"><label>Okulunuz *</label><input required name="school"></div>
+ <div class="field"><label>Sınıfınız *</label><input required name="grade" placeholder="Örn. 10. sınıf"></div>
+ <div class="field"><label>Bölümünüz / alanınız</label><input name="department"></div>
+ <div class="field"><label>İl / ilçe</label><input name="location"></div>
+ <div class="field full"><label>Etüt almak istediğiniz dersler</label><input name="lessons" placeholder="Örn. Matematik, fizik, İngilizce"></div>
+ <div class="field"><label>Kimlik belgesi – ön yüz *</label><input required type="file" accept="image/*,.pdf" name="id_front"><span class="filehint">JPG, PNG veya PDF</span></div>
+ <div class="field"><label>Kimlik belgesi – arka yüz *</label><input required type="file" accept="image/*,.pdf" name="id_back"><span class="filehint">JPG, PNG veya PDF</span></div>
+ <div class="field full"><label>Eklemek istediğiniz bilgi</label><textarea name="note" placeholder="Varsa eğitim ihtiyaçlarınızı veya başvurunuzla ilgili notunuzu yazabilirsiniz."></textarea></div>
+ <div class="field full"><label><input required type="checkbox" style="width:auto"> Başvuru bilgilerimin üyelik değerlendirmesi amacıyla kullanılmasını kabul ediyorum.</label></div>
+ <div class="demo">Bu dosya yalnızca taslaktır. Kimlik görselleri şu anda herhangi bir sunucuya yüklenmez veya kaydedilmez.</div>
+ <button class="submit">Öğrenci ön başvurusunu gönder</button>
+</form></div>
+</section>
+
+<section id="teacher" class="panel detail">
+<button class="back" onclick="goBack()">← Üyelik türlerine dön</button>
+<div class="detail-head"><span class="eyebrow">Öğretmen üyeliği</span><h2>Bilginizi, deneyiminizi ve dayanışmayı paylaşın</h2><p>Öğretmenler için sosyal iletişim, mesleki paylaşım ve öğrencilerin eğitim yolculuğuna katkı sunma imkânları.</p></div>
+<h3 class="section-title">ESERKON'da neler yapabilirsiniz?</h3>
+<p class="section-lead">Öğretmen üyeliğiniz onaylandığında size ayrılmış alanları kullanabilirsiniz.</p>
+<div class="info-grid">
+ <div class="info"><h4>Öğretmenlere özel sohbet</h4><p>Yalnızca öğretmen üyelerine açık öğretmen sohbet alanını ve Arkadaş Bul sohbet uygulamasını kullanabilirsiniz.</p></div>
+ <div class="info"><h4>Sosyal Platform</h4><p>Anılarınızı, çalışmalarınızı ve paylaşımlarınızı yayımlayabileceğiniz ESERKON Sosyal Platformu'ndan yararlanabilirsiniz. Öğretmenlere ayrılmış alanlar öğretmen üyelerine özeldir.</p></div>
+ <div class="info"><h4>Öğrencilerle etüt</h4><p>Öğrencilerle yalnızca ortak etüt odalarında bir araya gelerek planlanan eğitim çalışmalarına katkı sunabilirsiniz.</p></div>
+ <div class="info"><h4>Yaşam Merkezi ve ziyaretler</h4><p>ESERKON Yaşam Merkezi'nde haftanın her günü ücretsiz kahvaltı, öğle yemeği, çay ve kahve hizmetlerinden yararlanabilir; TBMM, bakanlıklar ve kamu kurum ve kuruluşlarına düzenlenen ziyaretlere ücretsiz katılabilirsiniz.</p></div>
+</div>
+<div class="benefit"><div class="benefit-top"><h3>Öğretmen üyeliği avantajları</h3><span class="price">Ücretsiz üyelik · Aidat yok</span></div>
+<ul><li>Üyelik başlangıç ücreti ve aylık aidat ödemezsiniz.</li><li>Öğretmenlere ayrılmış sohbet ve sosyal platform alanlarını kullanabilirsiniz.</li><li>Öğrencilere sunulan kamu kurumu ziyaretlerine ücretsiz katılabilirsiniz.</li><li>ESERKON Yaşam Merkezi'nin belirtilen ücretsiz ikramlarından yararlanabilirsiniz.</li></ul>
+<p class="note">Öğretmen ve öğrenci alanları birbirinden ayrıdır. Öğretmenler ve öğrenciler yalnızca ortak etüt odalarında eğitim amacıyla bir araya gelir.</p>
+</div>
+<div class="form-wrap"><h3>Öğretmen ön başvuru formu</h3><p>Branş ve eğitim bilgilerinizi paylaşarak başvurunuzu oluşturun.</p>
+<form onsubmit="demoSubmit(event)">
+ <div class="field"><label>Adınız Soyadınız *</label><input required name="name"></div>
+ <div class="field"><label>Doğum tarihiniz</label><input type="date" name="birth"></div>
+ <div class="field"><label>Telefon numaranız *</label><input required type="tel" name="phone"></div>
+ <div class="field"><label>E-posta adresiniz *</label><input required type="email" name="email"></div>
+ <div class="field"><label>Branşınız *</label><input required name="branch" placeholder="Örn. Matematik öğretmenliği"></div>
+ <div class="field"><label>Mezun olduğunuz bölüm *</label><input required name="department"></div>
+ <div class="field"><label>Mezuniyet / unvan durumunuz</label><input name="qualification"></div>
+ <div class="field"><label>Öğretmenlik deneyiminiz</label><input name="experience" placeholder="Örn. 5 yıl"></div>
+ <div class="field full"><label>Ders verebileceğiniz alanlar</label><textarea name="subjects" placeholder="Dersleri ve uygun olduğunuz seviyeleri yazabilirsiniz."></textarea></div>
+ <div class="field full"><label>Eklemek istediğiniz bilgi</label><textarea name="note"></textarea></div>
+ <div class="field full"><label><input required type="checkbox" style="width:auto"> Başvuru bilgilerimin üyelik değerlendirmesi amacıyla kullanılmasını kabul ediyorum.</label></div>
+ <div class="demo">Bu form taslak amaçlıdır; herhangi bir yere veri göndermez.</div>
+ <button class="submit">Öğretmen ön başvurusunu gönder</button>
+</form></div>
+</section>
+
+<section id="member" class="panel detail">
+<button class="back" onclick="goBack()">← Üyelik türlerine dön</button>
+<div class="detail-head"><span class="eyebrow">Normal katılımcı üyeliği</span><h2>Paylaşımın ve dayanışmanın parçası olun</h2><p>ESERKON Yaşam Merkezi'nin sosyal imkânlarından yararlanın, kendi katılımcı topluluğunuzla iletişim kurun.</p></div>
+<h3 class="section-title">ESERKON'da neler yapabilirsiniz?</h3>
+<p class="section-lead">Üyeliğiniz onaylandığında katılımcılara ayrılmış alanlardan ve merkez hizmetlerinden yararlanabilirsiniz.</p>
+<div class="info-grid">
+ <div class="info"><h4>Arkadaş Bul sohbet alanı</h4><p>Normal katılımcılara ayrılmış sohbet alanında kendi üyelik grubunuzdaki kişilerle iletişim kurabilirsiniz.</p></div>
+ <div class="info"><h4>Sosyal Platform</h4><p>Katılımcılara ayrılmış alanda sosyal paylaşımlar yapabilir, fotoğraf ve mesaj gönderebilirsiniz. Diğer üyelik gruplarının özel alanları size kapalıdır.</p></div>
+ <div class="info"><h4>Yaşam Merkezi ikramları</h4><p>ESERKON Yaşam Merkezi'nde haftanın her günü ücretsiz kahvaltı, öğle yemeği, çay ve kahve hizmetlerinden yararlanabilirsiniz. İkramlar merkezde sunulur.</p></div>
+ <div class="info"><h4>Geziler ve kamu kurumu ziyaretleri</h4><p>TBMM, bakanlıklar, kamu kurum ve kuruluşlarına ESERKON tarafından düzenlenecek ziyaretlere ücretsiz katılabilirsiniz.</p></div><div class="info"><h4>Sosyal etkinlikler</h4><p>ESERKON tarafından düzenlenen ve katılımcı üyeliğine açık etkinlikleri takip edebilir, uygun etkinliklere katılabilirsiniz.</p></div>
+</div>
+<div class="benefit"><div class="benefit-top"><h3>Normal katılımcı üyeliği avantajları</h3><span class="price">Katılım: 1.000 TL</span></div>
+<ul><li>ESERKON'un düzenleyeceği hediye yarışmalarına katılma hakkı.</li><li>Normal katılımcılara özel Arkadaş Bul sohbet alanını kullanma.</li><li>Normal katılımcılara özel Sosyal Platform alanında paylaşım yapma, fotoğraf ve mesaj gönderme.</li><li>ESERKON Yaşam Merkezi'nin belirtilen ücretsiz ikramlarından yararlanma.</li></ul>
+<p class="note"><strong>Ödeme açıklaması:</strong> Üyeliğe katılırken 1.000 TL katılım ücreti ödenir. Aylık 500 TL üyelik aidatı, katılımı izleyen aydan itibaren başlar; ilk katılım ayında ayrıca aylık aidat alınmaz. Öğrenci ve öğretmen üyelerine ayrılmış sohbet ve sosyal paylaşım alanları normal katılımcılara açık değildir.</p>
+</div>
+<div class="form-wrap"><h3>Normal katılımcı ön başvuru formu</h3><p>Üyelik başvurunuz için temel iletişim bilgilerinizi girin ve kimlik belgenizin ön ve arka yüzünü ekleyin.</p>
+<form onsubmit="demoSubmit(event)">
+ <div class="field"><label>Adınız Soyadınız *</label><input required name="name"></div>
+ <div class="field"><label>Doğum tarihiniz *</label><input required type="date" name="birth"></div>
+ <div class="field"><label>Telefon numaranız *</label><input required type="tel" name="phone"></div>
+ <div class="field"><label>E-posta adresiniz *</label><input required type="email" name="email"></div>
+ <div class="field"><label>Mesleğiniz</label><input name="profession"></div>
+ <div class="field"><label>İl / ilçe *</label><input required name="location"></div>
+ <div class="field"><label>Kimlik belgesi – ön yüz *</label><input required type="file" accept="image/*,.pdf" name="id_front"><span class="filehint">JPG, PNG veya PDF</span></div>
+ <div class="field"><label>Kimlik belgesi – arka yüz *</label><input required type="file" accept="image/*,.pdf" name="id_back"><span class="filehint">JPG, PNG veya PDF</span></div>
+ <div class="field full"><label>Adresiniz</label><textarea name="address"></textarea></div>
+ <div class="field full"><label>Kısaca kendinizden bahsedin</label><textarea name="about"></textarea></div>
+ <div class="field full"><label>Eklemek istediğiniz bilgi</label><textarea name="note"></textarea></div>
+ <div class="field full"><label><input required type="checkbox" style="width:auto"> Başvuru bilgilerimin üyelik değerlendirmesi amacıyla kullanılmasını kabul ediyorum.</label></div>
+ <div class="demo">Kimlik dosyaları yalnızca bu taslakta seçilebilir; şu anda herhangi bir sunucuya yüklenmez veya kaydedilmez.</div>
+ <button class="submit">Katılımcı ön başvurusunu gönder</button>
+</form></div>
+</section>
+</main>
+<footer>ESERKON Yaşam Merkezi · Üyelik rehberi taslağı<br>Bu çalışma önizleme amaçlıdır. Ücretler, destekler ve başvuru koşulları yayına alınmadan önce ESERKON tarafından son kez doğrulanmalıdır.</footer>
+<script>
+function showDetail(id){
+ document.getElementById('chooser').style.display='none';
+ document.querySelectorAll('.detail').forEach(x=>x.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function goBack(){
+ document.querySelectorAll('.detail').forEach(x=>x.classList.remove('active'));
+ document.getElementById('chooser').style.display='block';
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function demoSubmit(e){
+ e.preventDefault();
+ alert('Bu bir taslaktır. Form henüz gönderime veya Firebase sistemine bağlı değildir.');
+}
+</script>
+</body>
+</html>
