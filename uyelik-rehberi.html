@@ -296,7 +296,7 @@ document.addEventListener('submit',function(e){
  btn.disabled=true;btn.textContent='Gönderiliyor...';say('Başvurunuz gönderiliyor...');
  var fF=form.querySelector('[name=id_front]').files[0],fB=form.querySelector('[name=id_back]').files[0];
  Promise.all([compress(fF),compress(fB)]).then(function(d){
-  return db.ref('kimlik_belgeleri/rehber_'+now).set({on:d[0],arka:d[1],tarih:new Date().toLocaleString('tr-TR')});
+  return db.ref('kimlik_belgeleri/rehber_'+now).set({on:d[0],arka:d[1],tarih:new Date().toLocaleString('tr-TR')});.
  }).then(function(){
   data.kimlikVar=true;
   return db.ref(PATHS[type]+'/rehber_'+now).set(data);
