@@ -50,6 +50,13 @@ details p{margin:0;padding:0 14px 12px;font-size:14px;color:#d5dfe8}
 #formBox.on{display:block;animation:f .3s}
 @keyframes f{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .warn{text-align:center;color:#f5a623;font-size:13px;margin:0 0 14px}
+select{width:100%;border:0;padding:12px 13px;margin-bottom:8px;font:14px inherit;font-family:inherit;background:#fff;color:#172d43;border-radius:0}
+.yn{background:rgba(255,255,255,.07);border-radius:6px;padding:10px 12px;margin-bottom:8px}
+.yn .q{display:block;font-size:13.5px;color:#edf2f6;margin-bottom:6px}
+.yn label{display:inline-flex;align-items:center;gap:6px;margin-right:18px;font-size:14px;cursor:pointer}
+.yn input{width:auto;margin:0}
+.dx{border:1px solid #d7ad62;border-radius:8px;padding:12px;margin:4px 0 10px;background:rgba(215,173,98,.08)}
+.dxnote{background:#f1e5cf;color:#5b3d12;border-radius:6px;padding:10px 12px;font-size:13.5px;font-weight:600;margin:0 0 10px}
 input,textarea{width:100%;border:0;padding:12px 13px;margin-bottom:8px;font:14px inherit;font-family:inherit;background:#fff;color:#172d43;-webkit-text-fill-color:#172d43;border-radius:0}
 input::placeholder,textarea::placeholder{color:#7a8794;opacity:1}
 input:focus,textarea:focus{outline:2px solid #d7ad62}
@@ -119,15 +126,16 @@ var T={
   ],
   benefitTitle:`Öğrenci üyeliği avantajları`,price:`Katılım: 1.000 TL`,
   benefits:[`ESERKON'un düzenleyeceği hediye yarışmalarına koşulsuz katılma hakkı.`,`İhtiyaç sahibi öğrencilere, değerlendirme sonucuna göre ulaşım desteği.`,`İhtiyaç sahibi öğrencilere, imkânlar ve değerlendirme doğrultusunda konaklama imkânı.`,`İhtiyaç sahibi öğrencilere kırtasiye yardımı.`,`Talep eden ve gerekli şartları sağlayan öğrenciler için burs desteğinin değerlendirilmesi.`,`Öğrenciye özel Arkadaş Bul ve Sosyal Platform alanlarından yararlanma.`],
-  pay:PAYNOTE+` Ulaşım, konaklama, kırtasiye ve burs destekleri ihtiyaç ve uygunluk değerlendirmesine bağlıdır; her öğrenci için otomatik destek anlamına gelmez.`,
+  pay:PAYNOTE+` Ulaşım, konaklama, kırtasiye ve burs destekleri ihtiyaç ve uygunluk değerlendirmesine bağlıdır; her öğrenci için otomatik destek anlamına gelmez. Bu desteklerden yararlanmak veya ileride yararlanmak isteyen öğrencilerin maddi durumlarını ve gelir durumlarını belgelendirmeleri gerekir.`,
   faq:[
    [`Etüt odaları ücretli mi?`,`Hayır. Etütler için ayrıca ücret alınmaz.`],
    [`Burs ve diğer destekler otomatik mi veriliyor?`,`Hayır. Destekler ihtiyaç ve uygunluk değerlendirmesine bağlıdır; her öğrenci için otomatik destek anlamına gelmez.`],
+   [`Destek için neleri belgelendirmem gerekir?`,`Konaklama, burs, ulaşım veya kırtasiye desteği isteyen öğrencilerin maddi durumlarını ve gelir durumlarını belgelendirmeleri gerekir. Desteği ileride talep etmeyi düşünenler için de aynıdır.`],
    [`Aylık aidat ne zaman başlıyor?`,`Katılımı izleyen aydan itibaren. İlk katılım ayında ayrıca aylık aidat alınmaz.`],
    [`Öğretmenlerle ilişkim nasıl olacak?`,`Öğretmen ve öğrenci alanları birbirinden ayrıdır. Öğretmenlerle yalnızca ortak etüt odalarında, eğitim amacıyla bir araya gelirsiniz.`]
   ],
   btn:`Öğrenci ön başvuru formuna geç »`,
-  form:function(){return row(f('ad','Adınız',{req:1}),f('soyad','Soyadınız',{req:1}))+lab('Doğum tarihiniz')+f('dogum','',{req:1,type:'date',title:'Doğum tarihiniz'})+row(f('phone','Cep telefonu (05__ ___ __ __)',{req:1,type:'tel'}),f('email','E-posta adresiniz',{req:1,type:'email'}))+row(f('okul','Okulunuz',{req:1}),f('sinif','Sınıfınız (Örn. 10. sınıf)',{req:1}))+row(f('bolum','Bölüm / alan'),f('il','İl / ilçe'))+f('dersler','Etüt almak istediğiniz dersler')+ta('not','Eklemek istediğiniz bilgi');}
+  form:function(){return row(f('ad','Adınız',{req:1}),f('soyad','Soyadınız',{req:1}))+lab('Doğum tarihiniz')+f('dogum','',{req:1,type:'date',title:'Doğum tarihiniz'})+row(f('phone','Cep telefonu (05__ ___ __ __)',{req:1,type:'tel'}),f('email','E-posta adresiniz',{req:1,type:'email'}))+row(f('okul','Okulunuz',{req:1}),f('sinif','Sınıfınız (Örn. 10. sınıf)',{req:1}))+row(f('bolum','Bölüm / alan'),f('il','İl / ilçe'))+f('dersler','Etüt almak istediğiniz dersler')+destekBlock()+ta('not','Eklemek istediğiniz bilgi');}
  },
  teacher:{
   eyebrow:`Öğretmen üyeliği`,head:`Bilginizi, deneyiminizi ve dayanışmayı paylaşın`,
@@ -188,6 +196,29 @@ function lab(t){return '<span class="lab">'+t+'</span>';}
 function idFields(){return '<span class="bar" style="margin-top:10px">Kimlik belgesi</span><p class="lab" style="margin-bottom:8px">Kimliğinizin ön ve arka yüzünün okunaklı birer fotoğrafını ekleyin (JPG, PNG veya WEBP). Telefonla çekebilirsiniz.</p>'
  +lab('Kimlik – ön yüz *')+'<input required type="file" name="id_front" accept="image/jpeg,image/png,image/webp">'
  +lab('Kimlik – arka yüz *')+'<input required type="file" name="id_back" accept="image/jpeg,image/png,image/webp">';}
+function yn(name,q){return '<div class="yn"><span class="q">'+q+'</span><label><input type="radio" name="'+name+'" value="Evet" required> Evet</label><label><input type="radio" name="'+name+'" value="Hayır" required> Hayır</label></div>';}
+function destekBlock(){
+ return '<span class="bar" style="margin-top:10px">Destek talepleri</span><p class="lab" style="margin-bottom:8px">ESERKON desteklerinin tamamı ihtiyaç ve uygunluk değerlendirmesine bağlıdır. Lütfen her soruyu Evet veya Hayır olarak cevaplayın.</p>'
+ +yn('destek_konaklama',`ESERKON'dan konaklama yardımı almak istiyor musunuz?`)
+ +yn('destek_burs',`Burs ihtiyacınız var mı veya burstan yararlanmak ya da ileride burs başvurusu yapmak istiyor musunuz?`)
+ +yn('destek_ulasim',`Ulaşım desteğinden yararlanmak istiyor musunuz?`)
+ +yn('destek_kirtasiye',`Kırtasiye yardımından yararlanmak istiyor musunuz?`)
+ +'<div id="destekExtra" class="dx" style="display:none"><p class="dxnote" id="dxnote"></p>'
+ +lab('Ailenizin / hanenizin aylık toplam geliri')
+ +'<select name="hane_geliri"><option value="">Seçiniz</option><option>0 - 5.000 TL</option><option>5.000 - 10.000 TL</option><option>10.000 - 20.000 TL</option><option>20.000 TL ve üzeri</option></select>'
+ +lab('Hanede yaşayan kişi sayısı')+f('hane_kisi','Örn. 4',{type:'number'})
+ +lab('Maddi durumunuzu kısaca açıklayın')+ta('destek_gerekce','Talebinizin gerekçesini ve ailenizin maddi durumunu yazın')
+ +'<label class="kvkk"><input type="checkbox" name="belge_onay" value="Evet"> Maddi durumumu ve gelir durumumu belgelendireceğimi kabul ediyorum.</label></div>';
+}
+function updateDestek(form){
+ var ad={konaklama:'Konaklama yardımı',burs:'Burs',ulasim:'Ulaşım desteği',kirtasiye:'Kırtasiye yardımı'},sel=[];
+ Object.keys(ad).forEach(function(k){var c=form.querySelector('[name=destek_'+k+']:checked');if(c&&c.value==='Evet')sel.push(ad[k]);});
+ var box=form.querySelector('#destekExtra'),on=sel.length>0;
+ box.style.display=on?'block':'none';
+ form.querySelector('#dxnote').textContent='Seçtiğiniz destek: '+sel.join(', ')+'. Bu destek talebi için maddi durumunuzu ve gelir durumunuzu belgelendirmeniz gerekir. Burs veya diğer desteği ileride talep etmeyi düşünüyorsanız da aynı belgelendirme geçerlidir.';
+ ['hane_geliri','hane_kisi','destek_gerekce','belge_onay'].forEach(function(n){var el=form.querySelector('[name='+n+']');if(el)el.required=on;});
+}
+document.addEventListener('change',function(e){var fm=e.target.form;if(fm&&fm.dataset&&fm.dataset.type==='student'&&/^destek_/.test(e.target.name))updateDestek(fm);});
 function compress(file){return new Promise(function(res,rej){
  if(!file){rej(new Error('Kimlik belgesinin ön ve arka yüzünü ekleyin.'));return;}
  if(!/^image\/(jpeg|png|webp)$/.test(file.type)){rej(new Error('Kimlik görseli JPG, PNG veya WEBP olmalıdır.'));return;}
@@ -255,10 +286,10 @@ document.addEventListener('submit',function(e){
  if(!db){say('Bağlantı kurulamadı: '+initErr,'err');return;}
  try{var last=+localStorage.getItem('uyelikRehberSon')||0;if(Date.now()-last<20000){say('Lütfen birkaç saniye bekleyip tekrar deneyin.','err');return;}}catch(_){}
  var v={};
- form.querySelectorAll('input[name],textarea[name]').forEach(function(el){if(el.name==='web'||el.type==='file')return;v[el.name]=el.value.trim();});
+ form.querySelectorAll('input[name],textarea[name]').forEach(function(el){if(el.name==='web'||el.type==='file')return;if((el.type==='radio'||el.type==='checkbox')&&!el.checked)return;v[el.name]=el.value.trim();});
  var now=Date.now(),ad=((v.ad||'')+' '+(v.soyad||'')).trim();
  var ozet=LABEL[type]+' ön başvurusu (Üyelik Rehberi)';
- if(type==='student')ozet+=' · '+(v.okul||'')+' '+(v.sinif||'');
+ if(type==='student'){ozet+=' · '+(v.okul||'')+' '+(v.sinif||'');var dn=[];if(v.destek_konaklama==='Evet')dn.push('Konaklama');if(v.destek_burs==='Evet')dn.push('Burs');if(v.destek_ulasim==='Evet')dn.push('Ulaşım');if(v.destek_kirtasiye==='Evet')dn.push('Kırtasiye');if(dn.length)ozet+=' · Destek talebi: '+dn.join(', ');}
  if(type==='teacher')ozet+=' · '+(v.brans||'');
  if(type==='normal'&&v.meslek)ozet+=' · '+v.meslek;
  var data=Object.assign({},v,{id:'rehber_'+now,name:ad,adsoyad:ad,dogumTarihi:v.dogum||'',message:ozet,talep:LABEL[type],meslek:v.meslek||v.brans||'',kaynak:'Üyelik Rehberi',uyelikTuru:LABEL[type],status:'BEKLİYOR',date:new Date().toLocaleString('tr-TR'),timestamp:now});
