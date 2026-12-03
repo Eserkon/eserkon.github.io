@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -7,12 +7,11 @@
 <style>
 :root{--navy:#10243b;--navy2:#173a58;--gold:#d7ad62;--cream:#e9e3d8;--ink:#edf2f6;--muted:#c0cbd5;--white:#172d43;--line:#344b61;--green:#26745c;--shadow:0 18px 55px rgba(4,17,30,.28)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:linear-gradient(145deg,#0d2034,#1b3b56 58%,#10243b);color:#edf2f6;font-family:Inter,Segoe UI,Arial,sans-serif;line-height:1.6}
-header{background:linear-gradient(125deg,#0c2035,#1c4665);color:#fff;padding:22px max(5vw,20px) 78px;position:relative;overflow:hidden}
-header:after{content:"";position:absolute;width:420px;height:420px;border:1px solid rgba(215,173,98,.25);border-radius:50%;right:-90px;top:-220px;box-shadow:0 0 0 35px rgba(215,173,98,.04),0 0 0 75px rgba(215,173,98,.03)}
-.nav{max-width:1120px;margin:auto;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
-.logo{font-weight:900;letter-spacing:3px;font-size:23px}.logo span{color:var(--gold)}
-.nav small{color:#d8e1e9;letter-spacing:1px}.nav-actions{display:flex;align-items:center;gap:18px}.home-btn{display:inline-block;text-decoration:none;color:#172b40;background:linear-gradient(135deg,#e4c487,#c7984d);padding:10px 15px;border-radius:10px;font-weight:800;font-size:13px;box-shadow:0 5px 15px rgba(0,0,0,.2)}.home-btn:hover{filter:brightness(1.08)}
-.hero{max-width:900px;margin:62px auto 0;text-align:center;position:relative;z-index:1}
+header{height:50px;background:#5b3924;color:#fff;padding:5px max(5vw,20px);position:relative;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.nav{max-width:950px;height:40px;margin:auto;display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:900;letter-spacing:0;font-size:23px;line-height:1}.logo .l1{color:#e53935}.logo .l2{color:#000000}.logo .l3{color:#2478e8}.logo .l4{color:#ffffff}.logo .l5{color:#26a65b}.logo .l6{color:#26a65b}.logo .l7{color:#ffffff}
+.nav-actions{display:flex;align-items:center;gap:18px}.nav-actions small{display:none}.home-btn{display:inline-block;text-decoration:none;color:#fff;background:#2467e8;padding:7px 20px;border-radius:22px;font-weight:800;font-size:12px;box-shadow:0 3px 8px rgba(0,0,0,.18)}.home-btn:hover{filter:brightness(1.08)}
+.hero{max-width:900px;margin:42px auto 0;text-align:center;position:relative;z-index:1;padding:0 20px 65px}
 .eyebrow{color:var(--gold);font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:12px}
 h1{font-size:clamp(30px,5vw,49px);line-height:1.15;margin:12px 0 18px}
 .hero p{max-width:760px;margin:auto;color:#e0e8ef;font-size:17px}
@@ -47,20 +46,23 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(215,173,98,.35);b
 textarea{min-height:95px;resize:vertical}
 .filehint{font-size:12px;color:var(--muted)}
 .submit{grid-column:1/-1;border:0;border-radius:12px;background:var(--navy);color:#fff;padding:14px 20px;font-weight:800;font-size:15px;cursor:pointer}.submit:hover{background:var(--navy2)}
-.demo{grid-column:1/-1;padding:11px 13px;border-radius:10px;background:#203b54;color:#d0dbe4;font-size:12px;border:1px solid #405970}
+.demo{grid-column:1/-1;padding:11px 13px;border-radius:10px;background:#203b54;color:#d0dbe4;font-size:12px;border:1px solid #405970}.form-status{grid-column:1/-1;margin:4px 0 0;color:#e4c487;font-weight:700;min-height:22px}.submit:disabled{opacity:.65;cursor:wait}
 footer{text-align:center;padding:0 20px 40px;color:#c0ccd6;font-size:13px}
-@media(max-width:760px){.nav-actions{gap:8px}.nav-actions small{display:none}.home-btn{padding:9px 11px}.choice-grid{grid-template-columns:1fr}.choice{min-height:unset}.info-grid{grid-template-columns:1fr}form{grid-template-columns:1fr}.field.full,.submit,.demo{grid-column:1}.hero{margin-top:42px}.nav small{display:none}}
+@media(max-width:760px){.nav{max-width:100%}.nav-actions{gap:8px}.home-btn{padding:7px 16px}.logo{font-size:21px}.choice-grid{grid-template-columns:1fr}.choice{min-height:unset}.info-grid{grid-template-columns:1fr}form{grid-template-columns:1fr}.field.full,.submit,.demo{grid-column:1}.hero{margin-top:42px}.nav small{display:none}}
 </style>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 </head>
 <body>
 <header>
-  <div class="nav"><div class="logo">ESER<span>KON</span></div><div class="nav-actions"><small>YAŞAM MERKEZİ · ÜYELİK REHBERİ</small><a class="home-btn" href="index.html">⌂ Ana Sayfaya Dön</a></div></div>
-  <div class="hero">
-    <div class="eyebrow">Birlikte öğrenmek · paylaşmak · dayanışmak</div>
-    <h1>ESERKON üyeliğinizi<br>birlikte keşfedelim</h1>
-    <p>Size uygun üyelik türünü seçin; yararlanabileceğiniz imkânları, kullanım şeklini ve üyelik koşullarını adım adım inceleyin.</p>
-  </div>
+  <div class="nav"><div class="logo" aria-label="ESERKON"><span class="l1">E</span><span class="l2">S</span><span class="l3">E</span><span class="l4">R</span><span class="l5">K</span><span class="l6">O</span><span class="l7">N</span></div><div class="nav-actions"><a class="home-btn" href="index.html">Ana Sayfa</a></div></div>
 </header>
+<div class="hero">
+  <div class="eyebrow">Birlikte öğrenmek · paylaşmak · dayanışmak</div>
+  <h1>ESERKON üyeliğinizi<br>birlikte keşfedelim</h1>
+  <p>Size uygun üyelik türünü seçin; yararlanabileceğiniz imkânları, kullanım şeklini ve üyelik koşullarını adım adım inceleyin.</p>
+</div>
 <main>
 <section id="chooser" class="panel">
   <div class="intro">
@@ -98,7 +100,7 @@ footer{text-align:center;padding:0 20px 40px;color:#c0ccd6;font-size:13px}
 <p class="note"><strong>Ödeme açıklaması:</strong> Üyeliğe katılırken 1.000 TL katılım ücreti ödenir. Aylık 500 TL üyelik aidatı, katılımı izleyen aydan itibaren başlar; ilk katılım ayında ayrıca aylık aidat alınmaz. Ulaşım, konaklama, kırtasiye ve burs destekleri ihtiyaç ve uygunluk değerlendirmesine bağlıdır; her öğrenci için otomatik destek anlamına gelmez.</p>
 </div>
 <div class="form-wrap"><h3>Öğrenci ön başvuru formu</h3><p>Başvurunuzu değerlendirebilmemiz için aşağıdaki bilgileri doldurun. Kimlik belgenizin ön ve arka yüzünü dosya olarak ekleyin.</p>
-<form onsubmit="demoSubmit(event)">
+<form data-membership-form="student">
  <div class="field"><label>Adınız Soyadınız *</label><input required name="name"></div>
  <div class="field"><label>Doğum tarihiniz *</label><input required type="date" name="birth"></div>
  <div class="field"><label>Telefon numaranız *</label><input required type="tel" name="phone" placeholder="05__ ___ __ __"></div>
@@ -112,7 +114,7 @@ footer{text-align:center;padding:0 20px 40px;color:#c0ccd6;font-size:13px}
  <div class="field"><label>Kimlik belgesi – arka yüz *</label><input required type="file" accept="image/*,.pdf" name="id_back"><span class="filehint">JPG, PNG veya PDF</span></div>
  <div class="field full"><label>Eklemek istediğiniz bilgi</label><textarea name="note" placeholder="Varsa eğitim ihtiyaçlarınızı veya başvurunuzla ilgili notunuzu yazabilirsiniz."></textarea></div>
  <div class="field full"><label><input required type="checkbox" style="width:auto"> Başvuru bilgilerimin üyelik değerlendirmesi amacıyla kullanılmasını kabul ediyorum.</label></div>
- <div class="demo">Bu dosya yalnızca taslaktır. Kimlik görselleri şu anda herhangi bir sunucuya yüklenmez veya kaydedilmez.</div>
+ <p class="form-status" role="status" aria-live="polite"></p>
  <button class="submit">Öğrenci ön başvurusunu gönder</button>
 </form></div>
 </section>
@@ -133,7 +135,7 @@ footer{text-align:center;padding:0 20px 40px;color:#c0ccd6;font-size:13px}
 <p class="note">Öğretmen ve öğrenci alanları birbirinden ayrıdır. Öğretmenler ve öğrenciler yalnızca ortak etüt odalarında eğitim amacıyla bir araya gelir.</p>
 </div>
 <div class="form-wrap"><h3>Öğretmen ön başvuru formu</h3><p>Branş ve eğitim bilgilerinizi paylaşarak başvurunuzu oluşturun.</p>
-<form onsubmit="demoSubmit(event)">
+<form data-membership-form="teacher">
  <div class="field"><label>Adınız Soyadınız *</label><input required name="name"></div>
  <div class="field"><label>Doğum tarihiniz</label><input type="date" name="birth"></div>
  <div class="field"><label>Telefon numaranız *</label><input required type="tel" name="phone"></div>
@@ -145,7 +147,7 @@ footer{text-align:center;padding:0 20px 40px;color:#c0ccd6;font-size:13px}
  <div class="field full"><label>Ders verebileceğiniz alanlar</label><textarea name="subjects" placeholder="Dersleri ve uygun olduğunuz seviyeleri yazabilirsiniz."></textarea></div>
  <div class="field full"><label>Eklemek istediğiniz bilgi</label><textarea name="note"></textarea></div>
  <div class="field full"><label><input required type="checkbox" style="width:auto"> Başvuru bilgilerimin üyelik değerlendirmesi amacıyla kullanılmasını kabul ediyorum.</label></div>
- <div class="demo">Bu form taslak amaçlıdır; herhangi bir yere veri göndermez.</div>
+ <p class="form-status" role="status" aria-live="polite"></p>
  <button class="submit">Öğretmen ön başvurusunu gönder</button>
 </form></div>
 </section>
@@ -166,7 +168,7 @@ footer{text-align:center;padding:0 20px 40px;color:#c0ccd6;font-size:13px}
 <p class="note"><strong>Ödeme açıklaması:</strong> Üyeliğe katılırken 1.000 TL katılım ücreti ödenir. Aylık 500 TL üyelik aidatı, katılımı izleyen aydan itibaren başlar; ilk katılım ayında ayrıca aylık aidat alınmaz. Öğrenci ve öğretmen üyelerine ayrılmış sohbet ve sosyal paylaşım alanları normal katılımcılara açık değildir.</p>
 </div>
 <div class="form-wrap"><h3>Normal katılımcı ön başvuru formu</h3><p>Üyelik başvurunuz için temel iletişim bilgilerinizi girin ve kimlik belgenizin ön ve arka yüzünü ekleyin.</p>
-<form onsubmit="demoSubmit(event)">
+<form data-membership-form="normal">
  <div class="field"><label>Adınız Soyadınız *</label><input required name="name"></div>
  <div class="field"><label>Doğum tarihiniz *</label><input required type="date" name="birth"></div>
  <div class="field"><label>Telefon numaranız *</label><input required type="tel" name="phone"></div>
@@ -179,12 +181,12 @@ footer{text-align:center;padding:0 20px 40px;color:#c0ccd6;font-size:13px}
  <div class="field full"><label>Kısaca kendinizden bahsedin</label><textarea name="about"></textarea></div>
  <div class="field full"><label>Eklemek istediğiniz bilgi</label><textarea name="note"></textarea></div>
  <div class="field full"><label><input required type="checkbox" style="width:auto"> Başvuru bilgilerimin üyelik değerlendirmesi amacıyla kullanılmasını kabul ediyorum.</label></div>
- <div class="demo">Kimlik dosyaları yalnızca bu taslakta seçilebilir; şu anda herhangi bir sunucuya yüklenmez veya kaydedilmez.</div>
+ <p class="form-status" role="status" aria-live="polite"></p>
  <button class="submit">Katılımcı ön başvurusunu gönder</button>
 </form></div>
 </section>
 </main>
-<footer>ESERKON Yaşam Merkezi · Üyelik rehberi taslağı<br>Bu çalışma önizleme amaçlıdır. Ücretler, destekler ve başvuru koşulları yayına alınmadan önce ESERKON tarafından son kez doğrulanmalıdır.</footer>
+<footer>ESERKON Yaşam Merkezi · Üyelik Rehberi<br>Ön başvurular sekreterlik tarafından incelenir; ön başvuru tek başına üyelik veya sisteme giriş hakkı vermez.</footer>
 <script>
 function showDetail(id){
  document.getElementById('chooser').style.display='none';
@@ -197,10 +199,50 @@ function goBack(){
  document.getElementById('chooser').style.display='block';
  window.scrollTo({top:0,behavior:'smooth'});
 }
-function demoSubmit(e){
- e.preventDefault();
- alert('Bu bir taslaktır. Form henüz gönderime veya Firebase sistemine bağlı değildir.');
+
+// Başvurular, sekreter panelinin kullandığı sekreter-paneli-2026 Firebase projesine gider.
+const membershipFirebaseConfig={apiKey:"AIzaSyBFzZl7h50juGsTZGz3cSb9AtulOcsywoQ",authDomain:"sekreter-paneli-2026.firebaseapp.com",databaseURL:"https://sekreter-paneli-2026-default-rtdb.europe-west1.firebasedatabase.app",storageBucket:"sekreter-paneli-2026.firebasestorage.app",projectId:"sekreter-paneli-2026",messagingSenderId:"441822790211",appId:"1:441822790211:web:a6fbdc1c42045c8f958af6"};
+let membershipApp, membershipDb, membershipStorage, membershipInitError='';
+try{
+ membershipApp=firebase.initializeApp(membershipFirebaseConfig,'eserkonMembershipForms');
+ membershipDb=membershipApp.database(); membershipStorage=membershipApp.storage();
+}catch(e){membershipInitError=e.message||String(e);}
+const membershipLabels={student:'Öğrenci',teacher:'Öğretmen',normal:'Normal katılımcı'};
+async function uploadMembershipFile(file, path){
+ if(!file)return null;
+ if(file.size>5*1024*1024)throw new Error('Kimlik dosyalarının her biri en fazla 5 MB olabilir.');
+ const allowed=['image/jpeg','image/png','image/webp','application/pdf'];
+ if(!allowed.includes(file.type))throw new Error('Kimlik dosyası JPG, PNG, WEBP veya PDF olmalıdır.');
+ const ref=membershipStorage.ref(path);
+ await ref.put(file,{contentType:file.type});
+ return path;
 }
+document.querySelectorAll('form[data-membership-form]').forEach(form=>{
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const status=form.querySelector('.form-status'),button=form.querySelector('button[type="submit"],button.submit');
+  if(!membershipDb||!membershipStorage){status.textContent='Firebase bağlantısı kurulamadı: '+membershipInitError;return;}
+  const category=form.dataset.membershipForm;
+  const data={category,categoryLabel:membershipLabels[category],status:'BEKLİYOR',submittedAt:Date.now(),date:new Date().toLocaleString('tr-TR'),source:'ESERKON Üyelik Rehberi'};
+  form.querySelectorAll('input[name],textarea[name],select[name]').forEach(el=>{if(el.type==='file'||el.type==='checkbox')return;data[el.name]=el.value.trim();});
+  const front=form.querySelector('[name="id_front"]')?.files?.[0]||null;
+  const back=form.querySelector('[name="id_back"]')?.files?.[0]||null;
+  if((category==='student'||category==='normal')&&(!front||!back)){status.textContent='Kimlik belgesinin ön ve arka yüzünü ekleyin.';return;}
+  if(button){button.disabled=true;button.textContent='Gönderiliyor...';}
+  status.textContent='Başvurunuz gönderiliyor. Lütfen sayfayı kapatmayın.';
+  let recordRef=null;
+  try{
+   recordRef=membershipDb.ref('uyelik_on_basvurular').push();
+   if(front)data.idFrontPath=await uploadMembershipFile(front,`uyelik-on-basvurular/${recordRef.key}/kimlik-on-${Date.now()}`);
+   if(back)data.idBackPath=await uploadMembershipFile(back,`uyelik-on-basvurular/${recordRef.key}/kimlik-arka-${Date.now()}`);
+   await recordRef.set(data);
+   form.reset();status.textContent='Başvurunuz başarıyla alındı. Sekreterlik tarafından incelenecektir.';
+  }catch(err){
+   status.textContent='Gönderim başarısız: '+(err.message||err)+' Lütfen tekrar deneyin.';
+   if(recordRef){try{await recordRef.remove();}catch(_){}}
+  }finally{if(button){button.disabled=false;button.textContent=category==='student'?'Öğrenci ön başvurusunu gönder':category==='teacher'?'Öğretmen ön başvurusunu gönder':'Katılımcı ön başvurusunu gönder';}}
+ });
+});
 </script>
 </body>
 </html>
