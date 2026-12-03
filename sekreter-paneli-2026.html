@@ -109,7 +109,6 @@ table{width:100%;border-collapse:collapse;min-width:700px}td,th{text-align:left;
 <small>MERKEZ</small>
 <button class="active" data-page="home"><span>▦ Genel Bakış</span></button>
 <button data-page="access"><span>🔑 Erişim Talepleri & Kod</span> <span class="badge-red" id="badgeAccess"></span></button>
-<button data-page="membership"><span>👥 Üyelik & Ödeme Onayı</span></button>
 <button data-page="emailSender"><span>📨 Mesaj & Dosya Gönder</span></button>
 <button data-page="webForms"><span>📥 Web Başvuruları & Formlar</span> <span class="badge-red" id="badgeWeb" style="display:none"></span></button>
 <button data-page="announcements"><span>✉ Kurumsal Duyuru</span></button>
@@ -242,20 +241,6 @@ table{width:100%;border-collapse:collapse;min-width:700px}td,th{text-align:left;
 
 <section id="audit" class="hidden"><h1>⚖ Başkan Denetim Kayıtları</h1><div class="card"><p class="muted">Kayıtlar güvende.</p></div></section>
 <section id="announcements" class="hidden"><h1>Kurumsal Duyuru</h1><div class="card"><textarea id="marqueeText" rows="3" placeholder="Duyuru yazın..."></textarea><button class="btn-orange" id="publishAnnouncementBtn">Yayınla</button></div></section>
-
-<section id="membership" class="hidden"><h1>Üyelik ve Ödeme Onayı</h1>
-<div class="sub">Öğrenci/öğretmen ücretsizdir ve sekreter onayı gerekir. Normal üyede 1.000 TL ilk katılım ücreti ve katılımı izleyen aydan itibaren aylık 500 TL aidat doğrulanmalıdır.</div>
-<div class="card"><div class="fieldgrid">
-<div><label>Üyenin e-posta adresi</label><input id="memEmail" type="email" placeholder="ornek@email.com"></div>
-<div><label>Üyelik türü</label><select id="memCategory"><option value="normal">Normal Katılımcı</option><option value="öğrenci">Öğrenci</option><option value="öğretmen">Öğretmen</option></select></div>
-<div><label>Katılım tarihi</label><input id="memJoinedAt" type="date"></div>
-<div><label>Üyelik durumu</label><select id="memStatus"><option value="approved">Onaylandı</option><option value="pending">Beklemede</option><option value="suspended">Donduruldu</option></select></div>
-<div><label>1.000 TL katılım ücreti</label><select id="memInitialPaid"><option value="false">Ödenmedi</option><option value="true">Ödendi ve doğrulandı</option></select></div>
-<div><label>Aidatın ödendiği son ay</label><input id="memPaidThrough" type="month"></div>
-</div><div class="btnrow" style="margin-top:12px"><button class="btn-green" id="saveMembershipBtn">Üyeliği Kaydet / Güncelle</button></div>
-<p class="muted" id="membershipStatus" style="margin-top:10px">Kayıt, e-posta ile bulunan kullanıcının UID'sine Arkadaş Bul ve Sosyal Platform projelerinde yazılır.</p></div>
-<div class="card"><h3>Önemli</h3><p>Ön kayıt tek başına erişim vermez. Bu ekrandan onaylanmayan kullanıcı uygulamaya giremez. Ödeme doğrulamasını yalnızca yetkili sekreter yapmalıdır.</p></div>
-</section>
 </main></div>
 
 <div id="authModal" class="modalback hidden" style="z-index:999"><div class="card" style="max-width:380px;text-align:center"><h2>🔒 Sekreter Girişi</h2>
@@ -863,25 +848,9 @@ window.addEventListener('DOMContentLoaded',()=>{
   $('notifAudioChk').checked=localStorage.getItem('eserkon_notif_audio')!=='false';$('notifDesktopChk').checked=localStorage.getItem('eserkon_notif_desktop')!=='false';
   fillFirebaseInfo();loadServiceSettings();
   $('spDmSendReply').onclick=()=>spSendDmReply().catch(e=>alert('Mesaj gönderilemedi: '+e.message));
-  
-async function saveMembershipRecord(){
- const email=$('memEmail').value.trim().toLowerCase(),category=$('memCategory').value,status=$('memStatus').value,joinedAt=$('memJoinedAt').value||new Date().toISOString().slice(0,10),initialFeePaid=$('memInitialPaid').value==='true',monthlyPaidThrough=$('memPaidThrough').value;
- const out=$('membershipStatus');if(!email){out.textContent='E-posta adresini girin.';return;}
- if(!friendDb||!socialDb){out.textContent='Önce sekreter panelinde Arkadaş Bul ve Sosyal Platform bağlantılarının kurulmasını bekleyin.';return;}
- out.textContent='Kullanıcı hesapları aranıyor...';
- try{
-  const [fs,ss]=await Promise.all([friendDb.ref('users').orderByChild('email').equalTo(email).once('value'),socialDb.ref('publicProfiles').orderByChild('email').equalTo(email).once('value')]);
-  const frec=fs.val()||{},srec=ss.val()||{};const fuid=Object.keys(frec)[0],suid=Object.keys(srec)[0];
-  if(!fuid&&!suid)throw new Error('Bu e-posta ile Arkadaş Bul veya Sosyal Platform hesabı bulunamadı. Kullanıcı önce uygulamada hesap oluşturmalıdır.');
-  const record={email,category,status,initialFeePaid,joinedAt,monthlyPaidThrough:monthlyPaidThrough||null,updatedAt:new Date().toISOString(),updatedBy:auth.currentUser?.uid||'secretary'};
-  const writes=[];if(fuid)writes.push(friendDb.ref('memberships/'+fuid).set(record));if(suid)writes.push(socialDb.ref('memberships/'+suid).set(record));await Promise.all(writes);
-  out.textContent='Üyelik kaydı kaydedildi. Arkadaş Bul: '+(fuid?'tamam':'hesap yok')+' · Sosyal Platform: '+(suid?'tamam':'hesap yok');
- }catch(e){out.textContent='Kayıt hatası: '+(e.message||e);}
-}
-
-$('openAuthBtn').onclick=openAuthModal;$('bellBtn').onclick=playCustomNotificationBell;$('secureExitBtn').onclick=secureExit;$('confirmLoginBtn').onclick=verifyLogin;$('cancelLoginBtn').onclick=()=>$('authModal').classList.add('hidden');
+  $('openAuthBtn').onclick=openAuthModal;$('bellBtn').onclick=playCustomNotificationBell;$('secureExitBtn').onclick=secureExit;$('confirmLoginBtn').onclick=verifyLogin;$('cancelLoginBtn').onclick=()=>$('authModal').classList.add('hidden');
   $('confirmPresidentBtn').onclick=verifyPresidentLogin;$('cancelPresidentBtn').onclick=closePresidentModal;$('saveSecPasswordsBtn').onclick=saveSecretaryPasswords;$('saveServiceSettingsBtn').onclick=saveServiceSettings;
-  $('showBrevoInstructionsBtn').onclick=()=>$('brevoInstructions').classList.toggle('hidden');$('genFirebaseCodeBtn').onclick=generateFirebaseCode;$('approveAccessBtn').onclick=approveAccessWithCode;$('saveMembershipBtn').onclick=saveMembershipRecord;$('accessFilterSelect').onchange=renderAccessRequests;
+  $('showBrevoInstructionsBtn').onclick=()=>$('brevoInstructions').classList.toggle('hidden');$('genFirebaseCodeBtn').onclick=generateFirebaseCode;$('approveAccessBtn').onclick=approveAccessWithCode;$('accessFilterSelect').onchange=renderAccessRequests;
   $('accessTableBody').addEventListener('click',async e=>{if(e.target.closest('.bulk-chk'))return;const ab=e.target.closest('button[data-access-action]'),row=e.target.closest('tr[data-access-id]'),id=ab?ab.dataset.id:(row?row.dataset.accessId:'');if(!id)return;
     if(ab&&ab.dataset.accessAction==='delete'){if(!confirm('Bu erişim talebini silmek istiyor musunuz?'))return;try{await accessDb.ref('requests/'+id).remove();toast('Talep silindi.')}catch(er){toast('Silinemedi: '+er.message)}return}selectAccessRequest(id)});
   $('addAccessLogoBtn').onclick=()=>$('accessLogoInput').click();$('accessLogoInput').onchange=e=>readImg(e,['previewSignatureLogo'],'Logo eklendi.');$('removeAccessLogoBtn').onclick=deleteLogo;
