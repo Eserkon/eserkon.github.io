@@ -109,6 +109,7 @@ table{width:100%;border-collapse:collapse;min-width:700px}td,th{text-align:left;
 <small>MERKEZ</small>
 <button class="active" data-page="home"><span>▦ Genel Bakış</span></button>
 <button data-page="access"><span>🔑 Erişim Talepleri & Kod</span> <span class="badge-red" id="badgeAccess"></span></button>
+<button data-page="membership"><span>👥 Üyelik & Ödeme Onayı</span></button>
 <button data-page="emailSender"><span>📨 Mesaj & Dosya Gönder</span></button>
 <button data-page="webForms"><span>📥 Web Başvuruları & Formlar</span> <span class="badge-red" id="badgeWeb" style="display:none"></span></button>
 <button data-page="announcements"><span>✉ Kurumsal Duyuru</span></button>
@@ -241,6 +242,20 @@ table{width:100%;border-collapse:collapse;min-width:700px}td,th{text-align:left;
 
 <section id="audit" class="hidden"><h1>⚖ Başkan Denetim Kayıtları</h1><div class="card"><p class="muted">Kayıtlar güvende.</p></div></section>
 <section id="announcements" class="hidden"><h1>Kurumsal Duyuru</h1><div class="card"><textarea id="marqueeText" rows="3" placeholder="Duyuru yazın..."></textarea><button class="btn-orange" id="publishAnnouncementBtn">Yayınla</button></div></section>
+
+<section id="membership" class="hidden"><h1>Üyelik ve Ödeme Onayı</h1>
+<div class="sub">Öğrenci/öğretmen ücretsizdir ve sekreter onayı gerekir. Normal üyede 1.000 TL ilk katılım ücreti ve katılımı izleyen aydan itibaren aylık 500 TL aidat doğrulanmalıdır.</div>
+<div class="card"><div class="fieldgrid">
+<div><label>Üyenin e-posta adresi</label><input id="memEmail" type="email" placeholder="ornek@email.com"></div>
+<div><label>Üyelik türü</label><select id="memCategory"><option value="normal">Normal Katılımcı</option><option value="öğrenci">Öğrenci</option><option value="öğretmen">Öğretmen</option></select></div>
+<div><label>Katılım tarihi</label><input id="memJoinedAt" type="date"></div>
+<div><label>Üyelik durumu</label><select id="memStatus"><option value="approved">Onaylandı</option><option value="pending">Beklemede</option><option value="suspended">Donduruldu</option></select></div>
+<div><label>1.000 TL katılım ücreti</label><select id="memInitialPaid"><option value="false">Ödenmedi</option><option value="true">Ödendi ve doğrulandı</option></select></div>
+<div><label>Aidatın ödendiği son ay</label><input id="memPaidThrough" type="month"></div>
+</div><div class="btnrow" style="margin-top:12px"><button class="btn-green" id="saveMembershipBtn">Üyeliği Kaydet / Güncelle</button></div>
+<p class="muted" id="membershipStatus" style="margin-top:10px">Kayıt, e-posta ile bulunan kullanıcının UID'sine Arkadaş Bul ve Sosyal Platform projelerinde yazılır.</p></div>
+<div class="card"><h3>Önemli</h3><p>Ön kayıt tek başına erişim vermez. Bu ekrandan onaylanmayan kullanıcı uygulamaya giremez. Ödeme doğrulamasını yalnızca yetkili sekreter yapmalıdır.</p></div>
+</section>
 </main></div>
 
 <div id="authModal" class="modalback hidden" style="z-index:999"><div class="card" style="max-width:380px;text-align:center"><h2>🔒 Sekreter Girişi</h2>
@@ -280,7 +295,7 @@ function ensureBulkBar(g,tb){const tbody=$(tb);if(!tbody)return;const table=tbod
 function updateBulkUI(g){const b=bulk[g];if(!b)return;const c=$('bulkcount_'+g);if(c)c.textContent=b.sel.size+' seçili';
   document.querySelectorAll(`.bulk-chk[data-grp="${g}"]`).forEach(x=>x.checked=b.sel.has(x.dataset.k));const h=document.querySelector(`[data-bulk-head="${g}"]`);if(h)h.checked=b.vis.length>0&&b.vis.every(k=>b.sel.has(k))}
 bulk.access.del=async keys=>{if(!accessDb)throw new Error('Bağlantı hazır değil.');const o={};keys.forEach(k=>o[k]=null);await accessDb.ref('requests').update(o);if(keys.includes(activeAccessRequestId))activeAccessRequestId=''};
-bulk.web.del=async keys=>{const by={};keys.forEach(k=>{const i=k.indexOf('|'),p=k.slice(0,i),id=k.slice(i+1);if(FORM_PATHS[p])(by[p]=by[p]||{})[id]=null});for(const p of Object.keys(by))await db.ref(p).update(by[p]);$('webDetailCard').classList.add('hidden')};
+bulk.web.del=async keys=>{const by={};keys.forEach(k=>{const i=k.indexOf('|'),p=k.slice(0,i),id=k.slice(i+1);if(FORM_PATHS[p])(by[p]=by[p]||{})[id]=null});for(const p of Object.keys(by))await db.ref(p).update(by[p]);try{await db.ref('kimlik_belgeleri').update(by[p])}catch(_){};$('webDetailCard').classList.add('hidden')};
 document.addEventListener('click',async e=>{const btn=e.target.closest('[data-bulk]');if(!btn)return;const [grp,act]=btn.dataset.bulk.split(':'),b=bulk[grp];if(!b)return;
   if(act==='selvis'){b.vis.forEach(k=>b.sel.add(k));updateBulkUI(grp);return}if(act==='clear'){b.sel.clear();updateBulkUI(grp);return}
   const keys=act==='delsel'?Array.from(b.sel):b.vis.slice();if(!keys.length){toast('Silinecek kayıt yok.');return}
@@ -290,8 +305,12 @@ document.addEventListener('change',e=>{const c=e.target.closest('.bulk-chk');if(
   const h=e.target.closest('[data-bulk-head]');if(h){const g=h.dataset.bulkHead,b=bulk[g];h.checked?b.vis.forEach(k=>b.sel.add(k)):b.sel.clear();updateBulkUI(g)}});
 
 /* ===== Web başvuruları ===== */
+function loadKimlik(id){const c=$('kimlikCell');if(!c)return;
+  db.ref('kimlik_belgeleri/'+id).once('value').then(snap=>{const v=snap.val();if(!v){c.textContent='Kimlik belgesi bulunamadı.';return}
+    const part=(t,u,n)=>u?`<div class="muted" style="margin-top:6px">${t}</div><img src="${u}" alt="${t}" style="max-width:100%;max-height:420px;border-radius:6px;display:block;margin:4px 0"><a href="${u}" download="${n}" style="color:#38bdf8;font-size:12px">⬇ İndir</a>`:'';
+    c.innerHTML=part('Ön yüz',safeUrl(v.on),'kimlik-on.jpg')+part('Arka yüz',safeUrl(v.arka),'kimlik-arka.jpg')||'Belge yok.'}).catch(er=>{c.textContent='Okunamadı: '+er.message})}
 const FORM_PATHS={bize_ulasin_mesajlar:'Bize Ulaşın',basvurular_ogretmen:'Gönüllü Öğretmen',basvurular_ogrenci:'Öğrenci',basvurular_uye:'Üyelik',basvurular_destek:'Destek / Bağış'};
-const FIELD_LABELS={name:'Ad Soyad',adsoyad:'Ad Soyad',adSoyad:'Ad Soyad',phone:'Telefon',telefon:'Telefon',email:'E-posta',subject:'Konu',message:'Mesaj',mesaj:'Mesaj',date:'Tarih',status:'Durum',sehir:'Şehir',brans:'Branş',seviye:'Eğitim Seviyesi',tc:'TC Kimlik No',okul:'Okul',bolum:'Bölüm',talep:'Talep Türü',gelir:'Aylık Gelir',burs_neden:'Talep Gerekçesi',dogumYeri:'Doğum Yeri',dogumTarihi:'Doğum Tarihi',meslek:'Meslek',egitim:'Eğitim Durumu',adres:'Adres',destek_turu:'Destek Türü',tutar:'Tutar (₺)',mailSent:'E-posta bildirimi'};
+const FIELD_LABELS={name:'Ad Soyad',adsoyad:'Ad Soyad',adSoyad:'Ad Soyad',phone:'Telefon',telefon:'Telefon',email:'E-posta',subject:'Konu',message:'Mesaj',mesaj:'Mesaj',date:'Tarih',status:'Durum',sehir:'Şehir',brans:'Branş',seviye:'Eğitim Seviyesi',tc:'TC Kimlik No',okul:'Okul',bolum:'Bölüm',talep:'Talep Türü',gelir:'Aylık Gelir',burs_neden:'Talep Gerekçesi',dogumYeri:'Doğum Yeri',dogumTarihi:'Doğum Tarihi',meslek:'Meslek',egitim:'Eğitim Durumu',adres:'Adres',destek_turu:'Destek Türü',tutar:'Tutar (₺)',mailSent:'E-posta bildirimi',ad:'Ad',soyad:'Soyad',dogum:'Doğum Tarihi',sinif:'Sınıf',il:'İl / İlçe',dersler:'Dersler',not:'Not',mezun_bolum:'Mezun Bölüm',unvan:'Mezuniyet / Unvan',deneyim:'Deneyim',hakkinda:'Hakkında',kaynak:'Kaynak',uyelikTuru:'Üyelik Türü'};
 let formData={},firstLoad={},liveListeners=[];
 function stopListeners(){liveListeners.forEach(([r,cb])=>{try{r.off('value',cb)}catch(e){}});liveListeners=[]}
 function startListeners(){stopListeners();
@@ -316,13 +335,13 @@ function renderForms(){const tf=$('webTypeFilter').value,sf=$('webStatusFilter')
     const mail=x.mailSent===true?' <span class="pill" style="color:#279a6b">✉✓</span>':x.mailSent===false?' <span class="pill" style="color:#c84b5b">✉✗</span>':'';
     return `<tr><td><input type="checkbox" class="bulk-chk" data-grp="web" data-k="${esc(k)}"${bulk.web.sel.has(k)?' checked':''}></td><td><span class="pill" style="background:#204f82;color:#fff">${esc(x.type)}</span></td><td><b>${esc(x.name)}</b></td><td>${esc(x.contact)}</td><td>${esc(sum)}</td><td>${esc(x.date)}</td><td><span class="pill" style="background:${read?'#168653':'#80501d'};color:#fff">${read?'OKUNDU':'YENİ'}</span>${mail}</td><td><button class="btn-blue" data-act="detail" ${a} style="font-size:10px">Detay</button> ${read?'':`<button class="btn-green" data-act="read" ${a} style="font-size:10px">Okundu</button> `}<button class="btn-red" data-act="del" ${a} style="font-size:10px">Sil</button></td></tr>`}).join('')}
 function showDetail(path,id){const r=(formData[path]||{})[id];if(!r)return;$('webDetailTitle').textContent=FORM_PATHS[path]+' — '+(r.name||r.adsoyad||r.adSoyad||'');let rows='';
-  Object.keys(r).forEach(k=>{if(k==='id')return;let v=r[k];if(k==='mailSent')v=v?'Gitti':'Gitmedi';rows+=`<tr><td>${esc(FIELD_LABELS[k]||k)}</td><td>${esc(v)}</td></tr>`});$('webDetailBody').innerHTML=rows;
+  Object.keys(r).forEach(k=>{if(k==='id'||k==='kimlikVar')return;let v=r[k];if(k==='mailSent')v=v?'Gitti':'Gitmedi';rows+=`<tr><td>${esc(FIELD_LABELS[k]||k)}</td><td>${esc(v)}</td></tr>`});if(r.kimlikVar)rows+='<tr><td>Kimlik belgesi</td><td id="kimlikCell">Yükleniyor...</td></tr>';$('webDetailBody').innerHTML=rows;if(r.kimlikVar)loadKimlik(id);
   const a=`data-path="${esc(path)}" data-id="${esc(id)}"`;$('webDetailActions').innerHTML=(r.email?`<a href="mailto:${esc(r.email)}"><button class="btn-orange">✉ Yanıtla</button></a> `:'')+(r.status==='OKUNDU'?'':`<button class="btn-green" data-act="read" ${a}>Okundu işaretle</button> `)+`<button class="btn-red" data-act="del" ${a}>Sil</button>`;
   $('webDetailCard').classList.remove('hidden');$('webDetailCard').scrollIntoView({behavior:'smooth',block:'nearest'})}
 function webAction(e){const b=e.target.closest('button[data-act]');if(!b)return;const act=b.dataset.act,path=b.dataset.path,id=b.dataset.id;if(!FORM_PATHS[path]||!id)return;
   if(act==='detail')showDetail(path,id);
   else if(act==='read')db.ref(path+'/'+id+'/status').set('OKUNDU').then(()=>{toast('Okundu olarak işaretlendi.');$('webDetailCard').classList.add('hidden')}).catch(er=>toast('Hata: '+er.message));
-  else if(act==='del'){if(!confirm('Bu kaydı kalıcı olarak silmek istiyor musunuz?'))return;db.ref(path+'/'+id).remove().then(()=>{toast('Kayıt silindi.');$('webDetailCard').classList.add('hidden')}).catch(er=>toast('Hata: '+er.message))}}
+  else if(act==='del'){if(!confirm('Bu kaydı kalıcı olarak silmek istiyor musunuz?'))return;db.ref(path+'/'+id).remove().then(()=>db.ref('kimlik_belgeleri/'+id).remove().catch(()=>{})).then(()=>{toast('Kayıt silindi.');$('webDetailCard').classList.add('hidden')}).catch(er=>toast('Hata: '+er.message))}}
 
 /* ===== Erişim talepleri ve kod ===== */
 function syncCodeToPreview(){const v=$('detCode').value.trim();$('prevCodeDisplay').textContent=(!v||v==='------')?'- - - - - -':v.split('').join(' ')}
@@ -848,9 +867,25 @@ window.addEventListener('DOMContentLoaded',()=>{
   $('notifAudioChk').checked=localStorage.getItem('eserkon_notif_audio')!=='false';$('notifDesktopChk').checked=localStorage.getItem('eserkon_notif_desktop')!=='false';
   fillFirebaseInfo();loadServiceSettings();
   $('spDmSendReply').onclick=()=>spSendDmReply().catch(e=>alert('Mesaj gönderilemedi: '+e.message));
-  $('openAuthBtn').onclick=openAuthModal;$('bellBtn').onclick=playCustomNotificationBell;$('secureExitBtn').onclick=secureExit;$('confirmLoginBtn').onclick=verifyLogin;$('cancelLoginBtn').onclick=()=>$('authModal').classList.add('hidden');
+  
+async function saveMembershipRecord(){
+ const email=$('memEmail').value.trim().toLowerCase(),category=$('memCategory').value,status=$('memStatus').value,joinedAt=$('memJoinedAt').value||new Date().toISOString().slice(0,10),initialFeePaid=$('memInitialPaid').value==='true',monthlyPaidThrough=$('memPaidThrough').value;
+ const out=$('membershipStatus');if(!email){out.textContent='E-posta adresini girin.';return;}
+ if(!friendDb||!socialDb){out.textContent='Önce sekreter panelinde Arkadaş Bul ve Sosyal Platform bağlantılarının kurulmasını bekleyin.';return;}
+ out.textContent='Kullanıcı hesapları aranıyor...';
+ try{
+  const [fs,ss]=await Promise.all([friendDb.ref('users').orderByChild('email').equalTo(email).once('value'),socialDb.ref('publicProfiles').orderByChild('email').equalTo(email).once('value')]);
+  const frec=fs.val()||{},srec=ss.val()||{};const fuid=Object.keys(frec)[0],suid=Object.keys(srec)[0];
+  if(!fuid&&!suid)throw new Error('Bu e-posta ile Arkadaş Bul veya Sosyal Platform hesabı bulunamadı. Kullanıcı önce uygulamada hesap oluşturmalıdır.');
+  const record={email,category,status,initialFeePaid,joinedAt,monthlyPaidThrough:monthlyPaidThrough||null,updatedAt:new Date().toISOString(),updatedBy:auth.currentUser?.uid||'secretary'};
+  const writes=[];if(fuid)writes.push(friendDb.ref('memberships/'+fuid).set(record));if(suid)writes.push(socialDb.ref('memberships/'+suid).set(record));await Promise.all(writes);
+  out.textContent='Üyelik kaydı kaydedildi. Arkadaş Bul: '+(fuid?'tamam':'hesap yok')+' · Sosyal Platform: '+(suid?'tamam':'hesap yok');
+ }catch(e){out.textContent='Kayıt hatası: '+(e.message||e);}
+}
+
+$('openAuthBtn').onclick=openAuthModal;$('bellBtn').onclick=playCustomNotificationBell;$('secureExitBtn').onclick=secureExit;$('confirmLoginBtn').onclick=verifyLogin;$('cancelLoginBtn').onclick=()=>$('authModal').classList.add('hidden');
   $('confirmPresidentBtn').onclick=verifyPresidentLogin;$('cancelPresidentBtn').onclick=closePresidentModal;$('saveSecPasswordsBtn').onclick=saveSecretaryPasswords;$('saveServiceSettingsBtn').onclick=saveServiceSettings;
-  $('showBrevoInstructionsBtn').onclick=()=>$('brevoInstructions').classList.toggle('hidden');$('genFirebaseCodeBtn').onclick=generateFirebaseCode;$('approveAccessBtn').onclick=approveAccessWithCode;$('accessFilterSelect').onchange=renderAccessRequests;
+  $('showBrevoInstructionsBtn').onclick=()=>$('brevoInstructions').classList.toggle('hidden');$('genFirebaseCodeBtn').onclick=generateFirebaseCode;$('approveAccessBtn').onclick=approveAccessWithCode;$('saveMembershipBtn').onclick=saveMembershipRecord;$('accessFilterSelect').onchange=renderAccessRequests;
   $('accessTableBody').addEventListener('click',async e=>{if(e.target.closest('.bulk-chk'))return;const ab=e.target.closest('button[data-access-action]'),row=e.target.closest('tr[data-access-id]'),id=ab?ab.dataset.id:(row?row.dataset.accessId:'');if(!id)return;
     if(ab&&ab.dataset.accessAction==='delete'){if(!confirm('Bu erişim talebini silmek istiyor musunuz?'))return;try{await accessDb.ref('requests/'+id).remove();toast('Talep silindi.')}catch(er){toast('Silinemedi: '+er.message)}return}selectAccessRequest(id)});
   $('addAccessLogoBtn').onclick=()=>$('accessLogoInput').click();$('accessLogoInput').onchange=e=>readImg(e,['previewSignatureLogo'],'Logo eklendi.');$('removeAccessLogoBtn').onclick=deleteLogo;
