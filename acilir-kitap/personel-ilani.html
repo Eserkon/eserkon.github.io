@@ -69,6 +69,19 @@ li{margin-bottom:8px}
   .card h3{font-size:20px}
   .badge{font-size:12px}
 }
+
+.apply-form{margin-top:22px;background:#f8fbff;border:1px solid #d9e5f5;border-radius:14px;padding:22px}
+.apply-form h4{margin:0 0 14px;color:#173c78;font-size:19px}
+.fg{margin-bottom:15px}
+.fg label{display:block;font-weight:bold;font-size:14px;margin-bottom:6px;color:#173c78}
+.fg input,.fg textarea{width:100%;padding:12px;border:1px solid #c5d3e8;border-radius:9px;font-size:15px;font-family:inherit}
+.fg textarea{min-height:110px;resize:vertical}
+.fg input:focus,.fg textarea:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px #2563eb22}
+.kvkk{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;margin-bottom:16px}
+.kvkk input{width:auto;margin-top:4px}
+.apply-btn{width:100%;background:linear-gradient(135deg,#173c78,#2563a8);color:#fff;border:0;padding:14px;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer}
+.apply-btn:disabled{opacity:.6;cursor:wait}
+.apply-ok{display:none;background:#e8f7ee;border:1px solid #6ac28d;color:#14532d;padding:18px;border-radius:12px;text-align:center;font-weight:bold;margin-top:20px}
 </style>
 </head>
 
@@ -271,6 +284,44 @@ li{margin-bottom:8px}
   <p>ESERKON Yaşam Merkezi bünyesinde uzaktan çalışmak, dijital sistemlerin yönetiminde görev almak ve kurumsal faaliyetlere katkı sağlamak isteyen adayların başvurularını bekliyoruz.</p>
 
   <p>Başvuruda adayların kendilerini tanıtan kısa bir açıklama, iletişim bilgileri ve çalışma deneyimleri hakkında bilgi vermeleri beklenmektedir.</p>
+
+  <div id="applyOk" class="apply-ok">✅ Başvurunuz alındı. ESERKON yönetimi en kısa sürede sizinle iletişime geçecektir. Teşekkür ederiz.</div>
+
+  <form id="eserkonForm" class="apply-form">
+    <h4>📝 Personel Başvuru Formu</h4>
+
+    <div class="fg">
+      <label for="ad_soyad">Ad Soyad</label>
+      <input type="text" id="ad_soyad" name="ad_soyad" placeholder="Adınız ve Soyadınız" required>
+    </div>
+    <div class="fg">
+      <label for="telefon">Telefon</label>
+      <input type="tel" id="telefon" name="telefon" placeholder="05XX XXX XX XX" required>
+    </div>
+    <div class="fg">
+      <label for="email">E-posta</label>
+      <input type="email" id="email" name="email" placeholder="E-posta adresiniz" required>
+    </div>
+    <div class="fg">
+      <label for="sehir">Yaşadığınız Şehir</label>
+      <input type="text" id="sehir" name="sehir" placeholder="Örn: Ankara" required>
+    </div>
+    <div class="fg">
+      <label for="deneyim">Çalışma Deneyimleriniz</label>
+      <textarea id="deneyim" name="deneyim" placeholder="Daha önce çalıştığınız yerler, bilgisayar ve internet kullanım düzeyiniz..." required></textarea>
+    </div>
+    <div class="fg">
+      <label for="tanitim">Kendinizi Tanıtın</label>
+      <textarea id="tanitim" name="tanitim" placeholder="Kendinizi kısaca tanıtın, neden başvurduğunuzu yazın..." required></textarea>
+    </div>
+
+    <label class="kvkk">
+      <input type="checkbox" name="kvkk" value="Onayladı" required>
+      <span>Paylaştığım bilgilerin yalnızca başvurumun değerlendirilmesi amacıyla kullanılmasını kabul ediyorum.</span>
+    </label>
+
+    <button type="submit" class="apply-btn">📩 BAŞVURUYU GÖNDER</button>
+  </form>
 </section>
 
 <div style="text-align:center">
@@ -284,5 +335,97 @@ li{margin-bottom:8px}
 </footer>
 
 </div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+// TEK FIREBASE PROJESİ: sekreter-paneli-2026
+const firebaseConfig = {
+    apiKey: "AIzaSyBFzZl7h50juGsTZGz3csB9AtulOcsywoQ",
+    authDomain: "sekreter-paneli-2026.firebaseapp.com",
+    databaseURL: "https://sekreter-paneli-2026-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "sekreter-paneli-2026",
+    storageBucket: "sekreter-paneli-2026.firebasestorage.app",
+    messagingSenderId: "441822790211",
+    appId: "1:441822790211:web:a6fbdc1c42045c8f958af6"
+};
+if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+const db = firebase.database();
+
+const WORKER_URL = "https://tiny-meadow-871e.eserkon-yasam-merkezi.workers.dev";
+const DB_PATH = "acilir_kitap_personel_ilani";
+const FORM_TITLE = "Personel İlanı Başvurusu";
+const MSG_FIELD = "tanitim";
+
+document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("eserkonForm");
+    if (!form) return;
+
+    form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalBtnText = submitBtn ? submitBtn.innerText : "";
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.innerText = "Başvurunuz İletiliyor..."; }
+
+        const dataObj = {};
+        new FormData(form).forEach(function (value, key) {
+            dataObj[String(key)] = String(value).trim();
+        });
+
+        const uniqueId = DB_PATH + "_" + Date.now();
+        dataObj.id = uniqueId;
+        dataObj.konu = FORM_TITLE;
+        dataObj.date = new Date().toLocaleString("tr-TR");
+        dataObj.status = "BEKLİYOR";
+        dataObj.name = dataObj.ad_soyad || "";
+        dataObj.phone = dataObj.telefon || "";
+        dataObj.message = dataObj[MSG_FIELD] || "";
+
+        try {
+            let mailSent = false;
+            try {
+                const lines = [];
+                Object.keys(dataObj).forEach(function (k) {
+                    if (["id", "status", "date", "name", "phone", "message", "konu"].indexOf(k) === -1) {
+                        lines.push(k + ": " + dataObj[k]);
+                    }
+                });
+                const ctrl = new AbortController();
+                const timer = setTimeout(function () { ctrl.abort(); }, 8000);
+                const res = await fetch(WORKER_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                    body: JSON.stringify({
+                        name: dataObj.name,
+                        email: dataObj.email || "",
+                        phone: dataObj.phone,
+                        subject: "Yeni Başvuru: " + FORM_TITLE,
+                        message: lines.join("\n")
+                    }),
+                    signal: ctrl.signal
+                });
+                clearTimeout(timer);
+                mailSent = res.ok;
+            } catch (mailErr) {
+                console.warn("E-posta servisine ulaşılamadı:", mailErr);
+            }
+            dataObj.mailSent = mailSent;
+
+            await db.ref(DB_PATH + "/" + uniqueId).set(dataObj);
+
+            form.style.display = "none";
+            const ok = document.getElementById("applyOk");
+            ok.style.display = "block";
+            ok.scrollIntoView({ behavior: "smooth", block: "center" });
+        } catch (error) {
+            console.error("Gönderim hatası:", error);
+            alert("Başvuru gönderilirken bir hata oluştu. Lütfen tekrar deneyiniz.");
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = originalBtnText; }
+        }
+    });
+});
+</script>
 </body>
 </html>
