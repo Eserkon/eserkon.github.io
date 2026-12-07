@@ -539,10 +539,8 @@
             <h2>📢 Çözüm Merkezi Başvuru ve Talep Formu</h2>
             <p class="form-aciklama">Kamu kurumları, eğitim, istihdam veya diğer alanlardaki talep ve sorunlarınızı iletmek için aşağıdaki formu doldurabilirsiniz.</p>
 
-            <form action="https://formspree.io/f/xljrbbwg" method="POST">
+            <form id="eserkonForm">
                 <!-- Yönlendirme ve Konu Parametreleri -->
-                <input type="hidden" name="_next" value="https://www.eserkon.com.tr/acilir-kitap/tesekkurler.html">
-                <input type="hidden" name="konu" value="ESERKON - Çözüm Merkezi Başvurusu">
 
                 <div class="form-group">
                     <label for="ad_soyad">Ad Soyad</label>
@@ -585,53 +583,98 @@
 
     </div>
 </div>
-<!-- Form Yönlendirme ve Aksiyon Kodu -->
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
-document.addEventListener("DOMContentLoaded", function() {
-    const form = document.querySelector('form[action*="formspree.io"]');
-    
-    if (form) {
-        form.addEventListener('submit', async function(e) {
-            e.preventDefault(); // Formspree'nin kendi gri ekranına gitmesini engeller
-            
-            const submitBtn = form.querySelector('.form-submit');
-            const originalBtnText = submitBtn ? submitBtn.innerText : '';
-            
-            if (submitBtn) {
-                submitBtn.disabled = true;
-                submitBtn.innerText = 'Talebiniz İletiliyor...';
-            }
+// TEK FIREBASE PROJESİ: sekreter-paneli-2026
+const firebaseConfig = {
+    apiKey: "AIzaSyBFzZl7h50juGsTZGz3csB9AtulOcsywoQ",
+    authDomain: "sekreter-paneli-2026.firebaseapp.com",
+    databaseURL: "https://sekreter-paneli-2026-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "sekreter-paneli-2026",
+    storageBucket: "sekreter-paneli-2026.firebasestorage.app",
+    messagingSenderId: "441822790211",
+    appId: "1:441822790211:web:a6fbdc1c42045c8f958af6"
+};
+if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+const db = firebase.database();
 
-            const formData = new FormData(form);
+const WORKER_URL = "https://tiny-meadow-871e.eserkon-yasam-merkezi.workers.dev";
+const DB_PATH = "acilir_kitap_cozum_merkezi";
+const FORM_TITLE = "Çözüm Merkezi Başvurusu";
+const MSG_FIELD = "talep_detayi";
+const THANKS_URL = "https://www.eserkon.com.tr/acilir-kitap/tesekkurler.html";
 
+document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("eserkonForm");
+    if (!form) return;
+
+    form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalBtnText = submitBtn ? submitBtn.innerText : "";
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.innerText = "Talebiniz İletiliyor..."; }
+
+        // Form alanlarını topla (gizli alanlar hariç)
+        const dataObj = {};
+        new FormData(form).forEach(function (value, key) {
+            if (key === "_next" || key === "konu") return;
+            dataObj[String(key)] = String(value).trim();
+        });
+
+        const uniqueId = DB_PATH + "_" + Date.now();
+        dataObj.id = uniqueId;
+        dataObj.konu = FORM_TITLE;
+        dataObj.date = new Date().toLocaleString("tr-TR");
+        dataObj.status = "BEKLİYOR";
+        // Sekreter panelinin ortak alanları
+        dataObj.name = dataObj.ad_soyad || "";
+        dataObj.phone = dataObj.telefon || "";
+        dataObj.message = dataObj[MSG_FIELD] || "";
+
+        try {
+            // 1. E-posta bildirimi (Cloudflare Worker -> Brevo). Başarısız olursa kayıt yine alınır.
+            let mailSent = false;
             try {
-                const response = await fetch(form.action, {
-                    method: 'POST',
-                    body: formData,
-                    headers: { 
-                        'Accept': 'application/json' 
+                const lines = [];
+                Object.keys(dataObj).forEach(function (k) {
+                    if (["id", "status", "date", "name", "phone", "message", "konu"].indexOf(k) === -1) {
+                        lines.push(k + ": " + dataObj[k]);
                     }
                 });
-                
-                if (response.ok) {
-                    // Formspree ekranını pas geçip şık teşekkür sayfanıza yönlendirir
-                    window.location.href = "https://www.eserkon.com.tr/acilir-kitap/tesekkurler.html";
-                } else {
-                    alert("Form gönderilirken bir hata oluştu. Lütfen tekrar deneyiniz.");
-                    if (submitBtn) {
-                        submitBtn.disabled = false;
-                        submitBtn.innerText = originalBtnText;
-                    }
-                }
-            } catch (error) {
-                alert("Bağlantı hatası! Lütfen internet bağlantınızı kontrol ediniz.");
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.innerText = originalBtnText;
-                }
+                const ctrl = new AbortController();
+                const timer = setTimeout(function () { ctrl.abort(); }, 8000);
+                const res = await fetch(WORKER_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                    body: JSON.stringify({
+                        name: dataObj.name,
+                        email: dataObj.email || "",
+                        phone: dataObj.phone,
+                        subject: "Yeni Başvuru: " + FORM_TITLE,
+                        message: lines.join("\n")
+                    }),
+                    signal: ctrl.signal
+                });
+                clearTimeout(timer);
+                mailSent = res.ok;
+            } catch (mailErr) {
+                console.warn("E-posta servisine ulaşılamadı:", mailErr);
             }
-        });
-    }
+            dataObj.mailSent = mailSent;
+
+            // 2. Firebase'e kesin kayıt (sekreter panelinde görünür)
+            await db.ref(DB_PATH + "/" + uniqueId).set(dataObj);
+
+            window.location.href = THANKS_URL;
+        } catch (error) {
+            console.error("Gönderim hatası:", error);
+            alert("Form gönderilirken bir hata oluştu. Lütfen tekrar deneyiniz.");
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = originalBtnText; }
+        }
+    });
 });
 </script>
 </body>
