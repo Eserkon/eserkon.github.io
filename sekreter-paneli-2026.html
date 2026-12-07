@@ -18,7 +18,7 @@ main{padding:16px;width:calc(100% - 265px);max-width:1600px;margin:auto}
 h1,h2{color:var(--gold);margin:0 0 7px}h1{font-size:20px}h2{font-size:15px}.sub,.muted{color:var(--muted)}.sub{margin-bottom:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:14px;margin:0 0 12px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat strong{font-size:22px;color:var(--gold);display:block;margin-bottom:4px}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hidden{display:none!important}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hidden{display:none!important}.rehber-list{max-height:260px;overflow:auto;border:1px solid #30465f;border-radius:7px;background:#081321;margin:4px 0 8px}.rehber-item{padding:7px 10px;border-bottom:1px solid #253345;cursor:pointer;font-size:13px}.rehber-item:hover{background:#12304f}.rehber-item small{color:#8fa3bd}
 label{display:block;color:var(--gold);font-size:11px;margin-top:8px}
 input,select,textarea{width:100%;padding:10px;background:#081321;border:1px solid #30465f;color:#fff;border-radius:7px;margin:4px 0 8px;font-size:16px}
 input[type=checkbox],input[type=radio]{width:auto}.fieldgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
@@ -168,10 +168,12 @@ table{width:100%;border-collapse:collapse;min-width:700px}td,th{text-align:left;
 
 <section id="emailSender" class="hidden"><h1>📨 Kurumsal Duyuru & Toplu E-Posta</h1><div class="sub">Tüm üyelere veya seçilenlere duyuru gönderin.</div>
 <div class="cols"><div class="card"><h2>1. Alıcı ve Duyuru Türü</h2><div class="fieldgrid"><div><label>Duyuru Türü</label><select id="announcementType"><option value="genel">Genel Kurumsal Duyuru</option><option value="burs">Burs</option><option value="etkinlik">Etkinlik & Açılış</option><option value="sohbet">Sohbet Güncellemesi</option><option value="sosyal">Sosyal Platform İlanı</option></select></div>
-<div><label>Alıcı Grubu</label><select id="recipCategoryFilter"><option value="all">Tüm Üyeler</option><option value="ogrenci">Öğrenciler</option><option value="ogretmen">Öğretmenler</option><option value="gonullu">Gönüllüler</option><option value="ziyaretci">Ziyaretçiler</option></select></div></div>
-<label>Kişi Listesi</label><div class="recip-list" id="recipientListBox"><label class="recip-item" data-cat="ogrenci"><input type="checkbox" class="recip-chk" value="ahmet.y@example.com" checked> <span><b>Ahmet Y.</b> (Öğrenci)</span></label><label class="recip-item" data-cat="ogretmen"><input type="checkbox" class="recip-chk" value="soner.s@example.com" checked> <span><b>Soner S.</b> (Öğretmen)</span></label><label class="recip-item" data-cat="gonullu"><input type="checkbox" class="recip-chk" value="zeynep@example.com" checked> <span><b>Zeynep Kaya</b> (Gönüllü)</span></label></div>
-<div class="btnrow"><button class="btn-blue" id="selectAllRecipBtn">Hepsini Seç</button><button class="btn-gray" id="clearRecipBtn">Seçimi Temizle</button></div>
-<label>Dış Kişiler (üye olmayanlar): e-posta adreslerini virgülle veya alt alta yazın</label><textarea id="extRecipients" rows="3" placeholder="ornek@mail.com, diger@mail.com"></textarea><div class="muted">Buraya yazdığınız adreslere de aynı antetli e-posta gider. Adresler bu tarayıcıda saklanır.</div><label>E-posta Konusu</label><input id="msgSubject"><label>Mesaj İçeriği</label><textarea id="msgBody" rows="4"></textarea><div class="btnrow"><button class="btn-green" id="sendMultiEmailBtn">📨 Gönder</button></div></div>
+<div><label>Kategori</label><select id="recipCategoryFilter"><option value="all">Tüm Kişiler</option><option value="ogretmen">Öğretmenler</option><option value="ogrenci">Öğrenciler</option><option value="katilimci">Normal Katılımcılar</option><option value="ziyaretci">Ziyaretçiler (dış kişiler)</option></select></div></div>
+<label>Kişi Bul (isim veya e-posta)</label><input id="rehberSearch" placeholder="Aramak için yazın...">
+<div class="muted"><span id="rehberCount">0 kişi</span> · Bir kişiye tıklayınca e-postası alıcı kutusuna eklenir.</div>
+<div class="rehber-list" id="rehberList"></div>
+<div class="btnrow"><button class="btn-blue" id="addAllRehberBtn">Listedekilerin Hepsini Ekle</button><button class="btn-gray" id="clearRecipBtn">Alıcıları Temizle</button></div>
+<label>Alıcılar <span id="recipCount" class="muted">0 alıcı</span></label><textarea id="extRecipients" rows="3" placeholder="Listeden tıkladığınız kişiler buraya eklenir"></textarea><div class="muted">Kayıtlı olmayan bir adresi elle de yazabilirsiniz (virgülle veya alt alta). Mesaj hepsine antetli gider.</div><label>E-posta Konusu</label><input id="msgSubject"><label>Mesaj İçeriği</label><textarea id="msgBody" rows="4"></textarea><div class="btnrow"><button class="btn-green" id="sendMultiEmailBtn">📨 Gönder</button></div></div>
 <div class="card"><h2>2. Önizleme (antetli e-posta)</h2><div id="letterPreview" style="overflow:auto"></div></div></div></section>
 
 <section id="arkadasBulChat" class="hidden"><h1>Arkadaş Bul – Sohbet Odaları & Gizli İzleme</h1><div class="marquee-bar"><marquee id="chatMarquee">📢 ESERKON Duyuru: Duyuruları takip edin.</marquee></div>
@@ -400,10 +402,39 @@ function fillAntetForm(){const a=getAntet();Object.keys(ANTET_DEF).forEach(k=>{c
 function qrSrc(img,link){return link?'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=0&data='+encodeURIComponent(link):img}
 function buildLetterHtml(body,a){a=a||getAntet();const U=u=>/^https:\/\//i.test(u||'')?esc(u):'';
   const top=U(a.sigUrlTop),bot=U(a.sigUrlBottom),strip=U(a.sigUrlStrip),q1=U(qrSrc(a.sigUrlQr1,a.sigQr1Link)),q2=U(qrSrc(a.sigUrlQr2,a.sigQr2Link));
-  const img=(u,w,alt)=>u?`<img src="${u}" width="${w}" alt="${alt}" style="display:block;border:0;width:${w}px;max-width:100%;height:auto">`:'';
+  const img=(u,w,alt,full,right)=>u?`<img src="${u}" width="${w}" alt="${alt}" style="display:block;border:0;width:${full?'100%':w+'px'};max-width:${full?'600px':'100%'};height:auto${right?';margin-left:auto':''}">`:'';
+  const TD='padding:0;border:0;',TB='width:100%;min-width:0;border-collapse:collapse;border:0;';
   const web=U(a.sigWeb),txt=esc(body||'').replace(/\r?\n/g,'<br>')||'Mesaj içeriği...';
-  const sig=`<b style="font-size:12px;color:#222">Gönderen Birim</b><br><b style="color:#1d5fd1;font-size:17px">${esc(a.sigOrg)}</b><br>`+(web?`🌐 <a href="${web}" style="color:#1d5fd1;text-decoration:none">${esc(a.sigWeb)}</a><br>`:'')+(a.sigEmail?`<span style="white-space:nowrap">✉ <a href="mailto:${esc(a.sigEmail)}" style="color:#1d5fd1;text-decoration:none">${esc(a.sigEmail)}</a></span><br>`:'')+`<b style="color:#a1124f">${esc(a.sigPerson)}</b>`+(a.sigTitle?` <span style="color:#d6246e;font-size:12px">(${esc(a.sigTitle)})</span>`:'')+'<br>'+(a.sigZangi?`💬 Zangi No: <b>${esc(a.sigZangi)}</b><br>`:'')+(a.sigPhone?`📞 ${esc(a.sigPhone)}<br>`:'')+(a.sigKonum?`📍 ${esc(a.sigKonum)}`:'');
-  return `<div style="background:#eef2f8;padding:14px 0"><table role="presentation" width="505" align="center" cellpadding="0" cellspacing="0" style="width:505px;max-width:100%;background:#ffffff;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;color:#1f2a3d"><tr><td>${img(top,505,'ESERKON Yaşam Merkezi')}</td></tr><tr><td style="padding:26px 28px;font-size:15px;line-height:1.7">${txt}</td></tr><tr><td style="border-top:1px solid #2457a6;padding:12px 18px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="left">${img(q1,84,'QR')}</td><td align="right">${img(q2,84,'QR')}</td></tr></table></td></tr><tr><td style="padding:6px 18px 14px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td valign="top" style="font-size:13px;line-height:1.8;color:#222">${sig}</td><td valign="bottom" align="right" width="200">${img(strip,200,'ESERKON')}</td></tr></table></td></tr><tr><td>${img(bot,505,'Daha iyi bir gelecek için birlikte')}</td></tr></table></div>`}
+  const sig=`<b style="font-size:13px;color:#222">Gönderen Birim</b><br><b style="color:#1d5fd1;font-size:19px">${esc(a.sigOrg)}</b><br>`+(web?`🌐 <a href="${web}" style="color:#1d5fd1;text-decoration:none">${esc(a.sigWeb)}</a><br>`:'')+(a.sigEmail?`<span style="white-space:nowrap">✉ <a href="mailto:${esc(a.sigEmail)}" style="color:#1d5fd1;text-decoration:none">${esc(a.sigEmail)}</a></span><br>`:'')+`<b style="color:#a1124f">${esc(a.sigPerson)}</b>`+(a.sigTitle?` <span style="color:#d6246e;font-size:12px">(${esc(a.sigTitle)})</span>`:'')+'<br>'+(a.sigZangi?`💬 Zangi No: <b>${esc(a.sigZangi)}</b><br>`:'')+(a.sigPhone?`📞 ${esc(a.sigPhone)}<br>`:'')+(a.sigKonum?`📍 ${esc(a.sigKonum)}`:'');
+  return `<div style="background:#eef2f8;padding:10px 0"><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" style="${TB}max-width:600px;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#1f2a3d"><tr><td style="${TD}">${img(top,600,'ESERKON Yaşam Merkezi',1)}</td></tr><tr><td style="${TD}padding:28px 30px;font-size:16px;line-height:1.7">${txt}</td></tr><tr><td style="${TD}border-top:1px solid #2457a6;padding:14px 20px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="${TB}"><tr><td align="left" style="${TD}">${img(q1,96,'QR')}</td><td align="right" style="${TD}text-align:right">${img(q2,96,'QR',0,1)}</td></tr></table></td></tr><tr><td style="${TD}padding:8px 20px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="${TB}"><tr><td valign="top" style="${TD}font-size:14px;line-height:1.85;color:#222">${sig}</td><td valign="bottom" align="right" width="230" style="${TD}width:230px;text-align:right">${img(strip,230,'ESERKON',0,1)}</td></tr></table></td></tr><tr><td style="${TD}">${img(bot,600,'Daha iyi bir gelecek için birlikte',1)}</td></tr></table></div>`}
+/* ===== Kişi Rehberi (e-posta adresleri otomatik kaydedilir) ===== */
+const REHBER_CATS={ogretmen:'Öğretmen',ogrenci:'Öğrenci',katilimci:'Normal Katılımcı',ziyaretci:'Ziyaretçi'};
+const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+let rehberData={},rehberLoaded=false,rehberRef=null,rehberCb=null,rehberTimer=null;
+const rehberKey=e=>e.toLowerCase().replace(/[.#$\[\]\/]/g,',');
+function rehberCandidates(){const out=[],pc={basvurular_ogretmen:'ogretmen',basvurular_ogrenci:'ogrenci',basvurular_uye:'katilimci'};
+  Object.keys(FORM_PATHS).forEach(p=>{const d=formData[p]||{};Object.keys(d).forEach(id=>{const r=d[id];if(!r||typeof r!=='object')return;out.push({name:r.name||r.adsoyad||r.adSoyad||r.fullName||r.ad_soyad||'',email:r.email||r.eposta||r.mail||'',cat:pc[p]||'ziyaretci',src:FORM_PATHS[p]})})});
+  Object.keys(accessRequestsData||{}).forEach(id=>{const r=accessRequestsData[id]||{};out.push({name:r.fullName||r.name||'',email:r.email||'',cat:'ziyaretci',src:'Özgeçmiş erişim talebi'})});
+  Object.keys(spProfilesData||{}).forEach(id=>{const p=spProfilesData[id]||{},ro=String(p.role||'').toLocaleLowerCase('tr-TR');out.push({name:p.name||'',email:p.email||'',cat:ro.includes('öğretmen')?'ogretmen':ro.includes('öğrenci')?'ogrenci':ro.includes('ziyaret')?'ziyaretci':'katilimci',src:'Sosyal Platform'})});
+  return out}
+function rehberSync(){if(!rehberLoaded||typeof db==='undefined'||!db)return;const up={},now=new Date().toISOString();
+  rehberCandidates().forEach(c=>{const e=String(c.email||'').trim().toLowerCase();if(!EMAIL_RE.test(e))return;const k=rehberKey(e);if(rehberData[k]||up[k])return;up[k]={name:String(c.name||'').trim().slice(0,120),email:e,cat:c.cat,src:c.src,date:now}});
+  if(Object.keys(up).length)db.ref('rehber').update(up).catch(er=>console.warn('Rehber kaydedilemedi:',er.message))}
+function rehberSyncSoon(){clearTimeout(rehberTimer);rehberTimer=setTimeout(rehberSync,1200)}
+function rehberAll(){const m={};Object.values(rehberData||{}).forEach(v=>{if(v&&v.email)m[v.email]={name:v.name||'',email:v.email,cat:v.cat||'ziyaretci',src:v.src||''}});
+  rehberCandidates().forEach(c=>{const e=String(c.email||'').trim().toLowerCase();if(EMAIL_RE.test(e)&&!m[e])m[e]={name:c.name||'',email:e,cat:c.cat,src:c.src}});
+  return Object.values(m).sort((a,b)=>(a.name||a.email).localeCompare(b.name||b.email,'tr'))}
+function rehberFiltered(){const f=$('recipCategoryFilter').value,q=($('rehberSearch').value||'').trim().toLocaleLowerCase('tr-TR');
+  return rehberAll().filter(c=>(f==='all'||c.cat===f)&&(!q||(c.name+' '+c.email).toLocaleLowerCase('tr-TR').includes(q)))}
+function renderRehber(){const box=$('rehberList');if(!box)return;const l=rehberFiltered();$('rehberCount').textContent=l.length+' kişi';
+  box.innerHTML=l.length?l.slice(0,300).map(c=>`<div class="rehber-item" data-email="${esc(c.email)}"><b>${esc(c.name||'(isimsiz)')}</b> <small>· ${esc(REHBER_CATS[c.cat]||'')}</small><br><small>${esc(c.email)}</small></div>`).join(''):'<div class="muted" style="padding:10px">Bu kategoride kayıtlı kişi yok.</div>'}
+function recipList(){return($('extRecipients').value||'').split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean)}
+function updRecipCount(){const n=new Set(recipList().map(x=>x.toLowerCase())).size;$('recipCount').textContent=n+' alıcı'}
+function addRecipient(e){const t=$('extRecipients');if(!recipList().map(x=>x.toLowerCase()).includes(e.toLowerCase()))t.value=(t.value.trim()?t.value.trim().replace(/[,;]\s*$/,'')+', ':'')+e;updRecipCount()}
+function startRehberListener(){if(rehberRef&&rehberCb){try{rehberRef.off('value',rehberCb)}catch(_){}}
+  rehberRef=db.ref('rehber');rehberCb=sn=>{rehberData=sn.val()||{};rehberLoaded=true;renderRehber();rehberSyncSoon()};
+  rehberRef.on('value',rehberCb,er=>toast('Kişi rehberi okunamadı: '+er.message+' (Firebase kurallarına rehber bölümünü ekleyin)'));liveListeners.push([rehberRef,rehberCb])}
+['renderForms','renderAccessRequests','renderMembers'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){const r=f.apply(this,arguments);try{renderRehber();rehberSyncSoon()}catch(_){}return r}});
 function renderLetterPreview(){const p=$('letterPreview'),q=$('sigLetterPreview');
   if(p)p.innerHTML=buildLetterHtml(($('msgBody')||{}).value||'',getAntet());
   if(q)q.innerHTML=buildLetterHtml('Mesaj içeriği buraya yazılacak.',readAntetForm())}
@@ -445,7 +476,7 @@ async function verifyLogin(){const p1=$('loginPass1').value,p2=$('loginPass2').v
   if(p2!==(localStorage.getItem('eserkon_sec_pass2')||'rema2026'))return toast('❌ 2. şifre hatalı!');
   try{window.__manual=true;await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await auth.signInWithEmailAndPassword(FIREBASE_LOGIN_EMAIL,p1);localStorage.setItem('eserkon_logged_in','true');
     $('authModal').classList.add('hidden');$('loginPass1').value='';$('loginPass2').value='';$('mainLayout').style.display='flex';$('openAuthBtn').style.display='none';
-    startListeners();startAccessRequestsListener(db);await startCrossProjectIntegration(p1);window.__manual=false;toast('🔓 Giriş başarılı.')}
+    startListeners();startAccessRequestsListener(db);startRehberListener();await startCrossProjectIntegration(p1);window.__manual=false;toast('🔓 Giriş başarılı.')}
   catch(er){window.__manual=false;console.error(er);toast('❌ '+(er.code==='auth/too-many-requests'?'Çok fazla deneme. Bir süre sonra tekrar deneyin.':er.code==='auth/network-request-failed'?'İnternet bağlantısı kontrol edilemedi.':'Giriş başarısız. E-posta veya 1. şifreyi kontrol edin.'))}}
 function secureExit(){if(!confirm('Güvenli çıkış yapmak istiyor musunuz?'))return;localStorage.removeItem('eserkon_logged_in');auth.signOut().catch(()=>{});$('mainLayout').style.display='none';$('openAuthBtn').style.display='';stopListeners();stopSecondary();toast('Güvenli çıkış yapıldı.')}
 setInterval(()=>{const d=new Date();$('clock').textContent=d.toLocaleDateString('tr-TR')+' '+d.toLocaleTimeString('tr-TR')},1000);
@@ -915,28 +946,26 @@ $('openAuthBtn').onclick=openAuthModal;$('bellBtn').onclick=playCustomNotificati
   $('accessTableBody').addEventListener('click',async e=>{if(e.target.closest('.bulk-chk'))return;const ab=e.target.closest('button[data-access-action]'),row=e.target.closest('tr[data-access-id]'),id=ab?ab.dataset.id:(row?row.dataset.accessId:'');if(!id)return;
     if(ab&&ab.dataset.accessAction==='delete'){if(!confirm('Bu erişim talebini silmek istiyor musunuz?'))return;try{await accessDb.ref('requests/'+id).remove();toast('Talep silindi.')}catch(er){toast('Silinemedi: '+er.message)}return}selectAccessRequest(id)});
   $('addAccessLogoBtn').onclick=()=>$('accessLogoInput').click();$('accessLogoInput').onchange=e=>readImg(e,['previewSignatureLogo'],'Logo eklendi.');$('removeAccessLogoBtn').onclick=deleteLogo;
-  $('saveSignatureBtn').onclick=saveSignature;$('resetAntetBtn').onclick=resetAntet;fillAntetForm();document.querySelectorAll('#signature .fieldgrid input').forEach(i=>i.oninput=()=>renderLetterPreview());try{$('extRecipients').value=localStorage.getItem('eserkon_ext_recips')||''}catch(_){}renderLetterPreview();
+  $('saveSignatureBtn').onclick=saveSignature;$('resetAntetBtn').onclick=resetAntet;fillAntetForm();document.querySelectorAll('#signature .fieldgrid input').forEach(i=>i.oninput=()=>renderLetterPreview());renderLetterPreview();
   $('avatarUpload').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>$('secretaryAvatar').src=ev.target.result;r.readAsDataURL(f)};
   $('addCustomBellBtn').onclick=()=>$('customBellInput').click();$('customBellInput').onchange=handleCustomBellUpload;$('playCustomBellBtn').onclick=playCustomNotificationBell;$('removeCustomBellBtn').onclick=removeCustomBell;$('saveNotifSettingsBtn').onclick=saveNotificationSettings;
   $('detCode').oninput=syncCodeToPreview;$('loginPass2').onkeydown=e=>{if(e.key==='Enter')verifyLogin()};$('loginPass1').onkeydown=e=>{if(e.key==='Enter')$('loginPass2').focus()};
   $('webFormsBody').addEventListener('click',webAction);$('webDetailCard').addEventListener('click',webAction);$('closeWebDetailBtn').onclick=()=>$('webDetailCard').classList.add('hidden');
   $('webTypeFilter').onchange=renderForms;$('webStatusFilter').onchange=renderForms;
-  $('selectAllRecipBtn').onclick=()=>document.querySelectorAll('.recip-chk').forEach(c=>c.checked=true);$('clearRecipBtn').onclick=()=>document.querySelectorAll('.recip-chk').forEach(c=>c.checked=false);
-  $('recipCategoryFilter').onchange=()=>{const f=$('recipCategoryFilter').value;document.querySelectorAll('#recipientListBox .recip-item').forEach(i=>i.style.display=(f==='all'||i.dataset.cat===f)?'':'none')};
+  $('rehberSearch').oninput=renderRehber;$('recipCategoryFilter').onchange=renderRehber;$('rehberList').onclick=e=>{const it=e.target.closest('.rehber-item');if(it)addRecipient(it.dataset.email)};$('addAllRehberBtn').onclick=()=>{rehberFiltered().forEach(c=>addRecipient(c.email))};$('clearRecipBtn').onclick=()=>{$('extRecipients').value='';updRecipCount()};$('extRecipients').oninput=updRecipCount;
   $('msgBody').oninput=()=>renderLetterPreview();
   $('sendMultiEmailBtn').onclick=async()=>{const btn=$('sendMultiEmailBtn'),members=Array.from(document.querySelectorAll('.recip-chk:checked')).map(c=>c.value),sub=$('msgSubject').value.trim(),body=$('msgBody').value.trim();
     const extRaw=($('extRecipients').value||'').split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean),re=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,bad=extRaw.filter(x=>!re.test(x)),ext=extRaw.filter(x=>re.test(x));
-    try{localStorage.setItem('eserkon_ext_recips',$('extRecipients').value)}catch(_){}
     if(bad.length)return toast('Geçersiz adres: '+bad.slice(0,3).join(', '));
     const to=Array.from(new Set(members.concat(ext).map(x=>x.toLowerCase())));if(!to.length||!sub||!body)return toast('Alıcı, konu ve içerik gerekli.');
     if(!confirm(to.length+' kişiye antetli e-posta gönderilecek (dış kişi: '+ext.length+'). Onaylıyor musunuz?'))return;
     const wu=(localStorage.getItem('eserkon_worker_url')||'https://tiny-meadow-871e.eserkon-yasam-merkezi.workers.dev/').trim(),a=getAntet(),html=buildLetterHtml(body,a);let ok=0;const fail=[];btn.disabled=true;
     for(const t of to){try{const r=await fetch(wu,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({toEmail:t,subject:sub,htmlContent:html,replyTo:a.sigEmail})});if(r.ok)ok++;else fail.push(t)}catch(e){fail.push(t)}}
-    btn.disabled=false;toast(ok+'/'+to.length+' e-posta gönderildi.'+(fail.length?' Gitmeyen: '+fail.slice(0,3).join(', '):''))};
+    btn.disabled=false;if(!fail.length){$('extRecipients').value='';updRecipCount()}toast(ok+'/'+to.length+' e-posta gönderildi.'+(fail.length?' Gitmeyen: '+fail.slice(0,3).join(', '):''))};
   $('publishAnnouncementBtn').onclick=()=>{const t=$('marqueeText').value.trim();if(!t)return;$('chatMarquee').textContent='📢 ESERKON Duyuru: '+t;toast('Duyuru yayınlandı.')};
   $('mainLayout').style.display='none';$('openAuthBtn').style.display='';
   auth.onAuthStateChanged(user=>{const ok=localStorage.getItem('eserkon_logged_in')==='true';
-    if(user&&user.email===FIREBASE_LOGIN_EMAIL&&ok){$('mainLayout').style.display='flex';$('openAuthBtn').style.display='none';startListeners();startAccessRequestsListener(db);
+    if(user&&user.email===FIREBASE_LOGIN_EMAIL&&ok){$('mainLayout').style.display='flex';$('openAuthBtn').style.display='none';startListeners();startAccessRequestsListener(db);startRehberListener();
       if(!window.__manual)startCrossProjectIntegration('').catch(e=>console.warn('Platform oturumu yeniden bağlanamadı:',e))}
     else{$('mainLayout').style.display='none';$('openAuthBtn').style.display='';stopListeners();if(!user||user.email!==FIREBASE_LOGIN_EMAIL)localStorage.removeItem('eserkon_logged_in')}});
 });
