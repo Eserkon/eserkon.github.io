@@ -171,8 +171,8 @@ table{width:100%;border-collapse:collapse;min-width:700px}td,th{text-align:left;
 <div><label>Alıcı Grubu</label><select id="recipCategoryFilter"><option value="all">Tüm Üyeler</option><option value="ogrenci">Öğrenciler</option><option value="ogretmen">Öğretmenler</option><option value="gonullu">Gönüllüler</option><option value="ziyaretci">Ziyaretçiler</option></select></div></div>
 <label>Kişi Listesi</label><div class="recip-list" id="recipientListBox"><label class="recip-item" data-cat="ogrenci"><input type="checkbox" class="recip-chk" value="ahmet.y@example.com" checked> <span><b>Ahmet Y.</b> (Öğrenci)</span></label><label class="recip-item" data-cat="ogretmen"><input type="checkbox" class="recip-chk" value="soner.s@example.com" checked> <span><b>Soner S.</b> (Öğretmen)</span></label><label class="recip-item" data-cat="gonullu"><input type="checkbox" class="recip-chk" value="zeynep@example.com" checked> <span><b>Zeynep Kaya</b> (Gönüllü)</span></label></div>
 <div class="btnrow"><button class="btn-blue" id="selectAllRecipBtn">Hepsini Seç</button><button class="btn-gray" id="clearRecipBtn">Seçimi Temizle</button></div>
-<label>E-posta Konusu</label><input id="msgSubject"><label>Mesaj İçeriği</label><textarea id="msgBody" rows="4"></textarea><div class="btnrow"><button class="btn-green" id="sendMultiEmailBtn">📨 Gönder</button></div></div>
-<div class="card"><h2>2. Önizleme</h2><div class="preview"><div class="ph"><h3>ESERKON</h3><div>YAŞAM MERKEZİ</div><small>Dostluğa Köprü Kuruyor</small></div><div class="pb"><p style="white-space:pre-line" id="sendPrevBodyText">Mesaj içeriği...</p></div><div class="pf">Gönderen: <b>ESERKON YAŞAM MERKEZİ</b><br>https://www.eserkon.com.tr<br>Rema Al Zahrani · Sekreter</div></div></div></div></section>
+<label>Dış Kişiler (üye olmayanlar): e-posta adreslerini virgülle veya alt alta yazın</label><textarea id="extRecipients" rows="3" placeholder="ornek@mail.com, diger@mail.com"></textarea><div class="muted">Buraya yazdığınız adreslere de aynı antetli e-posta gider. Adresler bu tarayıcıda saklanır.</div><label>E-posta Konusu</label><input id="msgSubject"><label>Mesaj İçeriği</label><textarea id="msgBody" rows="4"></textarea><div class="btnrow"><button class="btn-green" id="sendMultiEmailBtn">📨 Gönder</button></div></div>
+<div class="card"><h2>2. Önizleme (antetli e-posta)</h2><div id="letterPreview" style="overflow:auto"></div></div></div></section>
 
 <section id="arkadasBulChat" class="hidden"><h1>Arkadaş Bul – Sohbet Odaları & Gizli İzleme</h1><div class="marquee-bar"><marquee id="chatMarquee">📢 ESERKON Duyuru: Duyuruları takip edin.</marquee></div>
 <div class="card"><div class="sectionhead"><h2>Öğretmen Odaları</h2></div><div class="roomgrid" id="teacherRoomsGrid"><div class="muted">Oda yok.</div></div></div>
@@ -198,10 +198,20 @@ table{width:100%;border-collapse:collapse;min-width:700px}td,th{text-align:left;
 <div class="tablewrap"><table><thead><tr><th>TÜR</th><th>AD SOYAD</th><th>İLETİŞİM</th><th>ÖZET</th><th>TARİH</th><th>DURUM</th><th>İŞLEMLER</th></tr></thead><tbody id="webFormsBody"><tr><td colspan="8" class="muted">Yükleniyor...</td></tr></tbody></table></div></div>
 <div class="card hidden" id="webDetailCard" style="border:2px solid var(--gold)"><div class="sectionhead"><h2 id="webDetailTitle">Kayıt Detayı</h2><button class="btn-gray" id="closeWebDetailBtn">Kapat</button></div><div class="tablewrap"><table class="detail-table" style="min-width:0"><tbody id="webDetailBody"></tbody></table></div><div class="btnrow" id="webDetailActions"></div></div></section>
 
-<section id="signature" class="hidden"><h1>Kurumsal E-posta İmza & İletişim</h1><div class="cols"><div class="card"><h2>İmza ve İletişim Bilgileri</h2>
-<div class="fieldgrid"><div><label>Kurum adı</label><input id="sigOrg" value="ESERKON"></div><div><label>Alt başlık</label><input id="sigSub" value="YAŞAM MERKEZİ"></div><div><label>Slogan</label><input id="sigSlogan" value="Dostluğa Köprü Kuruyor"></div><div><label>Gönderen</label><input id="sigPerson" value="Rema Al Zahrani"></div><div><label>Görev</label><input id="sigTitle" value="Koordinatör"></div><div><label>Web</label><input id="sigWeb" value="https://www.eserkon.com.tr"></div><div><label>Telefon</label><input id="sigPhone" value="0533 000 00 11"></div><div><label>E-posta</label><input id="sigEmail" value="eserkon.yasam.merkezi@protonmail.com"></div></div>
-<div class="btnrow"><input type="file" id="sigImageUpload" accept="image/*" style="display:none"><button class="btn-blue" id="addSigLogoBtn">🖼️ Logo Ekle</button><button class="btn-red" id="removeSigLogoBtn">❌ Logo Sil</button><button class="btn-green" id="saveSignatureBtn">💾 Kaydet</button></div></div>
-<div class="card"><h2>Önizleme</h2><div class="preview"><div class="ph"><img id="sigDisplayImg" src="" alt="" style="max-height:36px;display:none;margin:auto"><h3 id="prevOrgName">ESERKON</h3><div id="prevSubName">YAŞAM MERKEZİ</div><small id="prevSloganText">Dostluğa Köprü Kuruyor</small></div><div class="pf">Gönderen: <b id="prevPersonName">Rema Al Zahrani</b> · <span id="prevPersonTitle">Koordinatör</span><br>Tel: <span id="prevPhone">0533 000 00 11</span> | E-posta: <span id="prevEmail">eserkon.yasam.merkezi@protonmail.com</span><br>Web: <span id="prevWebSite">https://www.eserkon.com.tr</span></div></div></div></div></section>
+<section id="signature" class="hidden"><h1>Kurumsal E-posta İmza & Antet</h1><div class="sub">Gönderilen tüm e-postalar bu antetin üzerine yazılır. Değişiklikten sonra Kaydet'e basın.</div><div class="cols">
+<div class="card"><h2>İmza ve İletişim Bilgileri</h2><div class="fieldgrid">
+<div><label>Kurum adı</label><input id="sigOrg"></div><div><label>Gönderen</label><input id="sigPerson"></div>
+<div><label>Görev</label><input id="sigTitle"></div><div><label>Web</label><input id="sigWeb"></div>
+<div><label>E-posta</label><input id="sigEmail"></div><div><label>Telefon (boşsa gösterilmez)</label><input id="sigPhone"></div>
+<div><label>Zangi No</label><input id="sigZangi"></div><div><label>Konum</label><input id="sigKonum"></div></div>
+<input type="file" id="sigImageUpload" accept="image/*" style="display:none">
+<h2 style="margin-top:16px">Antet Görselleri ve QR</h2><div class="muted">Görsel adresleri https:// ile başlamalıdır. Yeni görsel için dosyayı GitHub'da images/antet klasörüne aynı adla yükleyin ya da adresi değiştirin. QR bağlantısı doldurulursa o bağlantı için QR otomatik üretilir; boşsa antetteki mevcut QR kullanılır.</div>
+<div class="fieldgrid"><div><label>Üst bant (logo burada)</label><input id="sigUrlTop"></div><div><label>Alt bant</label><input id="sigUrlBottom"></div>
+<div><label>Şerit görseli</label><input id="sigUrlStrip"></div><div></div>
+<div><label>QR 1 görseli (sol)</label><input id="sigUrlQr1"></div><div><label>QR 1 bağlantısı (isteğe bağlı)</label><input id="sigQr1Link" placeholder="https://..."></div>
+<div><label>QR 2 görseli (sağ)</label><input id="sigUrlQr2"></div><div><label>QR 2 bağlantısı (isteğe bağlı)</label><input id="sigQr2Link" placeholder="https://..."></div></div>
+<div class="btnrow"><button class="btn-green" id="saveSignatureBtn">💾 Kaydet</button><button class="btn-gray" id="resetAntetBtn">↩ Varsayılana Dön</button></div></div>
+<div class="card"><h2>Önizleme</h2><div id="sigLetterPreview" style="overflow:auto"></div></div></div></section>
 
 <section id="notifications" class="hidden"><h1>Bildirim & Ses Ayarları</h1><div class="card"><label>Bildirim Zili Sesi</label>
 <select id="notifSoundSelect"><option value="zil1">Standart Zil</option><option value="zil2">Yumuşak Uyarı</option><option value="zil3">Kurumsal Çan</option><option value="custom" id="optCustomBell" style="display:none">Özel Yüklenen Ses</option></select>
@@ -382,7 +392,23 @@ function startAccessRequestsListener(database){if(!database)return;accessDb=data
 
 /* ===== İmza / logo ===== */
 function readImg(e,ids,msg){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{ids.forEach(i=>{const el=$(i);if(el){el.src=ev.target.result;el.style.display='block'}});toast(msg)};r.readAsDataURL(f)}
-function saveSignature(){const g=i=>$(i).value;$('prevOrgName').textContent=g('sigOrg');$('prevSubName').textContent=g('sigSub');$('prevSloganText').textContent=g('sigSlogan');$('prevPersonName').textContent=g('sigPerson');$('prevPersonTitle').textContent=g('sigTitle');$('prevWebSite').textContent=g('sigWeb');$('prevPhone').textContent=g('sigPhone');$('prevEmail').textContent=g('sigEmail');toast('İmza bilgileri kaydedildi.')}
+const ANTET_BASE='https://www.eserkon.com.tr/images/antet/';
+const ANTET_DEF={sigOrg:'ESERKON',sigPerson:'Rema Al Zahrani',sigTitle:'Sekreter ve Dış İlişkiler Koordinatörü',sigWeb:'https://www.eserkon.com.tr',sigEmail:'eserkon.yasam.merkezi@protonmail.com',sigPhone:'',sigZangi:'84-7190-7407',sigKonum:'Eskişehir / Türkiye',sigUrlTop:ANTET_BASE+'antet-ust.png',sigUrlBottom:ANTET_BASE+'antet-alt.png',sigUrlStrip:ANTET_BASE+'antet-seritler.png',sigUrlQr1:ANTET_BASE+'antet-qr-sol.png',sigUrlQr2:ANTET_BASE+'antet-qr-sag.png',sigQr1Link:'',sigQr2Link:''};
+function getAntet(){let o={};try{o=JSON.parse(localStorage.getItem('eserkon_antet')||'{}')}catch(_){}return Object.assign({},ANTET_DEF,o)}
+function readAntetForm(){const o={};Object.keys(ANTET_DEF).forEach(k=>{const e=$(k);o[k]=e?e.value.trim():ANTET_DEF[k]});return o}
+function fillAntetForm(){const a=getAntet();Object.keys(ANTET_DEF).forEach(k=>{const e=$(k);if(e)e.value=a[k]})}
+function qrSrc(img,link){return link?'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=0&data='+encodeURIComponent(link):img}
+function buildLetterHtml(body,a){a=a||getAntet();const U=u=>/^https:\/\//i.test(u||'')?esc(u):'';
+  const top=U(a.sigUrlTop),bot=U(a.sigUrlBottom),strip=U(a.sigUrlStrip),q1=U(qrSrc(a.sigUrlQr1,a.sigQr1Link)),q2=U(qrSrc(a.sigUrlQr2,a.sigQr2Link));
+  const img=(u,w,alt)=>u?`<img src="${u}" width="${w}" alt="${alt}" style="display:block;border:0;width:${w}px;max-width:100%;height:auto">`:'';
+  const web=U(a.sigWeb),txt=esc(body||'').replace(/\r?\n/g,'<br>')||'Mesaj içeriği...';
+  const sig=`<b style="font-size:12px;color:#222">Gönderen Birim</b><br><b style="color:#1d5fd1;font-size:17px">${esc(a.sigOrg)}</b><br>`+(web?`🌐 <a href="${web}" style="color:#1d5fd1;text-decoration:none">${esc(a.sigWeb)}</a><br>`:'')+(a.sigEmail?`<span style="white-space:nowrap">✉ <a href="mailto:${esc(a.sigEmail)}" style="color:#1d5fd1;text-decoration:none">${esc(a.sigEmail)}</a></span><br>`:'')+`<b style="color:#a1124f">${esc(a.sigPerson)}</b>`+(a.sigTitle?` <span style="color:#d6246e;font-size:12px">(${esc(a.sigTitle)})</span>`:'')+'<br>'+(a.sigZangi?`💬 Zangi No: <b>${esc(a.sigZangi)}</b><br>`:'')+(a.sigPhone?`📞 ${esc(a.sigPhone)}<br>`:'')+(a.sigKonum?`📍 ${esc(a.sigKonum)}`:'');
+  return `<div style="background:#eef2f8;padding:14px 0"><table role="presentation" width="505" align="center" cellpadding="0" cellspacing="0" style="width:505px;max-width:100%;background:#ffffff;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;color:#1f2a3d"><tr><td>${img(top,505,'ESERKON Yaşam Merkezi')}</td></tr><tr><td style="padding:26px 28px;font-size:15px;line-height:1.7">${txt}</td></tr><tr><td style="border-top:1px solid #2457a6;padding:12px 18px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="left">${img(q1,84,'QR')}</td><td align="right">${img(q2,84,'QR')}</td></tr></table></td></tr><tr><td style="padding:6px 18px 14px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td valign="top" style="font-size:13px;line-height:1.8;color:#222">${sig}</td><td valign="bottom" align="right" width="200">${img(strip,200,'ESERKON')}</td></tr></table></td></tr><tr><td>${img(bot,505,'Daha iyi bir gelecek için birlikte')}</td></tr></table></div>`}
+function renderLetterPreview(){const p=$('letterPreview'),q=$('sigLetterPreview');
+  if(p)p.innerHTML=buildLetterHtml(($('msgBody')||{}).value||'',getAntet());
+  if(q)q.innerHTML=buildLetterHtml('Mesaj içeriği buraya yazılacak.',readAntetForm())}
+function saveSignature(){try{localStorage.setItem('eserkon_antet',JSON.stringify(readAntetForm()))}catch(er){return toast('Kaydedilemedi: '+er.message)}renderLetterPreview();toast('İmza ve antet ayarları kaydedildi.')}
+function resetAntet(){localStorage.removeItem('eserkon_antet');fillAntetForm();renderLetterPreview();toast('Varsayılan antet ayarlarına dönüldü.')}
 function deleteLogo(){['sigDisplayImg','previewSignatureLogo'].forEach(i=>{const e=$(i);if(e){e.removeAttribute('src');e.style.display='none'}});$('sigImageUpload').value='';$('accessLogoInput').value='';toast('Logo silindi.')}
 
 /* ===== Ses / bildirim ayarları ===== */
@@ -889,7 +915,7 @@ $('openAuthBtn').onclick=openAuthModal;$('bellBtn').onclick=playCustomNotificati
   $('accessTableBody').addEventListener('click',async e=>{if(e.target.closest('.bulk-chk'))return;const ab=e.target.closest('button[data-access-action]'),row=e.target.closest('tr[data-access-id]'),id=ab?ab.dataset.id:(row?row.dataset.accessId:'');if(!id)return;
     if(ab&&ab.dataset.accessAction==='delete'){if(!confirm('Bu erişim talebini silmek istiyor musunuz?'))return;try{await accessDb.ref('requests/'+id).remove();toast('Talep silindi.')}catch(er){toast('Silinemedi: '+er.message)}return}selectAccessRequest(id)});
   $('addAccessLogoBtn').onclick=()=>$('accessLogoInput').click();$('accessLogoInput').onchange=e=>readImg(e,['previewSignatureLogo'],'Logo eklendi.');$('removeAccessLogoBtn').onclick=deleteLogo;
-  $('addSigLogoBtn').onclick=()=>$('sigImageUpload').click();$('sigImageUpload').onchange=e=>readImg(e,['sigDisplayImg'],'Logo eklendi.');$('removeSigLogoBtn').onclick=deleteLogo;$('saveSignatureBtn').onclick=saveSignature;
+  $('saveSignatureBtn').onclick=saveSignature;$('resetAntetBtn').onclick=resetAntet;fillAntetForm();document.querySelectorAll('#signature .fieldgrid input').forEach(i=>i.oninput=()=>renderLetterPreview());try{$('extRecipients').value=localStorage.getItem('eserkon_ext_recips')||''}catch(_){}renderLetterPreview();
   $('avatarUpload').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>$('secretaryAvatar').src=ev.target.result;r.readAsDataURL(f)};
   $('addCustomBellBtn').onclick=()=>$('customBellInput').click();$('customBellInput').onchange=handleCustomBellUpload;$('playCustomBellBtn').onclick=playCustomNotificationBell;$('removeCustomBellBtn').onclick=removeCustomBell;$('saveNotifSettingsBtn').onclick=saveNotificationSettings;
   $('detCode').oninput=syncCodeToPreview;$('loginPass2').onkeydown=e=>{if(e.key==='Enter')verifyLogin()};$('loginPass1').onkeydown=e=>{if(e.key==='Enter')$('loginPass2').focus()};
@@ -897,10 +923,16 @@ $('openAuthBtn').onclick=openAuthModal;$('bellBtn').onclick=playCustomNotificati
   $('webTypeFilter').onchange=renderForms;$('webStatusFilter').onchange=renderForms;
   $('selectAllRecipBtn').onclick=()=>document.querySelectorAll('.recip-chk').forEach(c=>c.checked=true);$('clearRecipBtn').onclick=()=>document.querySelectorAll('.recip-chk').forEach(c=>c.checked=false);
   $('recipCategoryFilter').onchange=()=>{const f=$('recipCategoryFilter').value;document.querySelectorAll('#recipientListBox .recip-item').forEach(i=>i.style.display=(f==='all'||i.dataset.cat===f)?'':'none')};
-  $('msgBody').oninput=()=>$('sendPrevBodyText').textContent=$('msgBody').value||'Mesaj içeriği...';
-  $('sendMultiEmailBtn').onclick=async()=>{const to=Array.from(document.querySelectorAll('.recip-chk:checked')).map(c=>c.value),sub=$('msgSubject').value.trim(),body=$('msgBody').value.trim();if(!to.length||!sub||!body)return toast('Alıcı, konu ve içerik gerekli.');
-    const wu=(localStorage.getItem('eserkon_worker_url')||'https://tiny-meadow-871e.eserkon-yasam-merkezi.workers.dev/').trim();let ok=0;
-    for(const t of to){try{const r=await fetch(wu,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({toEmail:t,subject:sub,htmlContent:'<div style="font-family:Arial;white-space:pre-line">'+esc(body)+'<hr>ESERKON YAŞAM MERKEZİ · Rema Al Zahrani</div>'})});if(r.ok)ok++}catch(e){}}toast(ok+'/'+to.length+' e-posta gönderildi.')};
+  $('msgBody').oninput=()=>renderLetterPreview();
+  $('sendMultiEmailBtn').onclick=async()=>{const btn=$('sendMultiEmailBtn'),members=Array.from(document.querySelectorAll('.recip-chk:checked')).map(c=>c.value),sub=$('msgSubject').value.trim(),body=$('msgBody').value.trim();
+    const extRaw=($('extRecipients').value||'').split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean),re=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,bad=extRaw.filter(x=>!re.test(x)),ext=extRaw.filter(x=>re.test(x));
+    try{localStorage.setItem('eserkon_ext_recips',$('extRecipients').value)}catch(_){}
+    if(bad.length)return toast('Geçersiz adres: '+bad.slice(0,3).join(', '));
+    const to=Array.from(new Set(members.concat(ext).map(x=>x.toLowerCase())));if(!to.length||!sub||!body)return toast('Alıcı, konu ve içerik gerekli.');
+    if(!confirm(to.length+' kişiye antetli e-posta gönderilecek (dış kişi: '+ext.length+'). Onaylıyor musunuz?'))return;
+    const wu=(localStorage.getItem('eserkon_worker_url')||'https://tiny-meadow-871e.eserkon-yasam-merkezi.workers.dev/').trim(),a=getAntet(),html=buildLetterHtml(body,a);let ok=0;const fail=[];btn.disabled=true;
+    for(const t of to){try{const r=await fetch(wu,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({toEmail:t,subject:sub,htmlContent:html,replyTo:a.sigEmail})});if(r.ok)ok++;else fail.push(t)}catch(e){fail.push(t)}}
+    btn.disabled=false;toast(ok+'/'+to.length+' e-posta gönderildi.'+(fail.length?' Gitmeyen: '+fail.slice(0,3).join(', '):''))};
   $('publishAnnouncementBtn').onclick=()=>{const t=$('marqueeText').value.trim();if(!t)return;$('chatMarquee').textContent='📢 ESERKON Duyuru: '+t;toast('Duyuru yayınlandı.')};
   $('mainLayout').style.display='none';$('openAuthBtn').style.display='';
   auth.onAuthStateChanged(user=>{const ok=localStorage.getItem('eserkon_logged_in')==='true';
