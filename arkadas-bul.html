@@ -419,7 +419,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.
           <div class="gate-field">
             <label for="gFoto">Profil Fotoğrafları (en az 1, en fazla 5)</label>
             <div class="gate-ctrl">
-              <input type="file" id="gFoto" accept="image/jpeg,image/png,image/webp" multiple />
+              <input type="file" id="gFoto" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple />
             </div>
             <div id="gFotoListe" class="gph-list" aria-live="polite"></div>
             <p class="gate-hint"><b id="gFotoSayac">0 / 5 fotoğraf</b> · İlk fotoğraf ana fotoğrafınızdır. Birden fazla eklerseniz profil kartınızda ve sohbet odasında sırayla otomatik değişir. Yanlış veya hatalı eklediğiniz fotoğrafı <b>✕ Kaldır</b> ile silebilirsiniz. (JPG, PNG, WEBP · otomatik küçültülür)</p>
@@ -3217,7 +3217,10 @@ document.getElementById('gFoto')?.addEventListener('change',e=>{
     if(gPhotos.filter(p=>p.state!=='bad').length>=G_MAX_PHOTOS){ gateMessage('gKayitMesaj','En fazla '+G_MAX_PHOTOS+' fotoğraf ekleyebilirsiniz.'); break; }
     const p={id:'p'+Date.now()+Math.random().toString(36).slice(2,7),file:f,url:'',state:'loading',reason:''};
     gPhotos.push(p);
-    if(!/^image\/(jpeg|png|webp)$/.test(f.type)){ p.state='bad'; p.reason='Desteklenmeyen dosya (JPG/PNG/WEBP olmalı)'; continue; }
+    const ext=(String(f.name||'').split('.').pop()||'').toLowerCase();
+    const mimeOK=/^image\/(jpeg|png|webp)$/i.test(String(f.type||''));
+    const extOK=['jpg','jpeg','png','webp'].includes(ext);
+    if(!mimeOK && !extOK){ p.state='bad'; p.reason='Desteklenmeyen dosya (JPG/PNG/WEBP olmalı)'; continue; }
     if(f.size>10*1024*1024){ p.state='bad'; p.reason='Dosya 10 MB\'tan büyük'; continue; }
     p.url=URL.createObjectURL(f);
     const im=new Image();
@@ -3234,7 +3237,7 @@ document.getElementById('gateOlForm')?.addEventListener('submit',async e=>{
  if(gPhotos.some(p=>p.state==='bad'))return gateMessage('gKayitMesaj','Hatalı bir fotoğraf eklediniz. Kırmızı çerçeveli görseldeki "✕ Kaldır" düğmesiyle silin veya yerine yenisini ekleyin.');
  if(gPhotos.some(p=>p.state==='loading'))return gateMessage('gKayitMesaj','Fotoğraflar kontrol ediliyor, lütfen bir saniye bekleyin.');
  const okPhotos=gPhotos.filter(p=>p.state==='ok');
- if(!okPhotos.length)return gateMessage('gKayitMesaj','Lütfen en az bir profil fotoğrafı ekleyin. Fotoğraf eklemeden kayıt tamamlanamaz.');
+ if(okPhotos.length<1 || okPhotos.length>G_MAX_PHOTOS)return gateMessage('gKayitMesaj','En az 1, en fazla 5 geçerli profil fotoğrafı eklemelisiniz. 1 fotoğraf yeterlidir; 2–5 fotoğraf isteğe bağlıdır.');
  if(p1.length<6)return gateMessage('gKayitMesaj','Şifre en az 6 karakter olmalıdır.'); if(p1!==p2)return gateMessage('gKayitMesaj','İki katılım şifresi eşleşmiyor.');
  const btn=document.getElementById('gKayitBtn'); if(btn)btn.disabled=true;
  let gateCred=null, gateUid='', gateNodeWritten=false;
