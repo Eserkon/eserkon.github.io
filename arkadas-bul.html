@@ -258,6 +258,14 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.
 .gate-subbox p{font-size:12.5px;color:#8c9bb3;margin:0 0 14px;line-height:1.45}
 .gate-fallback{margin-top:14px;padding-top:12px;border-top:1px solid #1e2942;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 
+/* Kayıt formu: zorunlu profil fotoğrafı */
+.gate-ctrl input[type=file]{padding:9px 12px;cursor:pointer}
+.gate-photo-row{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.gate-photo-row .gate-ctrl{flex:1 1 260px}
+.gate-photo-prev{display:none;width:96px;height:120px;object-fit:cover;border-radius:12px;border:2px solid #d4a338;background:#131a2b}
+.gate-photo-prev.show{display:block}
+.gate-hint{font-size:11.5px;color:#8c9bb3;margin:6px 0 0;line-height:1.4}
+
 @media(max-width:920px){
   .gate-shell{grid-template-columns:1fr}
   .gate-side{border-right:none;border-bottom:1px solid #1e2942}
@@ -373,6 +381,18 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.
                 </select>
               </div>
             </div>
+          </div>
+
+          <!-- ZORUNLU PROFİL FOTOĞRAFI -->
+          <div class="gate-field">
+            <label for="gFoto">Profil Fotoğrafı (zorunlu)</label>
+            <div class="gate-photo-row">
+              <div class="gate-ctrl">
+                <input type="file" id="gFoto" accept="image/jpeg,image/png,image/webp" />
+              </div>
+              <img id="gFotoOnizleme" class="gate-photo-prev" alt="Profil fotoğrafı önizleme" />
+            </div>
+            <p class="gate-hint">Yüzünüzün net göründüğü bir fotoğraf seçin (JPG, PNG veya WEBP). Fotoğraf otomatik küçültülür.</p>
           </div>
 
           <div class="gate-row2">
@@ -845,6 +865,7 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
+auth.languageCode = 'tr'; // Doğrulama ve şifre sıfırlama e-postaları Türkçe gitsin
 const db = firebase.database();
 
 // ===== ORTAK AYARLAR: DOSYA YOLLARI (otomatik yedek yol denemesi) =====
@@ -2979,17 +3000,35 @@ function switchGatePane(paneId){
 }
 function gateMessage(id,msg,ok=false){const e=document.getElementById(id);if(e){e.textContent=msg;e.className='gate-msg'+(msg?' show':'')+(ok?' ok':'');}}
 function gateClean(v){return String(v||'').trim();}
+function blobToDataUrl(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b);});}
 document.querySelectorAll('.gate-tab').forEach(b=>b.addEventListener('click',()=>switchGatePane(b.dataset.gatePane)));
 document.querySelectorAll('.gate-thumb').forEach(b=>b.addEventListener('click',()=>{const im=document.getElementById('gateActivePhoto');if(im)im.src=b.dataset.img;document.querySelectorAll('.gate-thumb').forEach(x=>x.classList.toggle('active',x===b));}));
 document.querySelectorAll('.gate-guide-btn').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.gate-guide-btn').forEach(x=>x.classList.toggle('active',x===b));const d=document.getElementById('gateGuideDetail');if(d)d.textContent=({ 'soru-kurali':'Katılımda bir profil sorusu ve üç cevap (bir doğru, iki yanlış) hazırlayın.','bir-gun-bekleme':'Yanlış cevap veren ziyaretçi aynı kişiyle iletişim için 24 saat bekler.','rol-uyumu':'İletişim ve odalar kullanıcı rolüne göre çalışır.','guvenlik':'Katılım şifrenizi güvenli tutun.'})[b.dataset.guide]||'';if(b.dataset.img){const im=document.getElementById('gateActivePhoto');if(im)im.src=b.dataset.img;}}));
 document.querySelectorAll('.gate-eye').forEach(b=>b.addEventListener('click',()=>{const i=document.getElementById(b.dataset.target);if(i){i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Göster':'Gizle';}}));
+// Profil fotoğrafı seçilince önizleme göster
+document.getElementById('gFoto')?.addEventListener('change',e=>{
+ const f=e.target.files[0], p=document.getElementById('gFotoOnizleme'); if(!p)return;
+ if(f && f.type.startsWith('image/')){ p.src=URL.createObjectURL(f); p.classList.add('show'); }
+ else { p.removeAttribute('src'); p.classList.remove('show'); }
+});
 document.getElementById('gateOlForm')?.addEventListener('submit',async e=>{
  e.preventDefault(); gateMessage('gKayitMesaj','');
  const first=gateClean(document.getElementById('gAd').value), last=gateClean(document.getElementById('gSoyad').value), email=gateClean(document.getElementById('gEposta').value).toLowerCase(), phone=gateClean(document.getElementById('gTelefon').value), city=gateClean(document.getElementById('gSehirYas').value)||'Türkiye', role=document.getElementById('gRol').value, p1=document.getElementById('gSifre1').value,p2=document.getElementById('gSifre2').value, q=gateClean(document.getElementById('gSoru').value), correct=gateClean(document.getElementById('gDogru').value), wrong1=gateClean(document.getElementById('gYanlis1').value),wrong2=gateClean(document.getElementById('gYanlis2').value);
+ const fotoFile=document.getElementById('gFoto')?.files[0];
  if(!first||!last||!email||!phone||!q||!correct||!wrong1||!wrong2)return gateMessage('gKayitMesaj','Lütfen tüm zorunlu alanları doldurun.');
+ if(!fotoFile)return gateMessage('gKayitMesaj','Lütfen profil fotoğrafınızı ekleyin. Fotoğraf eklemeden kayıt tamamlanamaz.');
+ if(!fotoFile.type.startsWith('image/'))return gateMessage('gKayitMesaj','Profil fotoğrafı için yalnızca resim dosyası seçebilirsiniz.');
+ if(fotoFile.size>10*1024*1024)return gateMessage('gKayitMesaj','Fotoğraf çok büyük. Lütfen 10 MB altında bir fotoğraf seçin.');
  if(p1.length<6)return gateMessage('gKayitMesaj','Şifre en az 6 karakter olmalıdır.'); if(p1!==p2)return gateMessage('gKayitMesaj','İki katılım şifresi eşleşmiyor.');
  const btn=document.getElementById('gKayitBtn'); if(btn)btn.disabled=true;
- try{const cred=await auth.createUserWithEmailAndPassword(email,p1),uid=cred.user.uid; const profile={id:uid,uid,name:first+' '+last,email,phone,city,age:25,role,isOnline:false,isRestricted:false,question:{text:q,opts:[correct,wrong1,wrong2],correctIndex:0},createdAt:Date.now()}; await db.ref('users/'+uid).set(profile); localStorage.setItem('eserkon_last_user',JSON.stringify({id:uid,name:profile.name,email})); registeredUsers=registeredUsers.filter(u=>u.uid!==uid&&u.email!==email);registeredUsers.unshift(profile);saveUsersToStorage(); await cred.user.sendEmailVerification(); await auth.signOut(); if(gateEl)gateEl.hidden=false; switchGatePane('gatePaneGiris'); gateMessage('gGirisMesaj','Kayıt oluşturuldu. E-posta adresinize gönderilen doğrulama bağlantısını onaylayın; ardından iki şifre alanıyla giriş yapın.',true);
+ try{
+  // Fotoğrafı hesap açılmadan önce küçült (hata olursa hesap açılmaz)
+  let photoURL='';
+  try{
+   let blob=await compressImage(fotoFile,480,0.8); photoURL=await blobToDataUrl(blob);
+   if(photoURL.length>120000){ blob=await compressImage(fotoFile,320,0.65); photoURL=await blobToDataUrl(blob); }
+  }catch(imgErr){ console.error(imgErr); gateMessage('gKayitMesaj','Fotoğraf okunamadı. Lütfen farklı bir JPG veya PNG fotoğraf seçin.'); return; }
+  const cred=await auth.createUserWithEmailAndPassword(email,p1),uid=cred.user.uid; const profile={id:uid,uid,name:first+' '+last,email,phone,city,age:25,role,photoURL,isOnline:false,isRestricted:false,question:{text:q,opts:[correct,wrong1,wrong2],correctIndex:0},createdAt:Date.now()}; await db.ref('users/'+uid).set(profile); localStorage.setItem('eserkon_last_user',JSON.stringify({id:uid,name:profile.name,email})); registeredUsers=registeredUsers.filter(u=>u.uid!==uid&&u.email!==email);registeredUsers.unshift(profile);saveUsersToStorage(); await cred.user.sendEmailVerification(); await auth.signOut(); if(gateEl)gateEl.hidden=false; switchGatePane('gatePaneGiris'); gateMessage('gGirisMesaj','Kayıt oluşturuldu. E-posta adresinize gönderilen doğrulama bağlantısını onaylayın; ardından iki şifre alanıyla giriş yapın.',true);
  }catch(err){console.error(err);let m='Kayıt başarısız: '+(err.message||'Bilinmeyen hata');if(err.code==='auth/email-already-in-use')m='Bu e-posta adresi zaten kayıtlı.';if(err.code==='auth/weak-password')m='Şifre en az 6 karakter olmalıdır.';gateMessage('gKayitMesaj',m);}finally{if(btn)btn.disabled=false;}
 });
 document.getElementById('gGirisForm')?.addEventListener('submit',async e=>{
