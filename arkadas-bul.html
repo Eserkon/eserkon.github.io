@@ -3145,14 +3145,21 @@ function listenUsersFromFirebase(){
         const val = snap.val() || {};
         const list = Object.keys(val).map(k => { const u = val[k]; u.id = u.uid || k; u.uid = u.uid || k; return u; })
             .filter(isRealMemberRecord);
-        registeredUsers = list;
+        // Aynı e-postaya ait birden fazla kayıt varsa yalnızca en yenisini göster
+        const byEmail = {};
+        list.forEach(u => { const k = String(u.email || u.uid).toLowerCase(); if(!byEmail[k] || (u.createdAt || 0) > (byEmail[k].createdAt || 0)) byEmail[k] = u; });
+        registeredUsers = Object.values(byEmail);
         saveUsersToStorage();
         if(true){
             renderHomeProfiles();
             if(document.getElementById('vChat')?.classList.contains('active-view')) draw();
             updateDashboardStats();
         }
-    }, err => { window.__usersBound = false; console.warn('users dinleme hatası', err); });
+    }, err => {
+        window.__usersBound = false; console.warn('users dinleme hatası', err);
+        // Eski (bayat) yerel kopya ziyaretçiye gösterilmesin
+        if(!currentUser){ registeredUsers = []; saveUsersToStorage(); renderHomeProfiles(); }
+    });
 }
 
 
@@ -3288,6 +3295,7 @@ initAdminRooms();
 updatePanelBadge();
 setInterval(checkIncomingInvites, 2000);
 setInterval(adminRoomTick, 2500);
+listenUsersFromFirebase(); // ziyaretçi de güncel listeyi Firebase'den görsün
 renderHomeProfiles();
 checkAdminAccess();
 if(isAdmin()) listenReportsFromFirebase();
