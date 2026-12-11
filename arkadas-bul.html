@@ -1016,12 +1016,20 @@ function rotateFireplaceVideos(){
 }
 setInterval(rotateFireplaceVideos, 120000);
 
-// Hayali/demo üyeler kaldırıldı. Üye listesi yalnızca gerçek kayıtlarla doldurulur.
+// Örnek/test profilleri (önceki kartlarda görünenler) listeden çıkarılır.
+const HIDDEN_SAMPLE_NAMES = new Set(['bahar dede', 'ufuk da', 'nur ay']);
+function isRealMemberRecord(u){
+    if(!u) return false;
+    const email = String(u.email || '').toLowerCase();
+    const id = String(u.id || u.uid || '');
+    const name = String(u.name || u.displayName || '').trim().toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ');
+    return !email.endsWith('@demo.eserkon') && !['u1','u2','u3','u4'].includes(id) && !HIDDEN_SAMPLE_NAMES.has(name);
+}
 let registeredUsers = [];
 try {
     const savedUsers = JSON.parse(localStorage.getItem('eserkon_users') || '[]');
     registeredUsers = Array.isArray(savedUsers)
-        ? savedUsers.filter(u => u && !String(u.email || '').toLowerCase().endsWith('@demo.eserkon') && !['u1','u2','u3','u4'].includes(String(u.id)))
+        ? savedUsers.filter(isRealMemberRecord)
         : [];
     localStorage.setItem('eserkon_users', JSON.stringify(registeredUsers));
 } catch (e) {
@@ -1032,7 +1040,7 @@ try {
 for (const storageKey of ['eserkon_active_user', 'eserkon_last_user']) {
     try {
         const cached = JSON.parse(localStorage.getItem(storageKey) || 'null');
-        if (cached && (String(cached.email || '').toLowerCase().endsWith('@demo.eserkon') || ['u1','u2','u3','u4'].includes(String(cached.id)))) {
+        if (cached && !isRealMemberRecord(cached)) {
             localStorage.removeItem(storageKey);
         }
     } catch (_) {}
@@ -2944,7 +2952,7 @@ function listenUsersFromFirebase(){
     db.ref('users').on('value', snap => {
         const val = snap.val() || {};
         const list = Object.keys(val).map(k => { const u = val[k]; u.id = u.uid || k; u.uid = u.uid || k; return u; })
-            .filter(u => u && !String(u.email || '').toLowerCase().endsWith('@demo.eserkon') && !['u1','u2','u3','u4'].includes(String(u.id)));
+            .filter(isRealMemberRecord);
         registeredUsers = list;
         saveUsersToStorage();
         if(true){
