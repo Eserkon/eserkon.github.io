@@ -482,9 +482,19 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.
       <section id="gatePaneGiris" class="gate-pane">
         <div class="gate-icon-sq">🔑</div>
         <h1>KATILIMCI GİRİŞİ</h1>
-        <p class="gate-sub">Önceden üye olduysanız e-posta adresi yazmadan, doğrudan katılım şifrenizi iki alana girerek hızlıca giriş yapabilirsiniz. Katılım şifrenizi hatırlamıyorsanız aşağıdaki Gizli Soru ve Cevap ile giriş yapabilirsiniz.</p>
+        <p class="gate-sub">Bu cihazda daha önce giriş yaptıysanız yalnızca katılım şifrenizi iki alana yazmanız yeterlidir. İlk girişte veya başka hesaba geçişte e-posta adresinizi de girin. Şifrenizi unuttuysanız aşağıdaki bölümden e-posta ile sıfırlama bağlantısı talep edebilirsiniz.</p>
 
         <form id="gGirisForm" novalidate>
+          <div class="gate-field" id="gGirisEmailRow">
+            <label for="gGirisEposta">E-posta Adresi <small style="color:#8c9bb3;font-weight:400">(bu cihazda ilk girişte gerekli)</small></label>
+            <div class="gate-ctrl">
+              <input type="email" id="gGirisEposta" placeholder="ornek@gmail.com" autocomplete="username" />
+            </div>
+          </div>
+          <div id="gGirisKnown" style="display:none;margin-bottom:12px;padding:10px 12px;border-radius:9px;border:1px solid #1e2942;background:#0e1320;font-size:13px;color:#cbd5e1;">
+            Kayıtlı hesap: <b id="gGirisKnownName" style="color:#f8fafc"></b>
+            <button type="button" class="gate-link" id="gGirisBaskaHesap" style="margin-left:8px;">Başka hesap</button>
+          </div>
           <div class="gate-row2">
             <div class="gate-field">
               <label for="gSifreGiris1">1. Katılım Şifreniz</label>
@@ -508,13 +518,13 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.
         </form>
 
         <button type="button" id="gSifremiUnuttumAcBtn" class="gate-subbox-trigger" aria-expanded="false" aria-controls="gKurtarmaBox">
-          🔒 Gizli Soru ve Cevap ile Giriş <span id="gKurtarmaOk">＋</span>
+          🔒 Şifremi Unuttum / Sıfırla <span id="gKurtarmaOk">＋</span>
         </button>
 
         <!-- Kullanıcı isterse bu bölümü açar. -->
         <form id="gKurtarmaBox" class="gate-subbox hidden-box" novalidate>
-          <h3>🔒 Gizli Soru ve Cevap ile Giriş</h3>
-          <p>Katılım şifrenizi hatırlamıyorsanız kayıt olurken seçtiğiniz gizli soruyu ve cevabını girerek platforma giriş yapabilirsiniz.</p>
+          <h3>🔒 Şifre Sıfırlama</h3>
+          <p>Katılım şifrenizi hatırlamıyorsanız kayıtlı e-posta adresinize Firebase üzerinden şifre yenileme bağlantısı gönderilir. Bağlantıyı açıp yeni şifrenizi belirledikten sonra iki şifre alanıyla giriş yapabilirsiniz.</p>
 
           <div class="gate-row2">
             <div class="gate-field">
@@ -578,7 +588,9 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.
             <h1>Dostluk, <span>güvenle başlayan</span> güzel bir yolculuktur.</h1>
             <p>Seviyeli diyaloglar kurun, katılımcıların sorularını doğru cevaplayarak bağlantı kurun ve sohbet odalarında yerinizi alın.</p>
         </div>
-
+        <div id="homeWelcome" style="max-width:720px;margin:0 auto 24px;text-align:center;"></div>
+        <div class="section-title">Katılımcılar <span id="profileCount" style="color:var(--mu);font-weight:400;"></span></div>
+        <div class="profiles-grid" id="homeProfilesGrid"></div>
     </div>
 </div>
 
@@ -1371,11 +1383,7 @@ document.getElementById('md').onclick=e=>{if(e.target.id=='md')closeM()};
 
 function checkAdminAccess(){
     const btnAdmin = document.getElementById('btnNavAdmin');
-    if(currentUser && (currentUser.email === 'admin@eserkon.org' || currentUser.name.toLowerCase() === 'admin')){
-        if(btnAdmin) btnAdmin.style.display = 'inline-flex';
-    } else {
-        if(btnAdmin) btnAdmin.style.display = 'none';
-    }
+    if(btnAdmin) btnAdmin.style.display = isAdmin() ? 'inline-flex' : 'none';
 }
 
 let invInterval = null;
@@ -1558,7 +1566,51 @@ function renderGuestGate(){
 }
 
 function renderHomeProfiles(){
-    // Profil kartları ve üye isimleri kaldırıldı.
+    const grid = document.getElementById('homeProfilesGrid');
+    const countEl = document.getElementById('profileCount');
+    const welcome = document.getElementById('homeWelcome');
+    if(welcome){
+        if(currentUser){
+            welcome.innerHTML = `<div class="card-box" style="margin:0 auto;padding:16px 20px;">
+                <p style="margin:0;color:#fff;font-size:15px;">Merhaba <b style="color:var(--gd);">${escHtml(currentUser.name)}</b> · Rolünüz: <b>${escHtml(currentUser.role || 'Normal Ziyaretçi')}</b></p>
+                <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;">
+                    <button class="btn-primary" onclick="showView('vPanel')">Panelim</button>
+                    <button class="btn-secondary" onclick="showView('vChat')">☕ Sohbet Odası</button>
+                </div>
+            </div>`;
+        } else {
+            welcome.innerHTML = '';
+        }
+    }
+    if(!grid) return;
+    if(!currentUser){
+        renderGuestGate();
+        return;
+    }
+    // Aynı roldeki üyeleri göster (yönetici hepsini görür)
+    const visible = registeredUsers.filter(u => {
+        if(!isRealMemberRecord(u)) return false;
+        if(isAdmin()) return true;
+        return sameRoleUser(u) && (u.uid || u.id) !== (currentUser.uid || currentUser.id);
+    });
+    if(countEl) countEl.textContent = visible.length ? `(${visible.length})` : '';
+    if(!visible.length){
+        grid.innerHTML = `<div class="card-box" style="grid-column:1/-1;text-align:center;"><p style="color:var(--mu);margin:0;">Şu an kendi kategorinizde görüntülenecek başka katılımcı yok. Sohbet odasına katılabilirsiniz.</p>
+            <button class="btn-primary" style="margin-top:12px;" onclick="showView('vChat')">Sohbet Odasına Git</button></div>`;
+        return;
+    }
+    grid.innerHTML = visible.map(u => `
+        <div class="profile-card">
+            <div class="profile-photo-wrap">${cardPhotoHTML(u)}</div>
+            <h3>${escHtml(u.name)}</h3>
+            <p>${escHtml(u.city || '')} · ${escHtml(u.role || 'Normal Ziyaretçi')}</p>
+            <div class="card-actions">
+                <button class="btn-secondary" onclick="triggerProfileAction('${escHtml(u.id || u.uid)}','examine')">İncele</button>
+                <button class="btn-primary" onclick="triggerProfileAction('${escHtml(u.id || u.uid)}','message')">Mesaj</button>
+                <button class="btn-secondary" onclick="triggerProfileAction('${escHtml(u.id || u.uid)}','invite')">Davet</button>
+                <button class="btn-secondary" onclick="triggerProfileAction('${escHtml(u.id || u.uid)}','chat')">Sohbet</button>
+            </div>
+        </div>`).join('');
 }
 
 function triggerProfileAction(targetId, actionType){
@@ -3177,6 +3229,7 @@ function openParticipantGate(pane){
 function switchGatePane(paneId){
   document.querySelectorAll('.gate-tab').forEach(b=>b.classList.toggle('active',b.dataset.gatePane===paneId));
   document.querySelectorAll('.gate-pane').forEach(p=>p.classList.toggle('active',p.id===paneId));
+  if(paneId === 'gatePaneGiris') prepareGateLoginForm();
 }
 function gateMessage(id,msg,ok=false){const e=document.getElementById(id);if(e){e.textContent=msg;e.className='gate-msg'+(msg?' show':'')+(ok?' ok':'');}}
 function gateClean(v){return String(v||'').trim();}
@@ -3262,14 +3315,62 @@ document.getElementById('gateOlForm')?.addEventListener('submit',async e=>{
   const cred=await auth.createUserWithEmailAndPassword(email,p1),uid=cred.user.uid; gateCred=cred; gateUid=uid; const ban=await checkDeletedBan(email,phone); if(ban){ try{await cred.user.delete();}catch(_){await auth.signOut().catch(()=>{});} reopenGate(); return gateMessage('gKayitMesaj',banMessage(ban)); } const profile={id:String(uid),uid:String(uid),name:first+' '+last,email,phone,city,age:25,role,photoURL:photos[0]||'',photos:photos.slice(0,5),isOnline:false,isRestricted:false,question:{text:q,opts:[correct,wrong1,wrong2],correctIndex:0},createdAt:Date.now()}; try{ await db.ref('users/'+uid).set(profile); gateNodeWritten=true; }catch(dbErr){ try{await cred.user.delete();}catch(_){} throw dbErr; } localStorage.setItem('eserkon_last_user',JSON.stringify({id:uid,name:profile.name,email})); registeredUsers=registeredUsers.filter(u=>u.uid!==uid&&u.email!==email);registeredUsers.unshift(profile);saveUsersToStorage(); gPhotos.forEach(x=>x.url&&URL.revokeObjectURL(x.url)); gPhotos=[]; gPhotoRender(); await cred.user.sendEmailVerification(); await auth.signOut(); gateCred=null; gateNodeWritten=false; if(gateEl)gateEl.hidden=false; switchGatePane('gatePaneGiris'); gateMessage('gGirisMesaj','Kayıt oluşturuldu. E-posta adresinize gönderilen doğrulama bağlantısını onaylayın; ardından iki şifre alanıyla giriş yapın.',true);
  }catch(err){console.error(err);let m='Kayıt başarısız: '+(err.message||'Bilinmeyen hata');if(err.code==='auth/email-already-in-use')m='Bu e-posta adresi zaten kayıtlı. Giriş yapmayı veya "Şifremi unuttum" seçeneğini deneyin.';if(err.code==='auth/weak-password')m='Şifre en az 6 karakter olmalıdır.';if(err.code==='auth/network-request-failed')m='İnternet bağlantısı kurulamadı, tekrar deneyin.';if(/permission_denied|permission denied/i.test(String(err.code||'')+' '+String(err.message||'')))m='Kayıt yapılamadı: veritabanı yazma izni yok (Firebase Rules). Hesap geri alındı, yöneticiye bildirin.';reopenGate();gateMessage('gKayitMesaj',m);}finally{if(gateNodeWritten){db.ref('users/'+gateUid).remove().catch(()=>{});}if(gateCred){gateCred.user.delete().catch(()=>{});}gPhotos.forEach(x=>x.url&&URL.revokeObjectURL(x.url));gPhotos=[];gPhotoRender();const pf=document.getElementById('gFoto');if(pf)pf.value='';if(btn)btn.disabled=false;}
 });
+function prepareGateLoginForm(){
+  let rem=null; try{rem=JSON.parse(localStorage.getItem('eserkon_last_user')||'null')}catch(_){}
+  const emailRow=document.getElementById('gGirisEmailRow');
+  const known=document.getElementById('gGirisKnown');
+  const knownName=document.getElementById('gGirisKnownName');
+  const emailInp=document.getElementById('gGirisEposta');
+  if(rem && rem.email){
+    if(emailRow) emailRow.style.display='none';
+    if(known) known.style.display='block';
+    if(knownName) knownName.textContent = (rem.name ? rem.name + ' · ' : '') + rem.email;
+    if(emailInp) emailInp.value = rem.email;
+  } else {
+    if(emailRow) emailRow.style.display='block';
+    if(known) known.style.display='none';
+    if(emailInp && !emailInp.value) emailInp.value='';
+  }
+}
+document.getElementById('gGirisBaskaHesap')?.addEventListener('click',()=>{
+  localStorage.removeItem('eserkon_last_user');
+  const emailInp=document.getElementById('gGirisEposta'); if(emailInp) emailInp.value='';
+  prepareGateLoginForm();
+  gateMessage('gGirisMesaj','');
+});
 document.getElementById('gGirisForm')?.addEventListener('submit',async e=>{
- e.preventDefault();gateMessage('gGirisMesaj','');const a=document.getElementById('gSifreGiris1').value,b=document.getElementById('gSifreGiris2').value; if(!a||!b)return gateMessage('gGirisMesaj','İki şifre alanını da doldurun.');if(a!==b)return gateMessage('gGirisMesaj','İki katılım şifresi eşleşmiyor.');let rem;try{rem=JSON.parse(localStorage.getItem('eserkon_last_user')||'null')}catch(_){};if(!rem?.email)return gateMessage('gGirisMesaj','Bu cihazda kayıtlı hesap bulunamadı. İlk girişte e-posta ile giriş yapılmalıdır.');
- try{const c=await auth.signInWithEmailAndPassword(rem.email,a);if(!c.user.emailVerified){await c.user.sendEmailVerification().catch(()=>{});await auth.signOut();throw new Error('E-posta adresiniz doğrulanmamış. Yeni bir doğrulama bağlantısı gönderildi; gelen kutusu ve spam klasörünüzü kontrol edip bağlantıyı onayladıktan sonra tekrar giriş yapın.');}const snap=await db.ref('users/'+c.user.uid).once('value');const profile=snap.val();if(!profile)throw new Error('Katılımcı profili bulunamadı.');if(profile.isRestricted)throw new Error('Hesabınız kısıtlanmış.');profile.id=c.user.uid;profile.uid=c.user.uid;setActiveUser(profile);if(gateEl)gateEl.hidden=true;renderHomeProfiles();showView('vHome');toast('Giriş başarılı. Hoş geldiniz, '+profile.name);let pending=null;try{pending=JSON.parse(localStorage.getItem('eserkon_pending_profile_action')||'null')}catch(_){}if(pending&&pending.grantedUntil>Date.now()){const target=registeredUsers.find(x=>String(x.id)===String(pending.targetId)||String(x.uid)===String(pending.targetId));if(target){targetUser=target;pendingActionType=pending.actionType;localStorage.setItem('es_access_'+profile.id+'_'+target.id,JSON.stringify({grantedUntil:pending.grantedUntil}));localStorage.removeItem('eserkon_pending_profile_action');executeAction();}}
+ e.preventDefault();gateMessage('gGirisMesaj','');const a=document.getElementById('gSifreGiris1').value,b=document.getElementById('gSifreGiris2').value; if(!a||!b)return gateMessage('gGirisMesaj','İki şifre alanını da doldurun.');if(a!==b)return gateMessage('gGirisMesaj','İki katılım şifresi eşleşmiyor.');
+ let rem;try{rem=JSON.parse(localStorage.getItem('eserkon_last_user')||'null')}catch(_){};
+ const emailInp=(document.getElementById('gGirisEposta')?.value||'').trim().toLowerCase();
+ const loginEmail = (rem && rem.email) ? String(rem.email).toLowerCase() : emailInp;
+ if(!loginEmail || !loginEmail.includes('@')) return gateMessage('gGirisMesaj','Lütfen kayıtlı e-posta adresinizi girin.');
+ try{const c=await auth.signInWithEmailAndPassword(loginEmail,a);if(!c.user.emailVerified){await c.user.sendEmailVerification().catch(()=>{});await auth.signOut();throw new Error('E-posta adresiniz doğrulanmamış. Yeni bir doğrulama bağlantısı gönderildi; gelen kutusu ve spam klasörünüzü kontrol edip bağlantıyı onayladıktan sonra tekrar giriş yapın.');}const snap=await db.ref('users/'+c.user.uid).once('value');const profile=snap.val();if(!profile)throw new Error('Katılımcı profili bulunamadı.');if(profile.isRestricted)throw new Error('Hesabınız kısıtlanmış.');profile.id=c.user.uid;profile.uid=c.user.uid;setActiveUser(profile);localStorage.setItem('eserkon_last_user',JSON.stringify({id:profile.uid||profile.id,name:profile.name,email:profile.email||loginEmail}));if(gateEl)gateEl.hidden=true;renderHomeProfiles();showView('vHome');toast('Giriş başarılı. Hoş geldiniz, '+profile.name);let pending=null;try{pending=JSON.parse(localStorage.getItem('eserkon_pending_profile_action')||'null')}catch(_){}if(pending&&pending.grantedUntil>Date.now()){const target=registeredUsers.find(x=>String(x.id)===String(pending.targetId)||String(x.uid)===String(pending.targetId));if(target){targetUser=target;pendingActionType=pending.actionType;localStorage.setItem('es_access_'+profile.id+'_'+target.id,JSON.stringify({grantedUntil:pending.grantedUntil}));localStorage.removeItem('eserkon_pending_profile_action');executeAction();}}
  }catch(err){console.error(err);gateMessage('gGirisMesaj',err.code==='auth/wrong-password'||err.code==='auth/invalid-credential'?'Katılım şifresi hatalı.':(err.message||'Giriş yapılamadı.'));}
 });
 document.getElementById('gSifremiUnuttumAcBtn')?.addEventListener('click',()=>{const box=document.getElementById('gKurtarmaBox');const btn=document.getElementById('gSifremiUnuttumAcBtn');const opened=box?.classList.toggle('hidden-box')===false;btn?.setAttribute('aria-expanded',String(!!opened));const mark=document.getElementById('gKurtarmaOk');if(mark)mark.textContent=opened?'−':'＋';});
-document.getElementById('gKurtarmaBox')?.addEventListener('submit',async e=>{e.preventDefault();let rem;try{rem=JSON.parse(localStorage.getItem('eserkon_last_user')||'null')}catch(_){};if(!rem?.email)return gateMessage('gKurtarmaMesaj','Şifre sıfırlama için önce bu cihazda e-posta ile giriş yapmış olmalısınız.');try{await auth.sendPasswordResetEmail(rem.email);gateMessage('gKurtarmaMesaj','Şifre yenileme bağlantısı kayıtlı e-posta adresinize gönderildi.',true);}catch(err){gateMessage('gKurtarmaMesaj',err.message||'Şifre yenileme e-postası gönderilemedi.');}});
-document.getElementById('gEpostaTalepBtn')?.addEventListener('click',()=>{let rem;try{rem=JSON.parse(localStorage.getItem('eserkon_last_user')||'null')}catch(_){};if(!rem?.email)return gateMessage('gKurtarmaMesaj','Kayıtlı e-posta bulunamadı.');auth.sendPasswordResetEmail(rem.email).then(()=>gateMessage('gKurtarmaMesaj','Şifre yenileme bağlantısı e-posta adresinize gönderildi.',true)).catch(err=>gateMessage('gKurtarmaMesaj',err.message));});
+document.getElementById('gKurtarmaBox')?.addEventListener('submit',async e=>{
+  e.preventDefault();
+  let rem;try{rem=JSON.parse(localStorage.getItem('eserkon_last_user')||'null')}catch(_){};
+  const email = (document.getElementById('gGirisEposta')?.value||'').trim().toLowerCase() || (rem && rem.email) || '';
+  if(!email || !email.includes('@')) return gateMessage('gKurtarmaMesaj','Şifre sıfırlama için e-posta adresinizi üstteki alana yazın.');
+  try{
+    await auth.sendPasswordResetEmail(email);
+    gateMessage('gKurtarmaMesaj','Şifre yenileme bağlantısı e-posta adresinize gönderildi. Gelen kutusu ve spam klasörünü kontrol edin.',true);
+  }catch(err){
+    let m = err.message || 'Şifre yenileme e-postası gönderilemedi.';
+    if(err.code==='auth/user-not-found') m='Bu e-posta ile kayıtlı kullanıcı bulunamadı.';
+    if(err.code==='auth/invalid-email') m='Geçersiz e-posta adresi.';
+    gateMessage('gKurtarmaMesaj', m);
+  }
+});
+document.getElementById('gEpostaTalepBtn')?.addEventListener('click',()=>{
+  let rem;try{rem=JSON.parse(localStorage.getItem('eserkon_last_user')||'null')}catch(_){};
+  const email = (document.getElementById('gGirisEposta')?.value||'').trim().toLowerCase() || (rem && rem.email) || '';
+  if(!email || !email.includes('@')) return gateMessage('gKurtarmaMesaj','Lütfen e-posta adresinizi girin.');
+  auth.sendPasswordResetEmail(email)
+    .then(()=>gateMessage('gKurtarmaMesaj','Şifre yenileme bağlantısı e-posta adresinize gönderildi.',true))
+    .catch(err=>gateMessage('gKurtarmaMesaj',err.message||'Gönderilemedi.'));
+});
 
 // Oturum durumunu dinle
 auth.onAuthStateChanged(user => {
