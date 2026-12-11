@@ -1077,6 +1077,20 @@ function isRealMemberRecord(u){
     const name = String(u.name || u.displayName || '').trim().toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ');
     return !email.endsWith('@demo.eserkon') && !['u1','u2','u3','u4'].includes(id) && !HIDDEN_SAMPLE_NAMES.has(name);
 }
+// ===== TEK SEFERLİK TEMİZLİK: eski/test üyelerin tarayıcıdaki kalıntılarını siler =====
+// Not: Yeni üyeler kayıt olmaya başladıktan sonra bu sürüm adını DEĞİŞTİRMEYİN,
+// aksi hâlde herkesin oturumu bir kez kapanır.
+const DATA_RESET_VERSION = '2026-12-11-temiz-baslangic';
+try{
+    if(localStorage.getItem('eserkon_reset_ver') !== DATA_RESET_VERSION){
+        ['eserkon_users','eserkon_last_user','eserkon_active_user','eserkon_panel_msgs','eserkon_invites','eserkon_reports',
+         'eserkon_chat_msgs','eserkon_blocked_map','eserkon_blocked_emails','eserkon_blocked_phones','eserkon_pending_profile_action'
+        ].forEach(k => localStorage.removeItem(k));
+        Object.keys(localStorage).filter(k => k.startsWith('es_access_')).forEach(k => localStorage.removeItem(k));
+        localStorage.setItem('eserkon_reset_ver', DATA_RESET_VERSION);
+        auth.signOut().catch(() => {});
+    }
+}catch(_){}
 let registeredUsers = [];
 try {
     const savedUsers = JSON.parse(localStorage.getItem('eserkon_users') || '[]');
@@ -1672,13 +1686,17 @@ function renderPanelInbox(){
     box.innerHTML = `
         <div class="panel-head">
             <div><h2>Hoş Geldiniz, ${escHtml(me)}</h2><p>Gelen mesajlar, bildirimler ve sohbet davetleriniz aşağıda listelenmiştir.</p></div>
-            <button type="button" class="btn-primary" id="pmGoChat">☕ SOHBET ODASINA GEÇ</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn-primary" id="pmGoChat">☕ SOHBET ODASINA GEÇ</button>
+                <button type="button" class="btn-danger" id="pmDelAcc">🗑 Üyeliğimi Sonlandır</button>
+            </div>
         </div>
         <div class="ptabs">${tabs}<span style="flex:1"></span><button type="button" class="ptab" id="pmClear">Listeyi Temizle</button></div>
         <div>${cards}</div>`;
     box.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => { panelFilter = b.dataset.filter; renderPanelInbox(); });
     box.querySelectorAll('[data-act]').forEach(b => b.onclick = () => panelAction(b.dataset.act, b.dataset.id));
     document.getElementById('pmGoChat').onclick = () => showView('vChat');
+    document.getElementById('pmDelAcc').onclick = openDeleteAccount;
     document.getElementById('pmClear').onclick = () => {
         if(!shown.length || !confirm('Bu listedeki tüm kayıtlar silinsin mi?')) return;
         const ids = shown.map(m => m.id);
@@ -1691,6 +1709,52 @@ function renderPanelInbox(){
     if(changed){ savePanelMsgs(); updatePanelBadge(); }
 }
 
+function openDeleteAccount(){
+    if(!currentUser || isAdmin()){ toast('Bu işlem yönetici hesabı için kullanılamaz.'); return; }
+    modal(`
+        <h3 style="margin-top:0;color:var(--rd);">🗑 Üyeliği Sonlandır</h3>
+        <p style="color:#fff;font-size:13px;line-height:1.6;">Hesabınız, profiliniz, fotoğraflarınız ve mesaj kutunuz <b>kalıcı olarak silinir</b>. Bu işlem geri alınamaz.</p>
+        <p style="color:#ffb4b6;font-size:13px;line-height:1.6;">⚠️ Hesabınızı silerseniz <b>3 ay boyunca</b> aynı e-posta veya telefon numarasıyla yeniden üye olamazsınız.</p>
+        <div class="form-group"><label>Onay için şifrenizi girin</label><input type="password" id="delPass" autocomplete="current-password"></div>
+        <div class="form-group"><label>Onaylamak için <b>SİL</b> yazın</label><input type="text" id="delConfirm" autocomplete="off"></div>
+        <div id="delMsg" style="color:#ffb4b6;font-size:12px;min-height:16px;"></div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <button class="btn-danger" id="delGo">Üyeliğimi Kalıcı Olarak Sil</button>
+            <button class="btn-secondary" onclick="closeM()">Vazgeç</button>
+        </div>`);
+    document.getElementById('delGo').onclick = deleteMyAccount;
+}
+async function deleteMyAccount(){
+    const msg = t => { const e = document.getElementById('delMsg'); if(e) e.textContent = t; };
+    const pass = document.getElementById('delPass').value;
+    const conf = document.getElementById('delConfirm').value.trim().toLocaleLowerCase('tr-TR').replace(/ı/g, 'i');
+    if(conf !== 'sil') return msg('Onay için SİL yazmalısınız.');
+    if(!pass) return msg('Lütfen şifrenizi girin.');
+    const user = auth.currentUser; if(!user || !currentUser) return msg('Oturum bulunamadı. Lütfen tekrar giriş yapın.');
+    const btn = document.getElementById('delGo'); btn.disabled = true; msg('İşleniyor...');
+    try{
+        await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email, pass));
+        const uid = user.uid, now = Date.now();
+        const rec = { email: String(user.email || '').toLowerCase(), phone: currentUser.phone || '', at: now, until: now + DELETE_BAN_DAYS * 86400000 };
+        await db.ref('deleted_accounts/' + banEmailKey(rec.email)).set(rec);
+        const pk = banPhoneKey(rec.phone); if(pk) await db.ref('deleted_accounts/' + pk).set(rec);
+        await db.ref('panel_messages/' + uid).remove().catch(() => {});
+        await db.ref('users/' + uid).remove();
+        await user.delete();
+        registeredUsers = registeredUsers.filter(u => u.uid !== uid && u.id !== uid); saveUsersToStorage();
+        ['eserkon_last_user','eserkon_active_user','eserkon_panel_msgs','eserkon_invites'].forEach(k => localStorage.removeItem(k));
+        panelMessages = []; invites = [];
+        setActiveUser(null); activeRoomMembers = [];
+        closeM(); renderHomeProfiles(); showView('vHome');
+        alert('Üyeliğiniz silindi. 3 ay boyunca aynı e-posta veya telefonla yeniden üye olamazsınız (' + new Date(rec.until).toLocaleDateString('tr-TR') + ' tarihine kadar).');
+    }catch(err){
+        console.error(err); btn.disabled = false;
+        if(['auth/wrong-password','auth/invalid-credential'].includes(err.code)) msg('Şifre hatalı.');
+        else if(err.code === 'auth/too-many-requests') msg('Çok fazla deneme. Biraz sonra tekrar deneyin.');
+        else if(/permission/i.test(String(err.code || '') + String(err.message || ''))) msg('İzin hatası: Firebase Rules içine deleted_accounts kuralı eklenmeli.');
+        else msg('Silinemedi: ' + (err.message || 'bilinmeyen hata'));
+    }
+}
 function sendDirectMsg(targetName){
     const el = document.getElementById('privateMsgText'); const txt = el ? el.value.trim() : '';
     if(!txt){ toast('Lütfen bir mesaj yazın.'); return; }
@@ -3107,6 +3171,19 @@ function switchGatePane(paneId){
 }
 function gateMessage(id,msg,ok=false){const e=document.getElementById(id);if(e){e.textContent=msg;e.className='gate-msg'+(msg?' show':'')+(ok?' ok':'');}}
 function gateClean(v){return String(v||'').trim();}
+// ===== ÜYELİK SİLME SONRASI 3 AY YASAK =====
+const DELETE_BAN_DAYS = 90;
+function banEmailKey(e){ return 'e_' + String(e||'').trim().toLowerCase().replace(/[.#$\[\]\/]/g, ','); }
+function banPhoneKey(p){ const d = String(p||'').replace(/\D/g, '').slice(-10); return d.length >= 7 ? 'p_' + d : ''; }
+async function checkDeletedBan(email, phone){
+  for(const k of [banEmailKey(email), banPhoneKey(phone)].filter(Boolean)){
+    try{ const v = (await db.ref('deleted_accounts/' + k).once('value')).val(); if(v && v.until > Date.now()) return v; }
+    catch(e){ console.warn('yasak kontrolü', e); }
+  }
+  return null;
+}
+function banMessage(v){ return 'Üyeliğinizi sonlandırdığınız için 3 ay boyunca yeniden üye olamazsınız. Yeniden kayıt tarihi: ' + new Date(v.until).toLocaleDateString('tr-TR') + '.'; }
+function reopenGate(){ if(gateEl) gateEl.hidden = false; setTimeout(() => { if(gateEl && !auth.currentUser) gateEl.hidden = false; }, 900); }
 function blobToDataUrl(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b);});}
 document.querySelectorAll('.gate-tab').forEach(b=>b.addEventListener('click',()=>switchGatePane(b.dataset.gatePane)));
 document.querySelectorAll('.gate-thumb').forEach(b=>b.addEventListener('click',()=>{const im=document.getElementById('gateActivePhoto');if(im)im.src=b.dataset.img;document.querySelectorAll('.gate-thumb').forEach(x=>x.classList.toggle('active',x===b));}));
@@ -3169,8 +3246,8 @@ document.getElementById('gateOlForm')?.addEventListener('submit',async e=>{
    }
   }catch(imgErr){ console.error(imgErr); gateMessage('gKayitMesaj','Bir fotoğraf okunamadı. Lütfen hatalı olanı kaldırıp farklı bir JPG veya PNG seçin.'); return; }
   const photoURL=photos[0];
-  const cred=await auth.createUserWithEmailAndPassword(email,p1),uid=cred.user.uid; const profile={id:uid,uid,name:first+' '+last,email,phone,city,age:25,role,photoURL,photos,isOnline:false,isRestricted:false,question:{text:q,opts:[correct,wrong1,wrong2],correctIndex:0},createdAt:Date.now()}; await db.ref('users/'+uid).set(profile); localStorage.setItem('eserkon_last_user',JSON.stringify({id:uid,name:profile.name,email})); registeredUsers=registeredUsers.filter(u=>u.uid!==uid&&u.email!==email);registeredUsers.unshift(profile);saveUsersToStorage(); gPhotos.forEach(x=>x.url&&URL.revokeObjectURL(x.url)); gPhotos=[]; gPhotoRender(); await cred.user.sendEmailVerification(); await auth.signOut(); if(gateEl)gateEl.hidden=false; switchGatePane('gatePaneGiris'); gateMessage('gGirisMesaj','Kayıt oluşturuldu. E-posta adresinize gönderilen doğrulama bağlantısını onaylayın; ardından iki şifre alanıyla giriş yapın.',true);
- }catch(err){console.error(err);let m='Kayıt başarısız: '+(err.message||'Bilinmeyen hata');if(err.code==='auth/email-already-in-use')m='Bu e-posta adresi zaten kayıtlı.';if(err.code==='auth/weak-password')m='Şifre en az 6 karakter olmalıdır.';gateMessage('gKayitMesaj',m);}finally{if(btn)btn.disabled=false;}
+  const cred=await auth.createUserWithEmailAndPassword(email,p1),uid=cred.user.uid; const ban=await checkDeletedBan(email,phone); if(ban){ try{await cred.user.delete();}catch(_){await auth.signOut().catch(()=>{});} reopenGate(); return gateMessage('gKayitMesaj',banMessage(ban)); } const profile={id:uid,uid,name:first+' '+last,email,phone,city,age:25,role,photoURL,photos,isOnline:false,isRestricted:false,question:{text:q,opts:[correct,wrong1,wrong2],correctIndex:0},createdAt:Date.now()}; try{ await db.ref('users/'+uid).set(profile); }catch(dbErr){ try{await cred.user.delete();}catch(_){} throw dbErr; } localStorage.setItem('eserkon_last_user',JSON.stringify({id:uid,name:profile.name,email})); registeredUsers=registeredUsers.filter(u=>u.uid!==uid&&u.email!==email);registeredUsers.unshift(profile);saveUsersToStorage(); gPhotos.forEach(x=>x.url&&URL.revokeObjectURL(x.url)); gPhotos=[]; gPhotoRender(); await cred.user.sendEmailVerification(); await auth.signOut(); if(gateEl)gateEl.hidden=false; switchGatePane('gatePaneGiris'); gateMessage('gGirisMesaj','Kayıt oluşturuldu. E-posta adresinize gönderilen doğrulama bağlantısını onaylayın; ardından iki şifre alanıyla giriş yapın.',true);
+ }catch(err){console.error(err);let m='Kayıt başarısız: '+(err.message||'Bilinmeyen hata');if(err.code==='auth/email-already-in-use')m='Bu e-posta adresi zaten kayıtlı. Giriş yapmayı veya "Şifremi unuttum" seçeneğini deneyin.';if(err.code==='auth/weak-password')m='Şifre en az 6 karakter olmalıdır.';if(err.code==='auth/network-request-failed')m='İnternet bağlantısı kurulamadı, tekrar deneyin.';if(/permission_denied|permission denied/i.test(String(err.code||'')+' '+String(err.message||'')))m='Kayıt yapılamadı: veritabanı yazma izni yok (Firebase Rules). Hesap geri alındı, yöneticiye bildirin.';reopenGate();gateMessage('gKayitMesaj',m);}finally{if(btn)btn.disabled=false;}
 });
 document.getElementById('gGirisForm')?.addEventListener('submit',async e=>{
  e.preventDefault();gateMessage('gGirisMesaj','');const a=document.getElementById('gSifreGiris1').value,b=document.getElementById('gSifreGiris2').value; if(!a||!b)return gateMessage('gGirisMesaj','İki şifre alanını da doldurun.');if(a!==b)return gateMessage('gGirisMesaj','İki katılım şifresi eşleşmiyor.');let rem;try{rem=JSON.parse(localStorage.getItem('eserkon_last_user')||'null')}catch(_){};if(!rem?.email)return gateMessage('gGirisMesaj','Bu cihazda kayıtlı hesap bulunamadı. İlk girişte e-posta ile giriş yapılmalıdır.');
