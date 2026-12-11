@@ -1738,7 +1738,7 @@ async function deleteMyAccount(){
         console.error(err); btn.disabled = false;
         if(['auth/wrong-password','auth/invalid-credential'].includes(err.code)) msg('Şifre hatalı.');
         else if(err.code === 'auth/too-many-requests') msg('Çok fazla deneme. Biraz sonra tekrar deneyin.');
-        else if(/permission/i.test(String(err.code || '') + String(err.message || ''))) msg('İzin hatası: Firebase Rules içine deleted_accounts kuralı eklenmeli.');
+        else if(/permission_denied|permission denied|permission/i.test(String(err.code || '') + ' ' + String(err.message || ''))) msg('Üyelik sonlandırma işlemi şu anda tamamlanamadı. Güvenli silme izni henüz etkin değil. Lütfen ESERKON yönetimiyle iletişime geçin. Hesabınız bu aşamada silinmedi.');
         else msg('Silinemedi: ' + (err.message || 'bilinmeyen hata'));
     }
 }
@@ -1811,10 +1811,14 @@ function registerUser(){
                     auth.signOut();
                     setActiveUser(null);
                     modal(`
-                        <div style="text-align:center;padding:10px;">
-                            <h3 style="color:var(--gd);margin-top:0;">E-posta Doğrulaması</h3>
-                            <p style="color:#fff;font-size:13px;">Kayıt alındı. <b>${escHtml(profile.email)}</b> adresine doğrulama bağlantısı gönderildi.<br><br>Gelen kutusu ve spam klasörünü kontrol edin. Doğruladıktan sonra giriş yapabilirsiniz.</p>
-                            <button class="btn-primary" style="margin-top:12px;" onclick="closeM(); showView('vLogin');">Giriş Ekranına Git</button>
+                        <div style="text-align:center;padding:22px 18px;max-width:440px;margin:auto;">
+                            <div style="width:58px;height:58px;border-radius:50%;margin:0 auto 14px;background:rgba(35,160,112,.14);border:1px solid rgba(90,205,155,.45);display:grid;place-items:center;color:#72d6a8;font-size:28px;">✓</div>
+                            <div style="font-size:11px;letter-spacing:2px;color:#c8a96a;font-weight:700;margin-bottom:7px;">ESERKON YAŞAM MERKEZİ</div>
+                            <h3 style="color:#f1d49a;margin:0 0 12px;font-size:21px;">E-posta Doğrulaması Gerekli</h3>
+                            <p style="color:#f1f4f8;font-size:14px;line-height:1.75;margin:0 0 10px;">Üyelik başvurunuz başarıyla alındı.</p>
+                            <p style="color:#d5deea;font-size:13px;line-height:1.7;margin:0 0 16px;"><b style="color:#fff;">${escHtml(profile.email)}</b> adresine güvenli doğrulama bağlantısı gönderildi. Lütfen e-postanızdaki bağlantıyı onaylayın. Gelen kutusunu ve gereksiz (spam) klasörünü kontrol etmeyi unutmayın.</p>
+                            <div style="padding:11px 13px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#dbe4ef;font-size:12px;line-height:1.6;">E-posta doğrulaması tamamlandıktan sonra hesabınıza giriş yapabilirsiniz.</div>
+                            <button class="btn-primary" style="margin-top:18px;min-width:190px;" onclick="closeM(); showView('vLogin');">Giriş Ekranına Git</button>
                         </div>`);
                     toast('Doğrulama e-postası gönderildi.');
                 });
@@ -1893,10 +1897,13 @@ function handleLogin(){
                 fbUser.sendEmailVerification().catch(()=>{});
                 auth.signOut();
                 modal(`
-                    <div style="text-align:center;padding:10px;">
-                        <h3 style="color:var(--gd);margin-top:0;">E-posta Doğrulanmamış</h3>
-                        <p style="color:#fff;font-size:13px;">Giriş için e-posta adresinizi doğrulamanız gerekir.<br>Doğrulama bağlantısı tekrar gönderildi. Gelen kutusu ve spam klasörünü kontrol edin.</p>
-                        <button class="btn-primary" style="margin-top:12px;" onclick="closeM()">Tamam</button>
+                    <div style="text-align:center;padding:22px 18px;max-width:440px;margin:auto;">
+                        <div style="width:56px;height:56px;border-radius:50%;margin:0 auto 14px;background:rgba(200,169,106,.13);border:1px solid rgba(200,169,106,.45);display:grid;place-items:center;color:#e5c58b;font-size:25px;">✉</div>
+                        <div style="font-size:11px;letter-spacing:2px;color:#c8a96a;font-weight:700;margin-bottom:7px;">ESERKON YAŞAM MERKEZİ</div>
+                        <h3 style="color:#f1d49a;margin:0 0 12px;font-size:20px;">E-posta Onayı Bekleniyor</h3>
+                        <p style="color:#e8edf4;font-size:13px;line-height:1.75;">Hesabınızın güvenliğini sağlamak için e-posta adresinizi doğrulamanız gerekiyor. Yeni doğrulama bağlantısı gönderildi.</p>
+                        <p style="color:#d5deea;font-size:12px;line-height:1.7;">Lütfen gelen kutunuzu ve gereksiz (spam) klasörünü kontrol ederek bağlantıyı onaylayın. Ardından yeniden giriş yapabilirsiniz.</p>
+                        <button class="btn-primary" style="margin-top:12px;min-width:150px;" onclick="closeM()">Anladım</button>
                     </div>`);
                 return null;
             }
