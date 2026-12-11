@@ -578,8 +578,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.
             <h1>Dostluk, <span>güvenle başlayan</span> güzel bir yolculuktur.</h1>
             <p>Seviyeli diyaloglar kurun, katılımcıların sorularını doğru cevaplayarak bağlantı kurun ve sohbet odalarında yerinizi alın.</p>
         </div>
-        <div class="section-title">★ KATILIMCI PROFİLLERİ (<span id="profileCount">0</span> ÜYE) ★</div>
-        <div id="homeProfilesGrid" class="profiles-grid"></div>
+
     </div>
 </div>
 
@@ -1540,38 +1539,7 @@ function renderGuestGate(){
 }
 
 function renderHomeProfiles(){
-    const grid = document.getElementById('homeProfilesGrid');
-    const countEl = document.getElementById('profileCount');
-    if(countEl) countEl.textContent = registeredUsers.length;
-    if(!grid) return;
-    grid.innerHTML = '';
-    const shown = currentUser ? registeredUsers.filter(sameRoleUser) : registeredUsers.filter(u => !u.banned);
-    if(countEl) countEl.textContent = shown.length;
-    shown.forEach(u => {
-        const card = document.createElement('div');
-        card.className = 'profile-card';
-        card.innerHTML = `
-            <div class="profile-photo-wrap">
-                ${cardPhotoHTML(u)}
-            </div>
-            <h3>${u.name}</h3>
-            <p>${u.city || 'Türkiye'} • ${u.age || 25} Yaş <br><small style="color:var(--gd)">[${u.role || 'Normal Ziyaretçi'}]</small></p>
-            <div style="font-size:11px;font-weight:bold;color:${u.isRestricted ? 'var(--rd)' : (u.isOnline ? 'var(--gr)' : '#777')};margin-bottom:10px;">
-                ${u.isRestricted ? '✖ Kısıtlı / Cezalı' : (u.isOnline ? '● Çevrimiçi' : '○ Çevrimdışı')}
-            </div>
-            <div class="card-actions">
-                <button type="button" class="btn-secondary btn-act-examine">Profil İncele</button>
-                <button type="button" class="btn-primary btn-act-msg">Mesaj Yaz</button>
-                <button type="button" class="btn-secondary btn-act-chat">Sohbet Et</button>
-                <button type="button" class="btn-primary btn-act-inv">Davet Et</button>
-            </div>
-        `;
-        card.querySelector('.btn-act-examine').onclick = () => triggerProfileAction(u.id, 'examine');
-        card.querySelector('.btn-act-msg').onclick = () => triggerProfileAction(u.id, 'message');
-        card.querySelector('.btn-act-chat').onclick = () => triggerProfileAction(u.id, 'chat');
-        card.querySelector('.btn-act-inv').onclick = () => triggerProfileAction(u.id, 'invite');
-        grid.appendChild(card);
-    });
+    // Profil kartları ve üye isimleri kaldırıldı.
 }
 
 function triggerProfileAction(targetId, actionType){
