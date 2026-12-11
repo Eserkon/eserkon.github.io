@@ -1079,7 +1079,7 @@ function isRealMemberRecord(u){
 // ===== TEK SEFERLİK TEMİZLİK: eski/test üyelerin tarayıcıdaki kalıntılarını siler =====
 // Not: Yeni üyeler kayıt olmaya başladıktan sonra bu sürüm adını DEĞİŞTİRMEYİN,
 // aksi hâlde herkesin oturumu bir kez kapanır.
-const DATA_RESET_VERSION = '2026-12-11-temiz-baslangic';
+const DATA_RESET_VERSION = '2026-12-11-uye-duzeltme';
 try{
     if(localStorage.getItem('eserkon_reset_ver') !== DATA_RESET_VERSION){
         ['eserkon_users','eserkon_last_user','eserkon_active_user','eserkon_panel_msgs','eserkon_invites','eserkon_reports',
@@ -1111,7 +1111,26 @@ for (const storageKey of ['eserkon_active_user', 'eserkon_last_user']) {
     } catch (_) {}
 }
 
+function dedupeUsers(list){
+    const map = {};
+    (Array.isArray(list) ? list : []).forEach(u => {
+        if(!u) return;
+        const uidK = String(u.uid || u.id || '').trim();
+        const emK = String(u.email || '').trim().toLowerCase();
+        if(!uidK && !emK) return;
+        const key = uidK ? ('u_' + uidK) : ('e_' + emK);
+        if(!map[key] || (u.createdAt || 0) >= (map[key].createdAt || 0)) map[key] = u;
+    });
+    const seenEmail = {}, out = [];
+    Object.values(map).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).forEach(u => {
+        const emK = String(u.email || '').trim().toLowerCase() || ('uid:' + (u.uid || u.id));
+        if(seenEmail[emK]) return;
+        seenEmail[emK] = 1; out.push(u);
+    });
+    return out;
+}
 function saveUsersToStorage(){
+    registeredUsers = dedupeUsers(registeredUsers);
     try{ localStorage.setItem('eserkon_users', JSON.stringify(registeredUsers)); }
     catch(e){
         // Kota doldu: fotoğrafsız yedek sakla (fotoğraflar Firebase'den zaten geliyor)
@@ -1237,7 +1256,7 @@ function liveUser(){ return currentUser ? (registeredUsers.find(u => u.id === cu
 // ===== ÇOKLU PROFİL FOTOĞRAFI: SIRAYLA DEĞİŞTİRME =====
 const PHOTO_ROTATE_MS = 10000; // 10 sn (20 sn için 20000 yazın)
 const photoIdx = {};           // kullanıcı başına gösterilen fotoğraf sırası (yeniden çizimde kaybolmasın)
-function phKey(u){ return String((u && (u.uid || u.id || u.name)) || ''); }
+function phKey(u){ return String((u && (u.uid || u.id)) || ('n:' + (u && u.name || ''))); }
 function userPhotos(u){
     if(!u) return [];
     let a = Array.isArray(u.photos) ? u.photos : (u.photos && typeof u.photos === 'object' ? Object.values(u.photos) : []);
@@ -3113,10 +3132,8 @@ function listenUsersFromFirebase(){
         const val = snap.val() || {};
         const list = Object.keys(val).map(k => { const u = val[k]; u.id = u.uid || k; u.uid = u.uid || k; return u; })
             .filter(isRealMemberRecord);
-        // Aynı e-postaya ait birden fazla kayıt varsa yalnızca en yenisini göster
-        const byEmail = {};
-        list.forEach(u => { const k = String(u.email || u.uid).toLowerCase(); if(!byEmail[k] || (u.createdAt || 0) > (byEmail[k].createdAt || 0)) byEmail[k] = u; });
-        registeredUsers = Object.values(byEmail);
+        // Aynı kişiye (uid veya e-posta) ait birden fazla kayıt varsa yalnızca en yenisini göster
+        registeredUsers = dedupeUsers(list);
         saveUsersToStorage();
         if(true){
             renderHomeProfiles();
@@ -3210,6 +3227,7 @@ document.getElementById('gateOlForm')?.addEventListener('submit',async e=>{
  if(!okPhotos.length)return gateMessage('gKayitMesaj','Lütfen en az bir profil fotoğrafı ekleyin. Fotoğraf eklemeden kayıt tamamlanamaz.');
  if(p1.length<6)return gateMessage('gKayitMesaj','Şifre en az 6 karakter olmalıdır.'); if(p1!==p2)return gateMessage('gKayitMesaj','İki katılım şifresi eşleşmiyor.');
  const btn=document.getElementById('gKayitBtn'); if(btn)btn.disabled=true;
+ let gateCred=null, gateUid='', gateNodeWritten=false;
  try{
   // Fotoğrafı hesap açılmadan önce küçült (hata olursa hesap açılmaz)
   const photos=[];
@@ -3221,12 +3239,12 @@ document.getElementById('gateOlForm')?.addEventListener('submit',async e=>{
    }
   }catch(imgErr){ console.error(imgErr); gateMessage('gKayitMesaj','Bir fotoğraf okunamadı. Lütfen hatalı olanı kaldırıp farklı bir JPG veya PNG seçin.'); return; }
   const photoURL=photos[0];
-  const cred=await auth.createUserWithEmailAndPassword(email,p1),uid=cred.user.uid; const ban=await checkDeletedBan(email,phone); if(ban){ try{await cred.user.delete();}catch(_){await auth.signOut().catch(()=>{});} reopenGate(); return gateMessage('gKayitMesaj',banMessage(ban)); } const profile={id:uid,uid,name:first+' '+last,email,phone,city,age:25,role,photoURL,photos,isOnline:false,isRestricted:false,question:{text:q,opts:[correct,wrong1,wrong2],correctIndex:0},createdAt:Date.now()}; try{ await db.ref('users/'+uid).set(profile); }catch(dbErr){ try{await cred.user.delete();}catch(_){} throw dbErr; } localStorage.setItem('eserkon_last_user',JSON.stringify({id:uid,name:profile.name,email})); registeredUsers=registeredUsers.filter(u=>u.uid!==uid&&u.email!==email);registeredUsers.unshift(profile);saveUsersToStorage(); gPhotos.forEach(x=>x.url&&URL.revokeObjectURL(x.url)); gPhotos=[]; gPhotoRender(); await cred.user.sendEmailVerification(); await auth.signOut(); if(gateEl)gateEl.hidden=false; switchGatePane('gatePaneGiris'); gateMessage('gGirisMesaj','Kayıt oluşturuldu. E-posta adresinize gönderilen doğrulama bağlantısını onaylayın; ardından iki şifre alanıyla giriş yapın.',true);
- }catch(err){console.error(err);let m='Kayıt başarısız: '+(err.message||'Bilinmeyen hata');if(err.code==='auth/email-already-in-use')m='Bu e-posta adresi zaten kayıtlı. Giriş yapmayı veya "Şifremi unuttum" seçeneğini deneyin.';if(err.code==='auth/weak-password')m='Şifre en az 6 karakter olmalıdır.';if(err.code==='auth/network-request-failed')m='İnternet bağlantısı kurulamadı, tekrar deneyin.';if(/permission_denied|permission denied/i.test(String(err.code||'')+' '+String(err.message||'')))m='Kayıt yapılamadı: veritabanı yazma izni yok (Firebase Rules). Hesap geri alındı, yöneticiye bildirin.';reopenGate();gateMessage('gKayitMesaj',m);}finally{if(btn)btn.disabled=false;}
+  const cred=await auth.createUserWithEmailAndPassword(email,p1),uid=cred.user.uid; gateCred=cred; gateUid=uid; const ban=await checkDeletedBan(email,phone); if(ban){ try{await cred.user.delete();}catch(_){await auth.signOut().catch(()=>{});} reopenGate(); return gateMessage('gKayitMesaj',banMessage(ban)); } const profile={id:uid,uid,name:first+' '+last,email,phone,city,age:25,role,photoURL,photos,isOnline:false,isRestricted:false,question:{text:q,opts:[correct,wrong1,wrong2],correctIndex:0},createdAt:Date.now()}; try{ await db.ref('users/'+uid).set(profile); gateNodeWritten=true; }catch(dbErr){ try{await cred.user.delete();}catch(_){} throw dbErr; } localStorage.setItem('eserkon_last_user',JSON.stringify({id:uid,name:profile.name,email})); registeredUsers=registeredUsers.filter(u=>u.uid!==uid&&u.email!==email);registeredUsers.unshift(profile);saveUsersToStorage(); gPhotos.forEach(x=>x.url&&URL.revokeObjectURL(x.url)); gPhotos=[]; gPhotoRender(); await cred.user.sendEmailVerification(); await auth.signOut(); gateCred=null; gateNodeWritten=false; if(gateEl)gateEl.hidden=false; switchGatePane('gatePaneGiris'); gateMessage('gGirisMesaj','Kayıt oluşturuldu. E-posta adresinize gönderilen doğrulama bağlantısını onaylayın; ardından iki şifre alanıyla giriş yapın.',true);
+ }catch(err){console.error(err);let m='Kayıt başarısız: '+(err.message||'Bilinmeyen hata');if(err.code==='auth/email-already-in-use')m='Bu e-posta adresi zaten kayıtlı. Giriş yapmayı veya "Şifremi unuttum" seçeneğini deneyin.';if(err.code==='auth/weak-password')m='Şifre en az 6 karakter olmalıdır.';if(err.code==='auth/network-request-failed')m='İnternet bağlantısı kurulamadı, tekrar deneyin.';if(/permission_denied|permission denied/i.test(String(err.code||'')+' '+String(err.message||'')))m='Kayıt yapılamadı: veritabanı yazma izni yok (Firebase Rules). Hesap geri alındı, yöneticiye bildirin.';reopenGate();gateMessage('gKayitMesaj',m);}finally{if(gateNodeWritten){db.ref('users/'+gateUid).remove().catch(()=>{});}if(gateCred){gateCred.user.delete().catch(()=>{});}gPhotos.forEach(x=>x.url&&URL.revokeObjectURL(x.url));gPhotos=[];gPhotoRender();const pf=document.getElementById('gFoto');if(pf)pf.value='';if(btn)btn.disabled=false;}
 });
 document.getElementById('gGirisForm')?.addEventListener('submit',async e=>{
  e.preventDefault();gateMessage('gGirisMesaj','');const a=document.getElementById('gSifreGiris1').value,b=document.getElementById('gSifreGiris2').value; if(!a||!b)return gateMessage('gGirisMesaj','İki şifre alanını da doldurun.');if(a!==b)return gateMessage('gGirisMesaj','İki katılım şifresi eşleşmiyor.');let rem;try{rem=JSON.parse(localStorage.getItem('eserkon_last_user')||'null')}catch(_){};if(!rem?.email)return gateMessage('gGirisMesaj','Bu cihazda kayıtlı hesap bulunamadı. İlk girişte e-posta ile giriş yapılmalıdır.');
- try{const c=await auth.signInWithEmailAndPassword(rem.email,a);if(!c.user.emailVerified){await auth.signOut();throw new Error('Önce e-posta adresinize gönderilen doğrulama bağlantısını onaylayın.');}const snap=await db.ref('users/'+c.user.uid).once('value');const profile=snap.val();if(!profile)throw new Error('Katılımcı profili bulunamadı.');if(profile.isRestricted)throw new Error('Hesabınız kısıtlanmış.');profile.id=profile.uid||c.user.uid;profile.uid=c.user.uid;setActiveUser(profile);if(gateEl)gateEl.hidden=true;renderHomeProfiles();showView('vHome');toast('Giriş başarılı. Hoş geldiniz, '+profile.name);let pending=null;try{pending=JSON.parse(localStorage.getItem('eserkon_pending_profile_action')||'null')}catch(_){}if(pending&&pending.grantedUntil>Date.now()){const target=registeredUsers.find(x=>String(x.id)===String(pending.targetId)||String(x.uid)===String(pending.targetId));if(target){targetUser=target;pendingActionType=pending.actionType;localStorage.setItem('es_access_'+profile.id+'_'+target.id,JSON.stringify({grantedUntil:pending.grantedUntil}));localStorage.removeItem('eserkon_pending_profile_action');executeAction();}}
+ try{const c=await auth.signInWithEmailAndPassword(rem.email,a);if(!c.user.emailVerified){await c.user.sendEmailVerification().catch(()=>{});await auth.signOut();throw new Error('E-posta adresiniz doğrulanmamış. Yeni bir doğrulama bağlantısı gönderildi; gelen kutusu ve spam klasörünüzü kontrol edip bağlantıyı onayladıktan sonra tekrar giriş yapın.');}const snap=await db.ref('users/'+c.user.uid).once('value');const profile=snap.val();if(!profile)throw new Error('Katılımcı profili bulunamadı.');if(profile.isRestricted)throw new Error('Hesabınız kısıtlanmış.');profile.id=profile.uid||c.user.uid;profile.uid=c.user.uid;setActiveUser(profile);if(gateEl)gateEl.hidden=true;renderHomeProfiles();showView('vHome');toast('Giriş başarılı. Hoş geldiniz, '+profile.name);let pending=null;try{pending=JSON.parse(localStorage.getItem('eserkon_pending_profile_action')||'null')}catch(_){}if(pending&&pending.grantedUntil>Date.now()){const target=registeredUsers.find(x=>String(x.id)===String(pending.targetId)||String(x.uid)===String(pending.targetId));if(target){targetUser=target;pendingActionType=pending.actionType;localStorage.setItem('es_access_'+profile.id+'_'+target.id,JSON.stringify({grantedUntil:pending.grantedUntil}));localStorage.removeItem('eserkon_pending_profile_action');executeAction();}}
  }catch(err){console.error(err);gateMessage('gGirisMesaj',err.code==='auth/wrong-password'||err.code==='auth/invalid-credential'?'Katılım şifresi hatalı.':(err.message||'Giriş yapılamadı.'));}
 });
 document.getElementById('gSifremiUnuttumAcBtn')?.addEventListener('click',()=>{const box=document.getElementById('gKurtarmaBox');const btn=document.getElementById('gSifremiUnuttumAcBtn');const opened=box?.classList.toggle('hidden-box')===false;btn?.setAttribute('aria-expanded',String(!!opened));const mark=document.getElementById('gKurtarmaOk');if(mark)mark.textContent=opened?'−':'＋';});
