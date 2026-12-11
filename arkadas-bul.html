@@ -53,7 +53,9 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 
 .profiles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-bottom:40px;}
 .profile-card{background:linear-gradient(180deg,#0a1a2e,#05101d);border:1px solid rgba(220,181,108,0.25);border-radius:14px;padding:18px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,0.4);display:flex;flex-direction:column;justify-content:space-between;}
-.profile-avatar{width:75px;height:75px;border-radius:50%;object-fit:cover;border:2px solid var(--gd);margin:0 auto 10px;background:#17212b;display:grid;place-items:center;font-size:28px;color:var(--gd);font-weight:bold;}
+.profile-photo-wrap{width:124px;height:154px;margin:0 auto 12px;position:relative;flex:none;}
+.profile-avatar{width:124px;height:154px;border-radius:13px;object-fit:cover;object-position:center 35%;border:2px solid var(--gd);margin:0 auto;background:#17212b;display:block;box-shadow:0 6px 18px rgba(0,0,0,.35);}
+.profile-avatar-fallback{display:none;width:124px;height:154px;border-radius:13px;border:2px solid var(--gd);background:#17212b;place-items:center;font-size:38px;color:var(--gd);font-weight:bold;}
 .profile-card h3{font-size:16px;margin:0 0 4px;color:#fff;}
 .profile-card p{color:var(--mu);font-size:12px;margin:0 0 8px;}
 
@@ -1015,10 +1017,10 @@ function rotateFireplaceVideos(){
 setInterval(rotateFireplaceVideos, 120000);
 
 let defaultUsers = [
-    { id: 'u1', name: 'Soner sungur', email: 'soner@demo.eserkon', role: 'Öğretmen', phone: '0535 111 22 33', city: 'MARDİN', age: 25, isOnline: true, isRestricted: false, pass: 'he172d9e2', question: { text: "Mardin'in neyi meşhurdur?", opts: ["Kalesi ve Taş Evleri", "Tadelle", "Karpuz"], correctIndex: 0 } },
-    { id: 'u2', name: 'ali', email: 'ali@demo.eserkon', role: 'Öğrenci', phone: '0532 222 33 44', city: 'Van', age: 22, isOnline: false, isRestricted: false, pass: 'he172d9e2', question: { text: "Van gölünde yaşayan tek balık türü?", opts: ["İnci Kefali", "Hamsi", "Alabalık"], correctIndex: 0 } },
-    { id: 'u3', name: 'Rümeysa', email: 'rumeysa@demo.eserkon', role: 'Normal Ziyaretçi', phone: '0536 333 44 55', city: 'Bursa', age: 26, isOnline: false, isRestricted: false, pass: 'he172d9e2', question: { text: "Bursa'nın en ünlü yemeği nedir?", opts: ["İskender Kebap", "Lahmacun", "Pide"], correctIndex: 0 } },
-    { id: 'u4', name: 'Nur', email: 'nur@demo.eserkon', role: 'Normal Ziyaretçi', phone: '0537 444 55 66', city: 'Bolu', age: 35, isOnline: false, isRestricted: false, pass: 'he172d9e2', question: { text: "Bolu'nun doğa harikası gölü?", opts: ["Gölcük / Abant", "Uzungöl", "Van Gölü"], correctIndex: 0 } }
+    { id: 'u1', name: 'Emir Demir', photoURL: '/images/profil-emir.jpg', email: 'soner@demo.eserkon', role: 'Öğretmen', phone: '0535 111 22 33', city: 'MARDİN', age: 25, isOnline: true, isRestricted: false, pass: 'he172d9e2', question: { text: "Mardin'in neyi meşhurdur?", opts: ["Kalesi ve Taş Evleri", "Tadelle", "Karpuz"], correctIndex: 0 } },
+    { id: 'u2', name: 'Selin Kaya', photoURL: '/images/profil-selin.jpg', email: 'ali@demo.eserkon', role: 'Öğrenci', phone: '0532 222 33 44', city: 'Van', age: 22, isOnline: false, isRestricted: false, pass: 'he172d9e2', question: { text: "Van gölünde yaşayan tek balık türü?", opts: ["İnci Kefali", "Hamsi", "Alabalık"], correctIndex: 0 } },
+    { id: 'u3', name: 'Rema Al Zahrani', photoURL: '/images/profil-rema.jpg', email: 'rumeysa@demo.eserkon', role: 'Normal Ziyaretçi', phone: '0536 333 44 55', city: 'Bursa', age: 26, isOnline: false, isRestricted: false, pass: 'he172d9e2', question: { text: "Bursa'nın en ünlü yemeği nedir?", opts: ["İskender Kebap", "Lahmacun", "Pide"], correctIndex: 0 } },
+    { id: 'u4', name: 'Nur Ay', email: 'nur@demo.eserkon', role: 'Normal Ziyaretçi', phone: '0537 444 55 66', city: 'Bolu', age: 35, isOnline: false, isRestricted: false, pass: 'he172d9e2', question: { text: "Bolu'nun doğa harikası gölü?", opts: ["Gölcük / Abant", "Uzungöl", "Van Gölü"], correctIndex: 0 } }
 ];
 /* Demo kullanıcı şifresi: 123456 */
 
@@ -1027,6 +1029,22 @@ if (!registeredUsers || registeredUsers.length === 0) {
     registeredUsers = defaultUsers;
     localStorage.setItem('eserkon_users', JSON.stringify(registeredUsers));
 }
+// Yalnızca bu dosyadaki örnek/demo profillerin görünen ad ve fotoğraflarını güncelle.
+const demoProfileUpdates = {
+    u1: { name: 'Emir Demir', photoURL: '/images/profil-emir.jpg' },
+    u2: { name: 'Selin Kaya', photoURL: '/images/profil-selin.jpg' },
+    u3: { name: 'Rema Al Zahrani', photoURL: '/images/profil-rema.jpg' },
+    u4: { name: 'Nur Ay' }
+};
+let demoProfilesChanged = false;
+registeredUsers.forEach(u => {
+    const update = u && demoProfileUpdates[String(u.id)];
+    if (update && String(u.email || '').endsWith('@demo.eserkon')) {
+        Object.assign(u, update);
+        demoProfilesChanged = true;
+    }
+});
+if (demoProfilesChanged) localStorage.setItem('eserkon_users', JSON.stringify(registeredUsers));
 
 function saveUsersToStorage(){ localStorage.setItem('eserkon_users', JSON.stringify(registeredUsers)); }
 
@@ -1206,7 +1224,7 @@ const musicPlaylist = [
     { name: 'Yusuf Hayaloğlu - Beni Düşün Unutma', file: 'yusuf-hayaloglu - beni-dusun-unutma.mp3' },
     { name: 'Ben Ölünce Çok Ağlarsın', file: 'ben-olunce-cok-aglarsin..mp3' },
     { name: 'İnsanlara Gücüm Yetmiyor Artık', file: 'insanlara- gucum- Yetmiyor artık.mp3' },
-    { name: 'Yordu Bu Yıllar Beni', file: 'yordu-bu-yillar-beni.mp3' }
+    { name: 'Yordu Bu Yıllar Beni', file: 'yordu-bu-yillar-beni.mp3' },
 ];
 
 function toast(t){const e=document.getElementById('ts');e.textContent=t;e.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>e.style.display='none',2600)}
@@ -1416,7 +1434,10 @@ function renderHomeProfiles(){
         const card = document.createElement('div');
         card.className = 'profile-card';
         card.innerHTML = `
-            <div class="profile-avatar">${u.name[0]}</div>
+            <div class="profile-photo-wrap">
+                ${u.photoURL ? `<img class="profile-avatar" src="${u.photoURL}" alt="${u.name} profil fotoğrafı" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';">` : ''}
+                <span class="profile-avatar-fallback" style="${u.photoURL ? '' : 'display:grid;'}">${(u.name || 'Ü').charAt(0)}</span>
+            </div>
             <h3>${u.name}</h3>
             <p>${u.city || 'Türkiye'} • ${u.age || 25} Yaş <br><small style="color:var(--gd)">[${u.role || 'Normal Ziyaretçi'}]</small></p>
             <div style="font-size:11px;font-weight:bold;color:${u.isRestricted ? 'var(--rd)' : (u.isOnline ? 'var(--gr)' : '#777')};margin-bottom:10px;">
