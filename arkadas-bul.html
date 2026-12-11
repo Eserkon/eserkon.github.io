@@ -82,6 +82,29 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 .av.on::after{content:"";position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:var(--gr);border:2px solid var(--pn)}
 .av.off::after{content:"";position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:#777;border:2px solid var(--pn)}
 
+/* ÇOKLU PROFİL FOTOĞRAFI: sırayla değişen (crossfade) görseller */
+.ph-clip{position:absolute;inset:0;overflow:hidden;box-sizing:border-box}
+.ph-rot{position:absolute;inset:0;display:block}
+.ph-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;opacity:0;transition:opacity .9s ease-in-out;display:block}
+.ph-img.on{opacity:1}
+.ph-img.bad{display:none}
+.av.has-ph{background:#17212b}
+.av .ph-clip{border-radius:50%}
+#ul .av{width:56px;height:56px;font-size:20px;border-width:2px}
+#ul .av.on::after,#ul .av.off::after{width:13px;height:13px;right:0;bottom:0}
+#ul .u{gap:12px;padding:8px 6px}
+.ph-clip.ph-card{border-radius:13px;border:2px solid var(--gd);background:#17212b;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.ph-dots{position:absolute;bottom:7px;left:0;right:0;display:flex;justify-content:center;gap:4px;z-index:3;pointer-events:none}
+.ph-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5);box-shadow:0 0 3px rgba(0,0,0,.6)}
+.ph-dot.on{background:var(--gd)}
+
+/* ODA SEÇİMİ AÇIKLAMA KUTUSU */
+.room-help{margin-bottom:10px;padding:8px 10px;border:1px solid var(--ln);border-radius:8px;background:#020b15;font-size:11.5px;line-height:1.55;color:var(--mu)}
+.room-help b{color:#fff}
+.room-help .rh-lock{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.room-help .rh-lock button{background:#0a1a2e;border:1px dashed #4a5a70;color:#9fb0c6;border-radius:14px;padding:3px 9px;font-size:11px;cursor:help}
+.room-help .rh-lock button:hover{border-color:var(--gd);color:#fff}
+
 .cw{position:relative;display:flex;flex-direction:column;min-height:0;border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:#0a1f33}
 .cw::before{content:"";position:absolute;inset:0;background:rgba(2,11,21,.55);z-index:1}.cw>*{position:relative;z-index:2}
 
@@ -265,6 +288,15 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.
 .gate-photo-prev{display:none;width:96px;height:120px;object-fit:cover;border-radius:12px;border:2px solid #d4a338;background:#131a2b}
 .gate-photo-prev.show{display:block}
 .gate-hint{font-size:11.5px;color:#8c9bb3;margin:6px 0 0;line-height:1.4}
+.gph-list{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.gph{position:relative;width:92px;border-radius:12px;overflow:hidden;border:2px solid #d4a338;background:#131a2b;display:flex;flex-direction:column}
+.gph img{display:block;width:100%;height:116px;object-fit:cover}
+.gph.bad{border-color:#e5484d}
+.gph-err{height:116px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px;text-align:center;font-size:11px;line-height:1.3;color:#ffb4b6}
+.gph-err b{font-size:22px}
+.gph-main{position:absolute;top:5px;left:5px;background:#d4a338;color:#2a1a02;font-size:10px;font-weight:700;padding:2px 6px;border-radius:8px}
+.gph-rm{border:0;border-top:1px solid #1e2942;background:#1a2238;color:#ffd4d6;font-size:11.5px;font-weight:600;padding:7px 4px;cursor:pointer}
+.gph-rm:hover{background:#e5484d;color:#fff}
 
 @media(max-width:920px){
   .gate-shell{grid-template-columns:1fr}
@@ -383,16 +415,14 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.
             </div>
           </div>
 
-          <!-- ZORUNLU PROFİL FOTOĞRAFI -->
+          <!-- ZORUNLU PROFİL FOTOĞRAFLARI (1-5 adet, sırayla otomatik değişir) -->
           <div class="gate-field">
-            <label for="gFoto">Profil Fotoğrafı (zorunlu)</label>
-            <div class="gate-photo-row">
-              <div class="gate-ctrl">
-                <input type="file" id="gFoto" accept="image/jpeg,image/png,image/webp" />
-              </div>
-              <img id="gFotoOnizleme" class="gate-photo-prev" alt="Profil fotoğrafı önizleme" />
+            <label for="gFoto">Profil Fotoğrafları (en az 1, en fazla 5)</label>
+            <div class="gate-ctrl">
+              <input type="file" id="gFoto" accept="image/jpeg,image/png,image/webp" multiple />
             </div>
-            <p class="gate-hint">Yüzünüzün net göründüğü bir fotoğraf seçin (JPG, PNG veya WEBP). Fotoğraf otomatik küçültülür.</p>
+            <div id="gFotoListe" class="gph-list" aria-live="polite"></div>
+            <p class="gate-hint"><b id="gFotoSayac">0 / 5 fotoğraf</b> · İlk fotoğraf ana fotoğrafınızdır. Birden fazla eklerseniz profil kartınızda ve sohbet odasında sırayla otomatik değişir. Yanlış veya hatalı eklediğiniz fotoğrafı <b>✕ Kaldır</b> ile silebilirsiniz. (JPG, PNG, WEBP · otomatik küçültülür)</p>
           </div>
 
           <div class="gate-row2">
@@ -577,6 +607,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.
             <div style="margin-bottom:10px;">
                 <select id="chatRoomFilter" onchange="switchChatRoom(this.value)" style="width:100%;padding:6px;background:#020b15;border:1px solid var(--ln);color:#fff;border-radius:6px;font-size:12px;"></select>
             </div>
+            <div id="roomHelp" class="room-help"></div>
             <div id="ul"></div>
             <div class="sl" style="font-size:14px">Her sohbet yeni bir başlangıçtır…<b>♡</b></div>
         </aside>
@@ -1067,7 +1098,13 @@ for (const storageKey of ['eserkon_active_user', 'eserkon_last_user']) {
     } catch (_) {}
 }
 
-function saveUsersToStorage(){ localStorage.setItem('eserkon_users', JSON.stringify(registeredUsers)); }
+function saveUsersToStorage(){
+    try{ localStorage.setItem('eserkon_users', JSON.stringify(registeredUsers)); }
+    catch(e){
+        // Kota doldu: fotoğrafsız yedek sakla (fotoğraflar Firebase'den zaten geliyor)
+        try{ localStorage.setItem('eserkon_users', JSON.stringify(registeredUsers.map(u => Object.assign({}, u, { photos: undefined, photoURL: '' })))); }catch(_){}
+    }
+}
 
 let blockedEmailsMap = JSON.parse(localStorage.getItem('eserkon_blocked_emails')) || [];
 let blockedPhonesMap = JSON.parse(localStorage.getItem('eserkon_blocked_phones')) || [];
@@ -1183,6 +1220,51 @@ function saveInvites(){ localStorage.setItem('eserkon_invites', JSON.stringify(i
 function saveReports(){ localStorage.setItem('eserkon_reports', JSON.stringify(reports)); }
 function userByName(n){ return registeredUsers.find(u => u.name === n); }
 function liveUser(){ return currentUser ? (registeredUsers.find(u => u.id === currentUser.id) || currentUser) : null; }
+
+// ===== ÇOKLU PROFİL FOTOĞRAFI: SIRAYLA DEĞİŞTİRME =====
+const PHOTO_ROTATE_MS = 10000; // 10 sn (20 sn için 20000 yazın)
+const photoIdx = {};           // kullanıcı başına gösterilen fotoğraf sırası (yeniden çizimde kaybolmasın)
+function phKey(u){ return String((u && (u.uid || u.id || u.name)) || ''); }
+function userPhotos(u){
+    if(!u) return [];
+    let a = Array.isArray(u.photos) ? u.photos : (u.photos && typeof u.photos === 'object' ? Object.values(u.photos) : []);
+    a = a.filter(x => typeof x === 'string' && x);
+    if(!a.length && u.photoURL) a = [u.photoURL];
+    return a;
+}
+function photoRotHTML(u){
+    const ph = userPhotos(u), k = phKey(u), cur = (photoIdx[k] || 0) % Math.max(ph.length, 1);
+    return `<span class="ph-rot" data-ph-user="${escHtml(k)}">` + ph.map((src, i) =>
+        `<img class="ph-img${i === cur ? ' on' : ''}" src="${src}" alt="" loading="lazy" onerror="this.classList.add('bad')">`).join('') + '</span>';
+}
+function avatarHTML(u, online){
+    const ph = userPhotos(u), st = online === undefined ? '' : (online ? ' on' : ' off');
+    if(!ph.length) return `<span class="av${st}">${escHtml(((u && u.name) || '?')[0])}</span>`;
+    return `<span class="av has-ph${st}"><span class="ph-clip">${photoRotHTML(u)}</span></span>`;
+}
+function cardPhotoHTML(u){
+    const ph = userPhotos(u);
+    if(!ph.length) return `<span class="profile-avatar-fallback" style="display:grid;">${escHtml((u.name || 'Ü').charAt(0))}</span>`;
+    const k = phKey(u), cur = (photoIdx[k] || 0) % ph.length;
+    const dots = ph.length > 1 ? `<span class="ph-dots" data-ph-user="${escHtml(k)}">${ph.map((_, i) => `<i class="ph-dot${i === cur ? ' on' : ''}"></i>`).join('')}</span>` : '';
+    return `<span class="ph-clip ph-card">${photoRotHTML(u)}</span>${dots}`;
+}
+function rotatePhotos(){
+    if(document.hidden) return;
+    const els = document.querySelectorAll('[data-ph-user]'); if(!els.length) return;
+    const next = {};
+    els.forEach(el => {
+        const k = el.dataset.phUser;
+        if(!(k in next)){
+            const n = userPhotos(registeredUsers.find(x => phKey(x) === k)).length;
+            if(n > 1){ photoIdx[k] = ((photoIdx[k] || 0) + 1) % n; next[k] = photoIdx[k]; } else next[k] = -1;
+        }
+        const i = next[k]; if(i < 0) return;
+        el.querySelectorAll('.ph-img').forEach((im, j) => im.classList.toggle('on', j === i));
+        el.querySelectorAll('.ph-dot').forEach((d, j) => d.classList.toggle('on', j === i));
+    });
+}
+setInterval(rotatePhotos, PHOTO_ROTATE_MS);
 function isAdmin(){
     if(!currentUser) return false;
     const e = (currentUser.email || '').toLowerCase();
@@ -1456,8 +1538,7 @@ function renderHomeProfiles(){
         card.className = 'profile-card';
         card.innerHTML = `
             <div class="profile-photo-wrap">
-                ${u.photoURL ? `<img class="profile-avatar" src="${u.photoURL}" alt="${u.name} profil fotoğrafı" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';">` : ''}
-                <span class="profile-avatar-fallback" style="${u.photoURL ? '' : 'display:grid;'}">${(u.name || 'Ü').charAt(0)}</span>
+                ${cardPhotoHTML(u)}
             </div>
             <h3>${u.name}</h3>
             <p>${u.city || 'Türkiye'} • ${u.age || 25} Yaş <br><small style="color:var(--gd)">[${u.role || 'Normal Ziyaretçi'}]</small></p>
@@ -1549,7 +1630,8 @@ function executeAction(){
     const t = targetUser;
     if(pendingActionType === 'examine'){
         modal(`
-            <h3 style="margin-top:0;color:var(--gd);">${escHtml(t.name)} - Detay</h3>
+            <div class="profile-photo-wrap">${cardPhotoHTML(t)}</div>
+            <h3 style="margin-top:0;color:var(--gd);text-align:center;">${escHtml(t.name)} - Detay</h3>
             <p style="color:#fff;"><b>Şehir:</b> ${escHtml(t.city)}<br><b>Yaş:</b> ${escHtml(t.age)}<br><b>Rol:</b> ${escHtml(t.role || 'Normal Ziyaretçi')}</p>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 <button class="btn-primary" onclick="likeProfile('${t.id}')">♥ Beğen</button>
@@ -2410,7 +2492,7 @@ function draw(){
         ul.innerHTML = visibleUsers.map(u => {
             const isMe = currentUser && u.name === currentUser.name;
             const isBlockedByMe = myBlocked.includes(u.name);
-            return `<div class="u"><span class="av ${u.isOnline ? 'on' : 'off'}">${escHtml(u.name[0])}</span><span class="n">${escHtml(u.name)} <br><small style="color:var(--mu);font-size:10px;">[${escHtml(u.role || 'Normal Ziyaretçi')}]</small></span>${!isMe ? `<button class="btn-secondary" data-uname="${escHtml(u.name)}" style="padding:3px 6px;font-size:10px;background:${isBlockedByMe ? 'var(--rd)' : 'var(--pn)'}">${isBlockedByMe ? 'Engelli' : 'İşlem'}</button>` : ''}</div>`;
+            return `<div class="u">${avatarHTML(u, !!u.isOnline)}<span class="n">${escHtml(u.name)} <br><small style="color:var(--mu);font-size:10px;">[${escHtml(u.role || 'Normal Ziyaretçi')}]</small></span>${!isMe ? `<button class="btn-secondary" data-uname="${escHtml(u.name)}" style="padding:3px 6px;font-size:10px;background:${isBlockedByMe ? 'var(--rd)' : 'var(--pn)'}">${isBlockedByMe ? 'Engelli' : 'İşlem'}</button>` : ''}</div>`;
         }).join('');
         ul.onclick = e => { const b = e.target.closest('[data-uname]'); if(b) showUserActionsModal(b.dataset.uname); };
     }
@@ -2418,7 +2500,7 @@ function draw(){
     const rm = document.getElementById('rm');
     if(rm){
         rm.innerHTML = `<span style="flex:1 1 100%;color:#fff;font-weight:bold;">${escHtml(activeChatRoom)} <small style="color:var(--mu)">· ${members.length}/4 kişi</small></span>` +
-            members.map(m => `<span class="chip"><span class="av">${escHtml(m.name[0])}</span>${escHtml(m.name)}</span>`).join('');
+            members.map(m => `<span class="chip">${avatarHTML(userByName(m.name) || m)}${escHtml(m.name)}</span>`).join('');
     }
     const ms = document.getElementById('ms');
     if(ms){
@@ -2429,7 +2511,7 @@ function draw(){
             : roomMsgs.map(m => {
                 if(m.sys) return `<div class="sysmsg">🛡 <b>Yönetici uyarısı:</b> ${m.t}</div>`;
                 const mine = currentUser && m.w === currentUser.name;
-                return `<div class="r ${mine ? 'rr' : ''}"><span class="av">${escHtml(m.w[0])}</span><div class="m"><b>${escHtml(m.w)}</b>${m.t}<i>${escHtml(m.h || '')}</i></div></div>`;
+                return `<div class="r ${mine ? 'rr' : ''}">${avatarHTML(userByName(m.w) || { name: m.w })}<div class="m"><b>${escHtml(m.w)}</b>${m.t}<i>${escHtml(m.h || '')}</i></div></div>`;
             }).join('');
         ms.scrollTop = 1e9;
     }
@@ -2480,6 +2562,31 @@ function buildRoomOptions(){
         : '<option value="priv:" disabled>🔒 Özel odalar (davet kabul edilince açılır)</option>');
     if(sel.dataset.sig !== html){ sel.innerHTML = html; sel.dataset.sig = html; }
     sel.value = roomOptionValue();
+    renderRoomHelp();
+}
+function renderRoomHelp(){
+    const el = document.getElementById('roomHelp'); if(!el) return;
+    const all = ['Öğretmenler Odası', 'Öğrenciler Odası', 'Ziyaretçiler Odası'];
+    let html;
+    if(isAdmin()){
+        html = '<b>🛡 Yönetici:</b> tüm odalara girebilirsiniz.';
+    } else {
+        const mine = myRoleRoom(), role = myRoleName();
+        html = 'ⓘ Üyelik kaydında <b>' + escHtml(role) + '</b> kategorisini seçtiniz; bu yüzden yalnızca <b>' + escHtml(ROOM_LABELS[mine]) + '</b> açıktır. '
+            + 'Diğer odalar (🚫) o kategorideki üyelere özeldir ve seçilemez. Özel odalar, bir davet kabul edilince açılır.'
+            + '<div class="rh-lock">' + all.filter(r => r !== mine).map(r => '<button type="button" data-lock="' + r + '" title="Neden kilitli?">🚫 ' + r.replace(' Odası', '') + '</button>').join('')
+            + '<button type="button" data-lock="priv" title="Neden kilitli?">🔒 Özel oda</button></div>';
+    }
+    if(el.dataset.sig !== html){ el.innerHTML = html; el.dataset.sig = html; }
+    if(!el.dataset.bound){
+        el.dataset.bound = '1';
+        el.addEventListener('click', e => {
+            const b = e.target.closest('[data-lock]'); if(!b) return;
+            const r = b.dataset.lock;
+            if(r === 'priv') return alert('🔒 Özel odalar kilitlidir: bir üyeye davet gönderip karşı taraf kabul ettiğinde otomatik açılır.');
+            alert('🚫 ' + r + ' ' + (ROOM_ONLY[r] || 'ilgili kategoriye') + ' açıktır.\n\nSiz ' + myRoleName() + ' olarak kayıt olduğunuz için bu odaya giremezsiniz. Yalnızca ' + myRoleRoom() + ' odasını kullanabilirsiniz.');
+        });
+    }
 }
 
 // Sekreterin verdiği kısıtlama / üyelikten çıkarma anında uygulanır
@@ -3005,30 +3112,64 @@ document.querySelectorAll('.gate-tab').forEach(b=>b.addEventListener('click',()=
 document.querySelectorAll('.gate-thumb').forEach(b=>b.addEventListener('click',()=>{const im=document.getElementById('gateActivePhoto');if(im)im.src=b.dataset.img;document.querySelectorAll('.gate-thumb').forEach(x=>x.classList.toggle('active',x===b));}));
 document.querySelectorAll('.gate-guide-btn').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.gate-guide-btn').forEach(x=>x.classList.toggle('active',x===b));const d=document.getElementById('gateGuideDetail');if(d)d.textContent=({ 'soru-kurali':'Katılımda bir profil sorusu ve üç cevap (bir doğru, iki yanlış) hazırlayın.','bir-gun-bekleme':'Yanlış cevap veren ziyaretçi aynı kişiyle iletişim için 24 saat bekler.','rol-uyumu':'İletişim ve odalar kullanıcı rolüne göre çalışır.','guvenlik':'Katılım şifrenizi güvenli tutun.'})[b.dataset.guide]||'';if(b.dataset.img){const im=document.getElementById('gateActivePhoto');if(im)im.src=b.dataset.img;}}));
 document.querySelectorAll('.gate-eye').forEach(b=>b.addEventListener('click',()=>{const i=document.getElementById(b.dataset.target);if(i){i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Göster':'Gizle';}}));
-// Profil fotoğrafı seçilince önizleme göster
+// ===== Çoklu profil fotoğrafı (kayıt): ekle / hatalıyı kaldır =====
+const G_MAX_PHOTOS = 5;
+let gPhotos = []; // {id,file,url,state:'loading'|'ok'|'bad',reason}
+function gPhotoRender(){
+  const box=document.getElementById('gFotoListe'), cnt=document.getElementById('gFotoSayac');
+  if(cnt) cnt.textContent = gPhotos.filter(p=>p.state!=='bad').length + ' / ' + G_MAX_PHOTOS + ' fotoğraf' + (gPhotos.some(p=>p.state==='bad') ? ' · ⚠️ hatalı görsel var' : '');
+  if(!box) return;
+  const firstOk = gPhotos.findIndex(p=>p.state==='ok');
+  box.innerHTML = gPhotos.map((p,i)=>`<div class="gph${p.state==='bad'?' bad':''}">`
+    + (p.state==='bad' ? `<div class="gph-err"><b>⚠️</b><span>${escHtml(p.reason||'Hatalı görsel')}</span></div>` : `<img src="${p.url}" alt="Fotoğraf ${i+1}">`)
+    + (i===firstOk ? '<span class="gph-main">Ana fotoğraf</span>' : '')
+    + `<button type="button" class="gph-rm" data-rm="${p.id}">✕ Kaldır</button></div>`).join('');
+}
+document.getElementById('gFotoListe')?.addEventListener('click',e=>{
+  const b=e.target.closest('[data-rm]'); if(!b) return;
+  const i=gPhotos.findIndex(p=>p.id===b.dataset.rm); if(i<0) return;
+  if(gPhotos[i].url) URL.revokeObjectURL(gPhotos[i].url);
+  gPhotos.splice(i,1); gateMessage('gKayitMesaj',''); gPhotoRender();
+});
 document.getElementById('gFoto')?.addEventListener('change',e=>{
- const f=e.target.files[0], p=document.getElementById('gFotoOnizleme'); if(!p)return;
- if(f && f.type.startsWith('image/')){ p.src=URL.createObjectURL(f); p.classList.add('show'); }
- else { p.removeAttribute('src'); p.classList.remove('show'); }
+  const files=Array.from(e.target.files||[]); e.target.value='';
+  gateMessage('gKayitMesaj','');
+  for(const f of files){
+    if(gPhotos.filter(p=>p.state!=='bad').length>=G_MAX_PHOTOS){ gateMessage('gKayitMesaj','En fazla '+G_MAX_PHOTOS+' fotoğraf ekleyebilirsiniz.'); break; }
+    const p={id:'p'+Date.now()+Math.random().toString(36).slice(2,7),file:f,url:'',state:'loading',reason:''};
+    gPhotos.push(p);
+    if(!/^image\/(jpeg|png|webp)$/.test(f.type)){ p.state='bad'; p.reason='Desteklenmeyen dosya (JPG/PNG/WEBP olmalı)'; continue; }
+    if(f.size>10*1024*1024){ p.state='bad'; p.reason='Dosya 10 MB\'tan büyük'; continue; }
+    p.url=URL.createObjectURL(f);
+    const im=new Image();
+    im.onload=()=>{ p.state=(im.naturalWidth>0&&im.naturalHeight>0)?'ok':'bad'; if(p.state==='bad')p.reason='Görsel okunamadı'; gPhotoRender(); };
+    im.onerror=()=>{ p.state='bad'; p.reason='Bozuk veya okunamayan görsel'; URL.revokeObjectURL(p.url); p.url=''; gPhotoRender(); };
+    im.src=p.url;
+  }
+  gPhotoRender();
 });
 document.getElementById('gateOlForm')?.addEventListener('submit',async e=>{
  e.preventDefault(); gateMessage('gKayitMesaj','');
  const first=gateClean(document.getElementById('gAd').value), last=gateClean(document.getElementById('gSoyad').value), email=gateClean(document.getElementById('gEposta').value).toLowerCase(), phone=gateClean(document.getElementById('gTelefon').value), city=gateClean(document.getElementById('gSehirYas').value)||'Türkiye', role=document.getElementById('gRol').value, p1=document.getElementById('gSifre1').value,p2=document.getElementById('gSifre2').value, q=gateClean(document.getElementById('gSoru').value), correct=gateClean(document.getElementById('gDogru').value), wrong1=gateClean(document.getElementById('gYanlis1').value),wrong2=gateClean(document.getElementById('gYanlis2').value);
- const fotoFile=document.getElementById('gFoto')?.files[0];
  if(!first||!last||!email||!phone||!q||!correct||!wrong1||!wrong2)return gateMessage('gKayitMesaj','Lütfen tüm zorunlu alanları doldurun.');
- if(!fotoFile)return gateMessage('gKayitMesaj','Lütfen profil fotoğrafınızı ekleyin. Fotoğraf eklemeden kayıt tamamlanamaz.');
- if(!fotoFile.type.startsWith('image/'))return gateMessage('gKayitMesaj','Profil fotoğrafı için yalnızca resim dosyası seçebilirsiniz.');
- if(fotoFile.size>10*1024*1024)return gateMessage('gKayitMesaj','Fotoğraf çok büyük. Lütfen 10 MB altında bir fotoğraf seçin.');
+ if(gPhotos.some(p=>p.state==='bad'))return gateMessage('gKayitMesaj','Hatalı bir fotoğraf eklediniz. Kırmızı çerçeveli görseldeki "✕ Kaldır" düğmesiyle silin veya yerine yenisini ekleyin.');
+ if(gPhotos.some(p=>p.state==='loading'))return gateMessage('gKayitMesaj','Fotoğraflar kontrol ediliyor, lütfen bir saniye bekleyin.');
+ const okPhotos=gPhotos.filter(p=>p.state==='ok');
+ if(!okPhotos.length)return gateMessage('gKayitMesaj','Lütfen en az bir profil fotoğrafı ekleyin. Fotoğraf eklemeden kayıt tamamlanamaz.');
  if(p1.length<6)return gateMessage('gKayitMesaj','Şifre en az 6 karakter olmalıdır.'); if(p1!==p2)return gateMessage('gKayitMesaj','İki katılım şifresi eşleşmiyor.');
  const btn=document.getElementById('gKayitBtn'); if(btn)btn.disabled=true;
  try{
   // Fotoğrafı hesap açılmadan önce küçült (hata olursa hesap açılmaz)
-  let photoURL='';
+  const photos=[];
   try{
-   let blob=await compressImage(fotoFile,480,0.8); photoURL=await blobToDataUrl(blob);
-   if(photoURL.length>120000){ blob=await compressImage(fotoFile,320,0.65); photoURL=await blobToDataUrl(blob); }
-  }catch(imgErr){ console.error(imgErr); gateMessage('gKayitMesaj','Fotoğraf okunamadı. Lütfen farklı bir JPG veya PNG fotoğraf seçin.'); return; }
-  const cred=await auth.createUserWithEmailAndPassword(email,p1),uid=cred.user.uid; const profile={id:uid,uid,name:first+' '+last,email,phone,city,age:25,role,photoURL,isOnline:false,isRestricted:false,question:{text:q,opts:[correct,wrong1,wrong2],correctIndex:0},createdAt:Date.now()}; await db.ref('users/'+uid).set(profile); localStorage.setItem('eserkon_last_user',JSON.stringify({id:uid,name:profile.name,email})); registeredUsers=registeredUsers.filter(u=>u.uid!==uid&&u.email!==email);registeredUsers.unshift(profile);saveUsersToStorage(); await cred.user.sendEmailVerification(); await auth.signOut(); if(gateEl)gateEl.hidden=false; switchGatePane('gatePaneGiris'); gateMessage('gGirisMesaj','Kayıt oluşturuldu. E-posta adresinize gönderilen doğrulama bağlantısını onaylayın; ardından iki şifre alanıyla giriş yapın.',true);
+   for(const ph of okPhotos){
+    let blob=await compressImage(ph.file,420,0.75), d=await blobToDataUrl(blob);
+    if(d.length>100000){ blob=await compressImage(ph.file,300,0.6); d=await blobToDataUrl(blob); }
+    photos.push(d);
+   }
+  }catch(imgErr){ console.error(imgErr); gateMessage('gKayitMesaj','Bir fotoğraf okunamadı. Lütfen hatalı olanı kaldırıp farklı bir JPG veya PNG seçin.'); return; }
+  const photoURL=photos[0];
+  const cred=await auth.createUserWithEmailAndPassword(email,p1),uid=cred.user.uid; const profile={id:uid,uid,name:first+' '+last,email,phone,city,age:25,role,photoURL,photos,isOnline:false,isRestricted:false,question:{text:q,opts:[correct,wrong1,wrong2],correctIndex:0},createdAt:Date.now()}; await db.ref('users/'+uid).set(profile); localStorage.setItem('eserkon_last_user',JSON.stringify({id:uid,name:profile.name,email})); registeredUsers=registeredUsers.filter(u=>u.uid!==uid&&u.email!==email);registeredUsers.unshift(profile);saveUsersToStorage(); gPhotos.forEach(x=>x.url&&URL.revokeObjectURL(x.url)); gPhotos=[]; gPhotoRender(); await cred.user.sendEmailVerification(); await auth.signOut(); if(gateEl)gateEl.hidden=false; switchGatePane('gatePaneGiris'); gateMessage('gGirisMesaj','Kayıt oluşturuldu. E-posta adresinize gönderilen doğrulama bağlantısını onaylayın; ardından iki şifre alanıyla giriş yapın.',true);
  }catch(err){console.error(err);let m='Kayıt başarısız: '+(err.message||'Bilinmeyen hata');if(err.code==='auth/email-already-in-use')m='Bu e-posta adresi zaten kayıtlı.';if(err.code==='auth/weak-password')m='Şifre en az 6 karakter olmalıdır.';gateMessage('gKayitMesaj',m);}finally{if(btn)btn.disabled=false;}
 });
 document.getElementById('gGirisForm')?.addEventListener('submit',async e=>{
