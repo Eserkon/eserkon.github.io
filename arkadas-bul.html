@@ -305,6 +305,16 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.
   .gate-row2{grid-template-columns:1fr}
 }
 
+
+/* Çoklu grup ve özel mesaj çubuğu */
+.chat-quickbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 12px;background:#050b13;border-bottom:1px solid #344152;color:#fff;position:relative;z-index:3}
+.chat-quickbar .active-chat-label{font-size:12px;font-weight:800;color:#f4d27a;flex:1 1 100%}
+.chat-person-tab{position:relative;display:flex;align-items:center;gap:6px;border:1px solid #526071;background:#101d2b;color:#fff;border-radius:24px;padding:4px 9px 4px 4px;cursor:pointer;font-size:11px}
+.chat-person-tab .av{width:34px;height:34px;min-width:34px}
+.chat-person-tab .unread-dot{position:absolute;right:-3px;top:-5px;background:#e11d48;color:#fff;border:2px solid #050b13;border-radius:20px;min-width:18px;height:18px;padding:0 4px;font-size:10px;font-weight:900;display:grid;place-items:center}
+.chat-quickbar .quick-action{border:1px solid #66758a;background:#172638;color:#fff;border-radius:7px;padding:7px 10px;font-size:11px;cursor:pointer}
+.chat-quickbar .quick-action:hover,.chat-person-tab:hover{border-color:#f4d27a}
+
 </style>
 </head>
 <body>
@@ -623,6 +633,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.
                 <video class="fireplace-video" muted loop playsinline preload="metadata" data-file="eserkon4.mp4"></video>
                 <video class="fireplace-video" muted loop playsinline preload="metadata" data-file="eserkon5.mp4"></video>
             </div>
+            <div id="chatQuickBar" class="chat-quickbar"></div>
             <div class="room" id="rm"></div>
             <div id="invBannerContainer"></div>
             <div class="msgs" id="ms"></div>
@@ -1315,6 +1326,19 @@ let targetUser = null;
 let activeRoomMembers = currentUser ? [currentUser] : []; 
 let activeChatRoom = 'Ziyaretçiler Odası';
 let activePrivatePartner = '';
+let activeGroupId = '';
+let activeDmId = '';
+let activeChatMode = 'legacy';
+let myGroupRooms = {};
+let activeGroupData = null;
+let groupListenerRef = null;
+let dmListenerRef = null;
+let unreadChatCounts = {};
+let chatNotifySeen = {};
+let groupRoomsListenerRef = null;
+let privateNotifRefs = [];
+let lastGroupId = '';
+let chatAudioContext = null;
 let msgs = JSON.parse(localStorage.getItem('eserkon_chat_msgs') || '[]');
 function saveMsgs(){
     try{ if(msgs.length > 300) msgs = msgs.slice(-300); localStorage.setItem('eserkon_chat_msgs', JSON.stringify(msgs)); }
@@ -1383,21 +1407,135 @@ function checkAdminAccess(){
 
 let invInterval = null;
 let invSecondsLeft = 20;
+
+function chatUid(){ return currentUser && (currentUser.uid || currentUser.id); }
+function safeChatKey(a,b){ return [String(a||''),String(b||'')].sort().join('__').replace(/[^A-Za-z0-9_-]/g,'_'); }
+function userByUid(id){ return registeredUsers.find(u => String(u.uid||u.id)===String(id)); }
+function chatMemberPhoto(u){ return avatarHTML(u || {name:'?'}, !!(u && u.isOnline)); }
+function playChatBell(){
+    try{
+        const c=chatAudioContext; if(!c || c.state==='suspended') return;
+        const o=c.createOscillator(); const g=c.createGain();
+        o.type='sine'; o.frequency.setValueAtTime(880,c.currentTime); o.frequency.setValueAtTime(1175,c.currentTime+.12);
+        g.gain.setValueAtTime(.0001,c.currentTime); g.gain.exponentialRampToValueAtTime(.12,c.currentTime+.025); g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.34);
+        o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.36);
+    }catch(e){}
+}
+function notifyChat(key, sender, count, absolute){
+    unreadChatCounts[key]=absolute?count:((unreadChatCounts[key]||0)+count);
+    const total=unreadChatCounts[key];
+    const token=key+':'+total;
+    if(chatNotifySeen[key]!==token && !(activeChatMode==='group' && key==='group:'+activeGroupId) && !(activeChatMode==='dm' && key==='dm:'+activeDmId)){
+        chatNotifySeen[key]=token; playChatBell();
+        if(document.hidden && 'Notification' in window && Notification.permission==='granted') new Notification('ESERKON – Yeni mesaj',{body:sender+' size mesaj gönderdi.'});
+    }
+    renderChatQuickBar();
+}
+function requestChatNotifications(){ if('Notification' in window && Notification.permission==='default') Notification.requestPermission().catch(()=>{}); try{const Ctx=window.AudioContext||window.webkitAudioContext;if(Ctx&&!chatAudioContext)chatAudioContext=new Ctx();if(chatAudioContext&&chatAudioContext.state==='suspended')chatAudioContext.resume().catch(()=>{});}catch(e){} }
+function rememberGroup(gid){ myGroupRooms[gid]=true; try{localStorage.setItem('eserkon_group_rooms_'+chatUid(),JSON.stringify(Object.keys(myGroupRooms)));}catch(e){} }
+function listenMyGroupRooms(){
+    if(groupRoomsListenerRef){groupRoomsListenerRef.off();groupRoomsListenerRef=null;}
+    if(!chatUid()) return;
+    const uid=chatUid(); groupRoomsListenerRef=db.ref('group_memberships/'+uid);
+    groupRoomsListenerRef.on('value',snap=>{
+        const v=snap.val()||{}; myGroupRooms={}; Object.keys(v).forEach(g=>{if(v[g]===true || (v[g]&&v[g].active!==false)) myGroupRooms[g]=true;});
+        try{localStorage.setItem('eserkon_group_rooms_'+uid,JSON.stringify(Object.keys(myGroupRooms)));}catch(e){}
+        buildRoomOptions(); listenPrivateChatNotifications(); renderChatQuickBar();
+    },e=>console.warn('Grup listesi okunamadı',e));
+}
+function listenPrivateChatNotifications(){
+    privateNotifRefs.forEach(r=>{try{r.off();}catch(e){}});privateNotifRefs=[];
+    if(!chatUid())return;
+    Object.keys(myGroupRooms).forEach(gid=>{
+        const ref=db.ref('private_chat_notifications/'+gid+'/'+chatUid());
+        ref.on('value',snap=>{
+            const v=snap.val()||{};
+            Object.keys(v).forEach(key=>{const n=v[key]||{};if(n.unread){unreadChatCounts['dm:'+key]=Number(n.count||1);if(!(activeChatMode==='dm'&&activeDmId===key))notifyChat('dm:'+key,n.fromName||'Bir katılımcı',Number(n.count||1),true);}});
+            renderChatQuickBar();
+        },e=>console.warn('Özel mesaj bildirimleri okunamadı',e));
+        privateNotifRefs.push(ref);
+    });
+}
+function startGroupRoom(gid){
+    if(!gid || !chatUid()) return;
+    requestChatNotifications();
+    activeGroupId=gid; activeDmId=''; activeChatMode='group'; activeChatRoom='Grup Sohbeti'; unreadChatCounts['group:'+gid]=0;
+    lastGroupId=gid; rememberGroup(gid); listenChatRoom('group:'+gid); showView('vChat'); draw();
+}
+function startPrivateChat(otherUid){
+    if(!chatUid() || !otherUid || otherUid===chatUid()) return;
+    const key=safeChatKey(chatUid(),otherUid); if(activeGroupId)lastGroupId=activeGroupId;
+    activeDmId=key; activeGroupId=''; activeChatMode='dm'; activeChatRoom='Özel Mesaj'; unreadChatCounts['dm:'+key]=0;
+    const me=chatUid(); const other=userByUid(otherUid); const groupForNotice=lastGroupId||'';
+    // Her kullanıcı yalnızca kendi üyelik kaydını oluşturur; karşı tarafın izni taklit edilmez.
+    db.ref('private_chats/'+key+'/members/'+me).set({name:currentUser.name,active:true});
+    db.ref('private_chat_memberships/'+me+'/'+key).set(true).catch(()=>{});
+    if(groupForNotice){
+        const noticeRef=db.ref('private_chat_notifications/'+groupForNotice+'/'+otherUid+'/'+key);
+        noticeRef.transaction(old=>({fromUid:me,fromName:currentUser.name,groupId:groupForNotice,unread:true,count:((old&&old.count)||0)+1,time:Date.now()})).catch(()=>{});
+    }
+    if(groupForNotice)db.ref('private_chat_notifications/'+groupForNotice+'/'+me+'/'+key+'/unread').set(false).catch(()=>{});
+    listenChatRoom('dm:'+key); showView('vChat'); draw();
+}
+
+function sendGroupInvite(toName){
+    if(!currentUser || !activeGroupId || activeChatMode!=='group') return sendPrivateInvite(toName);
+    const tu=userByName(toName); if(!tu) return toast('Katılımcı bulunamadı.');
+    if(!canInteractWith(toName) || toName===currentUser.name) return toast('Bu katılımcıyı davet edemezsiniz.');
+    const inv={id:uid(),from:currentUser.name,to:toName,fromUid:chatUid(),toUid:tu.uid||tu.id,status:'pending',time:Date.now(),groupId:activeGroupId,groupInvite:true};
+    db.ref('invites/'+inv.id).set(inv).then(()=>{
+        invites.push(inv);saveInvites();
+        addPanelItem('invite',toName,currentUser.name+' sizi grup sohbetine davet etti.',{inviteId:inv.id});
+        toast(toName+' grup sohbetine davet edildi.');
+    }).catch(e=>toast('Davet gönderilemedi: '+e.message));
+}
+function openInviteMemberPicker(){
+    if(!currentUser) return;
+    const members=registeredUsers.filter(u=>sameRoleUser(u)&&u.name!==currentUser.name&&!u.banned);
+    const options=members.map(u=>`<button class="btn-secondary" style="width:100%;margin:4px 0;text-align:left" onclick="sendGroupInvite('${escHtml(u.name).replace(/'/g,"\\'")}');closeM()">${chatMemberPhoto(u)} ${escHtml(u.name)}</button>`).join('');
+    modal('<h3 style="color:var(--gd)">Grup sohbetine davet et</h3>'+ (options||'<p>Uygun katılımcı bulunamadı.</p>')+'<button class="btn-secondary" onclick="closeM()">Kapat</button>');
+}
+function openPrivateFromGroup(uid){ startPrivateChat(uid); }
+function renderChatQuickBar(){
+    const el=document.getElementById('chatQuickBar'); if(!el) return;
+    if(activeChatMode==='group' && activeGroupData){
+        const active=Object.entries(activeGroupData.members||{}).filter(([id,m])=>m&&m.active!==false);
+        const others=active.filter(([id])=>id!==chatUid());
+        const names=others.map(([id,m])=>m.name||((userByUid(id)||{}).name)||'Katılımcı');
+        el.innerHTML=`<div class="active-chat-label">${names.length?'ŞU AN '+escHtml(names.join(' ve '))+' İLE SOHBET EDİYORSUN':'ŞU AN GRUP SOHBETİNDESİN'}</div>`+
+          others.map(([id,m])=>{const u=userByUid(id)||{name:m.name||'?' ,photoURL:m.photoURL};const key='dm:'+safeChatKey(chatUid(),id);const n=unreadChatCounts[key]||0;return `<button class="chat-person-tab" title="${escHtml(u.name)} ile özel mesaj" onclick="openPrivateFromGroup('${escHtml(id)}')">${chatMemberPhoto(u)}<span>${escHtml(u.name||'Üye')}</span>${n?`<span class="unread-dot">${n}</span>`:''}</button>`}).join('')+
+          '<button class="quick-action" onclick="openInviteMemberPicker()">＋ Kişi davet et</button>';
+    } else if(activeChatMode==='dm'){
+        const ids=activeDmId.split('__'); const otherId=ids.find(x=>x!==chatUid()); const u=userByUid(otherId)||{name:'Katılımcı'};
+        el.innerHTML=`<div class="active-chat-label">ŞU AN ${escHtml(u.name)} İLE ÖZEL SOHBET EDİYORSUN · BU MESAJLARI YALNIZCA İKİNİZ GÖRÜRSÜNÜZ</div><button class="quick-action" onclick="returnToLastGroup()">← Grup sohbetine dön</button>`;
+    } else { el.innerHTML=''; }
+}
+function returnToLastGroup(){ const gid=(lastGroupId&&myGroupRooms[lastGroupId])?lastGroupId:Object.keys(myGroupRooms)[0]; if(gid) startGroupRoom(gid); else {activeChatMode='legacy';activeChatRoom=myRoleRoom();listenChatRoom(currentRoomKey());draw();} }
+function leaveGroupRoom(){
+    if(!activeGroupId||!chatUid()) return;
+    const gid=activeGroupId, uid=chatUid();
+    db.ref('group_rooms/'+gid+'/members/'+uid+'/active').set(false).then(()=>db.ref('group_memberships/'+uid+'/'+gid).remove()).then(()=>{
+        delete myGroupRooms[gid]; activeGroupId='';activeGroupData=null;activeChatMode='legacy';activeChatRoom=myRoleRoom();
+        if(groupListenerRef){groupListenerRef.off();groupListenerRef=null;} listenChatRoom(currentRoomKey());draw();toast('Grup sohbetinden ayrıldınız.');
+    }).catch(e=>toast('Odadan ayrılamadınız: '+e.message));
+}
+
 function sendPrivateInvite(toName){
     if(!currentUser){ showView('vLogin'); return; }
+    if(activeChatMode==='group' && activeGroupId) return sendGroupInvite(toName);
     if(toName === currentUser.name){ toast('Kendinize davet gönderemezsiniz.'); return; }
     if(!canInteractWith(toName)){ toast('⚠️ Yalnızca kendi kategorinizdeki kişilere davet gönderebilirsiniz.'); return; }
     if((blockedUsersMap[toName] || []).includes(currentUser.name)){ alert('Bu kullanıcı sizi engellemiş.'); return; }
-    const tu = userByName(toName);
-    const inv = { id: uid(), from: currentUser.name, to: toName, fromUid: currentUser.uid || currentUser.id, toUid: tu ? (tu.uid || tu.id) : '', status: 'pending', time: Date.now() };
-    db.ref('invites/' + inv.id).set({ from: inv.from, to: inv.to, fromUid: inv.fromUid, toUid: inv.toUid, status: 'pending', time: inv.time })
-        .then(() => {
-            if(!invites.some(x => x.id === inv.id)) invites.push(inv);
-            saveInvites();
-            addPanelItem('invite', toName, currentUser.name + ' sizi özel sohbete davet etti.', { inviteId: inv.id });
-            toast(toName + ' kişisine özel davet gönderildi (20 sn içinde yanıt bekleniyor).');
-        })
-        .catch(e => toast('⚠️ Davet gönderilemedi: ' + e.message));
+    const tu = userByName(toName); if(!tu) return toast('Katılımcı bulunamadı.');
+    const inv = { id: uid(), from: currentUser.name, to: toName, fromUid: currentUser.uid || currentUser.id, toUid: tu ? (tu.uid || tu.id) : '', status: 'pending', time: Date.now(), groupId:'g_'+uid(), groupInvite:true };
+    const gid=inv.groupId, me=chatUid();
+    const meta={name:'Grup Sohbeti',ownerUid:me,createdAt:Date.now()};
+    const member={name:currentUser.name,role:currentUser.role||'',photoURL:currentUser.photoURL||'',active:true,joinedAt:Date.now()};
+    db.ref('group_rooms/'+gid+'/meta').set(meta).then(()=>db.ref('group_rooms/'+gid+'/members/'+me).set(member)).then(()=>db.ref('group_memberships/'+me+'/'+gid).set(true)).then(()=>db.ref('invites/' + inv.id).set(inv)).then(()=>{
+        if(!invites.some(x => x.id === inv.id)) invites.push(inv); saveInvites();
+        addPanelItem('invite', toName, currentUser.name + ' sizi grup sohbetine davet etti.', { inviteId: inv.id });
+        toast(toName + ' kişisine grup sohbeti daveti gönderildi.');
+    }).catch(e => toast('⚠️ Davet gönderilemedi: ' + e.message));
 }
 
 function triggerIncomingInvite(inv){
@@ -1530,7 +1668,7 @@ function showView(vId){
             alert("⚠️ Hesabınızda kısıtlama bulunmaktadır." + (r && r.until ? "\nBitiş: " + new Date(r.until).toLocaleString('tr-TR') : ""));
             showView('vPanel'); return;
         }
-        if(!isAdmin() && activeChatRoom !== 'Özel Sohbet Odası' && activeChatRoom !== myRoleRoom()) activeChatRoom = myRoleRoom();
+        if(!isAdmin() && activeChatMode!=='group' && activeChatMode!=='dm' && activeChatRoom !== 'Özel Sohbet Odası' && activeChatRoom !== myRoleRoom()) activeChatRoom = myRoleRoom();
         document.getElementById('btnNavChat')?.classList.add('active-btn');
         document.body.classList.add('chat-active');
         if(!activeRoomMembers.some(m => m.name === currentUser.name)) activeRoomMembers.push(currentUser);
@@ -1617,9 +1755,9 @@ function triggerProfileAction(targetId, actionType){
 
     modal(`
         <div style="text-align:center;margin-bottom:15px;">
-            <div class="profile-avatar" style="margin:0 auto 8px;">${targetUser.name[0]}</div>
+            <div class="profile-photo-wrap" style="width:124px;height:154px;margin:0 auto 10px;">${cardPhotoHTML(targetUser)}</div>
             <span style="font-size:11px;color:var(--mu);">KATILIMCI SORUSU</span>
-            <h3 style="margin:4px 0 0;color:var(--gd);">${targetUser.name}</h3>
+            <h3 style="margin:4px 0 0;color:var(--gd);">${escHtml(targetUser.name || 'Katılımcı')}</h3>
         </div>
         <div style="background:#020b15;padding:12px;border-radius:8px;border:1px solid var(--ln);margin-bottom:15px;color:#fff;font-weight:bold;">${q.text}</div>
         <div>${buttons}</div>
@@ -2392,6 +2530,9 @@ function clearAuditLogs(){
 }
 
 function switchChatRoom(roomName){
+    if(String(roomName).startsWith('group:')){ startGroupRoom(String(roomName).slice(6)); return; }
+    if(String(roomName).startsWith('dm:')){ const id=String(roomName).slice(3); activeDmId=id;activeGroupId='';activeChatMode='dm';activeChatRoom='Özel Mesaj';listenChatRoom('dm:'+id);draw();return; }
+    activeChatMode='legacy';activeGroupId='';activeDmId='';
     const sel = document.getElementById('chatRoomFilter');
     const u = liveUser();
     const deny = msg => { alert(msg); if(sel) sel.value = roomOptionValue(); };
@@ -2588,9 +2729,12 @@ function draw(){
     const members = roomMembers();
     const rm = document.getElementById('rm');
     if(rm){
-        rm.innerHTML = `<span style="flex:1 1 100%;color:#fff;font-weight:bold;">${escHtml(activeChatRoom)} <small style="color:var(--mu)">· ${members.length}/4 kişi</small></span>` +
-            members.map(m => `<span class="chip">${avatarHTML(userByName(m.name) || m)}${escHtml(m.name)}</span>`).join('');
+        const label=activeChatMode==='group'?'Grup Sohbeti':activeChatMode==='dm'?'Özel Mesaj':activeChatRoom;
+        rm.innerHTML = `<span style="flex:1 1 100%;color:#fff;font-weight:bold;">${escHtml(label)} <small style="color:var(--mu)">· ${members.length} aktif kişi</small></span>` +
+            members.map(m => `<span class="chip">${avatarHTML(userByName(m.name)||m)}${escHtml(m.name)}</span>`).join('') +
+            (activeChatMode==='group'?'<button class="btn-secondary" style="padding:4px 8px;font-size:10px" onclick="leaveGroupRoom()">Odadan ayrıl</button>':'');
     }
+    renderChatQuickBar();
     const ms = document.getElementById('ms');
     if(ms){
         const key = currentRoomKey();
@@ -2637,7 +2781,7 @@ function currentPartner(){
     if(activePrivatePartner && p.includes(activePrivatePartner)) return activePrivatePartner;
     return p.length ? p[p.length - 1] : '';
 }
-function roomOptionValue(){ return activeChatRoom === 'Özel Sohbet Odası' ? 'priv:' + currentPartner() : activeChatRoom; }
+function roomOptionValue(){ if(activeChatMode==='group')return 'group:'+activeGroupId;if(activeChatMode==='dm')return 'dm:'+activeDmId;return activeChatRoom === 'Özel Sohbet Odası' ? 'priv:' + currentPartner() : activeChatRoom; }
 function buildRoomOptions(){
     const sel = document.getElementById('chatRoomFilter'); if(!sel) return;
     const admin = isAdmin(); const mine = myRoleRoom();
@@ -2646,9 +2790,8 @@ function buildRoomOptions(){
     const html = ['Öğretmenler Odası', 'Öğrenciler Odası', 'Ziyaretçiler Odası'].map(r => {
         const ok = admin || r === mine;
         return '<option value="' + r + '"' + (ok ? '' : ' disabled') + '>' + (ok ? ROOM_LABELS[r] : '🚫 ' + r.replace(' Odası', '') + ' (' + ROOM_ONLY[r] + ')') + '</option>';
-    }).join('') + (partners.length
-        ? partners.map(n => '<option value="priv:' + escHtml(n) + '">🔒 Özel oda: ' + escHtml(n) + '</option>').join('')
-        : '<option value="priv:" disabled>🔒 Özel odalar (davet kabul edilince açılır)</option>');
+    }).join('') + (partners.length ? partners.map(n => '<option value="priv:' + escHtml(n) + '">🔒 Özel oda: ' + escHtml(n) + '</option>').join('') : '<option value="priv:" disabled>🔒 Eski özel odalar</option>')
+        + Object.keys(myGroupRooms).map(g=>'<option value="group:'+escHtml(g)+'">👥 Grup sohbeti: '+escHtml(g.slice(-6))+'</option>').join('');
     if(sel.dataset.sig !== html){ sel.innerHTML = html; sel.dataset.sig = html; }
     sel.value = roomOptionValue();
     renderRoomHelp();
@@ -2708,6 +2851,7 @@ function listenInvitesFromFirebase(){
     window.__invRefs = [];
     if(!currentUser) return;
     const myUid = currentUser.uid || currentUser.id; if(!myUid) return;
+    listenMyGroupRooms();
     const merge = snap => {
         const val = snap.val() || {};
         let list = JSON.parse(localStorage.getItem('eserkon_invites') || '[]');
@@ -2718,14 +2862,15 @@ function listenInvitesFromFirebase(){
             const rec = Object.assign({ id: k }, v);
             if(i >= 0){
                 if(list[i].status === 'expired' && v.status === 'pending') rec.status = 'expired';
-                if(list[i].status !== 'accepted' && v.status === 'accepted' && v.fromUid === myUid) acceptedNow = v.to;
+                if(list[i].status !== 'accepted' && v.status === 'accepted' && v.fromUid === myUid) acceptedNow = {name:v.to,groupId:v.groupId||''};
                 list[i] = rec;
             } else list.push(rec);
         });
         invites = list; saveInvites();
         if(acceptedNow){
-            toast('✅ ' + acceptedNow + ' davetinizi kabul etti.');
-            if(document.getElementById('vChat').classList.contains('active-view')) switchChatRoom('priv:' + acceptedNow);
+            toast('✅ ' + acceptedNow.name + ' davetinizi kabul etti.');
+            if(acceptedNow.groupId){ rememberGroup(acceptedNow.groupId); startGroupRoom(acceptedNow.groupId); }
+            else if(document.getElementById('vChat').classList.contains('active-view')) switchChatRoom('priv:' + acceptedNow.name);
         }
         checkIncomingInvites();
         if(document.getElementById('vPanel').classList.contains('active-view')) renderPanelInbox();
@@ -2822,11 +2967,19 @@ function respondInvite(id, accept){
     clearInterval(invInterval); document.getElementById('inviteModal').style.display = 'none'; shownInviteId = null; currentInviteId = null;
     if(inv.status !== 'pending'){ toast('⚠️ Bu davetin süresi dolmuş.'); if(document.getElementById('vPanel').classList.contains('active-view')) renderPanelInbox(); return; }
     inv.status = accept ? 'accepted' : 'declined'; saveInvites();
-    db.ref('invites/' + id + '/status').set(inv.status).catch(e => toast('⚠️ Yanıt gönderilemedi: ' + e.message));
-    addPanelItem('message', inv.from, accept ? '✅ ' + currentUser.name + ' davetinizi kabul etti. Özel Sohbet Odasında sizi bekliyor.' : '❌ ' + currentUser.name + ' şu an müsait değil.');
-    if(accept){ activePrivatePartner = inv.from; showView('vChat'); switchChatRoom('priv:' + inv.from); }
-    else { toast('Davet reddedildi (Müsait değilim).'); if(document.getElementById('vPanel').classList.contains('active-view')) renderPanelInbox(); }
+    db.ref('invites/' + id + '/status').set(inv.status).then(()=>{
+        if(accept && inv.groupId){
+            const uid=chatUid(); const profile=liveUser()||currentUser;
+            const member={name:profile.name,role:profile.role||'',photoURL:profile.photoURL||'',active:true,joinedAt:Date.now(),inviteId:id};
+            db.ref('group_rooms/'+inv.groupId+'/members/'+uid).set(member).then(()=>db.ref('group_memberships/'+uid+'/'+inv.groupId).set(true)).then(()=>{
+                rememberGroup(inv.groupId); activeGroupId=inv.groupId; startGroupRoom(inv.groupId);
+                addPanelItem('message', inv.from, '✅ '+currentUser.name+' grup sohbeti davetinizi kabul etti.');
+            }).catch(e=>toast('Gruba katılım başarısız: '+e.message));
+        } else if(accept){ activePrivatePartner = inv.from; showView('vChat'); switchChatRoom('priv:' + inv.from); }
+        else { addPanelItem('message', inv.from, '❌ ' + currentUser.name + ' şu an müsait değil.'); toast('Davet reddedildi (Müsait değilim).'); if(document.getElementById('vPanel').classList.contains('active-view')) renderPanelInbox(); }
+    }).catch(e=>toast("⚠️ Davet yanıtı Firebase'e yazılamadı: "+e.message));
 }
+
 function checkIncomingInvites(){
     if(!currentUser) return;
     invites = JSON.parse(localStorage.getItem('eserkon_invites') || '[]');
@@ -2920,12 +3073,16 @@ function clearReports(){ if(!confirm('Tüm şikâyetler silinsin mi?')) return; 
 function pairKey(a, b){ return 'Özel:' + [a, b].sort().join('|'); }
 function privatePartners(name){ return invites.filter(i => i.status === 'accepted' && (i.from === name || i.to === name)).sort((a, b) => (a.time || 0) - (b.time || 0)).map(i => i.from === name ? i.to : i.from); }
 function currentRoomKey(){
+    if(activeChatMode==='group' && activeGroupId) return 'group:'+activeGroupId;
+    if(activeChatMode==='dm' && activeDmId) return 'dm:'+activeDmId;
     if(activeChatRoom !== 'Özel Sohbet Odası') return activeChatRoom;
     const me = currentUser ? currentUser.name : ''; const p = currentPartner();
     return p ? pairKey(me, p) : 'Özel:' + me;
 }
 function roomMembers(){
     const me = liveUser(); if(!me) return [];
+    if(activeChatMode==='group' && activeGroupData){return Object.entries(activeGroupData.members||{}).filter(([id,m])=>m&&m.active!==false).map(([id,m])=>Object.assign({uid:id,id:id},userByUid(id)||{},m));}
+    if(activeChatMode==='dm'){const ids=activeDmId.split('__');return ids.map(id=>userByUid(id)||{uid:id,name:id===chatUid()?(me.name||'Sen'):'Katılımcı'});}
     // Yönetici odada görünmez
     if(isAdmin()) return [];
     if(activeChatRoom === 'Özel Sohbet Odası'){
@@ -2957,17 +3114,17 @@ function pushMsg(t, extra){
     saveMsgs();
     draw();
     updateDashboardStats();
-    // Firebase'e yaz
-    if(msg.uid){
-        db.ref('chat_messages').push({
-            uid: msg.uid,
-            name: msg.name,
-            text: typeof t === 'string' ? t : String(t),
-            room: room,
-            time: msg.time,
-            h: msg.h,
-            sys: !!msg.sys
-        }).catch(err => console.warn('Mesaj Firebase yazılamadı', err));
+    // Yeni grup ve özel mesajlar ayrı Firebase yollarına yazılır.
+    if(msg.uid && activeChatMode==='group' && activeGroupId){
+        db.ref('group_rooms/'+activeGroupId+'/messages').push({uid:msg.uid,name:msg.name,text:String(t),time:msg.time,h:msg.h}).catch(err=>toast('Grup mesajı gönderilemedi: '+err.message));
+    } else if(msg.uid && activeChatMode==='dm' && activeDmId){
+        db.ref('private_chats/'+activeDmId+'/messages').push({uid:msg.uid,name:msg.name,text:String(t),time:msg.time,h:msg.h}).catch(err=>toast('Özel mesaj gönderilemedi: '+err.message));
+        const otherId=activeDmId.split('__').find(x=>x!==chatUid());
+        if(lastGroupId && otherId){
+            db.ref('private_chat_notifications/'+lastGroupId+'/'+otherId+'/'+activeDmId).transaction(old=>({fromUid:chatUid(),fromName:currentUser.name,groupId:lastGroupId,unread:true,count:((old&&old.count)||0)+1,time:Date.now()})).catch(()=>{});
+        }
+    } else if(msg.uid){
+        db.ref('chat_messages').push({uid:msg.uid,name:msg.name,text:typeof t==='string'?t:String(t),room:room,time:msg.time,h:msg.h,sys:!!msg.sys}).catch(err=>console.warn('Mesaj Firebase yazılamadı',err));
     }
 }
 function refreshAdminRoom(){
@@ -3079,7 +3236,36 @@ let adminChatListenerRef = null;
 
 function listenChatRoom(roomKey){
     if(chatListenerRef){ chatListenerRef.off(); chatListenerRef = null; }
+    if(groupListenerRef){groupListenerRef.off();groupListenerRef=null;}
+    if(dmListenerRef){dmListenerRef.off();dmListenerRef=null;}
     if(!roomKey) return;
+    if(String(roomKey).startsWith('group:')){
+        const gid=String(roomKey).slice(6); const uid=chatUid();
+        groupListenerRef=db.ref('group_rooms/'+gid);
+        groupListenerRef.on('value',snap=>{
+            activeGroupData=snap.val()||{};
+            if(!activeGroupData.members || !activeGroupData.members[uid] || activeGroupData.members[uid].active===false){toast('Bu grup sohbetine erişiminiz yok veya odadan ayrıldınız.');return;}
+            const v=activeGroupData.messages||{};const list=Object.keys(v).map(k=>({id:k,uid:v[k].uid,w:v[k].name||'?',r:'group:'+gid,t:v[k].text||'',h:v[k].h||'',time:v[k].time||0})).sort((a,b)=>a.time-b.time);
+            const oldCount=msgs.filter(m=>m.r==='group:'+gid).length;const other=msgs.filter(m=>m.r!=='group:'+gid);msgs=other.concat(list);saveMsgs();
+            if(list.length>oldCount && list[list.length-1].uid!==uid){ if(activeChatMode==='group'&&activeGroupId===gid) unreadChatCounts['group:'+gid]=0; else notifyChat('group:'+gid,list[list.length-1].w,list.length-oldCount); }
+            if(document.getElementById('vChat')?.classList.contains('active-view'))draw();
+        },e=>toast('Grup sohbeti okunamadı: '+e.message));
+        return;
+    }
+    if(String(roomKey).startsWith('dm:')){
+        const key=String(roomKey).slice(3);const uid=chatUid();
+        dmListenerRef=db.ref('private_chats/'+key);
+        dmListenerRef.on('value',snap=>{
+            const v=snap.val()||{};const members=v.members||{};
+            if(!members[uid] || !members[uid].active){toast('Bu özel sohbete erişim izniniz yok.');return;}
+            const m=v.messages||{};const list=Object.keys(m).map(k=>({id:k,uid:m[k].uid,w:m[k].name||'?',r:'dm:'+key,t:m[k].text||'',h:m[k].h||'',time:m[k].time||0})).sort((a,b)=>a.time-b.time);
+            const oldCount=msgs.filter(x=>x.r==='dm:'+key).length;msgs=msgs.filter(x=>x.r!=='dm:'+key).concat(list);saveMsgs();
+            if(list.length>oldCount && list[list.length-1].uid!==uid)notifyChat('dm:'+key,list[list.length-1].w,list.length-oldCount);
+            if(lastGroupId)db.ref('private_chat_notifications/'+lastGroupId+'/'+uid+'/'+key+'/unread').set(false).catch(()=>{});
+            if(document.getElementById('vChat')?.classList.contains('active-view'))draw();
+        },e=>toast('Özel mesajlar okunamadı: '+e.message));
+        return;
+    }
     // Son 100 mesaj
     chatListenerRef = db.ref('chat_messages').orderByChild('room').equalTo(roomKey).limitToLast(100);
     chatListenerRef.on('value', snap => {
