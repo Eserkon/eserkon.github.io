@@ -210,6 +210,20 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 .pcard-btns .y{background:var(--gd);color:#111;border-color:var(--gd)}.pcard-btns .d{background:#572630;border-color:#a8323e}
 .tbadge{display:inline-block;min-width:16px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--rd);color:#fff;font-size:10px;line-height:16px;text-align:center}
 
+/* Üye fotoğraf yönetimi */
+#myPhotoModal{display:none;position:fixed;inset:0;z-index:1000001;background:rgba(0,0,0,.82);padding:18px;overflow:auto;align-items:center;justify-content:center}
+#myPhotoModal.open{display:flex}
+.my-photo-box{width:min(760px,100%);background:#071a2e;border:1px solid var(--gd);border-radius:16px;padding:20px;box-shadow:0 24px 70px #000}
+.my-photo-box h2{margin:0 0 6px;color:var(--gd);font-size:21px}.my-photo-box p{color:var(--mu);font-size:13px}
+.my-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:10px;margin:16px 0}
+.my-photo-item{position:relative;aspect-ratio:3/4;border:1px solid var(--ln);border-radius:10px;overflow:hidden;background:#020b15}
+.my-photo-item img{width:100%;height:100%;object-fit:cover;display:block}
+.my-photo-item .main-tag{position:absolute;left:5px;top:5px;background:var(--gd);color:#111;padding:3px 7px;border-radius:10px;font-size:10px;font-weight:bold}
+.my-photo-item button{position:absolute;right:5px;top:5px;border:1px solid #ff7777;background:#7a1f29;color:white;border-radius:20px;padding:4px 7px;font-size:10px;cursor:pointer}
+.my-photo-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}
+.my-photo-actions button{padding:9px 14px;border-radius:8px;cursor:pointer;font-weight:bold}
+#myPhotoStatus{min-height:20px;color:#f0c66c;font-size:12px}
+
 /* Yeni katılımcı giriş paneli */
 
 :root{
@@ -418,7 +432,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.
               <div class="gate-ctrl">
                 <select id="gRol">
                   <option value="Normal Ziyaretçi">Normal Ziyaretçi</option>
-                  <option value="Öğrenci">Öğrenci</option>
+                  <option value="Öğrenci" selected>Öğrenci</option>
                   <option value="Öğretmen">Öğretmen</option>
                 </select>
               </div>
@@ -573,6 +587,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.
         <button id="btnNavReg" onclick="openParticipantGate('gatePaneOl')">Katılımcı Ol</button>
         <button id="btnNavLogin" onclick="openParticipantGate('gatePaneGiris')">Giriş Yap</button>
         <button id="btnNavPanel" onclick="showView('vPanel')">Panelim <span class="tbadge" id="panelBadge" style="display:none">0</span></button>
+        <button id="btnMyPhotos" type="button" onclick="openMyPhotoManager()" style="display:none">📷 Fotoğraflarım</button>
         <button id="btnNavChat" onclick="showView('vChat')">☕ Sohbet Odası</button>
         <button id="btnNavAdmin" onclick="showView('vAdmin')">👑 Yönetici Paneli</button>
         <button class="chat-only-btn" id="lv" onclick="leave()">Odadan Çık</button>
@@ -896,6 +911,22 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+<div id="myPhotoModal" role="dialog" aria-modal="true" aria-labelledby="myPhotoTitle">
+  <div class="my-photo-box">
+    <h2 id="myPhotoTitle">Profil Fotoğraflarım</h2>
+    <p>Profilinizde en az 1, en fazla 5 fotoğraf bulunabilir. İlk fotoğraf ana fotoğrafınızdır. Son fotoğrafınızı kaldıramazsınız.</p>
+    <div id="myPhotoGrid" class="my-photo-grid"></div>
+    <label for="myPhotoInput" class="btn-primary" style="display:inline-block;cursor:pointer">＋ Yeni fotoğraf ekle</label>
+    <input id="myPhotoInput" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden>
+    <div id="myPhotoStatus" aria-live="polite"></div>
+    <div class="my-photo-actions">
+      <button type="button" class="btn-secondary" onclick="closeMyPhotoManager()">Kapat</button>
+      <button type="button" class="btn-primary" id="myPhotoSaveBtn" onclick="saveMyProfilePhotos()">Değişiklikleri Kaydet</button>
+    </div>
+  </div>
+</div>
+
 <script>
 // ===== FIREBASE YAPILANDIRMA =====
 const firebaseConfig = {
@@ -1189,6 +1220,8 @@ function setActiveUser(user){
     } else {
         localStorage.removeItem('eserkon_active_user');
     }
+    const photoBtn = document.getElementById('btnMyPhotos');
+    if(photoBtn) photoBtn.style.display = (user && user.role !== 'Yönetici') ? 'inline-flex' : 'none';
     checkAdminAccess();
     updatePanelBadge();
     listenPanelMessagesFromFirebase();
@@ -3497,6 +3530,7 @@ function gPhotoRender(){
 document.getElementById('gFotoListe')?.addEventListener('click',e=>{
   const b=e.target.closest('[data-rm]'); if(!b) return;
   const i=gPhotos.findIndex(p=>p.id===b.dataset.rm); if(i<0) return;
+  if(gPhotos.filter(p=>p.state==='ok').length<=1 && gPhotos[i].state==='ok'){ gateMessage('gKayitMesaj','En az bir profil fotoğrafı zorunludur; son fotoğrafı kaldıramazsınız.'); return; }
   if(gPhotos[i].url) URL.revokeObjectURL(gPhotos[i].url);
   gPhotos.splice(i,1); gateMessage('gKayitMesaj',''); gPhotoRender();
 });
@@ -3553,6 +3587,70 @@ document.getElementById('gGirisForm')?.addEventListener('submit',async e=>{
 document.getElementById('gSifremiUnuttumAcBtn')?.addEventListener('click',()=>{const box=document.getElementById('gKurtarmaBox');const btn=document.getElementById('gSifremiUnuttumAcBtn');const opened=box?.classList.toggle('hidden-box')===false;btn?.setAttribute('aria-expanded',String(!!opened));const mark=document.getElementById('gKurtarmaOk');if(mark)mark.textContent=opened?'−':'＋';});
 document.getElementById('gKurtarmaBox')?.addEventListener('submit',async e=>{e.preventDefault();let rem;try{rem=JSON.parse(localStorage.getItem('eserkon_last_user')||'null')}catch(_){};if(!rem?.email)return gateMessage('gKurtarmaMesaj','Şifre sıfırlama için önce bu cihazda e-posta ile giriş yapmış olmalısınız.');try{await auth.sendPasswordResetEmail(rem.email);gateMessage('gKurtarmaMesaj','Şifre yenileme bağlantısı kayıtlı e-posta adresinize gönderildi.',true);}catch(err){gateMessage('gKurtarmaMesaj',err.message||'Şifre yenileme e-postası gönderilemedi.');}});
 document.getElementById('gEpostaTalepBtn')?.addEventListener('click',()=>{let rem;try{rem=JSON.parse(localStorage.getItem('eserkon_last_user')||'null')}catch(_){};if(!rem?.email)return gateMessage('gKurtarmaMesaj','Kayıtlı e-posta bulunamadı.');auth.sendPasswordResetEmail(rem.email).then(()=>gateMessage('gKurtarmaMesaj','Şifre yenileme bağlantısı e-posta adresinize gönderildi.',true)).catch(err=>gateMessage('gKurtarmaMesaj',err.message));});
+
+// ===== ÜYE PROFİL FOTOĞRAFLARI: 1 zorunlu, 5 üst sınır =====
+let myPhotoDraft = [];
+function normalizeMemberPhotos(profile){
+  const a = Array.isArray(profile && profile.photos) ? profile.photos :
+    (profile && profile.photos && typeof profile.photos === 'object' ? Object.values(profile.photos) : []);
+  const list = a.filter(x => typeof x === 'string' && x.trim()).slice(0,5);
+  if(!list.length && profile && typeof profile.photoURL === 'string' && profile.photoURL.trim()) list.push(profile.photoURL);
+  return list;
+}
+function openMyPhotoManager(){
+  if(!currentUser || !auth.currentUser){ toast('Fotoğraflarınızı düzenlemek için giriş yapmalısınız.'); return; }
+  myPhotoDraft = normalizeMemberPhotos(currentUser);
+  renderMyPhotoDraft();
+  document.getElementById('myPhotoStatus').textContent='';
+  document.getElementById('myPhotoModal').classList.add('open');
+}
+function closeMyPhotoManager(){ document.getElementById('myPhotoModal')?.classList.remove('open'); }
+function renderMyPhotoDraft(){
+  const grid=document.getElementById('myPhotoGrid'); if(!grid) return;
+  grid.innerHTML=myPhotoDraft.map((src,i)=>`<div class="my-photo-item"><img src="${src}" alt="Profil fotoğrafı ${i+1}">${i===0?'<span class="main-tag">Ana fotoğraf</span>':''}${myPhotoDraft.length>1?`<button type="button" data-my-photo-remove="${i}">Kaldır</button>`:''}</div>`).join('');
+  grid.querySelectorAll('[data-my-photo-remove]').forEach(b=>b.addEventListener('click',()=>{
+    if(myPhotoDraft.length<=1){ document.getElementById('myPhotoStatus').textContent='En az bir fotoğraf profilinizde kalmalıdır.'; return; }
+    myPhotoDraft.splice(Number(b.dataset.myPhotoRemove),1); renderMyPhotoDraft();
+  }));
+  const input=document.getElementById('myPhotoInput'); if(input) input.disabled=myPhotoDraft.length>=5;
+  const save=document.getElementById('myPhotoSaveBtn'); if(save) save.disabled=myPhotoDraft.length<1 || myPhotoDraft.length>5;
+}
+document.getElementById('myPhotoInput')?.addEventListener('change',async e=>{
+  const files=Array.from(e.target.files||[]); e.target.value='';
+  for(const f of files){
+    if(myPhotoDraft.length>=5) break;
+    if(!/^image\/(jpeg|png|webp)$/i.test(f.type) || f.size>10*1024*1024){ document.getElementById('myPhotoStatus').textContent='Yalnızca 10 MB altı JPG, PNG veya WEBP fotoğraf ekleyebilirsiniz.'; continue; }
+    try{
+      let blob=await compressImage(f,420,0.75); let data=await blobToDataUrl(blob);
+      if(data.length>100000){ blob=await compressImage(f,300,0.6); data=await blobToDataUrl(blob); }
+      if(myPhotoDraft.length<5) myPhotoDraft.push(data);
+    }catch(err){ console.warn(err); document.getElementById('myPhotoStatus').textContent='Bir fotoğraf okunamadı; lütfen başka bir görsel deneyin.'; }
+  }
+  if(files.length && myPhotoDraft.length>=5) document.getElementById('myPhotoStatus').textContent='En fazla 5 fotoğraf ekleyebilirsiniz.';
+  renderMyPhotoDraft();
+});
+async function saveMyProfilePhotos(){
+  const status=document.getElementById('myPhotoStatus');
+  if(!currentUser || !auth.currentUser){ status.textContent='Oturumunuz sona ermiş. Yeniden giriş yapın.'; return; }
+  if(myPhotoDraft.length<1 || myPhotoDraft.length>5){ status.textContent='En az 1, en fazla 5 fotoğraf zorunludur.'; return; }
+  const uid=auth.currentUser.uid;
+  if(String(currentUser.uid||currentUser.id)!==String(uid)){ status.textContent='Güvenlik kontrolü başarısız. Yeniden giriş yapın.'; return; }
+  const btn=document.getElementById('myPhotoSaveBtn'); btn.disabled=true; status.textContent='Fotoğraflar kaydediliyor…';
+  try{
+    const photos=myPhotoDraft.slice(0,5);
+    const updates={photos,photoURL:photos[0]};
+    await db.ref('users/'+uid).update(updates);
+    await db.ref('public_profiles/'+uid).update(updates);
+    currentUser=Object.assign({},currentUser,updates); setActiveUser(currentUser);
+    const idx=registeredUsers.findIndex(u=>String(u.uid||u.id)===String(uid));
+    if(idx>=0) registeredUsers[idx]=Object.assign({},registeredUsers[idx],updates);
+    else registeredUsers.unshift(currentUser);
+    saveUsersToStorage(); renderHomeProfiles(); draw();
+    status.textContent='Fotoğraflarınız başarıyla güncellendi.';
+    setTimeout(closeMyPhotoManager,700);
+  }catch(err){ console.error('Profil fotoğrafı kaydetme:',err); status.textContent='Kaydedilemedi: Firebase izinlerini kontrol edin. ('+(err.message||'Bilinmeyen hata')+')'; }
+  finally{ btn.disabled=false; }
+}
 
 // Firebase gerçek zamanlı çevrimiçi durumu: bağlantı kesilince otomatik çevrimdışı olur.
 let presenceConnectionRef = null;
