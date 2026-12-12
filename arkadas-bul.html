@@ -79,7 +79,7 @@ body.chat-active .chat-only-btn{display:inline-flex;}
 .u{display:flex;align-items:center;gap:8px;padding:6px;border-radius:8px;transition:.2s;}.u:hover{background:#0e2a4a}
 .u span.n{flex:1;color:#ffffff;font-weight:600;}
 .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#06182a;flex:none;position:relative;border:2px solid var(--gd)}
-.av.on::after{content:"";position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:var(--gr);border:2px solid var(--pn)}
+.av.on::after{content:"";position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid var(--pn);box-shadow:0 0 0 1px #22c55e,0 0 8px rgba(34,197,94,.85)}
 .av.off::after{content:"";position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:#777;border:2px solid var(--pn)}
 
 /* ÇOKLU PROFİL FOTOĞRAFI: sırayla değişen (crossfade) görseller */
@@ -576,9 +576,12 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.
         <div class="hero">
             <div class="badge">ESERKON • DOSTLUĞA KÖPRÜ KURUYOR</div>
             <h1>Dostluk, <span>güvenle başlayan</span> güzel bir yolculuktur.</h1>
-            <p>Seviyeli diyaloglar kurun, katılımcıların sorularını doğru cevaplayarak bağlantı kurun ve sohbet odalarında yerinizi alın.</p>
+            <p>Katılımcı profillerini inceleyin, iletişim kurmak istediğiniz kişiyi seçin. Güvenli bağlantı için profil sorusunu yanıtlayın.</p>
         </div>
-
+        <div class="section-title">👥 KATILIMCI PROFİLLERİ <span id="profileCount" style="color:#fff;font-weight:400;"></span></div>
+        <div id="homeProfilesGrid" class="profiles-grid" aria-live="polite">
+            <div class="card-box" style="grid-column:1/-1;text-align:center;color:var(--mu);">Katılımcı profilleri yükleniyor…</div>
+        </div>
     </div>
 </div>
 
@@ -1540,25 +1543,53 @@ function showView(vId){
 }
 
 function renderGuestGate(){
-    const grid = document.getElementById('homeProfilesGrid');
-    const countEl = document.getElementById('profileCount');
-    if(countEl) countEl.textContent = '—';
-    if(!grid) return;
-    grid.innerHTML = `
-        <div class="card-box" style="grid-column:1/-1;max-width:520px;margin:20px auto;text-align:center;">
-            <div style="font-size:42px;margin-bottom:8px;">🔒</div>
-            <h2 style="color:var(--gd);margin:0 0 8px;">ESERKON Arkadaş Bul</h2>
-            <p style="color:#fff;font-size:14px;line-height:1.6;">Profilleri görmek ve sohbet odalarına katılmak için üye girişi zorunludur.<br>Üyeliğiniz varsa giriş yapın; yoksa kısa bir kayıt yeterlidir.</p>
-            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px;">
-                <button class="btn-primary" style="padding:12px 22px;" onclick="showView('vLogin')">GİRİŞ YAP</button>
-                <button class="btn-secondary" style="padding:12px 22px;" onclick="showView('vRegisterChoice')">KAYIT OL</button>
-            </div>
-            <p style="margin-top:14px;font-size:12px;color:var(--mu);">Kayıt sonrası e-posta doğrulaması istenir. Daha güvenli bir ortam için.</p>
-        </div>`;
+    // Profiller ziyaretçilere de açıktır; iletişim öncesinde profil sorusu doğrulanır.
+    renderHomeProfiles();
 }
 
 function renderHomeProfiles(){
-    // Profil kartları ve üye isimleri kaldırıldı.
+    const grid = document.getElementById('homeProfilesGrid');
+    const countEl = document.getElementById('profileCount');
+    if(!grid) return;
+
+    const members = dedupeUsers(registeredUsers || []).filter(u =>
+        isRealMemberRecord(u) && !u.banned && !u.isRestricted &&
+        String(u.name || u.displayName || '').trim()
+    );
+    if(countEl) countEl.textContent = '(' + members.length + ')';
+
+    if(!members.length){
+        grid.innerHTML = `<div class="card-box" style="grid-column:1/-1;text-align:center;color:var(--mu);">
+            Henüz görüntülenecek katılımcı profili bulunmuyor. Yeni üyeler kayıt oldukça profilleri burada görünecektir.
+        </div>`;
+        return;
+    }
+
+    grid.innerHTML = members.map(u => {
+        const name = u.name || u.displayName || 'Katılımcı';
+        const role = u.role || 'Normal Ziyaretçi';
+        const online = !!u.isOnline;
+        const city = u.city || 'Belirtilmemiş';
+        const age = u.age ? String(u.age) : '';
+        const details = [city, age ? age + ' yaş' : ''].filter(Boolean).join(' · ');
+        return `<article class="profile-card" data-profile-id="${escHtml(u.id || u.uid)}">
+            <div>
+                <div class="profile-photo-wrap">${cardPhotoHTML(u)}</div>
+                <h3>${escHtml(name)}</h3>
+                <p>${escHtml(role)}${details ? ' · ' + escHtml(details) : ''}</p>
+                <p style="display:flex;align-items:center;justify-content:center;gap:6px;color:${online ? 'var(--gr)' : 'var(--mu)'};">
+                    <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${online ? 'var(--gr)' : '#777'};box-shadow:${online ? '0 0 7px var(--gr)' : 'none'};"></span>
+                    ${online ? 'Çevrimiçi' : 'Çevrimdışı'}
+                </p>
+            </div>
+            <div class="card-actions">
+                <button class="btn-secondary" type="button" onclick="triggerProfileAction('${escHtml(u.id || u.uid)}','examine')">Profili İncele</button>
+                <button class="btn-primary" type="button" onclick="triggerProfileAction('${escHtml(u.id || u.uid)}','chat')">Sohbet Et</button>
+                <button class="btn-secondary" type="button" onclick="triggerProfileAction('${escHtml(u.id || u.uid)}','like')">♥ Beğen</button>
+                <button class="btn-secondary" type="button" onclick="triggerProfileAction('${escHtml(u.id || u.uid)}','message')">Mesaj Yaz</button>
+            </div>
+        </article>`;
+    }).join('');
 }
 
 function triggerProfileAction(targetId, actionType){
@@ -3271,9 +3302,27 @@ document.getElementById('gSifremiUnuttumAcBtn')?.addEventListener('click',()=>{c
 document.getElementById('gKurtarmaBox')?.addEventListener('submit',async e=>{e.preventDefault();let rem;try{rem=JSON.parse(localStorage.getItem('eserkon_last_user')||'null')}catch(_){};if(!rem?.email)return gateMessage('gKurtarmaMesaj','Şifre sıfırlama için önce bu cihazda e-posta ile giriş yapmış olmalısınız.');try{await auth.sendPasswordResetEmail(rem.email);gateMessage('gKurtarmaMesaj','Şifre yenileme bağlantısı kayıtlı e-posta adresinize gönderildi.',true);}catch(err){gateMessage('gKurtarmaMesaj',err.message||'Şifre yenileme e-postası gönderilemedi.');}});
 document.getElementById('gEpostaTalepBtn')?.addEventListener('click',()=>{let rem;try{rem=JSON.parse(localStorage.getItem('eserkon_last_user')||'null')}catch(_){};if(!rem?.email)return gateMessage('gKurtarmaMesaj','Kayıtlı e-posta bulunamadı.');auth.sendPasswordResetEmail(rem.email).then(()=>gateMessage('gKurtarmaMesaj','Şifre yenileme bağlantısı e-posta adresinize gönderildi.',true)).catch(err=>gateMessage('gKurtarmaMesaj',err.message));});
 
+// Firebase gerçek zamanlı çevrimiçi durumu: bağlantı kesilince otomatik çevrimdışı olur.
+let presenceConnectionRef = null;
+let presenceUserRef = null;
+function bindFirebasePresence(user){
+    if(presenceConnectionRef){ try{ presenceConnectionRef.off(); }catch(_){} }
+    if(presenceUserRef){ try{ presenceUserRef.onDisconnect().cancel(); }catch(_){} }
+    if(!user || !user.uid) return;
+    presenceUserRef = db.ref('users/' + user.uid);
+    presenceConnectionRef = db.ref('.info/connected');
+    presenceConnectionRef.on('value', snap => {
+        if(snap.val() !== true) return;
+        presenceUserRef.onDisconnect().update({isOnline:false, lastSeen:firebase.database.ServerValue.TIMESTAMP})
+            .then(() => presenceUserRef.update({isOnline:true, lastSeen:firebase.database.ServerValue.TIMESTAMP}))
+            .catch(err => console.warn('Çevrimiçi durumu güncellenemedi:', err));
+    });
+}
+
 // Oturum durumunu dinle
 auth.onAuthStateChanged(user => {
     if(user){
+        bindFirebasePresence(user);
         if(gateEl) gateEl.hidden = true;
         db.ref('users/' + user.uid).once('value').then(snap => {
             const profile = snap.val();
@@ -3286,6 +3335,7 @@ auth.onAuthStateChanged(user => {
             }
         }).catch(console.warn);
     } else {
+        bindFirebasePresence(null);
         // Oturum açılmamış ziyaretçi ana sayfada kalır; giriş paneli yalnızca
         // kullanıcı Giriş Yap / Katılımcı Ol düğmesine bastığında açılır.
         setActiveUser(null);
