@@ -1096,18 +1096,17 @@ function rotateFireplaceVideos(){
 }
 setInterval(rotateFireplaceVideos, 120000);
 
-// Gerçek üyeler isimlerine göre asla gizlenmez. Yalnızca açıkça işaretlenmiş eski test kayıtları elenir.
-const ESERKON_EXISTING_MEMBER_UIDS = new Set([
- '1pA6GuRs4eahLk5MyTIN8vHtec2',
- 'Ue3r19ZuYuhuLknvWmc4RYWiSXY2',
- 'q5D9fdCeVhNtW3rI1ZeZFGUDC5V2'
-]);
+// Yalnızca açıkça demo/test olarak işaretlenmiş kayıtları gizle.
+// Gerçek üyeler isimlerine göre asla filtrelenmez.
 function isRealMemberRecord(u){
-    if(!u) return false;
-    const email = String(u.email || '').toLowerCase();
-    const id = String(u.id || u.uid || '');
-    if(ESERKON_EXISTING_MEMBER_UIDS.has(id)) return true;
-    return !email.endsWith('@demo.eserkon') && !['u1','u2','u3','u4'].includes(id) && u.isDemoProfile !== true;
+    if(!u || typeof u !== 'object') return false;
+    const email = String(u.email || '').trim().toLowerCase();
+    const id = String(u.id || u.uid || '').trim();
+    const status = String(u.status || '').trim().toLowerCase();
+    if (u.isDemo === true || u.isTest === true || status === 'demo' || status === 'test') return false;
+    if (email.endsWith('@demo.eserkon')) return false;
+    if (/^u[1-4]$/i.test(id)) return false;
+    return !!(id || email) && !!String(u.name || u.displayName || '').trim();
 }
 // ===== TEK SEFERLİK TEMİZLİK: eski/test üyelerin tarayıcıdaki kalıntılarını siler =====
 // Not: Yeni üyeler kayıt olmaya başladıktan sonra bu sürüm adını DEĞİŞTİRMEYİN,
@@ -1715,7 +1714,11 @@ function renderHomeProfiles(){
     );
     if(countEl) countEl.textContent = '(' + members.length + ')';
 
-    if(!members.length){ grid.innerHTML = ''; return; }
+    if(!members.length){
+        // Üye yokmuş gibi yanıltıcı bir uyarı gösterme; Firebase listesinin gelmesini bekle.
+        grid.innerHTML = '';
+        return;
+    }
 
     grid.innerHTML = members.map(u => {
         const name = u.name || u.displayName || 'Katılımcı';
@@ -1853,8 +1856,6 @@ function renderPanelInbox(){
     const shown = panelFilter === 'all' ? mine : mine.filter(m => m.type === panelFilter);
     const tabs = Object.keys(kinds).map(k => `<button type="button" class="ptab ${panelFilter === k ? 'on' : ''}" data-filter="${k}">${kinds[k]} (${count(k)})</button>`).join('');
     const cards = shown.map(m => panelCardHtml(m)).join('') || '<p style="color:var(--mu);font-size:13px;">Bu bölümde kayıt yok.</p>';
-    const myUid=String(currentUser.uid||currentUser.id||'');
-    const myPhotos=Array.isArray(currentUser.photos)?currentUser.photos.filter(x=>typeof x==='string'&&x.trim()).slice(0,5):(currentUser.photoURL?[currentUser.photoURL]:[]);
     box.innerHTML = `
         <div class="panel-head">
             <div><h2>Hoş Geldiniz, ${escHtml(me)}</h2><p>Gelen mesajlar, bildirimler ve sohbet davetleriniz aşağıda listelenmiştir.</p></div>
@@ -1863,19 +1864,8 @@ function renderPanelInbox(){
                 <button type="button" class="btn-danger" id="pmDelAcc">🗑 Üyeliğimi Sonlandır</button>
             </div>
         </div>
-        <section class="member-photo-manager" style="margin:16px 0;padding:16px;border:1px solid rgba(255,255,255,.13);border-radius:14px;background:rgba(255,255,255,.035)">
-          <h3 style="margin:0 0 6px;color:#f2d99a">📸 Fotoğraflarım</h3>
-          <p style="margin:0 0 12px;color:var(--mu);font-size:12px">En az 1, en fazla 5 fotoğraf bulundurmalısınız. Son fotoğrafınızı silemezsiniz.</p>
-          <div id="myPhotoGrid" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"></div>
-          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <input id="myPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" multiple style="max-width:260px;color:#fff">
-            <button type="button" class="btn-primary" id="myPhotoSave">Fotoğrafları Kaydet</button>
-            <span id="myPhotoStatus" style="font-size:12px;color:var(--mu)">${myPhotos.length}/5 fotoğraf</span>
-          </div>
-        </section>
         <div class="ptabs">${tabs}<span style="flex:1"></span><button type="button" class="ptab" id="pmClear">Listeyi Temizle</button></div>
         <div>${cards}</div>`;
-    setupMyPhotoManager(myPhotos);
     box.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => { panelFilter = b.dataset.filter; renderPanelInbox(); });
     box.querySelectorAll('[data-act]').forEach(b => b.onclick = () => panelAction(b.dataset.act, b.dataset.id));
     document.getElementById('pmGoChat').onclick = () => showView('vChat');
@@ -1890,27 +1880,6 @@ function renderPanelInbox(){
     let changed = false;
     mine.forEach(m => { if(!m.read){ m.read = true; changed = true; } });
     if(changed){ savePanelMsgs(); updatePanelBadge(); }
-}
-
-let myPhotoDraft=[];
-function renderMyPhotoDraft(){
- const grid=document.getElementById('myPhotoGrid'),status=document.getElementById('myPhotoStatus'); if(!grid)return;
- grid.innerHTML=myPhotoDraft.map((url,i)=>`<div style="position:relative;width:88px;height:88px"><img src="${url}" alt="Üye fotoğrafı ${i+1}" style="width:88px;height:88px;object-fit:cover;border-radius:10px;border:1px solid #71808c"><button type="button" data-my-photo-remove="${i}" title="Fotoğrafı kaldır" style="position:absolute;top:-7px;right:-7px;border:0;border-radius:50%;background:#b8323c;color:#fff;width:24px;height:24px;cursor:pointer">×</button></div>`).join('');
- if(status)status.textContent=myPhotoDraft.length+'/5 fotoğraf'+(myPhotoDraft.length===1?' · Zorunlu minimum':'');
- grid.querySelectorAll('[data-my-photo-remove]').forEach(b=>b.onclick=()=>{if(myPhotoDraft.length<=1){toast('En az bir fotoğraf profilinizde kalmalıdır.');return;}myPhotoDraft.splice(Number(b.dataset.myPhotoRemove),1);renderMyPhotoDraft();});
-}
-function setupMyPhotoManager(existing){
- myPhotoDraft=(existing||[]).slice(0,5); renderMyPhotoDraft();
- const input=document.getElementById('myPhotoInput'),save=document.getElementById('myPhotoSave'); if(!input||!save)return;
- input.onchange=async()=>{for(const f of Array.from(input.files||[])){if(myPhotoDraft.length>=5){toast('En fazla 5 fotoğraf ekleyebilirsiniz.');break;}if(!/^image\/(jpeg|png|webp)$/i.test(f.type)||f.size>10*1024*1024){toast('Yalnızca 10 MB altı JPG, PNG veya WEBP ekleyebilirsiniz.');continue;}try{const blob=await compressImage(f,420,.75);myPhotoDraft.push(await blobToDataUrl(blob));}catch(e){toast('Bir fotoğraf okunamadı.');}}input.value='';renderMyPhotoDraft();};
- save.onclick=async()=>{
-  if(myPhotoDraft.length<1||myPhotoDraft.length>5){toast('En az 1, en fazla 5 fotoğraf gereklidir.');return;}
-  const uid=String(currentUser?.uid||currentUser?.id||''); if(!uid||!auth.currentUser||auth.currentUser.uid!==uid){toast('Güvenli oturum bulunamadı. Yeniden giriş yapın.');return;}
-  save.disabled=true;const status=document.getElementById('myPhotoStatus');if(status)status.textContent='Kaydediliyor…';
-  try{const updates={photos:myPhotoDraft.slice(0,5),photoURL:myPhotoDraft[0]};await db.ref('users/'+uid).update(updates);await db.ref('public_profiles/'+uid).update({photos:updates.photos,photoURL:updates.photoURL});currentUser=Object.assign({},currentUser,updates);localStorage.setItem('eserkon_active_user',JSON.stringify(currentUser));registeredUsers=registeredUsers.map(u=>String(u.uid||u.id)===uid?Object.assign({},u,updates):u);saveUsersToStorage();renderHomeProfiles();renderMyPhotoDraft();toast('Fotoğraflarınız kaydedildi.');}
-  catch(e){console.error(e);toast('Fotoğraflar kaydedilemedi. Firebase Rules izinlerini kontrol edin.');}
-  finally{save.disabled=false;if(status)status.textContent=myPhotoDraft.length+'/5 fotoğraf';}
- };
 }
 
 function openDeleteAccount(){
@@ -3424,28 +3393,6 @@ function toPublicProfile(profile, uid){
         createdAt: Number(p.createdAt || Date.now()),
     };
 }
-// Yönetici oturumunda, yalnızca henüz bulunmayan tanıtım amaçlı öğrenci kartlarını ekler.
-// Bu kartlar Firebase Authentication hesabı değildir; gerçek giriş hesabı gibi sunulmaz.
-const ESERKON_STUDENT_SHOWCASE = [
- {uid:'eserkon_student_showcase_01',name:'Mert Yılmaz',role:'Öğrenci',city:'İstanbul',age:21,photo:'images/ogrenciler/erkek/o-01.webp'},
- {uid:'eserkon_student_showcase_02',name:'Emir Demir',role:'Öğrenci',city:'Ankara',age:22,photo:'images/ogrenciler/erkek/o-02.webp'},
- {uid:'eserkon_student_showcase_03',name:'Kerem Arslan',role:'Öğrenci',city:'İzmir',age:20,photo:'images/ogrenciler/erkek/o-03.webp'},
- {uid:'eserkon_student_showcase_04',name:'Can Kaya',role:'Öğrenci',city:'Bursa',age:23,photo:'images/ogrenciler/erkek/o01.webp'},
- {uid:'eserkon_student_showcase_05',name:'Eren Şahin',role:'Öğrenci',city:'Antalya',age:21,photo:'images/ogrenciler/erkek/o02.webp'},
- {uid:'eserkon_student_showcase_06',name:'Elif Aydın',role:'Öğrenci',city:'İstanbul',age:20,photo:'images/ogrenciler/kiz/A01.webp'},
- {uid:'eserkon_student_showcase_07',name:'Zeynep Çelik',role:'Öğrenci',city:'Konya',age:22,photo:'images/ogrenciler/kiz/A02.webp'},
- {uid:'eserkon_student_showcase_08',name:'Defne Koç',role:'Öğrenci',city:'Eskişehir',age:21,photo:'images/ogrenciler/kiz/A03.webp'}
-];
-async function seedStudentShowcaseProfiles(){
- if(!auth.currentUser || String(auth.currentUser.email||'').toLowerCase()!=='eserkon.yasam.merkezi@protonmail.com') return;
- const ref=db.ref('public_profiles');
- const snap=await ref.once('value'); const existing=snap.val()||{}; const updates={};
- ESERKON_STUDENT_SHOWCASE.forEach(p=>{
-   if(!existing[p.uid]) updates[p.uid]={uid:p.uid,id:p.uid,name:p.name,role:p.role,city:p.city,age:p.age,photos:[p.photo],photoURL:p.photo,isOnline:false,createdAt:Date.now(),isDemoProfile:true,profileType:'Tanıtım profili'};
- });
- if(Object.keys(updates).length) await ref.update(updates);
-}
-
 function applyMemberList(list){
     registeredUsers = dedupeUsers((Array.isArray(list) ? list : []).filter(isRealMemberRecord));
     saveUsersToStorage();
@@ -3491,7 +3438,6 @@ function listenUsersFromFirebase(){
                 const updates = {};
                 Object.keys(val).forEach(uid => { if(val[uid] && !val[uid].banned && !val[uid].isRestricted) updates[uid] = toPublicProfile(val[uid], uid); else updates[uid] = null; });
                 if(Object.keys(updates).length) db.ref('public_profiles').update(updates).catch(e => console.warn('Eski profiller aktarılamadı:', e));
-                seedStudentShowcaseProfiles().catch(e=>console.warn('Öğrenci tanıtım profilleri eklenemedi:',e));
             } else if(auth.currentUser && val[auth.currentUser.uid]){
                 const ownRecord = val[auth.currentUser.uid];
                 const ownPublicRef = db.ref('public_profiles/' + auth.currentUser.uid);
