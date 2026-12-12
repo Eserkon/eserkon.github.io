@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>ESERKON | E-posta Güvenliği</title>
+<style>
+:root{--bg:#06101d;--panel:#0c1b2d;--gold:#e9b95f;--text:#f8fafc;--muted:#b5c5d8;--green:#55d6a0;--red:#ff8585}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{font:15px/1.6 Arial,Helvetica,sans-serif;color:var(--text);background:radial-gradient(ellipse at 50% 0,#19314d 0,#0a1728 42%,#030912 100%);display:grid;place-items:center;padding:22px}
+.shell{width:min(100%,560px);border:1px solid rgba(233,185,95,.42);border-radius:24px;background:linear-gradient(155deg,rgba(17,39,62,.98),rgba(5,15,27,.99));box-shadow:0 28px 90px #0009;overflow:hidden}
+.top{height:7px;background:linear-gradient(90deg,#a82d38,#e9b95f,#2476ba,#3ca66a)}
+.inner{padding:clamp(26px,6vw,48px);text-align:center}
+.brand{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:30px}
+.seal{width:48px;height:48px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font:700 24px Georgia,serif;box-shadow:0 0 25px #e9b95f30}
+.brand strong{display:block;letter-spacing:2px;font:700 20px Georgia,serif;color:var(--gold)}
+.brand small{display:block;color:#dbe5f1;font-size:10px;letter-spacing:2px}
+.icon{width:86px;height:86px;margin:0 auto 20px;border-radius:26px;display:grid;place-items:center;background:linear-gradient(145deg,#1b694f55,#123b3855);border:1px solid #55d6a077;color:var(--green);font-size:42px}
+h1{font-size:clamp(24px,5vw,32px);line-height:1.2;margin:0 0 12px}
+#message{color:var(--muted);margin:0 auto 24px;max-width:420px}
+.status{display:none;padding:13px 15px;border-radius:12px;margin:0 0 20px;font-size:13px}
+.status.show{display:block}.status.ok{background:#164b3a66;border:1px solid #55d6a077;color:#b8f5d9}.status.bad{background:#55272d66;border:1px solid #ff858577;color:#ffd0d0}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+button,a{appearance:none;border:0;border-radius:11px;padding:13px 20px;font-weight:700;font-size:13px;text-decoration:none;cursor:pointer}
+.primary{background:linear-gradient(135deg,#f3cf83,#d8a746);color:#172033;box-shadow:0 8px 24px #e9b95f30}
+.secondary{background:#14283d;border:1px solid #35516e;color:#eaf1f8}
+.note{margin-top:28px;padding-top:18px;border-top:1px solid #ffffff18;color:#8398b1;font-size:11px}
+.spinner{width:22px;height:22px;border:3px solid #ffffff30;border-top-color:var(--gold);border-radius:50%;display:inline-block;vertical-align:middle;animation:spin .8s linear infinite;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:420px){.inner{padding:28px 20px}.brand{margin-bottom:24px}}
+</style>
+</head>
+<body>
+<main class="shell">
+ <div class="top"></div>
+ <div class="inner">
+  <div class="brand"><div class="seal">E</div><div><strong>ESERKON</strong><small>YAŞAM MERKEZİ</small></div></div>
+  <div class="icon" id="stateIcon">✉</div>
+  <h1 id="title">E-posta doğrulamanız yapılıyor</h1>
+  <p id="message"><span class="spinner"></span>Güvenli doğrulama işlemi tamamlanırken lütfen bu sayfayı kapatmayın.</p>
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+  <div class="actions">
+   <a class="primary" id="continueBtn" href="https://www.eserkon.com.tr/">ESERKON'A DEVAM ET</a>
+   <button class="secondary" id="retryBtn" type="button" hidden>Yeniden dene</button>
+  </div>
+  <div class="note">Hesap güvenliği için e-posta adresinizin size ait olduğunu doğruluyoruz.</div>
+ </div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCZW6sugk1cSnDm-TPUeUN482EFLMNANpI",
+  authDomain: "eserkon-arkadas-bul.firebaseapp.com",
+  databaseURL: "https://eserkon-arkadas-bul-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "eserkon-arkadas-bul",
+  storageBucket: "eserkon-arkadas-bul.firebasestorage.app",
+  messagingSenderId: "866658840780",
+  appId: "1:866658840780:web:539b8dc41b7b107c205269"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+auth.languageCode='tr';
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const mode=params.get('mode');
+const code=params.get('oobCode');
+const continueUrl=params.get('continueUrl');
+let actionError=null;
+function setState(ok,title,message){
+ $('stateIcon').textContent=ok?'✓':'!';
+ $('stateIcon').style.color=ok?'#55d6a0':'#ff8585';
+ $('title').textContent=title;
+ $('message').textContent=message;
+ $('status').className='status show '+(ok?'ok':'bad');
+ $('status').textContent=ok?'E-posta adresiniz başarıyla doğrulandı.':'Doğrulama tamamlanamadı.';
+}
+function getSafeContinue(){
+ try{
+  const u=new URL(continueUrl||'https://www.eserkon.com.tr/');
+  if(u.hostname==='www.eserkon.com.tr'||u.hostname==='eserkon.com.tr') return u.href;
+ }catch(_){}
+ return 'https://www.eserkon.com.tr/';
+}
+$('continueBtn').href=getSafeContinue();
+async function verify(){
+ if(mode!=='verifyEmail'||!code){
+  setState(false,'Doğrulama bağlantısı geçersiz','Bu bağlantı eksik veya hatalı. Yeni doğrulama e-postası istemek için Arkadaş Bul giriş ekranına dönün.');
+  return;
+ }
+ try{
+  await auth.applyActionCode(code);
+  setState(true,'E-posta adresiniz doğrulandı','Harika! E-posta adresiniz başarıyla onaylandı. Artık ESERKON hesabınıza giriş yapabilirsiniz.');
+  $('status').textContent='Doğrulama başarılı · Hesabınız için e-posta onayı tamamlandı.';
+  $('continueBtn').textContent='GİRİŞ EKRANINA DÖN';
+ }catch(err){
+  console.error('ESERKON email verification:',err);
+  const expired=err.code==='auth/expired-action-code'||err.code==='auth/invalid-action-code';
+  setState(false,expired?'Bağlantının süresi dolmuş veya daha önce kullanılmış':'Doğrulama sırasında bir sorun oluştu',
+   expired?'Güvenliğiniz için bu bağlantı artık kullanılamıyor. Arkadaş Bul giriş ekranından yeni doğrulama bağlantısı isteyin.':'Lütfen internet bağlantınızı kontrol edin ve yeniden deneyin.');
+  $('retryBtn').hidden=false;
+  actionError=err;
+ }
+}
+$('retryBtn').addEventListener('click',()=>{location.reload();});
+verify();
+</script>
+</body>
+</html>
