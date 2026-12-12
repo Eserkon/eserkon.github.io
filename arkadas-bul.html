@@ -1369,6 +1369,8 @@ let pk = '';
 let __qMap = [];
 
 const musicPlaylist = [
+    { name: 'Arya Vokal - Çekemiyorum Kimseyi Yoruldum', url: 'muzik/cekemiyorum-kimseyi-yoruldum-arya-vokal.mp3' },
+    { name: 'Yürek Yakan - Yaşlanıyorum', url: 'muzik/yaslaniyorum-yurek-yakan-damar.mp3' },
     { name: 'Arif Susam - Bitmiyor Geceler', file: 'arif-susam - bitmiyor-geceler.mp3' },
     { name: 'Arif Susam - Olumsuz Sevdim', file: 'arif-susam - olumsuz-sevdim.mp3' },
     { name: 'Arif Susam - Sakın Unutma', file: 'arif-susam - sakin-unutma.mp3' },
@@ -1703,6 +1705,7 @@ function renderGuestGate(){
     renderHomeProfiles();
 }
 
+let lastHomeProfilesMarkup = null;
 function renderHomeProfiles(){
     const grid = document.getElementById('homeProfilesGrid');
     const countEl = document.getElementById('profileCount');
@@ -1716,11 +1719,14 @@ function renderHomeProfiles(){
 
     if(!members.length){
         // Üye yokmuş gibi yanıltıcı bir uyarı gösterme; Firebase listesinin gelmesini bekle.
-        grid.innerHTML = '';
+        if(lastHomeProfilesMarkup !== ''){
+            grid.innerHTML = '';
+            lastHomeProfilesMarkup = '';
+        }
         return;
     }
 
-    grid.innerHTML = members.map(u => {
+    const markup = members.map(u => {
         const name = u.name || u.displayName || 'Katılımcı';
         const role = u.role || 'Normal Ziyaretçi';
         const online = !!u.isOnline;
@@ -1745,6 +1751,12 @@ function renderHomeProfiles(){
             </div>
         </article>`;
     }).join('');
+    // Firebase aynı profil listesini tekrar gönderdiğinde kartları söküp takma:
+    // bu gereksiz yeniden çizim ana sayfada gözle görülür titremeye yol açıyordu.
+    if(markup !== lastHomeProfilesMarkup){
+        grid.innerHTML = markup;
+        lastHomeProfilesMarkup = markup;
+    }
 }
 
 function triggerProfileAction(targetId, actionType){
