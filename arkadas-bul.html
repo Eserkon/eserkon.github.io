@@ -1330,7 +1330,7 @@ function isAdmin(){
     if(!currentUser) return false;
     const e = (currentUser.email || '').toLowerCase();
     // Sadece bu e-postalar yönetici sayılır — üye rolü ile yönetici olunamaz
-    return e === 'admin@eserkon.org' || e === 'admin@eserkon.com';
+    return e === 'admin@eserkon.org' || e === 'admin@eserkon.com' || e === 'eserkon.yasam.merkezi@protonmail.com';
 }
 function expireRestrictions(){
     let ch = false;
@@ -1413,7 +1413,7 @@ document.getElementById('md').onclick=e=>{if(e.target.id=='md')closeM()};
 
 function checkAdminAccess(){
     const btnAdmin = document.getElementById('btnNavAdmin');
-    if(currentUser && (currentUser.email === 'admin@eserkon.org' || currentUser.name.toLowerCase() === 'admin')){
+    if(currentUser && (['admin@eserkon.org','admin@eserkon.com','eserkon.yasam.merkezi@protonmail.com'].includes(String(currentUser.email || '').toLowerCase()) || String(currentUser.name || '').toLowerCase() === 'admin')){
         if(btnAdmin) btnAdmin.style.display = 'inline-flex';
     } else {
         if(btnAdmin) btnAdmin.style.display = 'none';
@@ -1976,7 +1976,7 @@ function registerUser(){
                 question: { text: qT, opts: [cO, w1, w2], correctIndex: 0 },
                 createdAt: Date.now()
             };
-            return db.ref('users/' + uid).set(profile).then(() => profile);
+            return db.ref('users/' + uid).set(profile).then(() => db.ref('public_profiles/' + uid).set(toPublicProfile(profile, uid))).then(() => profile);
         })
         .then(profile => {
             registeredUsers = registeredUsers.filter(u => u.email !== profile.email);
@@ -3372,38 +3372,79 @@ function listenReportsFromFirebase(){
     }, err => console.warn('reports', err));
 }
 
-function listenUsersFromFirebase(){
-    if(window.__usersBound) return;
-    window.__usersBound = true;
-    db.ref('users').on('value', snap => {
-        const val = snap.val() || {};
-        const list = Object.keys(val).map(k => {
-            const raw = val[k] || {};
-            // Her Firebase users/{key} kaydı yalnızca kendi anahtarına ait UID'yi kullanır.
-            // Profil içinde yanlışlıkla başka üyeden kopyalanmış uid/id varsa fotoğraf ve kart karışmasını önler.
-            const u = Object.assign({}, raw, { id: String(k), uid: String(k) });
-            // Fotoğrafları yalnızca bu üyenin kendi kaydından al; başka profil alanlarıyla birleştirme.
-            const ownPhotos = Array.isArray(raw.photos) ? raw.photos.filter(x => typeof x === 'string' && x.trim()) :
-                (raw.photos && typeof raw.photos === 'object' ? Object.values(raw.photos).filter(x => typeof x === 'string' && x.trim()) : []);
-            u.photos = ownPhotos.slice(0, 5);
-            u.photoURL = u.photos[0] || (typeof raw.photoURL === 'string' ? raw.photoURL : '');
-            return u;
-        }).filter(isRealMemberRecord);
-        // Aynı kişiye (uid veya e-posta) ait birden fazla kayıt varsa yalnızca en yenisini göster
-        registeredUsers = dedupeUsers(list);
-        saveUsersToStorage();
-        if(true){
-            renderHomeProfiles();
-            if(document.getElementById('vChat')?.classList.contains('active-view')) draw();
-            updateDashboardStats();
-        }
-    }, err => {
-        window.__usersBound = false; console.warn('users dinleme hatası', err);
-        // Eski (bayat) yerel kopya ziyaretçiye gösterilmesin
-        if(!currentUser){ registeredUsers = []; saveUsersToStorage(); renderHomeProfiles(); }
-    });
+let publicProfilesRef = null;
+let privateUsersRef = null;
+let privateUsersCache = null;
+function toPublicProfile(profile, uid){
+    const p = profile || {};
+    const photos = Array.isArray(p.photos) ? p.photos.filter(x => typeof x === 'string' && x.trim()).slice(0,5) :
+        (p.photos && typeof p.photos === 'object' ? Object.values(p.photos).filter(x => typeof x === 'string' && x.trim()).slice(0,5) : []);
+    return {
+        uid: String(uid), id: String(uid),
+        name: String(p.name || p.displayName || 'Katılımcı'),
+        role: String(p.role || 'Normal Ziyaretçi'),
+        city: String(p.city || ''),
+        age: p.age == null ? '' : String(p.age),
+        photos,
+        photoURL: photos[0] || (typeof p.photoURL === 'string' ? p.photoURL : ''),
+        isOnline: !!p.isOnline,
+        createdAt: Number(p.createdAt || Date.now()),
+    };
 }
-
+function applyMemberList(list){
+    registeredUsers = dedupeUsers((Array.isArray(list) ? list : []).filter(isRealMemberRecord));
+    saveUsersToStorage();
+    renderHomeProfiles();
+    if(document.getElementById('vChat')?.classList.contains('active-view')) draw();
+    updateDashboardStats();
+}
+function listenUsersFromFirebase(){
+    // Herkes yalnızca güvenli public_profiles alanını okuyabilir.
+    if(publicProfilesRef){ try{ publicProfilesRef.off(); }catch(_){} }
+    if(privateUsersRef){ try{ privateUsersRef.off(); }catch(_){} }
+    privateUsersCache = null;
+    publicProfilesRef = db.ref('public_profiles');
+    privateUsersRef = null;
+    publicProfilesRef.on('value', snap => {
+        const val = snap.val() || {};
+        const publicList = Object.keys(val).map(uid => toPublicProfile(val[uid], uid));
+        // Giriş yapmış kullanıcıda özel kayıtlar varsa onları koru; yoksa herkese açık kartları göster.
+        applyMemberList(privateUsersCache || publicList);
+    }, err => {
+        console.warn('public_profiles dinleme hatası', err);
+        if(!currentUser){ applyMemberList([]); }
+    });
+    // Giriş yapmış kullanıcılar, uygulamanın mevcut özel işlemleri için users verisini de okuyabilir.
+    if(auth.currentUser){
+        privateUsersCache = null;
+        privateUsersRef = db.ref('users');
+        privateUsersRef.on('value', snap => {
+            const val = snap.val() || {};
+            const list = Object.keys(val).map(uid => {
+                const raw = val[uid] || {};
+                const u = Object.assign({}, raw, {id:String(uid), uid:String(uid)});
+                const ownPhotos = Array.isArray(raw.photos) ? raw.photos.filter(x => typeof x === 'string' && x.trim()) :
+                    (raw.photos && typeof raw.photos === 'object' ? Object.values(raw.photos).filter(x => typeof x === 'string' && x.trim()) : []);
+                u.photos = ownPhotos.slice(0,5);
+                u.photoURL = u.photos[0] || (typeof raw.photoURL === 'string' ? raw.photoURL : '');
+                return u;
+            }).filter(isRealMemberRecord);
+            privateUsersCache = list;
+            applyMemberList(list);
+            // Yönetici eski üyeleri topluca; normal üyeler kendi profilini güvenli alana aktarabilir.
+            if(auth.currentUser && String(auth.currentUser.email || '').toLowerCase() === 'eserkon.yasam.merkezi@protonmail.com'){
+                const updates = {};
+                Object.keys(val).forEach(uid => { if(val[uid] && !val[uid].banned && !val[uid].isRestricted) updates[uid] = toPublicProfile(val[uid], uid); else updates[uid] = null; });
+                if(Object.keys(updates).length) db.ref('public_profiles').update(updates).catch(e => console.warn('Eski profiller aktarılamadı:', e));
+            } else if(auth.currentUser && val[auth.currentUser.uid]){
+                const ownRecord = val[auth.currentUser.uid];
+                const ownPublicRef = db.ref('public_profiles/' + auth.currentUser.uid);
+                if(ownRecord.banned || ownRecord.isRestricted) ownPublicRef.remove().catch(e => console.warn('Profil görünürlüğü güncellenemedi:', e));
+                else ownPublicRef.update(toPublicProfile(ownRecord, auth.currentUser.uid)).catch(e => console.warn('Profil kartı aktarılamadı:', e));
+            }
+        }, err => console.warn('users dinleme hatası', err));
+    }
+}
 
 // ===== YENİ KATILIMCI PANELİ / FIREBASE ENTEGRASYONU =====
 const gateEl = document.getElementById('gate');
@@ -3519,12 +3560,17 @@ function bindFirebasePresence(user){
     if(presenceUserRef){ try{ presenceUserRef.onDisconnect().cancel(); }catch(_){} }
     if(!user || !user.uid) return;
     presenceUserRef = db.ref('users/' + user.uid);
+    const publicPresenceRef = db.ref('public_profiles/' + user.uid);
     presenceConnectionRef = db.ref('.info/connected');
     presenceConnectionRef.on('value', snap => {
         if(snap.val() !== true) return;
-        presenceUserRef.onDisconnect().update({isOnline:false, lastSeen:firebase.database.ServerValue.TIMESTAMP})
-            .then(() => presenceUserRef.update({isOnline:true, lastSeen:firebase.database.ServerValue.TIMESTAMP}))
-            .catch(err => console.warn('Çevrimiçi durumu güncellenemedi:', err));
+        Promise.all([
+            presenceUserRef.onDisconnect().update({isOnline:false, lastSeen:firebase.database.ServerValue.TIMESTAMP}),
+            publicPresenceRef.onDisconnect().update({isOnline:false})
+        ]).then(() => Promise.all([
+            presenceUserRef.update({isOnline:true, lastSeen:firebase.database.ServerValue.TIMESTAMP}),
+            publicPresenceRef.update({isOnline:true})
+        ])).catch(err => console.warn('Çevrimiçi durumu güncellenemedi:', err));
     });
 }
 
@@ -3532,6 +3578,7 @@ function bindFirebasePresence(user){
 auth.onAuthStateChanged(user => {
     if(user){
         bindFirebasePresence(user);
+        listenUsersFromFirebase();
         if(gateEl) gateEl.hidden = true;
         db.ref('users/' + user.uid).once('value').then(snap => {
             const profile = snap.val();
@@ -3545,6 +3592,7 @@ auth.onAuthStateChanged(user => {
         }).catch(console.warn);
     } else {
         bindFirebasePresence(null);
+        listenUsersFromFirebase();
         // Oturum açılmamış ziyaretçi ana sayfada kalır; giriş paneli yalnızca
         // kullanıcı Giriş Yap / Katılımcı Ol düğmesine bastığında açılır.
         setActiveUser(null);
