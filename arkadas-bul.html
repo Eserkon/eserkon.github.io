@@ -3095,7 +3095,15 @@ function pushMsg(t, extra){
     if(!currentUser) return;
     const room = currentRoomKey();
     if(amRestricted()){ toast('⚠️ Hesabınızda kısıtlama var, mesaj gönderemezsiniz.'); return; }
-    if(!isAdmin() && activeChatRoom !== 'Özel Sohbet Odası' && activeChatRoom !== myRoleRoom()){ toast('⚠️ Bu odaya mesaj yazamazsınız.'); return; }
+    // Yeni sohbet türleri kendi Firebase üyelikleriyle doğrulanır.
+    if(activeChatMode === 'group'){
+        const myMember = activeGroupData && activeGroupData.members && activeGroupData.members[chatUid()];
+        if(!activeGroupId || !myMember || myMember.active === false){ toast('⚠️ Bu grup sohbetine katılımınız doğrulanamadı.'); return; }
+    } else if(activeChatMode === 'dm'){
+        if(!activeDmId){ toast('⚠️ Özel sohbet seçilmedi.'); return; }
+    } else if(!isAdmin() && activeChatRoom !== 'Özel Sohbet Odası' && activeChatRoom !== myRoleRoom()){
+        toast('⚠️ Bu odaya mesaj yazamazsınız.'); return;
+    }
     const msg = Object.assign({
         id: uid(),
         uid: currentUser.uid || currentUser.id || '',
