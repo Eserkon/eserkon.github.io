@@ -1096,14 +1096,17 @@ function rotateFireplaceVideos(){
 }
 setInterval(rotateFireplaceVideos, 120000);
 
-// Örnek/test profilleri (önceki kartlarda görünenler) listeden çıkarılır.
-const HIDDEN_SAMPLE_NAMES = new Set(['bahar dede', 'ufuk da', 'nur ay']);
+// Yalnızca açıkça demo/test olarak işaretlenmiş kayıtları gizle.
+// Gerçek üyeler isimlerine göre asla filtrelenmez.
 function isRealMemberRecord(u){
-    if(!u) return false;
-    const email = String(u.email || '').toLowerCase();
-    const id = String(u.id || u.uid || '');
-    const name = String(u.name || u.displayName || '').trim().toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ');
-    return !email.endsWith('@demo.eserkon') && !['u1','u2','u3','u4'].includes(id) && !HIDDEN_SAMPLE_NAMES.has(name);
+    if(!u || typeof u !== 'object') return false;
+    const email = String(u.email || '').trim().toLowerCase();
+    const id = String(u.id || u.uid || '').trim();
+    const status = String(u.status || '').trim().toLowerCase();
+    if (u.isDemo === true || u.isTest === true || status === 'demo' || status === 'test') return false;
+    if (email.endsWith('@demo.eserkon')) return false;
+    if (/^u[1-4]$/i.test(id)) return false;
+    return !!(id || email) && !!String(u.name || u.displayName || '').trim();
 }
 // ===== TEK SEFERLİK TEMİZLİK: eski/test üyelerin tarayıcıdaki kalıntılarını siler =====
 // Not: Yeni üyeler kayıt olmaya başladıktan sonra bu sürüm adını DEĞİŞTİRMEYİN,
@@ -1712,9 +1715,8 @@ function renderHomeProfiles(){
     if(countEl) countEl.textContent = '(' + members.length + ')';
 
     if(!members.length){
-        grid.innerHTML = `<div class="card-box" style="grid-column:1/-1;text-align:center;color:var(--mu);">
-            Henüz görüntülenecek katılımcı profili bulunmuyor. Yeni üyeler kayıt oldukça profilleri burada görünecektir.
-        </div>`;
+        // Üye yokmuş gibi yanıltıcı bir uyarı gösterme; Firebase listesinin gelmesini bekle.
+        grid.innerHTML = '';
         return;
     }
 
