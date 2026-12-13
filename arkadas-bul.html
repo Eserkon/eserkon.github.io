@@ -1369,6 +1369,8 @@ let pk = '';
 let __qMap = [];
 
 const musicPlaylist = [
+    { name: 'Yaşlanıyorum', file: 'yaslaniyorum.mp3' },
+     { name: 'çekemiyorum', file: 'cekemiyorum-kimseyi-yoruldum.mp3' },
     { name: 'Arif Susam - Bitmiyor Geceler', file: 'arif-susam - bitmiyor-geceler.mp3' },
     { name: 'Arif Susam - Olumsuz Sevdim', file: 'arif-susam - olumsuz-sevdim.mp3' },
     { name: 'Arif Susam - Sakın Unutma', file: 'arif-susam - sakin-unutma.mp3' },
@@ -1405,8 +1407,6 @@ const musicPlaylist = [
     { name: 'Ben Ölünce Çok Ağlarsın', file: 'ben-olunce-cok-aglarsin..mp3' },
     { name: 'İnsanlara Gücüm Yetmiyor Artık', file: 'insanlara- gucum- Yetmiyor artık.mp3' },
     { name: 'Yordu Bu Yıllar Beni', file: 'yordu-bu-yillar-beni.mp3' },
-    { name: 'Çekemiyorum Kimseyi Yoruldum', file: 'cekemiyorum-kimseyi-yoruldum.mp3' },
-    { name: 'Yaşlanıyorum', file: 'yaslaniyorum.mp3' },
 ];
 
 function toast(t){const e=document.getElementById('ts');e.textContent=t;e.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>e.style.display='none',2600)}
@@ -1705,6 +1705,7 @@ function renderGuestGate(){
     renderHomeProfiles();
 }
 
+let lastHomeProfilesMarkup = null;
 function renderHomeProfiles(){
     const grid = document.getElementById('homeProfilesGrid');
     const countEl = document.getElementById('profileCount');
@@ -1718,12 +1719,14 @@ function renderHomeProfiles(){
 
     if(!members.length){
         // Üye yokmuş gibi yanıltıcı bir uyarı gösterme; Firebase listesinin gelmesini bekle.
-        // Zaten boşsa DOM'u tekrar değiştirme: ilk açılışta gereksiz yeniden çizim/flicker oluşmasın.
-        if(grid.childElementCount) grid.innerHTML = '';
+        if(lastHomeProfilesMarkup !== ''){
+            grid.innerHTML = '';
+            lastHomeProfilesMarkup = '';
+        }
         return;
     }
 
-    const nextMarkup = members.map(u => {
+    const markup = members.map(u => {
         const name = u.name || u.displayName || 'Katılımcı';
         const role = u.role || 'Normal Ziyaretçi';
         const online = !!u.isOnline;
@@ -1748,11 +1751,12 @@ function renderHomeProfiles(){
             </div>
         </article>`;
     }).join('');
-
-    // Firebase/auth başlangıcında renderHomeProfiles birden fazla kez çağrılıyor.
-    // İçerik aynıysa kartları DOM'dan söküp yeniden kurma; bu fotoğraf ve grid
-    // yerleşiminin ilk açılışta bir kez titremesine/flicker yapmasına neden olabiliyor.
-    if(grid.innerHTML !== nextMarkup) grid.innerHTML = nextMarkup;
+    // Firebase aynı profil listesini tekrar gönderdiğinde kartları söküp takma:
+    // bu gereksiz yeniden çizim ana sayfada gözle görülür titremeye yol açıyordu.
+    if(markup !== lastHomeProfilesMarkup){
+        grid.innerHTML = markup;
+        lastHomeProfilesMarkup = markup;
+    }
 }
 
 function triggerProfileAction(targetId, actionType){
