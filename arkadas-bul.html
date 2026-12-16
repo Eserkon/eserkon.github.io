@@ -379,6 +379,24 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.
 .member-card-v2 .mc-qbtn.chat-btn{border-color:rgba(34,197,94,.55)}
 .member-card-v2 .mc-qbtn.like-btn{border-color:rgba(245,158,11,.55)}
 @media(prefers-reduced-motion:reduce){.profile-card.member-card-v2{animation:none}}
+
+/* ===== ANA SAYFA: TANITIM KARTLARI + KATILIMCI FİLTRE ÇUBUĞU ===== */
+.home-features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:0 0 16px}
+.hf-card{padding:16px 18px;border-radius:14px;background:linear-gradient(180deg,rgba(14,42,74,.55),rgba(6,24,42,.88));border:1px solid rgba(110,150,200,.22);border-top:2px solid var(--hf,#3b9bff);box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.hf-card:nth-child(1){--hf:#ff4d5e}.hf-card:nth-child(2){--hf:#2f9bff}.hf-card:nth-child(3){--hf:#2fd37a}
+.hf-icon{display:block;font-size:18px;line-height:1;margin-bottom:8px}
+.hf-card h3{margin:0 0 5px;font-size:13px;font-weight:800;color:#fff}
+.hf-card p{margin:0;font-size:11.5px;line-height:1.5;color:var(--mu)}
+.home-filter{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;margin:0 0 20px;border-radius:14px;background:rgba(6,24,42,.78);border:1px solid rgba(110,150,200,.22)}
+.hf-search{position:relative;flex:1 1 260px;max-width:340px;display:block}
+.hf-search>span{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:12px;pointer-events:none}
+.hf-search input{width:100%;height:36px;padding:0 12px 0 32px;border-radius:9px;border:1px solid var(--ln);background:#020b15;color:#fff;font-size:12.5px;outline:none}
+.hf-search input:focus,.home-filter select:focus{border-color:var(--gd)}
+.home-filter select{height:36px;min-width:170px;padding:0 10px;border-radius:9px;border:1px solid #2f7fd0;background:#020b15;color:#fff;font-size:12.5px;font-weight:700;outline:none;cursor:pointer}
+.hf-count{font-size:12px;font-weight:800;color:var(--gd)}
+.hf-empty{grid-column:1/-1;text-align:center;color:var(--mu)}
+#homeProfilesGrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+@media(max-width:760px){.home-features{grid-template-columns:1fr}.hf-search{max-width:none}.home-filter select{flex:1 1 100%}}
 </style>
 </head>
 <body>
@@ -647,7 +665,23 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.
                 <div class="hero-slider-controls" aria-label="Slayt göstergeleri"><span class="hero-dot active"></span><span class="hero-dot"></span><span class="hero-dot"></span></div>
             </div>
         </section>
-        <div class="section-title">👥 KATILIMCI PROFİLLERİ <span id="profileCount" style="color:#fff;font-weight:400;"></span></div>
+        <!-- SLIDER ALTI: TANITIM KARTLARI + TÜM KATILIMCILAR FİLTRESİ -->
+        <div class="home-features" aria-label="Topluluk tanıtımı">
+            <div class="hf-card"><span class="hf-icon" aria-hidden="true">⭐</span><h3>Yeni Yüzler, Yeni Hikâyeler</h3><p>Farklı şehirlerden katılımcıları tanı, ortak ilgi alanlarında yeni bağlar kur.</p></div>
+            <div class="hf-card"><span class="hf-icon" aria-hidden="true">💬</span><h3>Sohbetin Tam Zamanı</h3><p>Rolüne uygun sohbet alanlarını keşfet, düşüncelerini ve güzel anlarını paylaş.</p></div>
+            <div class="hf-card"><span class="hf-icon" aria-hidden="true">🤝</span><h3>Saygı ve Güven Bir Arada</h3><p>Karşılıklı saygıyı önemseyen, dayanışma ruhuyla büyüyen bir topluluğa katıl.</p></div>
+        </div>
+        <div class="home-filter" role="search">
+            <label class="hf-search"><span aria-hidden="true">🔍</span><input id="homeSearch" type="search" placeholder="İsim, şehir veya katılımcı türü ara..." autocomplete="off" aria-label="Katılımcı ara"></label>
+            <select id="homeRoleFilter" aria-label="Katılımcı türü">
+                <option value="all">Tüm Katılımcılar</option>
+                <option value="Öğretmen">Öğretmenler</option>
+                <option value="Öğrenci">Öğrenciler</option>
+                <option value="Normal Ziyaretçi">Üyeler</option>
+            </select>
+            <span id="homeShownCount" class="hf-count" aria-live="polite"></span>
+        </div>
+        <span id="profileCount" hidden></span>
         <div id="homeProfilesGrid" class="profiles-grid" aria-live="polite">
             <div class="card-box" style="grid-column:1/-1;text-align:center;color:var(--mu);">Katılımcı profilleri yükleniyor…</div>
         </div>
@@ -1202,6 +1236,107 @@ for (const storageKey of ['eserkon_active_user', 'eserkon_last_user']) {
     } catch (_) {}
 }
 
+// ===== HAYALİ (DEMO) ÜYELER: 30 kişi, profil sorusu + 3 cevap (1 doğru, 2 yanlış) =====
+// Kaldırmak için: DEMO_MEMBERS_ENABLED değerini false yapın. Bu üyeler Firebase'e YAZILMAZ,
+// tarayıcı deposuna da kaydedilmez; yalnızca ekranda görünür.
+const DEMO_MEMBERS_ENABLED = true;
+function demoAvatar(i, female){
+    const hue = (i * 47 + 20) % 360, hue2 = (hue + 40) % 360;
+    const skin = ['#f2c9a5','#e8b88f','#d9a577','#f6d5b8'][i % 4];
+    const hair = ['#2b1b12','#4a2c1a','#1c1c1c','#6b4423','#8a8a8a','#3a2a20'][(i * 5) % 6];
+    const cloth = 'hsl(' + hue2 + ',55%,42%)';
+    const hairShape = female
+        ? '<path d="M95 175 Q90 95 150 90 Q210 95 205 175 Q205 250 215 290 L85 290 Q95 250 95 175Z" fill="' + hair + '"/>'
+        : '<path d="M104 160 Q100 96 150 94 Q200 96 196 160 Q185 124 150 122 Q115 124 104 160Z" fill="' + hair + '"/>';
+    const back = female ? hairShape : '';
+    const front = female
+        ? '<path d="M108 165 Q112 118 150 114 Q188 118 192 165 Q170 140 150 140 Q130 140 108 165Z" fill="' + hair + '"/>'
+        : hairShape;
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400">'
+        + '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(' + hue + ',45%,30%)"/><stop offset="1" stop-color="hsl(' + hue2 + ',50%,16%)"/></linearGradient></defs>'
+        + '<rect width="300" height="400" fill="url(#g)"/>'
+        + back
+        + '<path d="M40 400 Q50 300 150 290 Q250 300 260 400Z" fill="' + cloth + '"/>'
+        + '<rect x="132" y="240" width="36" height="55" rx="14" fill="' + skin + '"/>'
+        + '<ellipse cx="150" cy="190" rx="54" ry="64" fill="' + skin + '"/>'
+        + front
+        + '<circle cx="130" cy="192" r="4.5" fill="#2a1a12"/><circle cx="170" cy="192" r="4.5" fill="#2a1a12"/>'
+        + '<path d="M132 220 Q150 236 168 220" stroke="#8a4a3a" stroke-width="4" fill="none" stroke-linecap="round"/>'
+        + '</svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+// [ad, kategori, şehir, yaş, cinsiyet(k/e), soru, [3 cevap], doğru cevap sırası (0-2), çevrimiçi(1/0)]
+const DEMO_RAW = [
+ ['Ayşe Demir','Öğretmen','İzmir',34,'k','Hafta sonu en çok neyle vakit geçirmeyi severim?',['Kitap okuyarak','Maç izleyerek','Alışveriş yaparak'],0,1],
+ ['Mehmet Kaya','Normal Ziyaretçi','Ankara',41,'e','Çayı nasıl içerim?',['Sütlü','Şekersiz','İki şekerli'],1,1],
+ ['Zeynep Arslan','Öğrenci','İstanbul',21,'k','Hangi hayvanı evde beslemeyi çok isterim?',['Hamster','Papağan','Kedi'],2,0],
+ ['Ali Yıldız','Öğretmen','Bursa',47,'e','Boş zamanlarımda hangi hobiyle uğraşırım?',['Balık tutmak','Resim yapmak','Bahçe işleri'],0,1],
+ ['Elif Çelik','Öğrenci','Eskişehir',20,'k','En sevdiğim mevsim hangisidir?',['Yaz','Sonbahar','Kış'],1,1],
+ ['Mustafa Öztürk','Normal Ziyaretçi','Konya',52,'e','Sabah kahvaltıda olmazsa olmazım nedir?',['Simit','Menemen','Zeytin ve peynir'],2,0],
+ ['Fatma Şahin','Öğretmen','Antalya',39,'k','Hangi müzik türünü dinlemeyi severim?',['Türk sanat müziği','Rock','Caz'],0,1],
+ ['Emre Aydın','Öğrenci','Trabzon',22,'e','Hangi takımı tutuyorum?',['Fenerbahçe','Trabzonspor','Beşiktaş'],1,1],
+ ['Hatice Koç','Normal Ziyaretçi','Gaziantep',45,'k','Mutfakta en iyi yaptığım yemek hangisidir?',['Mantı','Baklava','Kebap'],1,0],
+ ['Burak Polat','Öğretmen','Samsun',36,'e','Tatil için hangi yeri tercih ederim?',['Deniz kenarı','Dağ evi','Şehir turu'],1,1],
+ ['Merve Güneş','Öğrenci','Adana',19,'k','Hangi renk beni en çok yansıtır?',['Mavi','Kırmızı','Yeşil'],0,1],
+ ['Hasan Doğan','Normal Ziyaretçi','Kayseri',58,'e','Gençliğimde hangi sporla ilgilendim?',['Güreş','Futbol','Voleybol'],0,0],
+ ['Selin Yıldırım','Öğretmen','Mersin',31,'k','Derste en sevdiğim etkinlik nedir?',['Drama çalışması','Sınav yapmak','Ödev kontrolü'],0,1],
+ ['Kerem Aksoy','Öğrenci','Denizli',23,'e','Hangi enstrümanı çalıyorum?',['Bağlama','Gitar','Piyano'],1,0],
+ ['Gül Erdem','Normal Ziyaretçi','Malatya',49,'k','En sevdiğim çiçek hangisidir?',['Gül','Lale','Papatya'],2,1],
+ ['İbrahim Tunç','Öğretmen','Erzurum',44,'e','Kış akşamları ne yapmayı severim?',['Film izlemek','Satranç oynamak','Yürüyüşe çıkmak'],1,1],
+ ['Esra Kılıç','Öğrenci','Muğla',24,'k','Hangi dili öğrenmeyi çok istiyorum?',['Almanca','İtalyanca','Japonca'],1,1],
+ ['Oğuz Bulut','Normal Ziyaretçi','Diyarbakır',37,'e','İş çıkışı vazgeçemediğim alışkanlığım nedir?',['Yürüyüş','Spor salonu','Kahve molası'],2,0],
+ ['Derya Acar','Öğretmen','Tekirdağ',42,'k','Hangi tür filmleri severim?',['Komedi','Tarihi film','Polisiye'],1,1],
+ ['Serkan Özkan','Öğrenci','Kocaeli',25,'e','Hangi şehirde yaşamayı hayal ederim?',['İzmir','Ankara','İstanbul'],0,1],
+ ['Pınar Taş','Normal Ziyaretçi','Balıkesir',33,'k','Hangi tatlıyı çok severim?',['Sütlaç','Kazandibi','Revani'],0,0],
+ ['Cem Karaca','Öğretmen','Sivas',50,'e','Beni en çok hangi atasözü anlatır?',['Sabreden derviş muradına ermiş','Damlaya damlaya göl olur','Ağaç yaşken eğilir'],2,1],
+ ['Naz Uçar','Öğrenci','Hatay',18,'k','Boş vaktimde en çok ne yaparım?',['Dizi izlerim','Resim çizerim','Dans ederim'],1,1],
+ ['Tolga Eren','Normal Ziyaretçi','Aydın',55,'e','Emekli olunca ne yapmak istiyorum?',['Bağ bahçe ile uğraşmak','Dünya turu','Kafe açmak'],0,0],
+ ['Gamze Sevim','Öğretmen','Edirne',29,'k','Hangi kitabı en çok severim?',['Sinekli Bakkal','Kürk Mantolu Madonna','Çalıkuşu'],1,1],
+ ['Volkan Yalçın','Öğrenci','Van',22,'e','Hangi spor dalıyla ilgilenirim?',['Basketbol','Yüzme','Tenis'],1,0],
+ ['Sevgi Aslan','Normal Ziyaretçi','Ordu',47,'k','Sabah güne nasıl başlarım?',['Kahve ile','Fındıklı çay ile','Meyve suyu ile'],1,1],
+ ['Furkan Başaran','Öğretmen','Manisa',38,'e','Hangi mevsimde yürüyüş yapmayı severim?',['Kış','İlkbahar','Sonbahar'],1,1],
+ ['Dilara Çetin','Öğrenci','Kütahya',20,'k','Hangi içeceği tercih ederim?',['Limonata','Türk kahvesi','Ayran'],0,1],
+ ['Recep Korkmaz','Normal Ziyaretçi','Çorum',60,'e','En sevdiğim yemek hangisidir?',['Leblebi','Çorum iskilip dolması','Mercimek çorbası'],2,0]
+];
+// Hayali kişi fotoğrafları: kadın/erkek için ayrı listeler (her üyeye farklı bir görsel düşer).
+// Kendi görsellerinizi kullanmak için bu listeleri değiştirin ya da DEMO_PHOTO_URL işlevini düzenleyin.
+const DEMO_PHOTO_IDS = {
+    k: [44, 68, 21, 12, 75, 33, 52, 9, 86, 27, 60, 41, 15, 79, 36],
+    e: [32, 12, 67, 5, 81, 23, 58, 36, 74, 19, 90, 47, 63, 28, 52]
+};
+const DEMO_PHOTO_CNT = { k: 0, e: 0 };
+function DEMO_PHOTO_URL(g){
+    const pool = DEMO_PHOTO_IDS[g];
+    const n = pool[DEMO_PHOTO_CNT[g]++ % pool.length];
+    return 'https://randomuser.me/api/portraits/' + (g === 'k' ? 'women' : 'men') + '/' + n + '.jpg';
+}
+const DEMO_MEMBERS = DEMO_RAW.map((r, i) => {
+    const id = 'demo_' + String(i + 1).padStart(2, '0');
+    const av = demoAvatar(i, r[4] === 'k');       // fotoğraf yüklenemezse yedek çizim
+    const pic = DEMO_PHOTO_URL(r[4]);
+    return {
+        id: id, uid: id, isFake: true,
+        name: r[0], role: r[1], city: r[2], age: String(r[3]),
+        email: id + '@hayali.eserkon', photos: [pic], photoURL: pic, fallbackPhoto: av,
+        question: { text: r[5], opts: r[6], correctIndex: r[7] },
+        isOnline: !!r[8],
+        createdAt: Date.now() - (i + 2) * 86400000 * 3
+    };
+});
+function ensureDemoMembers(){
+    if(!DEMO_MEMBERS_ENABLED) return;
+    const have = {};
+    registeredUsers.forEach((u, i) => { have[String(u.id || u.uid)] = i; });
+    DEMO_MEMBERS.forEach(d => {
+        if(d.id in have){
+            // Tarayıcıda eski çizim avatarıyla kalmış hayali üyelerin fotoğrafını yenile
+            const cur = registeredUsers[have[d.id]];
+            if(cur && cur.isFake) registeredUsers[have[d.id]] = Object.assign({}, cur, { photos: d.photos, photoURL: d.photoURL, fallbackPhoto: d.fallbackPhoto });
+        } else registeredUsers.push(d);
+    });
+}
+ensureDemoMembers();
+
 function dedupeUsers(list){
     const map = {};
     (Array.isArray(list) ? list : []).forEach(u => {
@@ -1222,10 +1357,10 @@ function dedupeUsers(list){
 }
 function saveUsersToStorage(){
     registeredUsers = dedupeUsers(registeredUsers);
-    try{ localStorage.setItem('eserkon_users', JSON.stringify(registeredUsers)); }
+    try{ localStorage.setItem('eserkon_users', JSON.stringify(registeredUsers.filter(u => !u.isFake))); }
     catch(e){
         // Kota doldu: fotoğrafsız yedek sakla (fotoğraflar Firebase'den zaten geliyor)
-        try{ localStorage.setItem('eserkon_users', JSON.stringify(registeredUsers.map(u => Object.assign({}, u, { photos: undefined, photoURL: '' })))); }catch(_){}
+        try{ localStorage.setItem('eserkon_users', JSON.stringify(registeredUsers.filter(u => !u.isFake).map(u => Object.assign({}, u, { photos: undefined, photoURL: '' })))); }catch(_){}
     }
 }
 
@@ -1355,10 +1490,15 @@ function userPhotos(u){
     if(!a.length && u.photoURL) a = [u.photoURL];
     return a;
 }
+function phErr(img){
+    const fb = img.dataset.fb;
+    if(fb && !img.dataset.tried){ img.dataset.tried = '1'; img.src = fb; } else img.classList.add('bad');
+}
 function photoRotHTML(u){
     const ph = userPhotos(u), k = phKey(u), cur = (photoIdx[k] || 0) % Math.max(ph.length, 1);
+    const fb = u && u.fallbackPhoto ? ` data-fb="${escHtml(u.fallbackPhoto)}"` : '';
     return `<span class="ph-rot" data-ph-user="${escHtml(k)}">` + ph.map((src, i) =>
-        `<img class="ph-img${i === cur ? ' on' : ''}" src="${src}" alt="" loading="lazy" onerror="this.classList.add('bad')">`).join('') + '</span>';
+        `<img class="ph-img${i === cur ? ' on' : ''}" src="${src}" alt=""${fb} loading="lazy" onerror="phErr(this)">`).join('') + '</span>';
 }
 function avatarHTML(u, online){
     const ph = userPhotos(u), st = online === undefined ? '' : (online ? ' on' : ' off');
@@ -1423,13 +1563,14 @@ function saveMsgs(){
 }
 let audioPlayer = null;
 let currentPlaylistIndex = 0;
+let playToken = 0, playFailStreak = 0;
 let isPlaylistActive = true;
 let pk = '';
 let __qMap = [];
 
 const musicPlaylist = [
     { name: 'Yaşlanıyorum', file: 'yaslaniyorum.mp3' },
-    { name: 'çekemiyorum', file: 'cekemiyorum.mp3' },
+    { name: 'çekemiyorum', file: 'cekemiyorum.mp3', alts: ['çekemiyorum.mp3','Cekemiyorum.mp3','Çekemiyorum.mp3','cekemiyorum..mp3','cekemiyorum.MP3','cekemiyorum.m4a'] },
     { name: 'Arif Susam - Bitmiyor Geceler', file: 'arif-susam - bitmiyor-geceler.mp3' },
     { name: 'Arif Susam - Olumsuz Sevdim', file: 'arif-susam - olumsuz-sevdim.mp3' },
     { name: 'Arif Susam - Sakın Unutma', file: 'arif-susam - sakin-unutma.mp3' },
@@ -1813,6 +1954,19 @@ function renderHomeProfiles(){
     );
     if(countEl) countEl.textContent = '(' + members.length + ')';
 
+    // Slider altındaki arama kutusu + tür filtresi
+    const fq = String((document.getElementById('homeSearch') || {}).value || '').trim().toLocaleLowerCase('tr');
+    const fr = String((document.getElementById('homeRoleFilter') || {}).value || 'all');
+    const shown = members.filter(u => {
+        const role = u.role || 'Normal Ziyaretçi';
+        if(fr !== 'all' && role !== fr) return false;
+        if(!fq) return true;
+        const label = role === 'Normal Ziyaretçi' ? 'üye' : role;
+        return [u.name || u.displayName || '', u.city || '', role, label].join(' ').toLocaleLowerCase('tr').includes(fq);
+    });
+    const shownEl = document.getElementById('homeShownCount');
+    if(shownEl) shownEl.textContent = 'Gösterilen: ' + shown.length + ' / ' + members.length + ' Üye';
+
     if(!members.length){
         // Üye yokmuş gibi yanıltıcı bir uyarı gösterme; Firebase listesinin gelmesini bekle.
         if(grid.firstChild) grid.innerHTML = '';
@@ -1826,7 +1980,7 @@ function renderHomeProfiles(){
     grid.querySelectorAll('article.profile-card').forEach(c => { existing[c.dataset.profileId] = c; });
     const keep = {};
 
-    members.forEach((u, idx) => {
+    shown.forEach((u, idx) => {
         const id = String(u.id || u.uid);
         keep[id] = true;
         const sig = homeCardSig(u), online = !!u.isOnline;
@@ -1852,6 +2006,12 @@ function renderHomeProfiles(){
 
     // Artık listede olmayan kartları kaldır
     grid.querySelectorAll('article.profile-card').forEach(c => { if(!keep[c.dataset.profileId]) c.remove(); });
+    if(!shown.length){
+        const m = document.createElement('div');
+        m.className = 'card-box hf-empty';
+        m.textContent = 'Aramanıza uygun katılımcı bulunamadı.';
+        grid.appendChild(m);
+    }
 }
 
 function triggerProfileAction(targetId, actionType){
@@ -2784,11 +2944,16 @@ function stopAudioOnly(){
 function playTrackAt(idx){
     const list = getPlaylist(); const t = list[idx]; if(!t) return;
     stopAudioOnly(); currentPlaylistIndex = idx; isPlaylistActive = true;
+    const myToken = ++playToken;
     const cands = trackCandidates(t); let i = 0;
     const attempt = () => {
         if(i >= cands.length){
             toast('⚠️ "' + t.name + '" dosyası bulunamadı. Yönetici Paneli → Müzik Yönetimi → Dosya Kontrolü ile kontrol edin.');
-            console.error('Denenen adresler:', cands.map(c => c.url)); return;
+            console.error('Denenen adresler:', cands.map(c => c.url));
+            // Parça açılamadıysa liste durmasın: kısa bekleyip sıradakine geç (tüm liste bozuksa sonsuz döngüye girme)
+            playFailStreak++;
+            if(playFailStreak < list.length){ setTimeout(() => { if(myToken === playToken && isPlaylistActive) playNextTrack(); }, 1800); }
+            return;
         }
         const c = cands[i++]; const a = new Audio(); audioPlayer = a; a.volume = 0.8;
         a.onended = () => { if(audioPlayer === a) playNextTrack(); };
@@ -2802,6 +2967,7 @@ function playTrackAt(idx){
                 const k = bases.indexOf(c.base);
                 if(k > 0){ bases.splice(k, 1); bases.unshift(c.base); }
             }
+            playFailStreak = 0;
             toast('🎶 Oynatılıyor: ' + t.name); closeM();
         }).catch(err => {
             if(audioPlayer !== a) return;
@@ -3349,7 +3515,7 @@ window.addEventListener('storage', e => {
             if(document.getElementById('vPanel').classList.contains('active-view')) renderPanelInbox();
         }
         else if(e.key === 'eserkon_reports'){ reports = JSON.parse(e.newValue || '[]'); updateDashboardStats(); renderReports(); }
-        else if(e.key === 'eserkon_users'){ registeredUsers = JSON.parse(e.newValue || '[]'); renderHomeProfiles(); draw(); updateDashboardStats(); }
+        else if(e.key === 'eserkon_users'){ registeredUsers = JSON.parse(e.newValue || '[]'); ensureDemoMembers(); renderHomeProfiles(); draw(); updateDashboardStats(); }
     }catch(err){ console.warn(err); }
 });
 
@@ -3508,6 +3674,7 @@ function applyMemberListNow(list){
     if(sig === lastApplySig) return;   // hiçbir şey değişmediyse ekranı ve depoyu hiç ellemeyiz
     lastApplySig = sig;
     registeredUsers = clean;
+    ensureDemoMembers();
     saveUsersToStorage();
     renderHomeProfiles();
     if(document.getElementById('vChat')?.classList.contains('active-view')) draw();
@@ -3783,6 +3950,8 @@ showView('vHome');
   }
   setInterval(()=>{ if(!document.hidden) show(current+1); },6000);
 })();
+document.getElementById('homeSearch')?.addEventListener('input',()=>renderHomeProfiles());
+document.getElementById('homeRoleFilter')?.addEventListener('change',()=>renderHomeProfiles());
 </script>
 </body>
 </html>
