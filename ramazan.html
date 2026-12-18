@@ -14,7 +14,7 @@
 .content{padding:30px}.notice{background:#eff6ff;border-left:5px solid #2563eb;padding:18px 20px;border-radius:12px;margin-bottom:22px}
 .stages{display:grid;grid-template-columns:1fr 1fr;gap:16px}.stage{border:1px solid #e2e8f0;border-radius:15px;padding:20px}.stage h2{color:#1e3a8a;margin:8px 0}.count{display:inline-block;background:#dbeafe;color:#1e40af;border-radius:30px;padding:5px 12px;font-size:13px;font-weight:800}.stage p{margin:0}
 .apply-intro{margin:25px 0 15px;padding:20px;background:#fff8eb;border:1px solid #fde7b0;border-radius:14px}.apply-intro h2{margin:0 0 8px;color:#92400e}.apply-intro p{margin:0}
-.form-box{margin-top:24px;padding:24px;border:1px solid #dbe3ef;border-radius:16px;background:#fbfdff}.form-box h2{margin:0 0 6px;color:#173d77}.form-note{margin:0 0 20px;color:#64748b}
+.form-box{margin-top:24px;padding:24px;border:1px solid #dbe3ef;border-radius:16px;background:#fbfdff}.form-box h2{margin:0 0 6px;color:#173d77}.form-note{margin:0 0 20px;color:#64748b}.conditional-section{margin:22px 0;padding:20px;border:1px solid #dbeafe;border-radius:13px;background:#f5f9ff}.conditional-section h3{margin:0 0 4px;color:#173d77}.section-hint{margin:0 0 18px;color:#64748b;font-size:14px}[hidden]{display:none!important}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{margin-bottom:16px}.field.full{grid-column:1/-1}.field label{display:block;font-weight:700;margin-bottom:6px;color:#26364d}.field input,.field select,.field textarea{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:#fff}.field textarea{min-height:125px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{outline:0;border-color:#2563eb;box-shadow:0 0 0 3px #2563eb1c}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#475569;margin:8px 0 18px}.consent input{margin-top:5px}
 .submit{width:100%;border:0;border-radius:10px;padding:15px;background:#2563eb;color:#fff;font-size:17px;font-weight:800;cursor:pointer}.submit:hover{background:#1d4ed8}.submit:disabled{opacity:.65;cursor:wait}
@@ -38,12 +38,53 @@
 <div class="grid">
 <div class="field"><label for="ad_soyad">Ad Soyad *</label><input id="ad_soyad" name="ad_soyad" autocomplete="name" required placeholder="Adınız ve soyadınız"></div>
 <div class="field"><label for="telefon">Telefon Numaranız *</label><input id="telefon" name="telefon" type="tel" autocomplete="tel" required placeholder="05XX XXX XX XX"></div>
-<div class="field"><label for="basvuru_turu">Başvuru türü *</label><select id="basvuru_turu" name="basvuru_turu" required><option value="">Seçiniz</option><option value="İhtiyaç sahibi aile">İhtiyaç sahibi aile</option><option value="Öğrenci">Öğrenci</option></select></div>
-<div class="field"><label for="il_ilce">İl / İlçe *</label><input id="il_ilce" name="il_ilce" required placeholder="Bulunduğunuz il ve ilçe"></div>
-<div class="field full"><label for="adres">Açık adres *</label><textarea id="adres" name="adres" required placeholder="Mahalle ve açık adresinizi yazınız"></textarea></div>
-<div class="field full"><label for="durum_detayi">Maddi yardım talebiniz hakkında kısa bilgi *</label><textarea id="durum_detayi" name="durum_detayi" required placeholder="Ailenizin veya öğrencinin mevcut durumunu ve destek ihtiyacını açıklayınız."></textarea></div>
+<div class="field full"><label for="basvuru_turu">Başvuru türü *</label><select id="basvuru_turu" name="basvuru_turu" required><option value="">Seçiniz</option><option value="İhtiyaç sahibi aile">İhtiyaç sahibi aile</option><option value="Öğrenci">Öğrenci</option></select></div>
+<div class="field"><label for="il">Bulunduğunuz il *</label><input id="il" name="il" required placeholder="İl"></div>
+<div class="field"><label for="ilce">İlçe *</label><input id="ilce" name="ilce" required placeholder="İlçe"></div>
+<div class="field full"><label for="adres">Açık adres *</label><textarea id="adres" name="adres" required placeholder="Mahalle, sokak ve açık adres"></textarea></div>
 </div>
-<label class="consent"><input type="checkbox" id="onay" required><span>Başvuru formunda verdiğim bilgilerin doğru olduğunu ve bilgilerimin yalnızca bu yardım başvurusunun değerlendirilmesi amacıyla kullanılmasını kabul ediyorum.</span></label>
+
+<section class="conditional-section" id="aileAlanlari" hidden>
+<h3>👨‍👩‍👧‍👦 Aile ve hane bilgileri</h3>
+<p class="section-hint">Ailenizin mevcut koşullarını değerlendirebilmemiz için aşağıdaki bilgileri doldurunuz.</p>
+<div class="grid">
+<div class="field"><label for="hane_kisi">Hanede yaşayan toplam kişi sayısı *</label><select id="hane_kisi" name="hane_kisi" data-required><option value="">Seçiniz</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10 ve üzeri</option></select></div>
+<div class="field"><label for="cocuk_sayisi">18 yaşından küçük çocuk sayısı *</label><select id="cocuk_sayisi" name="cocuk_sayisi" data-required><option value="">Seçiniz</option><option>Yok</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5 ve üzeri</option></select></div>
+<div class="field full"><label for="cocuk_yaslari">Çocukların yaşları</label><input id="cocuk_yaslari" name="cocuk_yaslari" placeholder="Örn. 4, 8 ve 13"></div>
+<div class="field"><label for="yasli_bakim">Hanede 65 yaş üzeri veya bakıma muhtaç kişi var mı? *</label><select id="yasli_bakim" name="yasli_bakim" data-required><option value="">Seçiniz</option><option>Hayır</option><option>Evet, 1 kişi</option><option>Evet, 2 kişi veya daha fazla</option></select></div>
+<div class="field"><label for="engellilik">Hanede engellilik veya özel bakım ihtiyacı bulunan kişi var mı? *</label><select id="engellilik" name="engellilik" data-required><option value="">Seçiniz</option><option>Hayır</option><option>Evet</option><option>Belirtmek istemiyorum</option></select></div>
+<div class="field"><label for="calisan_sayisi">Hanede gelir getiren/çalışan kişi sayısı *</label><select id="calisan_sayisi" name="calisan_sayisi" data-required><option value="">Seçiniz</option><option>Yok</option><option>1</option><option>2</option><option>3</option><option>4 ve üzeri</option></select></div>
+<div class="field"><label for="gelir_araligi">Haneye giren toplam aylık gelir *</label><select id="gelir_araligi" name="gelir_araligi" data-required><option value="">Seçiniz</option><option>Gelir yok</option><option>1–10.000 TL</option><option>10.001–20.000 TL</option><option>20.001–30.000 TL</option><option>30.001–40.000 TL</option><option>40.001–50.000 TL</option><option>50.001 TL ve üzeri</option></select></div>
+<div class="field"><label for="gelir_kaynagi">Ailenin gelir kaynakları *</label><select id="gelir_kaynagi" name="gelir_kaynagi" data-required><option value="">Seçiniz</option><option>Ücretli çalışma</option><option>Emekli maaşı</option><option>Günlük / düzensiz iş</option><option>Sosyal yardım</option><option>Birden fazla gelir kaynağı</option><option>Düzenli gelir yok</option></select></div>
+<div class="field"><label for="konut_durumu">Oturulan konut *</label><select id="konut_durumu" name="konut_durumu" data-required><option value="">Seçiniz</option><option>Kiracı</option><option>Kendi evimiz</option><option>Aile yakınının yanında</option><option>Lojman / yurt</option><option>Diğer</option></select></div>
+<div class="field"><label for="kira_tutari">Aylık kira tutarı (TL)</label><input id="kira_tutari" name="kira_tutari" type="number" min="0" placeholder="Kiracıysanız yazınız"></div>
+<div class="field"><label for="fatura_gideri">Aylık elektrik, su, ısınma vb. giderler *</label><select id="fatura_gideri" name="fatura_gideri" data-required><option value="">Seçiniz</option><option>5.000 TL altı</option><option>5.001–10.000 TL</option><option>10.001–15.000 TL</option><option>15.001 TL ve üzeri</option><option>Bilmiyorum / değişken</option></select></div>
+<div class="field"><label for="borc_durumu">Ailenin düzenli borç / kredi ödemesi var mı? *</label><select id="borc_durumu" name="borc_durumu" data-required><option value="">Seçiniz</option><option>Hayır</option><option>Evet</option><option>Belirtmek istemiyorum</option></select></div>
+<div class="field"><label for="diger_yardim">Başka kurum veya kişilerden düzenli yardım alıyor musunuz? *</label><select id="diger_yardim" name="diger_yardim" data-required><option value="">Seçiniz</option><option>Hayır</option><option>Evet</option><option>Ara sıra</option></select></div>
+<div class="field full"><label for="aile_yardim_ihtiyaci">Ailenizin nakdi yardıma neden ihtiyaç duyduğunu açıklayınız *</label><textarea id="aile_yardim_ihtiyaci" name="aile_yardim_ihtiyaci" data-required placeholder="Gelir-gider dengenizi, yaşadığınız güçlükleri ve öncelikli ihtiyaçlarınızı açıklayınız."></textarea></div>
+</div>
+</section>
+
+<section class="conditional-section" id="ogrenciAlanlari" hidden>
+<h3>🎓 Öğrenci bilgileri</h3>
+<p class="section-hint">Eğitim durumunuz ve öğrenim giderleriniz hakkında bilgi veriniz.</p>
+<div class="grid">
+<div class="field"><label for="ogrenci_il">Öğrenim gördüğünüz il *</label><input id="ogrenci_il" name="ogrenci_il" data-required placeholder="Örn. İstanbul"></div>
+<div class="field"><label for="egitim_duzeyi">Eğitim düzeyi *</label><select id="egitim_duzeyi" name="egitim_duzeyi" data-required><option value="">Seçiniz</option><option>Lise</option><option>Üniversite</option></select></div>
+<div class="field full"><label for="okul_adi">Lise / Üniversite adı *</label><input id="okul_adi" name="okul_adi" data-required placeholder="Okulunuzun veya üniversitenizin adı"></div>
+<div class="field"><label for="bolum_sinif">Bölüm / Program / Sınıf *</label><input id="bolum_sinif" name="bolum_sinif" data-required placeholder="Bölümünüz ve sınıfınız"></div>
+<div class="field"><label for="barinma">Barınma durumunuz *</label><select id="barinma" name="barinma" data-required><option value="">Seçiniz</option><option>Ailemle yaşıyorum</option><option>Devlet yurdu</option><option>Özel yurt</option><option>Kirada / öğrenci evinde</option><option>Diğer</option></select></div>
+<div class="field"><label for="ogrenci_gelir">Burs veya kişisel gelir durumunuz *</label><select id="ogrenci_gelir" name="ogrenci_gelir" data-required><option value="">Seçiniz</option><option>Gelirim yok</option><option>Burs alıyorum</option><option>Çalışarak gelir elde ediyorum</option><option>Burs ve çalışma gelirim var</option></select></div>
+<div class="field"><label for="burs_tutari">Aylık burs / kişisel gelir (TL)</label><input id="burs_tutari" name="burs_tutari" type="number" min="0" placeholder="Varsa yaklaşık tutar"></div>
+<div class="field"><label for="ogrenci_aile_geliri">Ailenizin yaklaşık aylık toplam geliri *</label><select id="ogrenci_aile_geliri" name="ogrenci_aile_geliri" data-required><option value="">Seçiniz</option><option>Gelir yok</option><option>1–10.000 TL</option><option>10.001–20.000 TL</option><option>20.001–30.000 TL</option><option>30.001–40.000 TL</option><option>40.001–50.000 TL</option><option>50.001 TL ve üzeri</option><option>Bilmiyorum</option></select></div>
+<div class="field"><label for="ogrenci_gider">Aylık eğitim ve yaşam gideriniz (TL) *</label><input id="ogrenci_gider" name="ogrenci_gider" type="number" min="0" data-required placeholder="Yaklaşık toplam tutar"></div>
+<div class="field"><label for="ogrenci_diger_yardim">Başka burs veya yardım alıyor musunuz? *</label><select id="ogrenci_diger_yardim" name="ogrenci_diger_yardim" data-required><option value="">Seçiniz</option><option>Hayır</option><option>Evet</option><option>Ara sıra</option></select></div>
+<div class="field full"><label for="ogrenci_ihtiyac">Nakdi yardıma neden ihtiyaç duyduğunuzu açıklayınız *</label><textarea id="ogrenci_ihtiyac" name="ogrenci_ihtiyac" data-required placeholder="Ailenizin ekonomik durumunu, eğitim ve yaşam giderlerinizi açıklayınız."></textarea></div>
+</div>
+</section>
+
+<div class="field full"><label for="ek_aciklama">Eklemek istediğiniz başka bir bilgi (isteğe bağlı)</label><textarea id="ek_aciklama" name="ek_aciklama" placeholder="Başvurunuzun değerlendirilmesine yardımcı olacağını düşündüğünüz ek bilgileri yazabilirsiniz."></textarea></div>
+<label class="consent"><input type="checkbox" id="onay" required><span>Başvuru bilgilerimin doğru olduğunu, bilgilerimin yalnızca 2027 Ramazan nakdi yardım başvurusunun değerlendirilmesi amacıyla işleneceğini ve gerekli görüldüğünde ek bilgi/belge istenebileceğini kabul ediyorum. <a href="https://www.eserkon.com.tr/" target="_blank" rel="noopener">Kişisel verilerin işlenmesine ilişkin bilgilendirmeyi</a> okudum.</span></label>
 <button class="submit" type="submit">🌙 RAMAZAN YARDIM BAŞVURUSUNU GÖNDER</button>
 <div class="status" id="formStatus" role="status" aria-live="polite"></div>
 </form>
@@ -60,7 +101,25 @@ if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
 const WORKER_URL="https://tiny-meadow-871e.eserkon-yasam-merkezi.workers.dev";
 const DB_PATH="acilir_kitap_acil_yardim";
-document.getElementById("ramazanForm").addEventListener("submit",async function(e){
+const ramazanForm=document.getElementById("ramazanForm");
+const typeSelect=document.getElementById("basvuru_turu");
+const familySection=document.getElementById("aileAlanlari");
+const studentSection=document.getElementById("ogrenciAlanlari");
+function toggleApplicantFields(){
+ const isFamily=typeSelect.value==="İhtiyaç sahibi aile";
+ const isStudent=typeSelect.value==="Öğrenci";
+ familySection.hidden=!isFamily;studentSection.hidden=!isStudent;
+ [familySection,studentSection].forEach(section=>{
+   section.querySelectorAll("[data-required]").forEach(field=>{
+     field.required=!section.hidden;
+     field.disabled=section.hidden;
+   });
+   section.querySelectorAll("input:not([data-required]),select:not([data-required]),textarea:not([data-required])").forEach(field=>field.disabled=section.hidden);
+ });
+}
+typeSelect.addEventListener("change",toggleApplicantFields);
+toggleApplicantFields();
+ramazanForm.addEventListener("submit",async function(e){
  e.preventDefault();
  const form=e.currentTarget,btn=form.querySelector("button[type=submit]"),status=document.getElementById("formStatus");
  const original=btn.textContent;btn.disabled=true;btn.textContent="Başvurunuz iletiliyor...";status.style.display="block";status.textContent="Başvurunuz güvenli şekilde iletiliyor, lütfen bekleyiniz.";
