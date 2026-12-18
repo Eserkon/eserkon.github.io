@@ -123,9 +123,30 @@ ramazanForm.addEventListener("submit",async function(e){
  e.preventDefault();
  const form=e.currentTarget,btn=form.querySelector("button[type=submit]"),status=document.getElementById("formStatus");
  const original=btn.textContent;btn.disabled=true;btn.textContent="Başvurunuz iletiliyor...";status.style.display="block";status.textContent="Başvurunuz güvenli şekilde iletiliyor, lütfen bekleyiniz.";
- const data={};new FormData(form).forEach((v,k)=>data[k]=String(v).trim());
+ const values={};new FormData(form).forEach((v,k)=>values[k]=String(v).trim());
+ // Sekreter paneliyle uyumluluk için önceki kayıt alanlarını koru.
+ const isStudent=values.basvuru_turu==="Öğrenci";
+ const details=Object.entries(values).filter(([k])=>!["ad_soyad","telefon","basvuru_turu","il","ilce","adres","ek_aciklama"].includes(k)).map(([k,v])=>k+": "+v);
+ const ilIlce=[values.il,values.ilce].filter(Boolean).join(" / ");
+ const reason=isStudent?(values.ogrenci_ihtiyac||""):(values.aile_yardim_ihtiyaci||"");
  const id=DB_PATH+"_ramazan_2027_"+Date.now();
- data.id=id;data.konu="2027 Ramazan Ayı Nakdi Yardım Başvurusu";data.form_turu="RAMAZAN_2027_NAKDI_YARDIM";data.date=new Date().toLocaleString("tr-TR");data.status="BEKLİYOR";data.name=data.ad_soyad;data.phone=data.telefon;data.message=data.durum_detayi;
+ const data={
+   id:id,
+   konu:"2027 Ramazan Ayı Nakdi Yardım Başvurusu",
+   form_turu:"RAMAZAN_2027_NAKDI_YARDIM",
+   date:new Date().toLocaleString("tr-TR"),
+   status:"BEKLİYOR",
+   name:values.ad_soyad||"",
+   phone:values.telefon||"",
+   ad_soyad:values.ad_soyad||"",
+   telefon:values.telefon||"",
+   basvuru_turu:values.basvuru_turu||"",
+   il_ilce:ilIlce,
+   adres:values.adres||"",
+   durum_detayi:[reason,...details,values.ek_aciklama?("Ek açıklama: "+values.ek_aciklama):""].filter(Boolean).join("\\n")
+ };
+ data.message=data.durum_detayi;
+ const idPath=DB_PATH+"/"+id;
  try{
    let mailSent=false;
    try{
@@ -135,7 +156,7 @@ ramazanForm.addEventListener("submit",async function(e){
      clearTimeout(timer);mailSent=res.ok;
    }catch(err){console.warn("E-posta bildirimi gönderilemedi:",err)}
    data.mailSent=mailSent;
-   await db.ref(DB_PATH+"/"+id).set(data);
+   await db.ref(idPath).set(data);
    status.textContent="Başvurunuz başarıyla alındı. Değerlendirme sonucunda sizinle iletişime geçilecektir.";
    form.reset();btn.textContent="Başvurunuz alındı";
  }catch(err){
