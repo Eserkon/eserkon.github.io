@@ -368,7 +368,7 @@ async function approveAccessWithCode(){const code=$('detCode').value.trim(),emai
     await tref.set({approved:true,isUsed:false,email,fullName:name,requestId:rid,createdAt:new Date().toISOString()});saved=true;
     const html=`<div style="font-family:Arial,sans-serif;padding:20px;background:#f4f7fb;color:#102b4b"><div style="max-width:500px;margin:auto;background:#fff;padding:20px;border-radius:8px;border:1px solid #d7b46a"><h2 style="color:#10335e;text-align:center">ESERKON YAŞAM MERKEZİ</h2><p>Sayın <b>${esc(name)}</b>,</p><p style="color:#168653;font-weight:bold">✓ Erişim Talebiniz Onaylandı</p><p>6 haneli erişim kodunuz:</p><div style="text-align:center;margin:20px 0"><b style="background:#10335e;color:#fff;font-size:24px;padding:10px 20px;letter-spacing:5px;border-radius:4px">${esc(code)}</b></div><p style="font-size:11px;color:#666;border-top:1px solid #eee;padding-top:10px">Rema Al Zahrani · Sekreter ve Dış İlişkiler<br>https://www.eserkon.com.tr</p></div></div>`;
     const wu=(localStorage.getItem('eserkon_worker_url')||'https://tiny-meadow-871e.eserkon-yasam-merkezi.workers.dev/').trim();if(!wu)throw new Error('Worker URL ayarlanmamış.');
-    const res=await fetch(wu,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({toEmail:email,subject:'ESERKON Erişim Kodunuz: '+code,htmlContent:html})});
+    const res=await fetch(wu,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({toEmail:email,subject:'ESERKON Erişim Kodunuz: '+code,htmlContent:html,hideRecipients:true})});
     if(!res.ok){let d='';try{d=await res.text()}catch(_){}throw new Error('E-posta gönderilemedi. '+(d||'HTTP '+res.status))}
     await accessDb.ref('requests/'+rid).update({status:'approved',approved:true,sent:true,codeSentAt:new Date().toISOString()});
     Object.assign(accessRequestsData[rid],{status:'approved',approved:true,sent:true});renderAccessRequests();toast('✅ Kod kaydedildi ve e-posta gönderildi.')}
@@ -960,7 +960,7 @@ $('openAuthBtn').onclick=openAuthModal;$('bellBtn').onclick=playCustomNotificati
     const to=Array.from(new Set(members.concat(ext).map(x=>x.toLowerCase())));if(!to.length||!sub||!body)return toast('Alıcı, konu ve içerik gerekli.');
     if(!confirm(to.length+' kişiye antetli e-posta gönderilecek (dış kişi: '+ext.length+'). Onaylıyor musunuz?'))return;
     const wu=(localStorage.getItem('eserkon_worker_url')||'https://tiny-meadow-871e.eserkon-yasam-merkezi.workers.dev/').trim(),a=getAntet(),html=buildLetterHtml(body,a);let ok=0;const fail=[];btn.disabled=true;
-    for(const t of to){try{const r=await fetch(wu,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({toEmail:t,subject:sub,htmlContent:html,replyTo:a.sigEmail})});if(r.ok)ok++;else fail.push(t)}catch(e){fail.push(t)}}
+    for(const t of to){try{const r=await fetch(wu,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({toEmail:t,subject:sub,htmlContent:html,replyTo:a.sigEmail,hideRecipients:true})});if(r.ok)ok++;else fail.push(t)}catch(e){fail.push(t)}}
     btn.disabled=false;if(!fail.length){$('extRecipients').value='';updRecipCount()}toast(ok+'/'+to.length+' e-posta gönderildi.'+(fail.length?' Gitmeyen: '+fail.slice(0,3).join(', '):''))};
   $('publishAnnouncementBtn').onclick=()=>{const t=$('marqueeText').value.trim();if(!t)return;$('chatMarquee').textContent='📢 ESERKON Duyuru: '+t;toast('Duyuru yayınlandı.')};
   $('mainLayout').style.display='none';$('openAuthBtn').style.display='';
